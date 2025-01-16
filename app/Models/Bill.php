@@ -4,8 +4,29 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Bill extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
+
+    protected $fillable= [
+                            'slug',
+                            'vendor_id',
+                            'bill_no',
+                            'bill_date',
+                            'receiving_date',
+                            'gst',
+                            'sgst',
+                            'cgst',
+                            'sub_total',
+                            'discount',
+                            'tax_amount',
+                            'freight_amount',
+                            'other_charges',
+                            'net_amount',
+                            'added_by',
+                            'updated_by',
+                            'deleted_by'
+                        ];
 }
