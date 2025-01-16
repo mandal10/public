@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
                     'name'       => "Admin" ??'',
                     'email'      => "admin@gmail.com" ??'',
                     'password'   => Hash::make('123456') ??'',  
+                    'status'=> 1
                 ];
         User::create($data);
     }

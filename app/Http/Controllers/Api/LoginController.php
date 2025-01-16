@@ -36,15 +36,24 @@ class LoginController extends Controller
     {
         try{
             if(Auth::attempt(['email' => $request->email, 'password' => $request->password])){ 
-                $user = Auth::user(); 
-                $success['token'] =  $user->createToken($this->appname)->accessToken; 
-                $success['name']  =  $user->name;
-                $this->logServices->createInfoLog("User login successfully.-".$user->name); 
-                return response()->json([
-                                            'status'  => $this->success,
-                                            'data'    => $success, 
-                                            'message' => 'User login successfully'
-                                        ]);
+                if(Auth::user()->status == 1){
+                    $user = Auth::user(); 
+                    $success['token'] =  $user->createToken($this->appname)->accessToken; 
+                    $success['name']  =  $user->name;
+                    $this->logServices->createInfoLog("User login successfully.-".$user->name); 
+                    return response()->json([
+                                                'status'  => $this->success,
+                                                'data'    => $success, 
+                                                'message' => 'User login successfully'
+                                            ]);
+                }else{
+                    $this->logServices->createErrorLog("User is blocked"); 
+                    return response()->json([
+                                                'status'=>$this->error,
+                                                'message'=>'User is blocked', 
+                                            ]);
+                }
+                
     
             }else{ 
                 $this->logServices->createErrorLog("Enter valid credential."); 

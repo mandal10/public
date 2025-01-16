@@ -13,6 +13,24 @@ return new class extends Migration
     {
         Schema::create('inventory_stocks', function (Blueprint $table) {
             $table->id();
+            $table->string('slug')->nullable()->index();
+            $table->bigInteger('inventory_id')->nullable()->index();
+            $table->bigInteger('vendor_id')->nullable()->index();
+            $table->string('bill_no')->nullable()->index();
+            $table->string('mfid')->nullable()->index();
+            $table->string('artical_no')->nullable()->index();
+            $table->bigInteger('qty')->nullable()->index();
+            $table->bigInteger('alert_level')->nullable()->index();
+            $table->bigInteger('buying_price')->nullable()->index();
+            $table->bigInteger('selling_price')->nullable()->index();
+            $table->bigInteger('margin_by_time')->nullable()->index();
+            $table->bigInteger('margin_by_amount')->nullable()->index();
+            $table->bigInteger('block_no')->nullable()->index();
+            $table->bigInteger('total_value')->comment('on selling price')->nullable()->index();
+            $table->bigInteger('added_by')->nullable()->index();
+            $table->bigInteger('updated_by')->nullable()->index();
+            $table->bigInteger('deleted_by')->nullable()->index();
+            $table->softDeletes();
             $table->timestamps();
         });
     }
