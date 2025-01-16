@@ -1,0 +1,148 @@
+<section class="main_sidebar_section" id="sidebarScroll">
+    <img id="close-menu" class="close-icon" src="{{ url('/assets/images/close.svg') }}" alt="Close Menu" />
+
+    <ul class="sidebar_menu">
+        <div class="header_left_box">
+            <img class="logo" src="{{ url('/assets/images/logo.png') }}" alt="Website Logo" />
+        </div>
+        <li class="">
+            <a href="{{ url('dashboard') }}" class=" {{ request()->is('dashboard') ? ' active' : '' }}">
+                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/dashboard.svg') }}"
+                    alt="Dashboard-icon" />
+                Dashboard
+            </a>
+        </li>
+        <li class="">
+            <a href="#">
+                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/vendor.svg') }}" alt="Vendor-icon" />
+                Vendor
+            </a>
+        </li>
+        <li class="">
+            <a href="{{ url('inventory') }}" class=" {{ request()->is('inventory') ? ' active' : '' }}">
+                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/inventory.svg') }}"
+                    alt="Inventory-icon" />
+                Inventory
+            </a>
+        </li>
+        <li class="">
+            <a href="#">
+                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/customers.svg') }}"
+                    alt="Customers-icon" />
+                Customers
+            </a>
+        </li>
+        <li class="">
+            <a href="#">
+                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/users.svg') }}" alt="Users-icon" />
+                Users
+            </a>
+        </li>
+        <li class="">
+            <a href="{{ url('orders') }}" class=" {{ request()->is('orders') ? ' active' : '' }}">
+                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/Orders.svg') }}" alt="Orders-icon" />
+                Orders
+            </a>
+        </li>
+
+        <div id="main">
+            <div class="accordion" id="faq">
+                <div class="car">
+                    <li class="card_drop" id="faqhead1">
+                        <a href="#" class="btn btn-header-link" data-toggle="collapse" data-target="#faq1"
+                            aria-expanded="true" aria-controls="faq1">
+                            <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/Orders.svg') }}"
+                                alt="Reports-icon" />
+                            Reports
+                        </a>
+                    </li>
+                    <div id="faq1" class="collapse" aria-labelledby="faqhead1" data-parent="#faq">
+                        <div class="card-body sidebar_drop_body">
+                            <li class="">
+                                <a href="#">Inventory</a>
+                            </li>
+                            <li class="">
+                                <a href="#">Salesman</a>
+                            </li>
+                            <li class="">
+                                <a href="#">Salesman Incentive</a>
+                            </li>
+                            <li class="">
+                                <a href="#">Garment</a>
+                            </li>
+                            <li class="">
+                                <a href="#">Pattern Cutter</a>
+                            </li>
+                            <li class="">
+                                <a href="#">Factory Head</a>
+                            </li>
+                            <li class="">
+                                <a href="#">Inhouse</a>
+                            </li>
+                            <li class="">
+                                <a href="#">Delayed Order</a>
+                            </li>
+                            <li class="">
+                                <a href="#">Alteration</a>
+                            </li>
+                            <li class="">
+                                <a href="#">Item Track Report</a>
+                            </li>
+                        </div>
+                    </div>
+                </div>
+                <div class="car">
+                    <li class="card_drop" id="Settings">
+                        <a href="#" class="btn btn-header-link" data-toggle="collapse" data-target="#settingsDrop"
+                            aria-expanded="true" aria-controls="settingsDrop">
+                            <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/settings.svg') }}"
+                                alt="settings-icon" />
+                            Settings
+                        </a>
+                    </li>
+
+                    <div id="settingsDrop" class="collapse" aria-labelledby="Settings" data-parent="#faq">
+                        <div class="card-body sidebar_drop_body">
+                            <li class="">
+                                <a href="{{ url('garment') }}" class=" {{ request()->is('garment') ? ' active' : '' }}">
+                                    Garment
+                                </a>
+                            </li>
+                            <li class="">
+                                <a href="#">Garment Prep. Time</a>
+                            </li>
+                            <li class="">
+                                <a href="#">Measurement Time</a>
+                            </li>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <li class="">
+            <a href="#">
+                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/logout.svg') }}"
+                    alt="logout-icon" />
+                Logout
+            </a>
+        </li>
+    </ul>
+</section>
+
+@php
+    $financialToolList = ['operating-cost', 'show-spendingcost', 'financial-service'];
+    $isFinanacialTool = in_array(request()->segment(1), $financialToolList);
+@endphp
+
+
+<script>
+    $("#close-menu").on("click", function() {
+        $(".main_sidebar_section").removeClass("addsidebar");
+    });
+
+    var isFinActive = '{{ $isFinanacialTool }}';
+    if (isFinActive) {
+        $('.dropdown-btns').trigger('click');
+    }
+</script>
