@@ -72,7 +72,12 @@ return [
             'days' => 14,
             'replace_placeholders' => true,
         ],
-
+        'MFD_Api' => [
+                        'driver' => 'daily',
+                        'path' => storage_path('logs/Api/MFD_Api.log'),
+                        'level' => 'info',
+                        'days' => 28,
+        ],
         'slack' => [
             'driver' => 'slack',
             'url' => env('LOG_SLACK_WEBHOOK_URL'),
