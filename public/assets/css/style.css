@@ -553,7 +553,14 @@ a:-webkit-any-link:focus-visible {
 }
 
 .table_view_icon img {
-    height: 15px;
+    height: 17px;
+}
+
+.arror-text{
+    color: #ff0000de !important;
+    font-weight: normal;
+    font-size: 12px !important;
+    margin: 0px !important;
 }
 
 .view_icon_table {
@@ -606,6 +613,24 @@ a:-webkit-any-link:focus-visible {
     font-weight: normal;
     font-size: 14px;
     padding: 0px 15px;
+}
+
+.input_box select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background: transparent;
+    background-repeat: no-repeat;
+    background-position-x: 97%;
+    background-position-y: 14px;
+    background-size: 13px;
+    cursor: pointer;
+    background-image: url(../images/drop-icon.png);
+}
+
+.heading_box{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
 }
 
 .save_btn {

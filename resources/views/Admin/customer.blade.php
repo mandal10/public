@@ -40,7 +40,7 @@
                                                     <td>15/10/2024</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a href="/customer-all-order"> <img class="view_icon_table"
+                                                            <a class="view_icon_table" href="/customer-all-order"> <img
                                                                     src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
                                                             <a href="/customer-profile"> <img
@@ -63,7 +63,7 @@
                                                     <td>15/10/2024</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a href=""> <img class="view_icon_table"
+                                                            <a class="view_icon_table" href=""> <img
                                                                     src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
                                                             <a href=""> <img
@@ -86,7 +86,7 @@
                                                     <td>15/10/2024</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a href=""> <img class="view_icon_table"
+                                                            <a class="view_icon_table" href=""> <img
                                                                     src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
                                                             <a href=""> <img

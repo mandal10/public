@@ -7,13 +7,10 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
-                        <div class="row">
-                            <div class="col-lg-6 col-md-6 col-sm-6">
-                                <h1>Users</h1>
-                            </div>
-                            <div class="col-lg-6 col-md-6 col-sm-6 text-right">
-                                <a href="/user-add" class="add_btn" >+  Add User</a>
-                            </div>
+                        <div class="heading_box">
+                            <h1>Users</h1>
+
+                            <a href="/user-add" class="add_btn">+ Add User</a>
                         </div>
 
                         <div class="table_main_section">

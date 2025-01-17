@@ -39,8 +39,8 @@
                                                     <td>Piyush Singh</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a href="/customer-view-order-detail"> <img class="view_icon_table"
-                                                                    src="{{ url('/assets/images/view-icon.svg') }}"
+                                                            <a class="view_icon_table" href="/customer-view-order-detail">
+                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
                                                             <a href="/customer-edit-order-detail"> <img
                                                                     src="{{ url('/assets/images/edit-icon.svg') }}"
@@ -59,7 +59,7 @@
                                                     <td>Piyush Singh</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a href=""> <img class="view_icon_table"
+                                                            <a class="view_icon_table" href=""> <img
                                                                     src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
                                                             <a href=""> <img
@@ -79,7 +79,7 @@
                                                     <td>Piyush Singh</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a href=""> <img class="view_icon_table"
+                                                            <a class="view_icon_table" href=""> <img
                                                                     src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
                                                             <a href=""> <img
