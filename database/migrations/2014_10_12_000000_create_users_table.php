@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('contact')->nullable()->index();
             $table->string('password')->nullable()->index();
             $table->string('avatr')->nullable()->index();
-            $table->longText('address')->nullable()->index();
+            $table->longText('address')->nullable()->index();;
             $table->boolean('status')->default(0)->comment('1 for active and 0 for deactive')->nullable()->index();
             $table->integer('balance')->default(0)->comment('total incentive or extra bonus amount')->index();
             $table->rememberToken();
