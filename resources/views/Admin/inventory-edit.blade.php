@@ -1,0 +1,113 @@
+@extends('layouts.main')
+@section('title', 'Inventory Edit')
+
+@section('main-content')
+    <section class="main_container_section">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="content-area">
+                        <h1>Inventory Edit</h1>
+                        <form action="">
+                            <div class="row">
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
+                                        <label for="">Company Name <sup>*</sup></label>
+                                        <input type="text" name="name" id="name" placeholder="Company Name">
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
+                                        <label for="">Bill No <sup>*</sup></label>
+                                        <input type="text" name="bill" id="bill" placeholder="Bill No">
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
+                                        <label for="">Item Name <sup>*</sup></label>
+                                        <input type="text" name="item" id="item" placeholder="Item Name">
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
+                                        <label for="">MF ID <sup>*</sup></label>
+                                        <input type="text" name="mfId" id="mfId" placeholder="MF ID">
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
+                                        <label for="">Article No <sup>*</sup></label>
+                                        <input type="text" name="article" id="article" placeholder="Article No">
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
+                                        <label for="">Quantity (meters) <sup>*</sup></label>
+                                        <input type="text" name="quantity" id="quantity" placeholder="Quantity meters">
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
+                                        <label for="">Min Level </label>
+                                        <input type="text" name="minLevel" id="minLevel" placeholder="Min Level">
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
+                                        <label for="">Buying Price <sup>*</sup></label>
+                                        <input type="text" name="buying" id="buying" placeholder="Buying Price">
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
+                                        <label for="">Selling Price <sup>*</sup></label>
+                                        <input type="text" name="selling" id="selling" placeholder="Selling Price">
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
+                                        <label for="">Margin ( By Times)</label>
+                                        <input type="text" name="margin" id="margin" placeholder="Margin By Times">
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
+                                        <label for="">Margin ( By Amount )</label>
+                                        <input type="text" name="marginAmount" id="marginAmount" placeholder="Margin By Amount">
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
+                                        <label for="">Block No.</label>
+                                        <input type="text" name="block" id="block" placeholder="Block No.">
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
+                                        <label for="">Total Value (on selling price)</label>
+                                        <input type="text" name="totalValue" id="totalValue" placeholder="Total Value">
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
+                                        <label for="">Images</label>
+                                        <div class="upload_img_show">
+                                            <img src="{{ url('/assets/images/profile2.jpg') }}" alt="Images">
+                                            <img src="{{ url('/assets/images/profile1.jpg') }}" alt="Images">
+                                            <img src="{{ url('/assets/images/admin-img.png') }}" alt="Images">
+                                            <img src="{{ url('/assets/images/profile.jpg') }}" alt="Images">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4 col-md-12 col-sm-12 right_btn_box">
+                                    <button class="save_btn" type="submit">Save</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+@endsection

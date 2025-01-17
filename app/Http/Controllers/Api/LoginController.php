@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use App\Trait\StatusTrait;
+use App\Services\LogServices;
+
+
+class LoginController extends Controller
+{
+    use StatusTrait;
+    
+    #Bind the log services
+    protected $logServices;
+
+    /**
+     * @method
+     * @param
+     * @return
+     */
+    public function __construct(LogServices $logServices)
+    {
+        $this->logServices = $logServices;
+    }
+
+    /**
+     * @method Login 
+     * @param email, password
+     * @return 
+     */
+    public function login(Request $request)
+    {
+        try{
+            if(Auth::attempt(['email' => $request->email, 'password' => $request->password])){ 
+                if(Auth::user()->status == 1){
+                    $user = Auth::user(); 
+                    $success['token'] =  $user->createToken($this->appname)->accessToken; 
+                    $success['name']  =  $user->name;
+                    $this->logServices->createInfoLog("User login successfully.-".$user->name); 
+                    return response()->json([
+                                                'status'  => $this->success,
+                                                'data'    => $success, 
+                                                'message' => 'User login successfully'
+                                            ]);
+                }else{
+                    $this->logServices->createErrorLog("User is blocked"); 
+                    return response()->json([
+                                                'status'=>$this->error,
+                                                'message'=>'User is blocked', 
+                                            ]);
+                }
+                
+    
+            }else{ 
+                $this->logServices->createErrorLog("Enter valid credential."); 
+                return response()->json([
+                                            'status'=>$this->error,
+                                            'message'=>'Enter valid credential', 
+                                        ]);
+    
+            } 
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Login Function".$e->getMessage()); 
+            return response()->json([
+                                        'status'=>$this->error,
+                                        'message'=>'Something went wrong', 
+                                    ]);
+        }
+        
+    }
+
+    /**
+     * @method Get user Details
+     * @param
+     * @return response with user details
+     */
+    public function getUser(Request $request)
+    {
+        try{
+            $this->logServices->createInfoLog("Get User Details"); 
+            return response()->json([
+                                        'userDetails' => Auth::guard('api')->user(), 
+                                        'message'     =>'Details Fetched successfully',
+                                        'status'      =>$this->success
+                                    ]);
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get user Detail Function -".$e->getMessage()); 
+            return response()->json([
+                                        'status'=>$this->error,
+                                        'message'=>'Something went wrong', 
+                                    ]);
+        }
+    }
+
+    /**
+     * @method Logout authenticate user
+     * @param 
+     * @return response
+     */
+    public function logout(Request $request)
+    {
+        try{
+            $user = Auth::guard('api')->user();
+            $user->token()->revoke();
+            $this->logServices->createInfoLog("Logout user"); 
+            return response()->json([
+                                    'status'  =>$this->success,
+                                    'message' =>'Logout successfully.'
+                                    ]);
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Logout Function -".$e->getMessage()); 
+            return response()->json([
+                                        'status'=>$this->error,
+                                        'message'=>'Something went wrong', 
+                                    ]);
+        }
+    }
+}
