@@ -13,6 +13,14 @@ return new class extends Migration
     {
         Schema::create('histories', function (Blueprint $table) {
             $table->id();
+            $table->integer('order_id')->nullable()->index();
+            $table->integer('item_id')->nullable()->index();
+            $table->integer('customer_id')->nullable()->index();
+            $table->integer('user_id')->nullable()->index();
+            $table->string('artical_no')->nullable()->index();
+            $table->date('inventory_date')->nullable()->index();
+            $table->date('fabric_cut_date')->nullable()->index();
+            $table->softDeletes();
             $table->timestamps();
         });
     }
