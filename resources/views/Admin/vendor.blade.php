@@ -18,7 +18,7 @@
                                                     <th class="SN_no" scope="col">S.No.</th>
                                                     <th scope="col">Vendor Name</th>
                                                     <th scope="col">GST No.</th>
-                                                    <th scope="col">Address</th>
+                                                    <th class="th_Address" scope="col">Address</th>
                                                     <th scope="col">Created at</th>
                                                     <th scope="col">Status</th>
                                                 </tr>
@@ -28,7 +28,7 @@
                                                     <td>01</td>
                                                     <td>Clothing Inn Pvt. Ltd.</td>
                                                     <td>06AAGCG3936N1Z8</td>
-                                                    <td class="td_Address">201-C, near Paras Ram Chowk, Model Town, Yamuna Nagar, Haryana
+                                                    <td>201-C, near Paras Ram Chowk, Model Town, Yamuna Nagar, Haryana
                                                         135001 </td>
                                                     <td>15/10/2024</td>
                                                     <td>
@@ -42,7 +42,7 @@
                                                     <td>02</td>
                                                     <td>Clothing Inn Pvt. Ltd.</td>
                                                     <td>06AAGCG3936N1Z8</td>
-                                                    <td class="td_Address">201-C, near Paras Ram Chowk, Model Town, Yamuna Nagar, Haryana
+                                                    <td>201-C, near Paras Ram Chowk, Model Town, Yamuna Nagar, Haryana
                                                         135001</td>
                                                     <td>15/10/2024</td>
                                                     <td>
@@ -56,7 +56,7 @@
                                                     <td>03</td>
                                                     <td>Clothing Inn Pvt. Ltd.</td>
                                                     <td>06AAGCG3936N1Z8</td>
-                                                    <td class="td_Address">201-C, near Paras Ram Chowk, Model Town, Yamuna Nagar, Haryana
+                                                    <td>201-C, near Paras Ram Chowk, Model Town, Yamuna Nagar, Haryana
                                                         135001 </td>
                                                     <td>15/10/2024</td>
                                                     <td>

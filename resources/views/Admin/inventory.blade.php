@@ -35,7 +35,7 @@
                                                     <td>Clothing Inn Pvt. Ltd.</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a href="/inventory-view"> <img class="view_icon_table"
+                                                            <a  class="view_icon_table" href="/inventory-view"> <img
                                                                     src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
                                                             <a href="/inventory-edit"> <img
@@ -53,7 +53,7 @@
                                                     <td>Clothing Inn Pvt. Ltd.</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a href="/inventory-view"> <img class="view_icon_table"
+                                                            <a  class="view_icon_table" href="/inventory-view"> <img
                                                                     src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
                                                             <a href="/inventory-edit"> <img
@@ -71,7 +71,7 @@
                                                     <td>Clothing Inn Pvt. Ltd.</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a href="/inventory-view"> <img class="view_icon_table"
+                                                            <a class="view_icon_table" href="/inventory-view"> <img
                                                                     src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
                                                             <a href="/inventory-edit"> <img

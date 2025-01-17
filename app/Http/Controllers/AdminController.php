@@ -78,4 +78,20 @@ class AdminController extends Controller
     {
         return view('Admin.customer-view-order-detail');
     }
+    public function customerEditOrderDetail()
+    {
+        return view('Admin.customer-edit-order-detail');
+    }
+    public function users()
+    {
+        return view('Admin.users');
+    }
+    public function userAdd()
+    {
+        return view('Admin.user-add');
+    }
+    public function userEdit()
+    {
+        return view('Admin.user-edit');
+    }
 }

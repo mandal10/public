@@ -26,14 +26,14 @@
             </a>
         </li>
         <li class="">
-            <a href="{{ url('customer') }}" class=" {{ request()->is('customer') || request()->is('customer-all-order') || request()->is('customer-profile') || request()->is('customer-view-order-detail') ? ' active' : '' }}">
+            <a href="{{ url('customer') }}" class=" {{ request()->is('customer') || request()->is('customer-all-order') || request()->is('customer-profile') || request()->is('customer-view-order-detail') || request()->is('customer-edit-order-detail') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/customers.svg') }}"
                     alt="Customers-icon" />
                 Customers
             </a>
         </li>
         <li class="">
-            <a href="#">
+            <a href="{{ url('user') }}" class=" {{ request()->is('user') || request()->is('user-add') || request()->is('user-edit') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/users.svg') }}" alt="Users-icon" />
                 Users
             </a>

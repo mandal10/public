@@ -108,12 +108,12 @@ button.header_drop_btn.dropdown-toggle img {
 }
 
 .header_admin_drop {
-    transform: translate3d(340px, 55px, 0px) !important;
     min-width: 250px !important;
     box-shadow: 0px 0px 4px 0px #0000001C;
     border: 1px solid #F4F7FF !important;
     border-radius: 5px !important;
     padding: 0px !important;
+    left: -20px !important;
 }
 
 .admin_profile_box {
@@ -468,7 +468,7 @@ a:-webkit-any-link:focus-visible {
     font-size: 20px;
     line-height: 24px;
     position: relative;
-    margin-bottom: 45px;
+    margin-bottom: 40px;
 }
 
 .content-area h1::before {
@@ -523,16 +523,18 @@ a:-webkit-any-link:focus-visible {
     border: 1px solid #E2EAFF;
     border-bottom: 0px;
 }
+
 .table_main_section .table-responsive {
     border-radius: 10px;
     border-bottom: 1px solid #E2EAFF;
     margin-bottom: 10px;
 }
-.table_main_section .table{
+
+.table_main_section .table {
     margin: 0px;
 }
 
-.table_tbody .td_Address {
+.table_thead .th_Address {
     width: 400px;
     min-width: 400px;
 }
@@ -551,7 +553,14 @@ a:-webkit-any-link:focus-visible {
 }
 
 .table_view_icon img {
-    height: 15px;
+    height: 17px;
+}
+
+.arror-text{
+    color: #ff0000de !important;
+    font-weight: normal;
+    font-size: 12px !important;
+    margin: 0px !important;
 }
 
 .view_icon_table {
@@ -595,7 +604,7 @@ a:-webkit-any-link:focus-visible {
     display: block;
 }
 
-.input_box input {
+.input_box input, select {
     border: 1px solid #202B4726;
     color: #202B47B2;
     height: 38px;
@@ -604,6 +613,24 @@ a:-webkit-any-link:focus-visible {
     font-weight: normal;
     font-size: 14px;
     padding: 0px 15px;
+}
+
+.input_box select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background: transparent;
+    background-repeat: no-repeat;
+    background-position-x: 97%;
+    background-position-y: 14px;
+    background-size: 13px;
+    cursor: pointer;
+    background-image: url(../images/drop-icon.png);
+}
+
+.heading_box{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
 }
 
 .save_btn {
@@ -615,6 +642,21 @@ a:-webkit-any-link:focus-visible {
     font-size: 16px;
     padding: 10px 40px;
     border-radius: 6px;
+}
+.add_btn {
+    background-color: #202B47;
+    border: none;
+    color: #fff;
+    font-weight: normal;
+    line-height: 19px;
+    font-size: 16px;
+    padding: 10px 20px;
+    border-radius: 6px;
+}
+
+.add_btn:hover{
+    color: #fff;
+    text-decoration: none;
 }
 
 .right_btn_box {
@@ -728,12 +770,203 @@ a:-webkit-any-link:focus-visible {
     border-radius: 50%;
 }
 
-.td_Customer_image img{
+.td_Customer_image img {
     width: 35px;
     height: 35px;
     border-radius: 7px;
     object-fit: cover;
     object-position: top;
+}
+
+.Good_Quality {
+    display: flex;
+    align-items: center;
+    column-gap: 40px;
+    margin-left: 10px;
+}
+
+.Good_Quality label {
+    margin-bottom: 15px !important;
+}
+
+#faqGarment .card {
+    margin-bottom: 30px;
+    border: none !important;
+    border-radius: 0px !important;
+}
+
+.garment_drop {
+    background-color: #202B47;
+    border-radius: 6px;
+    position: relative;
+    padding: 10px 15px;
+    display: flex;
+    align-items: center;
+    border-bottom-left-radius: 0px;
+    border-bottom-right-radius: 0px;
+    border: 1px solid #202B47;
+}
+
+#faqGarment .Garment_Details_box {
+    border: 1px solid #202B47;
+    border-radius: 6px;
+    border-top: none;
+    border-top-left-radius: 0px;
+    border-top-right-radius: 0px;
+    padding: 15px 20px;
+}
+
+#main .garment_drop .Garment_Detail_btn:after {
+    content: "\f107";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 600;
+    float: right;
+    margin-left: 30px;
+    padding-top: 4px;
+    font-size: 18px;
+    line-height: 0;
+    top: 19px;
+    right: 15px;
+    position: absolute;
+    color: #ffffff;
+}
+
+#main .garment_drop .Garment_Detail_btn.collapsed:after {
+    content: "\f106";
+}
+
+.garment_drop .Garment_Detail_btn {
+    color: #fff;
+    font-weight: normal;
+    font-size: 16px;
+    margin: 0;
+    padding: 0;
+    line-height: 22px;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.garment_drop .Garment_Detail_btn:hover {
+    color: #fff;
+    text-decoration: none;
+}
+
+.garment_drop img {
+    height: 16px;
+    margin-right: 10px;
+}
+
+.item_name_box {
+    display: flex;
+    align-items: center;
+    column-gap: 30px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+}
+
+.item_name_box1 {
+    border-right: 1px solid #D6B882;
+    padding-right: 25px;
+}
+
+.item_name_box .item_name_box1:last-child {
+    border-right: 0px !important;
+}
+
+.item_name_box1 .item_name {
+    margin: 0;
+    font-size: 16px;
+    color: #202B47;
+    font-weight: normal;
+    line-height: 20px;
+    margin-bottom: 6px;
+}
+
+.item_name_box1 .item_Shirt {
+    margin: 0;
+    font-size: 14px;
+    color: #202B47B2;
+    font-weight: normal;
+    line-height: 20px;
+}
+
+.upload_Garment_image {
+    display: flex;
+    column-gap: 30px;
+    margin-bottom: 30px;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+}
+
+.upload_Garment_img {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.upload_Garment_img img {
+    width: 47px;
+    padding: 0px;
+    border-radius: 7px;
+    object-fit: scale-down;
+    height: 47px;
+}
+
+.Upper_body_Measurement_box p {
+    color: #202B47;
+    margin-bottom: 10px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.upper_size_box {
+    display: flex;
+    align-items: center;
+    width: 70px;
+    justify-content: space-between;
+}
+
+.upper_size_box .size_name {
+    color: #202B47CC;
+    font-size: 16px;
+    font-weight: normal;
+    margin: 0;
+    line-height: 19px;
+}
+
+.upper_size_box .size_no {
+    color: #202B47CC;
+    font-size: 14px;
+    font-weight: normal;
+    margin: 0;
+    line-height: 20px;
+    border: 1px solid #CBCBCB;
+    border-radius: 5px;
+    padding: 3px 8px;
+}
+
+.Upper_body_Measurement_box .item_name_box {
+    row-gap: 15px;
+}
+
+audio::-webkit-media-controls-play-button,
+audio::-webkit-media-controls-panel {
+    background-color: #E7E7E7;
+    color: #202B47;
+    
+}
+.audio_box{
+    padding: 5px;
+}
+
+.scanner_qr img{
+    height: 70px;
+    width: 70px;
+    border-radius: 5px;
+    cursor: pointer;
 }
 
 @media (max-width: 800px) {
@@ -818,6 +1051,10 @@ a:-webkit-any-link:focus-visible {
 
     .content-area {
         padding: 15px;
+    }
+
+    .upload_Garment_image {
+        flex-wrap: wrap;
     }
 }
 
