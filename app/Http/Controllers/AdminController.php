@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class AdminController extends Controller
 {
@@ -12,11 +14,29 @@ class AdminController extends Controller
     }
     public function dashboard()
     {
-        return view('Admin.dashboard');
+        try{
+            $user = Auth::user();
+            return view('Admin.dashboard')->with([
+                'user' => $user
+            ]);
+     }catch(\Exception $e)
+     {
+        Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+        return redirect()->back()->withErrors(['error' => 'Something went wrong']);
+     }
     }
     public function AdminProfile()
     {
-        return view('Admin.admin-profile');
+        try{
+            $user = Auth::user();
+            return view('Admin.admin-profile')->with([
+                'user' => $user
+            ]);
+     }catch(\Exception $e)
+     {
+        Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+        return redirect()->back()->withErrors(['error' => 'Something went wrong']);
+     }
     }
     public function vendor()
     {

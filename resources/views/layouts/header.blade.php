@@ -6,9 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MF Darzi - @yield('title')</title>
     <link rel="shortcut icon" type="image/png" href="{{ url('/assets/images/fav-Icon.png') }}" />
-    <link rel="stylesheet" href="./assets/css/style.css" />
+    <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.6.0/css/all.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" rel="stylesheet">
     
 </head>
 
@@ -28,19 +29,31 @@
                         <div class="header_right_box">
                             <div class="dropdown">
                                 <button class="header_drop_btn dropdown-toggle" type="button" data-toggle="dropdown">
-                                    <img src="{{ url('/assets/images/profile.jpg') }}" alt="user-icon" /> Hi Admin
+                                    {{-- <img src="{{ url('/assets/images/profile.jpg') }}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
+                                     --}}
+                                     @if(Auth::user()->avatr == null || Auth::user()->avatr == '')
+                                     <img src="{{asset('assets\images\NoImage.png')}}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
+                                     @else
+                                    <img src="{{App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avatr)}}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
+                                    @endif
                                 </button>
                                 <div class="dropdown-menu header_admin_drop">
                                     <div class="admin_profile_box">
-                                        <img src="{{ url('/assets/images/profile.jpg') }}" alt="user-icon" />
+                                        {{-- <img src="{{ url('/assets/images/profile.jpg') }}" alt="user-icon" />
+                                         --}}
+                                         @if(Auth::user()->avatr == null || Auth::user()->avatr == '')
+                                        <img src="{{asset('assets\images\NoImage.png')}}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
+                                        @else
+                                        <img src="{{App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avatr)}}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
+                                        @endif
                                         <div>
-                                            <h3>Admin</h3>
-                                            <a href="#">admin@gmail.com</a>
+                                            <h3>{{Auth::user()->name ?? "Admin"}}</h3>
+                                            <a href="#">{{Auth::user()->email ?? "admin@gmail.com"}}</a>
                                         </div>
                                     </div>
                                     <div class="profile_logout_btn">
-                                        <a class="dropdown-item Profile_bor" href="/profile">Profile</a>
-                                        <a class="dropdown-item" href="#">Logout</a>
+                                        <a class="dropdown-item Profile_bor" href="{{route('profile')}}">Profile</a>
+                                        <a class="dropdown-item" href="{{route('logout')}}">Logout</a>
                                     </div>
                                 </div>
                             </div>
@@ -69,6 +82,35 @@
     </header>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
+    <script>
+        @if (Session::has('message'))
+            var type = "{{ Session::get('alert-type', 'info') }}"
+            switch (type) {
+                case 'info':
+
+                    toastr.options.timeOut = 10000;
+                    toastr.info("{{ Session::get('message') }}");
+                    break;
+                case 'success':
+
+                    toastr.options.timeOut = 10000;
+                    toastr.success("{{ Session::get('message') }}");
+
+                    break;
+                case 'warning':
+
+                    toastr.options.timeOut = 10000;
+                    toastr.warning("{{ Session::get('message') }}");
+                    break;
+                case 'error':
+
+                    toastr.options.timeOut = 10000;
+                    toastr.error("{{ Session::get('message') }}");
+                    break;
+            }
+        @endif
+    </script>
 
     <script>
         $("#mob-menu").on("click", function() {
