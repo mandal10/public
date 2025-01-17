@@ -11,7 +11,7 @@ class Vendor extends Model
     use HasFactory, SoftDeletes;
     protected $fillable = [
                             'slug',
-                            'comapny_name',
+                            'company_name',
                             'account_head_name',
                             'gstin',
                             'address',
