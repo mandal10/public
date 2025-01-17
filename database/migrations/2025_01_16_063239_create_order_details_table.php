@@ -13,7 +13,20 @@ return new class extends Migration
     {
         Schema::create('order_details', function (Blueprint $table) {
             $table->id();
-            $table->integer('status')->default(1)->comment('1 for salesman, 2 for fabric_collector, 3 for pattern_collector, 4 for trims, 5 for factory Head,6 for tailor,7 for quality check, 8 for inhouse, 9 for trail , 0 for delivered')->nullable()->index();
+            $table->integer('order_id')->nullable()->index();
+            $table->integer('vendor_id')->nullable()->index();
+            $table->string('item_name')->nullable()->index();
+            $table->string('artical_no')->nullable()->index();
+            $table->string('garment_type')->comment('Shirt, Pant, Coat, Suit')->index();
+            $table->integer('qty')->default(0)->index();
+            $table->bigInteger('stitching_amount')->default(0)->index();
+            $table->bigInteger('fabric_amount')->default(0)->comment('fabric selling price')->index();
+            $table->integer('buttons')->default(0)->index();
+            $table->boolean('quality')->default(1)->comment('1 for Good quality and 0 for kacha price')->index();
+            $table->bigInteger('embroidery_amount')->default(0)->index();
+            $table->bigInteger('extra_amount')->default(0)->index();
+            $table->bigInteger('total_amount')->default(0)->index();
+            $table->integer('status')->default(1)->comment('1 for salesman,2 for measurment, 3 for fabric_collector, 4 for pattern_collector, 5 for trims, 6 for factory Head,7 for tailor,8 for quality check, 9 for inhouse, 10 for trail , 0 for delivered')->index();
             $table->timestamps();
         });
     }

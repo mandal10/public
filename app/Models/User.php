@@ -20,16 +20,18 @@ class User extends Authenticatable
      */
     protected $fillable = [
                             'slug',
-                            'role',
+                            'role_id',
                             'name',
                             'email',
                             'contact',
                             'password',
                             'avatr',
                             'address',
+                            'balance',
                             'status',
                           ];
-
+                          
+                          
 
     /**
      * The attributes that should be hidden for serialization.
