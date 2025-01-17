@@ -18,3 +18,7 @@ Route::get('/customer', [AdminController::class, 'customer']);
 Route::get('/customer-all-order', [AdminController::class, 'customerAllOrder']);
 Route::get('/customer-profile', [AdminController::class, 'customerProfileEdit']);
 Route::get('/customer-view-order-detail', [AdminController::class, 'customerViewOrderDetail']);
+Route::get('/customer-edit-order-detail', [AdminController::class, 'customerEditOrderDetail']);
+Route::get('/user', [AdminController::class, 'users']);
+Route::get('/user-add', [AdminController::class, 'userAdd']);
+Route::get('/user-edit', [AdminController::class, 'userEdit']);

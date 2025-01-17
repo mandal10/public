@@ -42,7 +42,7 @@
                                                             <a href="/customer-view-order-detail"> <img class="view_icon_table"
                                                                     src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
-                                                            <a href=""> <img
+                                                            <a href="/customer-edit-order-detail"> <img
                                                                     src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                     alt="edit-icon"></a>
                                                         </div>
