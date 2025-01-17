@@ -15,11 +15,11 @@ return new class extends Migration
             $table->id();
             $table->string('slug')->nullable()->index();
             $table->bigInteger('user_id')->nullable()->index();
-            $table->json('enq_photo')->nullable()->index();
-            $table->json('enq_audio')->nullable()->index();
+            $table->json('enq_photo')->nullable();
+            $table->json('enq_audio')->nullable();
             $table->longText('enq_description')->nullable();
-            $table->json('res_photo')->nullable()->index();
-            $table->json('res_audio')->nullable()->index();
+            $table->json('res_photo')->nullable();
+            $table->json('res_audio')->nullable();
             $table->longText('res_description')->nullable();
             $table->boolean('status')->default(0)->comment('1 for solved and 0 for pending')->index();
             $table->integer('updated_by')->nullable()->index();
