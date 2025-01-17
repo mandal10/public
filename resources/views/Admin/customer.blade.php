@@ -1,0 +1,109 @@
+@extends('layouts.main')
+@section('title', 'Customers')
+
+@section('main-content')
+    <section class="main_container_section">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="content-area">
+                        <h1>Customers</h1>
+
+                        <div class="table_main_section">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead class="table_thead">
+                                                <tr>
+                                                    <th class="SN_no" scope="col">S.No.</th>
+                                                    <th scope="col">Profile Image</th>
+                                                    <th scope="col">Customer Name</th>
+                                                    <th scope="col">Customer ID</th>
+                                                    <th scope="col">Customer M. No.</th>
+                                                    <th scope="col">Created at</th>
+                                                    <th scope="col">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="table_tbody">
+                                                <tr>
+                                                    <td>01</td>
+                                                    <td>
+                                                        <div class="td_Customer_image">
+                                                            <img src="{{ url('/assets/images/profile.jpg') }}"
+                                                                alt="Customer Image">
+                                                        </div>
+                                                    </td>
+                                                    <td>Piyush Singh</td>
+                                                    <td>piyu_0001</td>
+                                                    <td>+91-9858585896</td>
+                                                    <td>15/10/2024</td>
+                                                    <td>
+                                                        <div class="table_view_icon">
+                                                            <a href="/customer-all-order"> <img class="view_icon_table"
+                                                                    src="{{ url('/assets/images/view-icon.svg') }}"
+                                                                    alt="view-icon"></a>
+                                                            <a href="/customer-profile"> <img
+                                                                    src="{{ url('/assets/images/edit-icon.svg') }}"
+                                                                    alt="edit-icon"></a>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>02</td>
+                                                    <td>
+                                                        <div class="td_Customer_image">
+                                                            <img src="{{ url('/assets/images/profile2.jpg') }}"
+                                                                alt="Customer Image">
+                                                        </div>
+                                                    </td>
+                                                    <td>Manish Sharma</td>
+                                                    <td>mani_0001</td>
+                                                    <td>+91-9858585896</td>
+                                                    <td>15/10/2024</td>
+                                                    <td>
+                                                        <div class="table_view_icon">
+                                                            <a href=""> <img class="view_icon_table"
+                                                                    src="{{ url('/assets/images/view-icon.svg') }}"
+                                                                    alt="view-icon"></a>
+                                                            <a href=""> <img
+                                                                    src="{{ url('/assets/images/edit-icon.svg') }}"
+                                                                    alt="edit-icon"></a>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>03</td>
+                                                    <td>
+                                                        <div class="td_Customer_image">
+                                                            <img src="{{ url('/assets/images/profile1.jpg') }}"
+                                                                alt="Customer Image">
+                                                        </div>
+                                                    </td>
+                                                    <td>Shubham</td>
+                                                    <td>shub_0001</td>
+                                                    <td>+91-9858585896</td>
+                                                    <td>15/10/2024</td>
+                                                    <td>
+                                                        <div class="table_view_icon">
+                                                            <a href=""> <img class="view_icon_table"
+                                                                    src="{{ url('/assets/images/view-icon.svg') }}"
+                                                                    alt="view-icon"></a>
+                                                            <a href=""> <img
+                                                                    src="{{ url('/assets/images/edit-icon.svg') }}"
+                                                                    alt="edit-icon"></a>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+@endsection

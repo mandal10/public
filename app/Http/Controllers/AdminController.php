@@ -14,9 +14,13 @@ class AdminController extends Controller
     {
         return view('Admin.dashboard');
     }
-    public function profile()
+    public function AdminProfile()
     {
-        return view('Admin.profile');
+        return view('Admin.admin-profile');
+    }
+    public function vendor()
+    {
+        return view('Admin.vendor');
     }
     public function inventory()
     {
@@ -24,11 +28,11 @@ class AdminController extends Controller
     }
     public function inventoryView()
     {
-        return view('Admin.inventoryView');
+        return view('Admin.inventory-view');
     }
     public function inventoryEdit()
     {
-        return view('Admin.inventoryEdit');
+        return view('Admin.inventory-edit');
     }
     public function orders()
     {
@@ -37,5 +41,21 @@ class AdminController extends Controller
     public function garment()
     {
         return view('Admin.garment');
+    }
+    public function customer()
+    {
+        return view('Admin.customer');
+    }
+    public function customerAllOrder()
+    {
+        return view('Admin.customer-all-order');
+    }
+    public function customerProfileEdit()
+    {
+        return view('Admin.customer-profile-edit');
+    }
+    public function customerViewOrderDetail()
+    {
+        return view('Admin.customer-view-order-detail');
     }
 }
