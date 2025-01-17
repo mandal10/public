@@ -15,8 +15,11 @@ class Measurment extends Model
                             'user_id',
                             'measurment_type',
                             'value',
+                            'photos',
+                            'audio',
                             'updated_by',
                             'deleted_by'
                          ];
 }
+
 
