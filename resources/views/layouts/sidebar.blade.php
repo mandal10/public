@@ -6,27 +6,27 @@
             <img class="logo" src="{{ url('/assets/images/logo.png') }}" alt="Website Logo" />
         </div>
         <li class="">
-            <a href="{{ url('dashboard') }}" class=" {{ request()->is('dashboard') ? ' active' : '' }}">
+            <a href="{{ url('dashboard') }}" class=" {{ request()->is('dashboard') || request()->is('profile') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/dashboard.svg') }}"
                     alt="Dashboard-icon" />
                 Dashboard
             </a>
         </li>
         <li class="">
-            <a href="#">
+            <a href="{{ url('vendor') }}" class=" {{ request()->is('vendor') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/vendor.svg') }}" alt="Vendor-icon" />
                 Vendor
             </a>
         </li>
         <li class="">
-            <a href="{{ url('inventory') }}" class=" {{ request()->is('inventory') ? ' active' : '' }}">
+            <a href="{{ url('inventory') }}" class=" {{ request()->is('inventory') || request()->is('inventory-view') || request()->is('inventory-edit') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/inventory.svg') }}"
                     alt="Inventory-icon" />
                 Inventory
             </a>
         </li>
         <li class="">
-            <a href="#">
+            <a href="{{ url('customer') }}" class=" {{ request()->is('customer') || request()->is('customer-all-order') || request()->is('customer-profile') || request()->is('customer-view-order-detail') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/customers.svg') }}"
                     alt="Customers-icon" />
                 Customers
@@ -39,7 +39,7 @@
             </a>
         </li>
         <li class="">
-            <a href="{{ url('orders') }}" class=" {{ request()->is('orders') ? ' active' : '' }}">
+            <a href="{{ url('order') }}" class=" {{ request()->is('order') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/Orders.svg') }}" alt="Orders-icon" />
                 Orders
             </a>

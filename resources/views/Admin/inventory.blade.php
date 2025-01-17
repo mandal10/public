@@ -16,7 +16,7 @@
                                         <table class="table">
                                             <thead class="table_thead">
                                                 <tr>
-                                                    <th scope="col">S.No.</th>
+                                                    <th class="SN_no" scope="col">S.No.</th>
                                                     <th scope="col">MF ID</th>
                                                     <th scope="col">Fabric ID</th>
                                                     <th scope="col">Quantity</th>
@@ -45,7 +45,7 @@
                                                     </td>
                                                 </tr>
                                                 <tr>
-                                                    <td>01</td>
+                                                    <td>02</td>
                                                     <td>01MF29478</td>
                                                     <td>01MF29478</td>
                                                     <td>01</td>
@@ -63,7 +63,7 @@
                                                     </td>
                                                 </tr>
                                                 <tr>
-                                                    <td>01</td>
+                                                    <td>03</td>
                                                     <td>01MF29478</td>
                                                     <td>01MF29478</td>
                                                     <td>01</td>

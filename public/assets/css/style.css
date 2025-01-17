@@ -403,10 +403,10 @@ button.header_drop_btn.dropdown-toggle img {
 
 .sidebar_drop_body li {
     border-bottom: none;
-   
+
 }
 
-.sidebar_drop_body li a{
+.sidebar_drop_body li a {
     padding-left: 45px !important;
 }
 
@@ -494,6 +494,7 @@ a:-webkit-any-link:focus-visible {
 
 .table_thead {
     background-color: #F4F7FF;
+    border: 1px solid #F4F7FF;
 }
 
 .table_thead th:first-child {
@@ -515,11 +516,25 @@ a:-webkit-any-link:focus-visible {
     color: #202B47B2;
     font-weight: normal;
     font-size: 14px;
-
+    vertical-align: middle;
 }
 
 .table_tbody {
     border: 1px solid #E2EAFF;
+    border-bottom: 0px;
+}
+.table_main_section .table-responsive {
+    border-radius: 10px;
+    border-bottom: 1px solid #E2EAFF;
+    margin-bottom: 10px;
+}
+.table_main_section .table{
+    margin: 0px;
+}
+
+.table_tbody .td_Address {
+    width: 400px;
+    min-width: 400px;
 }
 
 .table_view_icon {
@@ -561,10 +576,11 @@ a:-webkit-any-link:focus-visible {
 }
 
 .profile_image_box img {
-    height: 85px;
+    height: 80px;
     width: 80px;
     border-radius: 50%;
     object-position: top;
+    object-fit: cover;
 }
 
 .input_box {
@@ -653,6 +669,73 @@ a:-webkit-any-link:focus-visible {
     height: 70px;
 }
 
+/* Rounded sliders */
+
+.switch_togal {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 24px;
+    margin: 0;
+}
+
+.switch_togal .switch_togal_input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider_togal {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: -3px;
+    right: 0;
+    bottom: 0;
+    background-color: #E6E6E6;
+    -webkit-transition: .4s;
+    transition: .4s;
+}
+
+.slider_togal:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 2px;
+    bottom: 2px;
+    background-color: white;
+    -webkit-transition: .4s;
+    transition: .4s;
+}
+
+.switch_togal_input:checked+.slider_togal {
+    background-color: #34C201;
+}
+
+.switch_togal_input:checked+.slider_togal:before {
+    -webkit-transform: translateX(26px);
+    -ms-transform: translateX(26px);
+    transform: translateX(26px);
+}
+
+
+.slider_togal.round {
+    border-radius: 34px;
+}
+
+.slider_togal.round:before {
+    border-radius: 50%;
+}
+
+.td_Customer_image img{
+    width: 35px;
+    height: 35px;
+    border-radius: 7px;
+    object-fit: cover;
+    object-position: top;
+}
+
 @media (max-width: 800px) {
     .web-header {
         display: none;
@@ -729,20 +812,6 @@ a:-webkit-any-link:focus-visible {
         width: 100%;
     }
 
-    .table_main_section .table th {
-        min-width: 170px;
-    }
-}
-
-
-@media (max-width: 800px) {
-
-    .home-box-container {
-        flex-wrap: wrap;
-        column-gap: 10px;
-        row-gap: 10px;
-    }
-
     ul.nav.nav-tabs li {
         width: 100%;
     }
@@ -750,20 +819,16 @@ a:-webkit-any-link:focus-visible {
     .content-area {
         padding: 15px;
     }
+}
 
 
-    .dropdown-area {
-        width: 100%;
+@media (max-width: 1200px) {
+    .table_main_section .table th {
+        min-width: 170px;
     }
 
-    .auth-boxe1 {
-        height: 100%;
-        display: block;
-        padding: 15px;
-    }
-
-    .auth-boxe1 .content {
-        padding-left: 0px;
+    .table_main_section .table .SN_no {
+        min-width: 100px;
     }
 
 }
