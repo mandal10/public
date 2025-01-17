@@ -14,14 +14,14 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('slug')->nullable()->index();
-            $table->string('role_id')->nullable()->index();
+            $table->integer('role_id')->nullable()->index();
             $table->string('name')->nullable()->index();
             $table->string('email')->nullable()->index();
             $table->string('contact')->nullable()->index();
             $table->string('password')->nullable()->index();
             $table->string('avatr')->nullable()->index();
-            $table->longText('address')->index('address', 255);
-            $table->boolean('status')->default(0)->comment('1 for active and 0 for deactive')->nullable()->index();
+            $table->longText('address')->nullable();
+            $table->boolean('status')->default(0)->comment('1 for active and 0 for deactive')->index();
             $table->integer('balance')->default(0)->comment('total incentive or extra bonus amount')->index();
             $table->rememberToken();
             $table->softDeletes();

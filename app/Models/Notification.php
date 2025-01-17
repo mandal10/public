@@ -8,4 +8,16 @@ use Illuminate\Database\Eloquent\Model;
 class Notification extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+                            'slug',
+                            'artical_no',
+                            'left_qty',
+                            'description',
+                            'mfid',
+                          ];
 }
+
+
+
+
