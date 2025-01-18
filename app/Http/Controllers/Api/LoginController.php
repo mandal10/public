@@ -38,13 +38,14 @@ class LoginController extends Controller
             if(Auth::attempt(['email' => $request->email, 'password' => $request->password])){ 
                 if(Auth::user()->status == 1){
                     $user = Auth::user(); 
-                    $success['token'] =  $user->createToken($this->appname)->accessToken; 
-                    $success['name']  =  $user->name;
+                    $token =  $user->createToken($this->appname)->accessToken; 
+                    $data['name']  =  $user->name;
                     $this->logServices->createInfoLog("User login successfully.-".$user->name); 
                     return response()->json([
                                                 'status'  => $this->success,
-                                                'data'    => $success, 
-                                                'message' => 'User login successfully'
+                                                'message' => 'User login successfully',
+                                                'token'   => $token,
+                                                'data'    => $data
                                             ]);
                 }else{
                     $this->logServices->createErrorLog("User is blocked"); 
@@ -83,9 +84,9 @@ class LoginController extends Controller
         try{
             $this->logServices->createInfoLog("Get User Details"); 
             return response()->json([
-                                        'userDetails' => Auth::guard('api')->user(), 
+                                        'status'      =>$this->success,
                                         'message'     =>'Details Fetched successfully',
-                                        'status'      =>$this->success
+                                        'data' => Auth::guard('api')->user(), 
                                     ]);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get user Detail Function -".$e->getMessage()); 
