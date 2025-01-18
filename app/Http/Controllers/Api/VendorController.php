@@ -108,6 +108,7 @@ class VendorController extends Controller
                              'city'              => $request->city ??'',
                              'gst_state'         => $request->gst_state ??'',
                              'pan'               => $request->pan ??'',
+                             'registration_date' => $request->registration_date ??'',
                              'added_by'          => $this->apiMaskedServices->userId() ??'',
                             ]; 
             $this->vendor->create($vendorDetail);

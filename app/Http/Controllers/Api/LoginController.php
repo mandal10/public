@@ -95,7 +95,7 @@ class LoginController extends Controller
                            ];
             return response()->json([
                                         'status'    => $this->success,
-                                        'message'   => 'Details Fetched successfully',
+                                        'message'   => 'Details Fetched Successfully',
                                         'data'      => $userDetails, 
                                     ]);
         }catch(\Exception $e){
