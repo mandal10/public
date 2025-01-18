@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('company_name')->nullable()->index();
             $table->string('account_head_name')->nullable()->index();
             $table->string('gstin')->nullable()->index();
+            $table->bigInteger('contact_no')->nullable()->index();
             $table->longText('address')->nullable();
             $table->string('state')->nullable()->index();
             $table->string('city')->nullable()->index();

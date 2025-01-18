@@ -16,6 +16,7 @@ class Vendor extends Model
                             'company_name',
                             'account_head_name',
                             'gstin',
+                            'contact_no',
                             'address',
                             'state',
                             'city',

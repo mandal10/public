@@ -556,10 +556,10 @@ a:-webkit-any-link:focus-visible {
     height: 17px;
 }
 
-.arror-text{
+.arror_text{
     color: #ff0000de !important;
     font-weight: normal;
-    font-size: 12px !important;
+    font-size: 14px !important;
     margin: 0px !important;
 }
 
@@ -967,6 +967,27 @@ audio::-webkit-media-controls-panel {
     width: 70px;
     border-radius: 5px;
     cursor: pointer;
+}
+
+.running_Order_tab_box{
+    background-color: #F4F7FF;
+    padding: 8px 10px !important;
+    border-radius: 30px;
+    border: none !important;
+}
+.running_Order_tab_box .nav-item.show .nav-link, .running_Order_tab_box .nav-link.active{
+    background-color: #202B47 !important;
+    border: none !important;
+    color: #fff !important;
+}
+.running_Order_tab_box .nav-link{
+    color: #202B47 !important;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 0;
+    padding: 8px 15px !important;
+    border: none !important;
+    border-radius: 30px !important;
 }
 
 @media (max-width: 800px) {

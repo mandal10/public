@@ -39,10 +39,11 @@
                                                     <td>Piyush Singh</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="/customer-view-order-detail">
+                                                            <a class="view_icon_table"
+                                                                href="{{ route('customer-view-order-detail') }}">
                                                                 <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
-                                                            <a href="/customer-edit-order-detail"> <img
+                                                            <a href="{{ route('customer-edit-order-detail') }}"> <img
                                                                     src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                     alt="edit-icon"></a>
                                                         </div>
@@ -59,10 +60,11 @@
                                                     <td>Piyush Singh</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a class="view_icon_table" href=""> <img
-                                                                    src="{{ url('/assets/images/view-icon.svg') }}"
+                                                            <a class="view_icon_table"
+                                                                href="{{ route('customer-view-order-detail') }}">
+                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
-                                                            <a href=""> <img
+                                                            <a href="{{ route('customer-edit-order-detail') }}"> <img
                                                                     src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                     alt="edit-icon"></a>
                                                         </div>
@@ -79,10 +81,11 @@
                                                     <td>Piyush Singh</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a class="view_icon_table" href=""> <img
-                                                                    src="{{ url('/assets/images/view-icon.svg') }}"
+                                                            <a class="view_icon_table"
+                                                                href="{{ route('customer-view-order-detail') }}">
+                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
-                                                            <a href=""> <img
+                                                            <a href="{{ route('customer-edit-order-detail') }}"> <img
                                                                     src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                     alt="edit-icon"></a>
                                                         </div>
