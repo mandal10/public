@@ -490,6 +490,7 @@ a:-webkit-any-link:focus-visible {
 
 .table_main_section {
     background-color: #ffffff;
+    margin-bottom: 30px;
 }
 
 .table_thead {
@@ -532,6 +533,7 @@ a:-webkit-any-link:focus-visible {
 
 .table_main_section .table {
     margin: 0px;
+    width: 100% !important;
 }
 
 .table_thead .th_Address {
@@ -556,7 +558,7 @@ a:-webkit-any-link:focus-visible {
     height: 17px;
 }
 
-.arror_text{
+.arror_text {
     color: #ff0000de !important;
     font-weight: normal;
     font-size: 14px !important;
@@ -604,7 +606,8 @@ a:-webkit-any-link:focus-visible {
     display: block;
 }
 
-.input_box input, select {
+.input_box input,
+select {
     border: 1px solid #202B4726;
     color: #202B47B2;
     height: 38px;
@@ -627,7 +630,7 @@ a:-webkit-any-link:focus-visible {
     background-image: url(../images/drop-icon.png);
 }
 
-.heading_box{
+.heading_box {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -643,6 +646,7 @@ a:-webkit-any-link:focus-visible {
     padding: 10px 40px;
     border-radius: 6px;
 }
+
 .add_btn {
     background-color: #202B47;
     border: none;
@@ -654,7 +658,7 @@ a:-webkit-any-link:focus-visible {
     border-radius: 6px;
 }
 
-.add_btn:hover{
+.add_btn:hover {
     color: #fff;
     text-decoration: none;
 }
@@ -956,31 +960,35 @@ audio::-webkit-media-controls-play-button,
 audio::-webkit-media-controls-panel {
     background-color: #E7E7E7;
     color: #202B47;
-    
+
 }
-.audio_box{
+
+.audio_box {
     padding: 5px;
 }
 
-.scanner_qr img{
+.scanner_qr img {
     height: 70px;
     width: 70px;
     border-radius: 5px;
     cursor: pointer;
 }
 
-.running_Order_tab_box{
+.running_Order_tab_box {
     background-color: #F4F7FF;
     padding: 8px 10px !important;
     border-radius: 30px;
     border: none !important;
 }
-.running_Order_tab_box .nav-item.show .nav-link, .running_Order_tab_box .nav-link.active{
+
+.running_Order_tab_box .nav-item.show .nav-link,
+.running_Order_tab_box .nav-link.active {
     background-color: #202B47 !important;
     border: none !important;
     color: #fff !important;
 }
-.running_Order_tab_box .nav-link{
+
+.running_Order_tab_box .nav-link {
     color: #202B47 !important;
     font-size: 16px;
     font-weight: bold;
@@ -997,6 +1005,52 @@ audio::-webkit-media-controls-panel {
     transform: translate(-50%, -50%);
     font-size: 2em;
 }
+
+.dataTables_info {
+    display: inline-block;
+    position: absolute;
+    bottom: -30px;
+    left: 20px;
+}
+
+.dataTables_paginate {
+    display: inline-block;
+    position: absolute;
+    bottom: -40px;
+    right: 10px;
+}
+
+.paginate_button {
+    color: #202B47B2 !important;
+    font-weight: normal;
+    font-size: 16px;
+    margin-right: 15px;
+    cursor: pointer;
+}
+
+.paginate_button {
+    text-decoration: none !important;
+    color: #202B47 !important;
+}
+
+span a.paginate_button {
+    background-color: #ffffff;
+    color: #202B47 !important;
+    height: 35px !important;
+    width: 35px;
+    border-radius: 50%;
+    box-shadow: 0px 0px 6px #d7d7d7;
+    display: inline-block;
+    text-align: center;
+    padding-top: 5px;
+    padding-right: 3px;
+}
+
+span a.paginate_button.current {
+    background-color: #202B47 !important;
+    color: #ffffff !important;
+}
+
 
 @media (max-width: 800px) {
     .web-header {
@@ -1088,13 +1142,18 @@ audio::-webkit-media-controls-panel {
 }
 
 
-@media (max-width: 1200px) {
+@media (max-width: 1350px) {
     .table_main_section .table th {
         min-width: 170px;
     }
 
     .table_main_section .table .SN_no {
         min-width: 100px;
+    }
+
+    .table_thead .th_Address {
+        width: 400px;
+        min-width: 400px !important;
     }
 
 }
