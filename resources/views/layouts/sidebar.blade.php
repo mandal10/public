@@ -6,40 +6,40 @@
             <img class="logo" src="{{ url('/assets/images/logo.png') }}" alt="Website Logo" />
         </div>
         <li class="">
-            <a href="{{ route('dashboard') }}" class=" {{ request()->is('dashboard') || request()->is('profile') ? ' active' : '' }}">
+            <a href="{{ route('dashboard') }}" class=" {{ Route::is('dashboard') || Route::is('profile') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/dashboard.svg') }}"
                     alt="Dashboard-icon" />
                 Dashboard
             </a>
         </li>
         <li class="">
-            <a href="{{ route('vendor') }}" class=" {{ request()->is('vendor') ? ' active' : '' }}">
+            <a href="{{ route('vendor') }}" class=" {{ Route::is('vendor') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/vendor.svg') }}" alt="Vendor-icon" />
                 Vendor
             </a>
         </li>
         <li class="">
-            <a href="{{ route('inventory') }}" class=" {{ request()->is('inventory') || request()->is('inventory-view') || request()->is('inventory-edit') ? ' active' : '' }}">
+            <a href="{{ route('inventory') }}" class=" {{ Route::is('inventory') || Route::is('inventory-view') || Route::is('inventory-edit') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/inventory.svg') }}"
                     alt="Inventory-icon" />
                 Inventory
             </a>
         </li>
         <li class="">
-            <a href="{{ route('customer') }}" class=" {{ request()->is('customer') || request()->is('customer-all-order') || request()->is('customer-profile') || request()->is('customer-view-order-detail') || request()->is('customer-edit-order-detail') ? ' active' : '' }}">
+            <a href="{{ route('customer') }}" class=" {{ Route::is('customer') || Route::is('customer-all-order') || Route::is('customer-profile') || Route::is('customer-view-order-detail') || Route::is('customer-edit-order-detail') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/customers.svg') }}"
                     alt="Customers-icon" />
                 Customers
             </a>
         </li>
         <li class="">
-            <a href="{{ route('user') }}" class=" {{ request()->is('user') || request()->is('user-add') || request()->is('user-edit') ? ' active' : '' }}">
+            <a href="{{ route('user') }}" class=" {{ Route::is('user') || Route::is('user-add') || Route::is('user-edit') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/users.svg') }}" alt="Users-icon" />
                 Users
             </a>
         </li>
         <li class="">
-            <a href="{{ route('order') }}" class=" {{ request()->is('order') ? ' active' : '' }}">
+            <a href="{{ route('order') }}" class=" {{ route::is('order') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/Orders.svg') }}" alt="Orders-icon" />
                 Orders
             </a>
@@ -104,7 +104,7 @@
                     <div id="settingsDrop" class="collapse" aria-labelledby="Settings" data-parent="#faq">
                         <div class="card-body sidebar_drop_body">
                             <li class="">
-                                <a href="{{ route('garment') }}" class=" {{ request()->is('garment') ? ' active' : '' }}">
+                                <a href="{{ route('garment') }}" class=" {{ route::is('garment') ? ' active' : '' }}">
                                     Garment
                                 </a>
                             </li>
