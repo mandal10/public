@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('slug')->nullable()->index();
             $table->integer('role_id')->nullable()->index();
+            $table->string('username')->nullable()->index();
             $table->string('name')->nullable()->index();
             $table->string('email')->nullable()->index();
             $table->string('contact')->nullable()->index();
