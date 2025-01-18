@@ -27,6 +27,6 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::post('update-vendor',[VendorController::class,'update']);
     Route::post('update-status',[VendorController::class,'updateStatus']);
 
-    Route::get('get-user',[LoginController::class,'getUser']);
+    Route::get('get-profile',[LoginController::class,'getUserProfile']);
     Route::post('logout',[LoginController::class,'logout']);
 });

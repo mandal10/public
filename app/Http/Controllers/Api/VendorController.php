@@ -61,9 +61,10 @@ class VendorController extends Controller
                                  ];
             }
             return response()->json([
-                                        'status' => $this->success,
-                                        'message'=> 'Vendor Fetched Successfully !', 
-                                        'data'   => $vendorDetails,
+                                        'status'      => $this->success,
+                                        'message'     => 'Vendor Fetched Successfully !', 
+                                        'totalVendors'=> count($vendors),
+                                        'data'        => $vendorDetails,
                                     ]);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Vendor Function".$e->getMessage()); 
