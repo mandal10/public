@@ -990,6 +990,14 @@ audio::-webkit-media-controls-panel {
     border-radius: 30px !important;
 }
 
+.dataTables_processing {
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2em;
+}
+
 @media (max-width: 800px) {
     .web-header {
         display: none;
