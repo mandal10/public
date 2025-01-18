@@ -39,7 +39,7 @@
             </a>
         </li>
         <li class="">
-            <a href="{{ route('order') }}" class=" {{ route::is('order') ? ' active' : '' }}">
+            <a href="{{ route('order') }}" class=" {{ route::is('order') || Route::is('running-order-view') || Route::is('running-order-edit') || Route::is('complete-order-view') || Route::is('complete-order-edit') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/Orders.svg') }}" alt="Orders-icon" />
                 Orders
             </a>

@@ -532,9 +532,7 @@
                                     <img src="{{url('/assets/images/scanner.png')}}" alt="Scanner">
                                 </div>
                             </div>
-                            <div class="col-lg-6 col-md-6 col-sm-6 right_btn_box">
-                                <button class="save_btn" type="submit">Edit</button>
-                            </div>
+                            
                         </div>
                     </div>
                 </div>
