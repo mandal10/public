@@ -24,6 +24,10 @@ class UploadImage{
             return $filePath;
         } catch (\Exception $e) {
             FacadesLog::channel('errorLog')->error('Upload File Catch Block Request By '.AuthInfo::getUserName().''.$e->getMessage().'At line:'.$e->getLine());
+            return redirect()->back()->with([
+                'message' => 'An error occurred: ' . $e->getMessage(),
+                'alert-type' => 'error'
+            ], 400);
         }
     }
 
@@ -34,17 +38,26 @@ class UploadImage{
      */
     public static function getExistsSignedUrl($filePath)
     {
-       if(Storage::disk('s3')->exists($filePath)){
-           $disk = Storage::disk('s3');
-           $url = $disk->temporaryUrl(
-               $filePath, 
-               now()->addMinutes(1440) 
-           );
-           return $url;
-       }else{
-           return '';
-       }
+        try{
+            if(Storage::disk('s3')->exists($filePath)){
+                $disk = Storage::disk('s3');
+                $url = $disk->temporaryUrl(
+                    $filePath, 
+                    now()->addMinutes(1440) 
+                );
+                return $url;
+            }else{
+                return '';
+            }
+        }
+        catch(\Exception $e){
+            return redirect()->back()->with([
+                'message' => 'An error occurred: ' . $e->getMessage(),
+                'alert-type' => 'error'
+            ], 400);
+        }
     }
+    
     
 }
 

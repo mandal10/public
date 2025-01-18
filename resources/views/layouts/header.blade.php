@@ -42,9 +42,9 @@
                                         {{-- <img src="{{ url('/assets/images/profile.jpg') }}" alt="user-icon" />
                                          --}}
                                          @if(Auth::user()->avatr == null || Auth::user()->avatr == '')
-                                        <img src="{{asset('assets\images\NoImage.png')}}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
+                                        <img src="{{asset('assets\images\NoImage.png')}}" alt="user-icon" /> 
                                         @else
-                                        <img src="{{App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avatr)}}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
+                                        <img src="{{App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avatr)}}" alt="user-icon" /> 
                                         @endif
                                         <div>
                                             <h3>{{Auth::user()->name ?? "Admin"}}</h3>

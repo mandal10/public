@@ -30,36 +30,43 @@ class UserProfileController extends Controller
      */
     public function updateUserProfile(UserProfileRequest $request)
     {
-        try{
-            $getUser = User::where('slug', $request->slug)->first();        
-            if(isset($request->profile)){
-                if (Storage::disk('s3')->exists($getUser->avatr))
-                {
-                    Storage::disk('s3')->delete($getUser->avatr);
+        try {
+            $getUser = User::where('slug', $request->slug)->first();
+            
+            if (!$getUser) {
+                return redirect()->back()->with([
+                    'message' => 'User not found',
+                    'alert-type' => 'error'
+                ], 404);
+            }
+            $avatr = $getUser->avatr;
+            if ($request->hasFile('profile')) {
+                if ($avatr && $avatr != '' && Storage::disk('s3')->exists($avatr)) {
+                    Storage::disk('s3')->delete($avatr);
                 }
-                $avatr = $this->upload->uploadToS3('user/profile',$request->file('profile')) ??'';
-            }else{
-                $avatr = $getUser->avatr ??'';
+                $avatr = $this->upload->uploadToS3('user/profile', $request->file('profile')) ?? '';
             }
             $data = [
-                'name'  => $request->name ?? null ,
-                'email' => $request->email ?? null,
-                'contact' => $request->contact ?? null,
+                'name'    => $request->name ?? $getUser->name,
+                'email'   => $request->email ?? $getUser->email,
+                'contact' => $request->contact ?? $getUser->contact,
                 'avatr'   => $avatr
             ];
+            $updateSuccess = $getUser->update($data);
             $notification = [
-                'message'    => "Profile updated successfully",
-                'alert-type' => "success"
+                'message' => $updateSuccess ? 'Profile updated successfully' : 'Something went wrong',
+                'alert-type' => $updateSuccess ? 'success' : 'error'
             ];
-            return  $getUser->update($data) ? 
-                                             redirect()->back()->with($notification,200) : 
-                                              redirect()->back()->with(['message' => "Something went wrong",'alert-type' => 'error'],400) ;
-    }
-    catch(\Exception $e)
-    {
-        Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
-        return redirect()->back()->withErrors(['error' => 'Something went wrong']);
+            return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+        } catch (\Exception $e) {
+
+            Log::channel('errorLog')->error('Error: ' . $e->getMessage() . ' at line: ' . $e->getLine());
+
+            return redirect()->back()->with([
+                'message' => 'An error occurred: ' . $e->getMessage(),
+                'alert-type' => 'error'
+            ], 400);
+        }
     }
 
-    }
 }

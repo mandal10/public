@@ -12,7 +12,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
@@ -78,3 +78,24 @@
         </div>
     </section>
 @endsection
+<script>
+    var rentalhousescatstable = $('.data-table').DataTable({
+            processing:true,
+            serverside:true,
+            responsive:true,
+            
+   ajax:"{{ route('vendor') }}",
+   columns: [
+       { data: 'id' },
+       { data: 'rentalcat_title' },
+       { data: 'status',name:'status',orderable:false,searchable:false },
+   ],
+ 
+   "fnDrawCallback": function( row ) {
+     $('.status')
+     .prop( 'checked', row.status !== 1 )
+     .bootstrapToggle();
+   }
+ });
+
+</script>

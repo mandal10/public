@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Vendor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Session;
+use Yajra\DataTables\Contracts\DataTable;
+use Yajra\DataTables\Facades\DataTables;
 
 class AdminController extends Controller
 {
@@ -38,7 +42,7 @@ class AdminController extends Controller
         return redirect()->back()->withErrors(['error' => 'Something went wrong']);
      }
     }
-    public function vendor()
+    public function vendor(Request $request)
     {
         return view('Admin.vendor');
     }
