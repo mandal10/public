@@ -51,11 +51,11 @@
                                                         <td>₹1200</td>
                                                         <td>
                                                             <div class="table_view_icon">
-                                                                <a  class="view_icon_table" href="#"> <img
-                                                                        src="{{ url('/assets/images/view-icon.svg') }}"
+                                                                <a class="view_icon_table" href="{{ route('running-order-view') }}">
+                                                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                         alt="view-icon"></a>
-                                                                <a href="#"> <img
-                                                                        src="{{ url('/assets/images/edit-icon.svg') }}"
+                                                                <a href="{{ route('running-order-edit') }}">
+                                                                    <img src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                         alt="edit-icon"></a>
                                                             </div>
                                                         </td>
@@ -71,11 +71,11 @@
                                                         <td>₹1200</td>
                                                         <td>
                                                             <div class="table_view_icon">
-                                                                <a  class="view_icon_table" href="#"> <img
-                                                                        src="{{ url('/assets/images/view-icon.svg') }}"
+                                                                <a class="view_icon_table" href="{{ route('running-order-view') }}">
+                                                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                         alt="view-icon"></a>
-                                                                <a href="#"> <img
-                                                                        src="{{ url('/assets/images/edit-icon.svg') }}"
+                                                                <a href="{{ route('running-order-edit') }}">
+                                                                    <img src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                         alt="edit-icon"></a>
                                                             </div>
                                                         </td>
@@ -91,11 +91,11 @@
                                                         <td>₹1200</td>
                                                         <td>
                                                             <div class="table_view_icon">
-                                                                <a  class="view_icon_table" href="#"> <img
-                                                                        src="{{ url('/assets/images/view-icon.svg') }}"
+                                                                <a class="view_icon_table" href="{{ route('running-order-view') }}">
+                                                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                         alt="view-icon"></a>
-                                                                <a href="#"> <img
-                                                                        src="{{ url('/assets/images/edit-icon.svg') }}"
+                                                                <a href="{{ route('running-order-edit') }}">
+                                                                    <img src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                         alt="edit-icon"></a>
                                                             </div>
                                                         </td>
@@ -114,50 +114,84 @@
                                                 <thead class="table_thead">
                                                     <tr>
                                                         <th class="SN_no" scope="col">S.No.</th>
-                                                        <th scope="col">Vendor Name</th>
-                                                        <th scope="col">GST No.</th>
-                                                        <th scope="col">Created at</th>
-                                                        <th scope="col">Status</th>
+                                                        <th scope="col">Order ID</th>
+                                                        <th scope="col">Customer ID</th>
+                                                        <th scope="col">Customer Name</th>
+                                                        <th scope="col">Customer M. No.</th>
+                                                        <th scope="col">Total Amount</th>
+                                                        <th scope="col">Paid Amount</th>
+                                                        <th scope="col">Due Amount</th>
+                                                        <th scope="col">Action</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="table_tbody">
                                                     <tr>
                                                         <td>01</td>
-                                                        <td>Clothing Inn Pvt. Ltd.</td>
-                                                        <td>06AAGCG3936N1Z8</td>
-
-                                                        <td>15/10/2024</td>
+                                                        <td>#0002</td>
+                                                        <td>Piyu_0001</td>
+                                                        <td>Piyush Singh</td>
+                                                        <td>9501736242</td>
+                                                        <td>₹800</td>
+                                                        <td>₹800</td>
+                                                        <td>₹1200</td>
                                                         <td>
-                                                            <label class="switch_togal">
-                                                                <input class="switch_togal_input" type="checkbox" checked>
-                                                                <span class="slider_togal round"></span>
-                                                            </label>
+                                                            <div class="table_view_icon">
+                                                                <a class="view_icon_table" href="{{ route('complete-order-view') }}">
+                                                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
+                                                                        alt="view-icon"></a>
+                                                                <a class="view_icon_table" href="{{ route('complete-order-edit') }}">
+                                                                    <img src="{{ url('/assets/images/edit-icon.svg') }}"
+                                                                        alt="edit-icon"></a>
+                                                                <a href="#">
+                                                                    <img src="{{ url('/assets/images/delete.png') }}"
+                                                                        alt="edit-icon"></a>
+                                                            </div>
                                                         </td>
                                                     </tr>
                                                     <tr>
                                                         <td>02</td>
-                                                        <td>Clothing Inn Pvt. Ltd.</td>
-                                                        <td>06AAGCG3936N1Z8</td>
-
-                                                        <td>15/10/2024</td>
+                                                        <td>#0003</td>
+                                                        <td>Piyu_0002</td>
+                                                        <td>Piyush Singh 2</td>
+                                                        <td>9501736242</td>
+                                                        <td>₹800</td>
+                                                        <td>₹800</td>
+                                                        <td>₹1200</td>
                                                         <td>
-                                                            <label class="switch_togal">
-                                                                <input class="switch_togal_input" type="checkbox" checked>
-                                                                <span class="slider_togal round"></span>
-                                                            </label>
+                                                            <div class="table_view_icon">
+                                                                <a class="view_icon_table" href="{{ route('complete-order-view') }}">
+                                                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
+                                                                        alt="view-icon"></a>
+                                                                <a class="view_icon_table" href="{{ route('complete-order-edit') }}">
+                                                                    <img src="{{ url('/assets/images/edit-icon.svg') }}"
+                                                                        alt="edit-icon"></a>
+                                                                <a href="#">
+                                                                    <img src="{{ url('/assets/images/delete.png') }}"
+                                                                        alt="edit-icon"></a>
+                                                            </div>
                                                         </td>
                                                     </tr>
                                                     <tr>
                                                         <td>03</td>
-                                                        <td>Clothing Inn Pvt. Ltd.</td>
-                                                        <td>06AAGCG3936N1Z8</td>
-
-                                                        <td>15/10/2024</td>
+                                                        <td>#0004</td>
+                                                        <td>Piyu_0003</td>
+                                                        <td>Piyush Singh 3</td>
+                                                        <td>9501736242</td>
+                                                        <td>₹800</td>
+                                                        <td>₹800</td>
+                                                        <td>₹1200</td>
                                                         <td>
-                                                            <label class="switch_togal">
-                                                                <input class="switch_togal_input" type="checkbox" checked>
-                                                                <span class="slider_togal round"></span>
-                                                            </label>
+                                                            <div class="table_view_icon">
+                                                                <a class="view_icon_table" href="{{ route('complete-order-view') }}">
+                                                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
+                                                                        alt="view-icon"></a>
+                                                                <a class="view_icon_table" href="{{ route('complete-order-edit') }}">
+                                                                    <img src="{{ url('/assets/images/edit-icon.svg') }}"
+                                                                        alt="edit-icon"></a>
+                                                                <a href="#">
+                                                                    <img src="{{ url('/assets/images/delete.png') }}"
+                                                                        alt="edit-icon"></a>
+                                                            </div>
                                                         </td>
                                                     </tr>
                                                 </tbody>

@@ -127,33 +127,30 @@ class AdminController extends Controller
     {
         return view('Admin.inventory-edit');
     }
-    public function orders()
-    {
-        return view('Admin.orders');
-    }
+   
     public function garment()
     {
         return view('Admin.garment');
     }
     public function customer()
     {
-        return view('Admin.customer');
+        return view('Admin.Customers.customer');
     }
     public function customerAllOrder()
     {
-        return view('Admin.customer-all-order');
+        return view('Admin.Customers.customer-all-order');
     }
     public function customerProfileEdit()
     {
-        return view('Admin.customer-profile-edit');
+        return view('Admin.Customers.customer-profile-edit');
     }
     public function customerViewOrderDetail()
     {
-        return view('Admin.customer-view-order-detail');
+        return view('Admin.Customers.customer-view-order-detail');
     }
     public function customerEditOrderDetail()
     {
-        return view('Admin.customer-edit-order-detail');
+        return view('Admin.Customers.customer-edit-order-detail');
     }
     public function users()
     {
@@ -166,5 +163,25 @@ class AdminController extends Controller
     public function userEdit()
     {
         return view('Admin.user-edit');
+    }
+    public function orders()
+    {
+        return view('Admin.Orders.orders');
+    }
+    public function RunningOrdersView()
+    {
+        return view('Admin.Orders.running-orders-view');
+    }
+    public function RunningOrdersEdit()
+    {
+        return view('Admin.Orders.running-orders-edit');
+    }
+    public function CompleteOrdersView()
+    {
+        return view('Admin.Orders.complete-order-view');
+    }
+    public function CompleteOrdersEdit()
+    {
+        return view('Admin.Orders.complete-order-edit');
     }
 }
