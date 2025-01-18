@@ -17,8 +17,8 @@ Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function (
     Route::get('/vendor', [AdminController::class, 'vendor'])->name('vendor');
     Route::get('/change-vendor-status',[VendorController::class,'changeVendorStatus'])->name('change-vendor-status');
     Route::get('/inventory', [AdminController::class, 'inventory'])->name('inventory');
-    Route::get('/inventory-view', [AdminController::class, 'inventoryView'])->name('inventory-view');
-    Route::get('/inventory-edit', [AdminController::class, 'inventoryEdit'])->name('inventory-edit');
+    Route::get('/inventory-view/{id}', [AdminController::class, 'inventoryView'])->name('inventory-view');
+    Route::get('/inventory-edit/{id}', [AdminController::class, 'inventoryEdit'])->name('inventory-edit');
     Route::get('/order', [AdminController::class, 'orders'])->name('order');
     Route::get('/garment', [AdminController::class, 'garment'])->name('garment');
     Route::get('/customer', [AdminController::class, 'customer'])->name('customer');

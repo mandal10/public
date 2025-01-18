@@ -13,7 +13,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
@@ -27,62 +27,6 @@
                                             </thead>
                                             <tbody class="table_tbody">
                                             </tbody>
-                                            {{-- <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td>01MF29478</td>
-                                                    <td>01MF29478</td>
-                                                    <td>01</td>
-                                                    <td>15/10/2024</td>
-                                                    <td>Clothing Inn Pvt. Ltd.</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a  class="view_icon_table" href="{{route('inventory-view')}}"> <img
-                                                                    src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                            <a href="{{route('inventory-edit')}}"> <img
-                                                                    src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>01MF29478</td>
-                                                    <td>01MF29478</td>
-                                                    <td>01</td>
-                                                    <td>15/10/2024</td>
-                                                    <td>Clothing Inn Pvt. Ltd.</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a  class="view_icon_table" href="{{route('inventory-view')}}"> <img
-                                                                    src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                            <a href="{{route('inventory-edit')}}"> <img
-                                                                    src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>01MF29478</td>
-                                                    <td>01MF29478</td>
-                                                    <td>01</td>
-                                                    <td>15/10/2024</td>
-                                                    <td>Clothing Inn Pvt. Ltd.</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="{{route('inventory-view')}}"> <img
-                                                                    src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                            <a href="{{route('inventory-edit')}}"> <img
-                                                                    src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -93,4 +37,48 @@
             </div>
         </div>
     </section>
-@endsection
+
+<script type="text/javascript" src="https://code.jquery.com/jquery-1.11.3.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.8/js/jquery.dataTables.min.js" defer="defer"></script>
+    <script>
+         var table;
+        $(document).ready(function() {
+            table = new $('.data-table').DataTable({
+                "processing": true,
+                "serverSide": true,
+                "ordering": false,
+                "bLengthChange": false,
+                "searching": false, 
+                "info": true,
+                "language": {
+                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+                },
+                ajax: {
+                    url: "{{ route('inventory') }}",
+                },
+                "columns": [{
+                        "data": "id"
+                    },
+                    {
+                        "data": "mfid"
+                    },
+                    {
+                        "data": "artical_no"
+                    },
+                    {
+                        "data": "qty"
+                    },
+                    {
+                        "data": "created_at"
+                    },
+                    {
+                        "data": "vendor.company_name"
+                    },
+                    {
+                        "data": "action"
+                    },
+                ]
+            });
+        });
+    </script>
+    @endsection

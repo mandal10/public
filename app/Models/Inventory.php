@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Inventory extends Model
@@ -28,4 +30,14 @@ class Inventory extends Model
                             'updated_by',
                             'deleted_by'
                           ];
+
+    // inventory having hasOne relation with vendor
+    public function vendor():HasOne
+    {
+        return $this->hasOne(Vendor::class,'id','vendor_id');
+    } 
+    public function getCreatedAtAttribute($date)
+    {
+        return Carbon::parse($date)->format('d/m/Y');
+    }
 }

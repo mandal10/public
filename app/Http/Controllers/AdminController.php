@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Inventory;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -77,13 +78,50 @@ class AdminController extends Controller
             return redirect()->back()->withErrors($notification);
         }
     }
-    public function inventory()
+    public function inventory(Request $request)
     {
-        return view('Admin.inventory');
+        try{
+            $inventory = Inventory::with('vendor')->select('id','slug','mfid','artical_no','created_at','vendor_id','qty');
+            if ($request->ajax()) {
+                $inventories = DataTables::of($inventory)
+                ->addColumn ('action',function($row){
+                    return '<div class="table_view_icon">
+                                <a class="view_icon_table" href="' . route('inventory-view', ['id' => $row->slug]) . '">
+                                    <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
+                                </a>
+                                <a href="' . route('inventory-edit', ['id' => $row->slug]) . '">
+                                    <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                </a>
+                            </div>
+                        ';
+                })
+                ->rawColumns(['action'])
+                    ->make(true);
+                return $inventories;
+            }
+            return view('Admin.inventory')->with(['inventory' => $inventory->get()]);
+        }catch(\Exception $e)
+            {
+                Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->withErrors($notification);
+            }
     }
     public function inventoryView()
     {
-        return view('Admin.inventory-view');
+        try{
+            return view('Admin.inventory-view');
+        }catch(\Exception $e){
+            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->withErrors($notification);
+        }
     }
     public function inventoryEdit()
     {

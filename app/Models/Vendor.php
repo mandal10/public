@@ -29,7 +29,7 @@ class Vendor extends Model
                           ];
     public function getCreatedAtAttribute($date)
     {
-        return Carbon::parse($date)->format('d/m/y');
+        return Carbon::parse($date)->format('d/m/Y');
     }
 }
 
