@@ -7,7 +7,12 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
-                        <h1>Order ID - #0002 - Edit</h1>
+                        <div class="heading_box">
+                            <h1>Order ID - #0002 - Edit</h1>
+                            <div class="scanner_qr">
+                                <img src="{{ url('/assets/images/scanner.png') }}" alt="Scanner">
+                            </div>
+                        </div>
                         <form action="">
                             <div class="row">
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -160,9 +165,9 @@
                                                             <p class="item_Shirt" style="color: #44A53B">₹10000</p>
                                                         </div>
                                                     </div>
-                                                    <div class="item_name_box upload_Garment_image">
-                                                        <div class="item_name_box1">
-                                                            <div class="input_box mb-0">
+                                                    <div class=" upload_Garment_image">
+                                                        <div class="garment_img_box">
+                                                            <div class="item_name_box1 mb-0">
                                                                 <label for="">Garment Photos</label>
                                                                 <div class="upload_Garment_img">
                                                                     <img src="{{ url('/assets/images/profile2.jpg') }}"
@@ -177,7 +182,7 @@
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div class="item_name_box1">
+                                                        <div class="item_name_box1 voice_box">
                                                             <div class="input_box mb-0">
                                                                 <label for="">Voice Note</label>
                                                                 <audio class="audio_box" controls>
@@ -186,6 +191,7 @@
                                                                         type="audio/mpeg">
                                                                 </audio>
                                                             </div>
+
                                                         </div>
                                                     </div>
                                                     <div class="item_name_box">
@@ -360,9 +366,9 @@
                                                             <p class="item_Shirt" style="color: #44A53B">₹10000</p>
                                                         </div>
                                                     </div>
-                                                    <div class="item_name_box upload_Garment_image">
-                                                        <div class="item_name_box1">
-                                                            <div class="input_box mb-0">
+                                                    <div class=" upload_Garment_image">
+                                                        <div class="garment_img_box">
+                                                            <div class="item_name_box1 mb-0">
                                                                 <label for="">Garment Photos</label>
                                                                 <div class="upload_Garment_img">
                                                                     <img src="{{ url('/assets/images/profile2.jpg') }}"
@@ -377,7 +383,7 @@
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div class="item_name_box1">
+                                                        <div class="item_name_box1 voice_box">
                                                             <div class="input_box mb-0">
                                                                 <label for="">Voice Note</label>
                                                                 <audio class="audio_box" controls>
@@ -386,6 +392,7 @@
                                                                         type="audio/mpeg">
                                                                 </audio>
                                                             </div>
+
                                                         </div>
                                                     </div>
                                                     <div class="item_name_box">
@@ -527,12 +534,8 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-6 col-sm-6 col-6">
-                                <div class="scanner_qr">
-                                    <img src="{{url('/assets/images/scanner.png')}}" alt="Scanner">
-                                </div>
-                            </div>
-                            <div class="col-lg-6 col-md-6 col-sm-6 right_btn_box">
+
+                            <div class="col-lg-12 col-md-12 col-sm-12 right_btn_box">
                                 <button class="save_btn" type="submit">Save</button>
                             </div>
                         </div>
