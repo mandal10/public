@@ -2,6 +2,7 @@
 @section('title', 'Vendor')
 
 @section('main-content')
+
     <section class="main_container_section">
         <div class="container-fluid">
             <div class="row">
@@ -24,48 +25,6 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td>Clothing Inn Pvt. Ltd.</td>
-                                                    <td>06AAGCG3936N1Z8</td>
-                                                    <td>201-C, near Paras Ram Chowk, Model Town, Yamuna Nagar, Haryana
-                                                        135001 </td>
-                                                    <td>15/10/2024</td>
-                                                    <td>
-                                                        <label class="switch_togal">
-                                                            <input class="switch_togal_input" type="checkbox" checked>
-                                                            <span class="slider_togal round"></span>
-                                                        </label>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>Clothing Inn Pvt. Ltd.</td>
-                                                    <td>06AAGCG3936N1Z8</td>
-                                                    <td>201-C, near Paras Ram Chowk, Model Town, Yamuna Nagar, Haryana
-                                                        135001</td>
-                                                    <td>15/10/2024</td>
-                                                    <td>
-                                                        <label class="switch_togal">
-                                                            <input class="switch_togal_input" type="checkbox" checked>
-                                                            <span class="slider_togal round"></span>
-                                                        </label>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>Clothing Inn Pvt. Ltd.</td>
-                                                    <td>06AAGCG3936N1Z8</td>
-                                                    <td>201-C, near Paras Ram Chowk, Model Town, Yamuna Nagar, Haryana
-                                                        135001 </td>
-                                                    <td>15/10/2024</td>
-                                                    <td>
-                                                        <label class="switch_togal">
-                                                            <input class="switch_togal_input" type="checkbox" checked>
-                                                            <span class="slider_togal round"></span>
-                                                        </label>
-                                                    </td>
-                                                </tr>
                                             </tbody>
                                         </table>
                                     </div>
@@ -77,25 +36,66 @@
             </div>
         </div>
     </section>
-@endsection
-<script>
-    var rentalhousescatstable = $('.data-table').DataTable({
-            processing:true,
-            serverside:true,
-            responsive:true,
-            
-   ajax:"{{ route('vendor') }}",
-   columns: [
-       { data: 'id' },
-       { data: 'rentalcat_title' },
-       { data: 'status',name:'status',orderable:false,searchable:false },
-   ],
- 
-   "fnDrawCallback": function( row ) {
-     $('.status')
-     .prop( 'checked', row.status !== 1 )
-     .bootstrapToggle();
-   }
- });
 
-</script>
+    <script type="text/javascript" src="https://code.jquery.com/jquery-1.11.3.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.8/js/jquery.dataTables.min.js" defer="defer"></script>
+    <script>
+         var table;
+        $(document).ready(function() {
+            table = new $('.data-table').DataTable({
+                "processing": true,
+                "serverSide": true,
+                "ordering": false,
+                "bLengthChange": false,
+                "searching": false, 
+                "info": true,
+                "language": {
+                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+                },
+                ajax: {
+                    url: "{{ route('vendor') }}",
+                },
+                "columns": [{
+                        "data": "id"
+                    },
+                    {
+                        "data": "company_name"
+                    },
+                    {
+                        "data": "gstin"
+                    },
+                    {
+                        "data": "address"
+                    },
+                    {
+                        "data": "created_at"
+                    },
+                    {
+                        "data": "status"
+                    },
+                ]
+            });
+        });
+    </script>
+    <script>
+    function changeStatus(slug)
+    {
+           $.ajax({
+               url: "{{ route('change-vendor-status') }}",
+               method: "get",
+               dataType: "json",
+               data: {
+                   "_token":  "{{ csrf_token() }}",
+                   "vendorSlug": slug,
+               },
+               success: function(response) {
+                table.draw();
+                toastr.success(response.success);
+               },
+               error: function(xhr, request, status, errorsponse) {
+                   toastr.error(xhr.responseText);
+               }
+           });
+    }
+       </script>
+@endsection

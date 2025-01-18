@@ -9,8 +9,7 @@
                     <div class="content-area">
                         <div class="heading_box">
                             <h1>Users</h1>
-
-                            <a href="/user-add" class="add_btn">+ Add User</a>
+                            <a href="{{route('user-add')}}" class="add_btn">+ Add User</a>
                         </div>
 
                         <div class="table_main_section">
@@ -42,7 +41,7 @@
                                                     </td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a href="/user-edit"> <img
+                                                            <a href="{{route('user-edit')}}"> <img
                                                                     src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                     alt="edit-icon"></a>
                                                         </div>
@@ -61,7 +60,7 @@
                                                     </td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a href="/user-edit"> <img
+                                                            <a href="{{route('user-edit')}}"> <img
                                                                     src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                     alt="edit-icon"></a>
                                                         </div>

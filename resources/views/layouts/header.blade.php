@@ -10,7 +10,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.6.0/css/all.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" rel="stylesheet">
-    
+    <script>
+        var base_url = '{{ url('/') }}';
+        var csrf_token = "{{ csrf_token() }}";
+     </script>
 </head>
 
 <body>
@@ -32,7 +35,7 @@
                                     {{-- <img src="{{ url('/assets/images/profile.jpg') }}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
                                      --}}
                                      @if(Auth::user()->avatr == null || Auth::user()->avatr == '')
-                                     <img src="{{asset('assets\images\NoImage.png')}}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
+                                     <img src="{{asset('assets\images\user-img.png')}}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
                                      @else
                                     <img src="{{App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avatr)}}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
                                     @endif
@@ -42,7 +45,7 @@
                                         {{-- <img src="{{ url('/assets/images/profile.jpg') }}" alt="user-icon" />
                                          --}}
                                          @if(Auth::user()->avatr == null || Auth::user()->avatr == '')
-                                        <img src="{{asset('assets\images\NoImage.png')}}" alt="user-icon" /> 
+                                        <img src="{{asset('assets\images\user-img.png')}}" alt="user-icon" /> 
                                         @else
                                         <img src="{{App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avatr)}}" alt="user-icon" /> 
                                         @endif

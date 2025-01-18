@@ -35,10 +35,10 @@
                                                     <td>Clothing Inn Pvt. Ltd.</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a  class="view_icon_table" href="/inventory-view"> <img
+                                                            <a  class="view_icon_table" href="{{route('inventory-view')}}"> <img
                                                                     src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
-                                                            <a href="/inventory-edit"> <img
+                                                            <a href="{{route('inventory-edit')}}"> <img
                                                                     src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                     alt="edit-icon"></a>
                                                         </div>
@@ -53,10 +53,10 @@
                                                     <td>Clothing Inn Pvt. Ltd.</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a  class="view_icon_table" href="/inventory-view"> <img
+                                                            <a  class="view_icon_table" href="{{route('inventory-view')}}"> <img
                                                                     src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
-                                                            <a href="/inventory-edit"> <img
+                                                            <a href="{{route('inventory-edit')}}"> <img
                                                                     src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                     alt="edit-icon"></a>
                                                         </div>
@@ -71,10 +71,10 @@
                                                     <td>Clothing Inn Pvt. Ltd.</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="/inventory-view"> <img
+                                                            <a class="view_icon_table" href="{{route('inventory-view')}}"> <img
                                                                     src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
-                                                            <a href="/inventory-edit"> <img
+                                                            <a href="{{route('inventory-edit')}}"> <img
                                                                     src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                     alt="edit-icon"></a>
                                                         </div>

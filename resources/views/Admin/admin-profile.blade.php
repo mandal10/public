@@ -14,7 +14,7 @@
                                 <div class="col-md-12">
                                     <div class="profile_image_box">
                                         @if(isset($user) && ($user->avatr == null || $user->avatr == ''))
-                                            <img  src="{{asset('assets\images\NoImage.png')}}"  alt="">
+                                            <img  src="{{asset('assets\images\user-img.png')}}"  alt="">
                                             @else
                                             <img src="{{isset($user) ? App\Services\UploadImage::getExistsSignedUrl($user->avatr) : url('/assets/images/profile.jpg') }} "alt="Profile Image">
                                             @endif
@@ -65,7 +65,7 @@
                                                 aria-label="enviar arquivo" />
                                             <div class="upload-list"></div>
                                             @if(isset($user) && ($user->avatr == null || $user->avatr == ''))
-                                            <img class="signed_url" src="{{asset('assets\images\NoImage.png')}}" style="height: 50px;width:50px;" alt="">
+                                            <img class="signed_url" src="{{asset('assets\images\user-img.png')}}" style="height: 50px;width:50px;" alt="">
                                             @else
                                             <img class="signed_url"  src="{{App\Services\UploadImage::getExistsSignedUrl($user->avatr)}}" style="height: 50px;width:50px;" alt="">
                                             @endif
