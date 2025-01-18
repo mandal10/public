@@ -135,24 +135,32 @@ class VendorController extends Controller
     {
         try{
             $getVendorDetails = $this->vendor->whereId($id)->first(); 
-            $vendorDetail = [
-                                'company_name'      => $getVendorDetails->company_name ??'',
-                                'account_head_name' => $getVendorDetails->account_head_name ??'',
-                                'gstin'             => $getVendorDetails->gstin ??'',
-                                'contact_no'        => $getVendorDetails->contact_no ??'',
-                                'address'           => $getVendorDetails->address ??'',
-                                'state'             => $getVendorDetails->state ??'',
-                                'city'              => $getVendorDetails->city ??'',
-                                'gst_state'         => $getVendorDetails->gst_state ??'',
-                                'pan'               => $getVendorDetails->pan ??'',
-                                'status'            => $getVendorDetails->status ??'',
-                                'registration_date' => $getVendorDetails->registration_date ??'',
-                            ];
-            return response()->json([
-                                        'status' => $this->success,
-                                        'message'=> 'Vendor Fetched Successfully !!',
-                                        'data'   => $vendorDetail,
-                                    ]);
+            if(!empty($getVendorDetails)){
+                $vendorDetail = [
+                                    'company_name'      => $getVendorDetails->company_name ??'',
+                                    'account_head_name' => $getVendorDetails->account_head_name ??'',
+                                    'gstin'             => $getVendorDetails->gstin ??'',
+                                    'contact_no'        => $getVendorDetails->contact_no ??'',
+                                    'address'           => $getVendorDetails->address ??'',
+                                    'state'             => $getVendorDetails->state ??'',
+                                    'city'              => $getVendorDetails->city ??'',
+                                    'gst_state'         => $getVendorDetails->gst_state ??'',
+                                    'pan'               => $getVendorDetails->pan ??'',
+                                    'status'            => $getVendorDetails->status ??'',
+                                    'registration_date' => $getVendorDetails->registration_date ??'',
+                                ];
+                return response()->json([
+                                            'status' => $this->success,
+                                            'message'=> 'Vendor Fetched Successfully !!',
+                                            'data'   => $vendorDetail,
+                                        ]);
+            }else{
+                return response()->json([
+                                            'status'  => $this->error,
+                                            'message' => 'Vendor Not Found !!', 
+                                        ]);
+            }
+            
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Edit Vendor Function".$e->getMessage()); 
             return response()->json([
