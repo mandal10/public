@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Vendor extends Model
 {
     use HasFactory, SoftDeletes;
+
     protected $fillable = [
                             'slug',
                             'company_name',
@@ -24,6 +26,10 @@ class Vendor extends Model
                             'updated_by',
                             'deleted_by'
                           ];
+    public function getCreatedAtAttribute($date)
+    {
+        return Carbon::parse($date)->format('M d Y');
+    }
 }
 
 

@@ -26,7 +26,11 @@ class AdminController extends Controller
      }catch(\Exception $e)
      {
         Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
-        return redirect()->back()->withErrors(['error' => 'Something went wrong']);
+        $notification = [
+         'message'    => 'An error occurred. Please try again later.',
+         'alert-type' => 'error'
+        ];
+         return redirect()->back()->withErrors($notification);
      }
     }
     public function AdminProfile()
@@ -39,12 +43,39 @@ class AdminController extends Controller
      }catch(\Exception $e)
      {
         Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
-        return redirect()->back()->withErrors(['error' => 'Something went wrong']);
+        $notification = [
+         'message'    => 'An error occurred. Please try again later.',
+         'alert-type' => 'error'
+        ];
+         return redirect()->back()->withErrors($notification);
      }
     }
     public function vendor(Request $request)
     {
-        return view('Admin.vendor');
+        try{
+        $vendor = Vendor::select('id','slug', 'company_name','gstin','address','created_at', 'status');
+        if ($request->ajax()) {
+            $vendors = DataTables::of($vendor)
+                ->addColumn('status', function($row) {
+                 return '<label class="switch_togal">
+                                    <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
+                                    <span class="slider_togal round"></span>
+                                </label>';
+                })
+                ->rawColumns(['status'])
+                ->make(true);
+            return $vendors;
+        }
+        return view('Admin.vendor')->with(['vendor' => $vendor->get()]);
+    }catch(\Exception $e)
+        {
+            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->withErrors($notification);
+        }
     }
     public function inventory()
     {
