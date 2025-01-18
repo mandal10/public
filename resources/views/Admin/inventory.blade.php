@@ -26,6 +26,8 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
+                                            </tbody>
+                                            {{-- <tbody class="table_tbody">
                                                 <tr>
                                                     <td>01</td>
                                                     <td>01MF29478</td>
@@ -80,7 +82,7 @@
                                                         </div>
                                                     </td>
                                                 </tr>
-                                            </tbody>
+                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>

@@ -58,12 +58,13 @@
                                                     src="{{ url('/assets/images/select-icon.svg') }}" alt="Profile Image">
                                                 <div class="select_img_pro">
                                                     <h4>Select File</h4>
-                                                    {{-- <p>File size should be less then 10MB</p> --}}
+                                                    <p>File size should be less then 1MB</p>
                                                 </div>
                                             </label>
                                             <input class="upload-input" id="single-file" name="profile" type="file" aria-hidden="null"
-                                                aria-label="enviar arquivo" />
+                                                aria-label="enviar arquivo" onchange="showFileName(this)"/>
                                             <div class="upload-list"></div>
+                                            <div id="file-name"></div>
                                             @if(isset($user) && ($user->avatr == null || $user->avatr == ''))
                                             <img class="signed_url" src="{{asset('assets\images\user-img.png')}}" style="height: 50px;width:50px;" alt="">
                                             @else
@@ -86,4 +87,10 @@
         </div>
     </section>
 @endsection
+<script type="text/javascript" src="https://code.jquery.com/jquery-1.11.3.min.js"></script>
+<script>
+    function showFileName(that){
+        $("#file-name").text(that.files[0].name);
+    }
+</script>
 
