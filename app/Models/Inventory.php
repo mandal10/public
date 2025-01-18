@@ -13,6 +13,7 @@ class Inventory extends Model
                             'slug',
                             'vendor_id',
                             'artical_name',
+                            'mfid',
                             'artical_no',
                             'qr_code',
                             'qty',

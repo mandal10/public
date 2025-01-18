@@ -4,6 +4,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\LoginController;
 use App\Http\Controllers\Api\VendorController;
+use App\Http\Controllers\Api\InventoryController;
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -20,12 +22,17 @@ Route::post('login',[LoginController::class, 'login']);
 
 Route::group(['middleware'=>'authenticateApi'],function(){
 
-    /*-----------------------------------Vendor Routes---------------------------*/
-    Route::get('get-vendor',[VendorController::class,'index']);
+    /*-----------------------------------Vendor Routes-----------------------------------*/
+    Route::get('get-vendors',[VendorController::class,'index']);
     Route::post('create-vendor',[VendorController::class,'store']);
-    Route::get('edit-vendor',[VendorController::class,'index']);
-    Route::get('update-vendor',[VendorController::class,'index']);
+    Route::get('edit-vendor/{id}',[VendorController::class,'edit']);
+    Route::post('update-vendor',[VendorController::class,'update']);
+    Route::post('update-status',[VendorController::class,'updateStatus']);
+    
+    /*-----------------------------------Inventory Routes-----------------------------------*/
+    Route::get('get-vendors',[InventoryController::class,'index']);
+    Route::post('create-vendor',[InventoryController::class,'store']);
 
-    Route::get('get-user',[LoginController::class,'getUser']);
+    Route::get('get-profile',[LoginController::class,'getUserProfile']);
     Route::post('logout',[LoginController::class,'logout']);
 });

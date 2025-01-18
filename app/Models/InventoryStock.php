@@ -14,7 +14,6 @@ class InventoryStock extends Model
                             'inventory_id',
                             'vendor_id',
                             'bill_no',
-                            'mfid',
                             'artical_no',
                             'qty',
                             'alert_level',
