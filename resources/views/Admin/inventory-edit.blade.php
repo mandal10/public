@@ -73,7 +73,8 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Margin ( By Amount )</label>
-                                        <input type="text" name="marginAmount" id="marginAmount" placeholder="Margin By Amount">
+                                        <input type="text" name="marginAmount" id="marginAmount"
+                                            placeholder="Margin By Amount">
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -92,10 +93,18 @@
                                     <div class="input_box">
                                         <label for="">Images</label>
                                         <div class="upload_img_show">
-                                            <img src="{{ url('/assets/images/profile2.jpg') }}" alt="Images">
-                                            <img src="{{ url('/assets/images/profile1.jpg') }}" alt="Images">
-                                            <img src="{{ url('/assets/images/admin-img.png') }}" alt="Images">
-                                            <img src="{{ url('/assets/images/profile.jpg') }}" alt="Images">
+                                            <div class="edit_image">
+                                                <img src="{{ url('/assets/images/profile2.jpg') }}" alt="Images">
+                                            </div>
+                                            <div>
+                                                <img src="{{ url('/assets/images/profile1.jpg') }}" alt="Images">
+                                            </div>
+                                            <div>
+                                                <img src="{{ url('/assets/images/admin-img.png') }}" alt="Images">
+                                            </div>
+                                            <div>
+                                                <img src="{{ url('/assets/images/profile.jpg') }}" alt="Images">
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

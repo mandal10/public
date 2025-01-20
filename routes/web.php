@@ -2,19 +2,44 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Web\LoginController;
+use App\Http\Controllers\Web\UserProfileController;
+use App\Http\Controllers\Web\VendorController;
+
+Route::get('/', [AdminController::class, 'login'])->name('login');
+Route::post('/',[LoginController::class,'authenticate'])->name('authenticate');
+Route::get('/logout',[LoginController::class,'logout'])->name('logout');
+
+Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/profile', [AdminController::class, 'AdminProfile'])->name('profile');
+    Route::post('/update-user-profile',[UserProfileController::class,'updateUserProfile'])->name('update-user-profile');
+    Route::get('/vendor', [AdminController::class, 'vendor'])->name('vendor');
+    Route::get('/change-vendor-status',[VendorController::class,'changeVendorStatus'])->name('change-vendor-status');
+    Route::get('/inventory', [AdminController::class, 'inventory'])->name('inventory');
+    Route::get('/inventory-view/{id}', [AdminController::class, 'inventoryView'])->name('inventory-view');
+    Route::get('/inventory-edit/{id}', [AdminController::class, 'inventoryEdit'])->name('inventory-edit');
+    Route::get('/order', [AdminController::class, 'orders'])->name('order');
+    Route::get('/garment', [AdminController::class, 'garment'])->name('garment');
+    Route::get('/customer', [AdminController::class, 'customer'])->name('customer');
+    Route::get('/customer-all-order', [AdminController::class, 'customerAllOrder'])->name('customer-all-order');
+    Route::get('/customer-profile', [AdminController::class, 'customerProfileEdit'])->name('customer-profile');
+    Route::get('/customer-view-order-detail', [AdminController::class, 'customerViewOrderDetail'])->name('customer-view-order-detail');
+    Route::get('/customer-edit-order-detail', [AdminController::class, 'customerEditOrderDetail'])->name('customer-edit-order-detail');
+    Route::get('/user', [AdminController::class, 'users'])->name('user');
+    Route::get('/user-add', [AdminController::class, 'userAdd'])->name('user-add');
+    Route::get('/user-edit', [AdminController::class, 'userEdit'])->name('user-edit');
+    Route::get('/order', [AdminController::class, 'orders'])->name('order');
+    Route::get('/running-order-view', [AdminController::class, 'RunningOrdersView'])->name('running-order-view');
+    Route::get('/running-order-edit', [AdminController::class, 'RunningOrdersEdit'])->name('running-order-edit');
+    Route::get('/complete-order-view', [AdminController::class, 'CompleteOrdersView'])->name('complete-order-view');
+    Route::get('/complete-order-edit', [AdminController::class, 'CompleteOrdersEdit'])->name('complete-order-edit');
+});
+
+Route::prefix('billing')->middleware(['auth:web', 'role:billing'])->group(function () {
+    Route::get('/dashboard',function(){
+        return "hii";
+    });
+});
 
 
-
-Route::get('/', [AdminController::class, 'login']);
-Route::get('/dashboard', [AdminController::class, 'dashboard']);
-Route::get('/profile', [AdminController::class, 'AdminProfile']);
-Route::get('/vendor', [AdminController::class, 'vendor']);
-Route::get('/inventory', [AdminController::class, 'inventory']);
-Route::get('/inventory-view', [AdminController::class, 'inventoryView']);
-Route::get('/inventory-edit', [AdminController::class, 'inventoryEdit']);
-Route::get('/order', [AdminController::class, 'orders']);
-Route::get('/garment', [AdminController::class, 'garment']);
-Route::get('/customer', [AdminController::class, 'customer']);
-Route::get('/customer-all-order', [AdminController::class, 'customerAllOrder']);
-Route::get('/customer-profile', [AdminController::class, 'customerProfileEdit']);
-Route::get('/customer-view-order-detail', [AdminController::class, 'customerViewOrderDetail']);

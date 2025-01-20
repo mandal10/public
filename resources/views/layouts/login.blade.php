@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" rel="stylesheet">
+    
 </head>
 
 <body>
@@ -29,17 +31,24 @@
                             <div class="login_logo_img">
                                 <img class="logo" src="{{ url('/assets/images/logo.png') }}" alt="Website Logo" />
                             </div>
-                            <form action="">
+                            <form action="{{route('authenticate')}}" method="post" enctype="multipart/form-data">
+                                @csrf
                                 <h3>Welcome Back</h3>
                                 <p>Hello there, Log in to continue</p>
                                 <div class="login_input_box">
-                                    <input type="text" name="name" id="name" placeholder="Enter Username">
+                                    <input type="text" name="email" id="email" placeholder="Enter Username">
+                                    @if ($errors->has('email'))
+                                    <p class="arror_text">{{ $errors->first('email') }}</p>
+                                @endif
                                 </div>
                                 <div class="login_input_box">
                                     <input type="password" name="password" id="password" placeholder="Enter Password">
                                     <i class="password_eye_icon fa fa-fw fa-eye-slash"></i>
+                                    @if ($errors->has('password'))
+                                    <p class="arror_text">{{ $errors->first('password') }}</p>
+                                @endif
                                 </div>
-                                <button class="Sign_in_btn" type="button">Sign in</button>
+                                <button class="Sign_in_btn" type="submit">Sign in</button>
                             </form>
                         </div>
                     </div>
@@ -47,6 +56,35 @@
             </div>
         </div>
     </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
+    <script>
+        @if (Session::has('message'))
+            var type = "{{ Session::get('alert-type', 'info') }}"
+            switch (type) {
+                case 'info':
+
+                    toastr.options.timeOut = 10000;
+                    toastr.info("{{ Session::get('message') }}");
+                    break;
+                case 'success':
+
+                    toastr.options.timeOut = 10000;
+                    toastr.success("{{ Session::get('message') }}");
+
+                    break;
+                case 'warning':
+
+                    toastr.options.timeOut = 10000;
+                    toastr.warning("{{ Session::get('message') }}");
+                    break;
+                case 'error':
+
+                    toastr.options.timeOut = 10000;
+                    toastr.error("{{ Session::get('message') }}");
+                    break;
+            }
+        @endif
+    </script>
 
     <script>
         $(".password_eye_icon").click(function() {

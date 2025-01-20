@@ -40,10 +40,11 @@
                                                     <td>15/10/2024</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a href="/customer-all-order"> <img class="view_icon_table"
+                                                            <a class="view_icon_table"
+                                                                href="{{ route('customer-all-order') }}"> <img
                                                                     src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
-                                                            <a href="/customer-profile"> <img
+                                                            <a href="{{ route('customer-profile') }}"> <img
                                                                     src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                     alt="edit-icon"></a>
                                                         </div>
@@ -63,10 +64,11 @@
                                                     <td>15/10/2024</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a href=""> <img class="view_icon_table"
+                                                            <a class="view_icon_table"
+                                                                href="{{ route('customer-all-order') }}"> <img
                                                                     src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
-                                                            <a href=""> <img
+                                                            <a href="{{ route('customer-profile') }}"> <img
                                                                     src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                     alt="edit-icon"></a>
                                                         </div>
@@ -86,10 +88,11 @@
                                                     <td>15/10/2024</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a href=""> <img class="view_icon_table"
+                                                            <a class="view_icon_table"
+                                                                href="{{ route('customer-all-order') }}"> <img
                                                                     src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon"></a>
-                                                            <a href=""> <img
+                                                            <a href="{{ route('customer-profile') }}"> <img
                                                                     src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                     alt="edit-icon"></a>
                                                         </div>

@@ -14,12 +14,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $data = [
-                    'name'       => "Admin" ??'',
-                    'email'      => "admin@gmail.com" ??'',
-                    'password'   => Hash::make('123456') ??'',  
-                    'status'=> 1
-                ];
-        User::create($data);
+        $this->call([
+        	UsersSeeder::class,
+        	RoleSeeder::class,
+            VendorSeeder::class,
+            InventorySeeder::class
+    	]);
     }
 }

@@ -8,29 +8,45 @@
                 <div class="col-md-12">
                     <div class="content-area">
                         <h1>Profile</h1>
-                        <form action="">
+                        <form action="{{route('update-user-profile')}}" method="post" enctype="multipart/form-data" id="user-profile">
+                            @csrf
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="profile_image_box">
-                                        <img src="{{ url('/assets/images/profile.jpg') }}" alt="Profile Image">
+                                        @if(isset($user) && ($user->avatr == null || $user->avatr == ''))
+                                            <img  src="{{asset('assets\images\user-img.png')}}"  alt="">
+                                            @else
+                                            <img src="{{isset($user) ? App\Services\UploadImage::getExistsSignedUrl($user->avatr) : url('/assets/images/profile.jpg') }} "alt="Profile Image">
+                                            @endif
                                     </div>
                                 </div>
+                                <input type="hidden" name="slug" value="{{isset($user) ? $user->slug : ''}}">
+
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Name <sup>*</sup></label>
-                                        <input type="text" name="name" id="name" placeholder="Enter Name">
+                                        <input type="text" name="name" id="name" placeholder="Enter Name" value="{{isset($user) ? $user->name :''}}">
+                                        @if ($errors->has('name'))
+                                        <p class="arror_text">{{ $errors->first('name') }}</p>
+                                    @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Email ID <sup>*</sup></label>
-                                        <input type="email" name="email" id="email" placeholder="Enter Email ID">
+                                        <input type="email" name="email" id="email" placeholder="Enter Email ID" value="{{isset($user) ? $user->email :''}}">
+                                        @if ($errors->has('email'))
+                                        <p class="arror_text">{{ $errors->first('email') }}</p>
+                                       @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Mobile Number <sup>*</sup></label>
-                                        <input type="text" name="number" id="number" placeholder="Enter Number">
+                                        <input type="text" name="contact" id="contact" placeholder="Enter Number" value="{{isset($user) ? $user->contact :''}}">
+                                        @if ($errors->has('contact'))
+                                        <p class="arror_text">{{ $errors->first('contact') }}</p>
+                                       @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -42,12 +58,21 @@
                                                     src="{{ url('/assets/images/select-icon.svg') }}" alt="Profile Image">
                                                 <div class="select_img_pro">
                                                     <h4>Select File</h4>
-                                                    <p>File size should be less then 10MB</p>
+                                                    <p>File size should be less then 1MB</p>
                                                 </div>
                                             </label>
-                                            <input class="upload-input" id="single-file" type="file" aria-hidden="null"
-                                                aria-label="enviar arquivo" />
+                                            <input class="upload-input" id="single-file" name="profile" type="file" aria-hidden="null"
+                                                aria-label="enviar arquivo" onchange="showFileName(this)"/>
                                             <div class="upload-list"></div>
+                                            <div id="file-name"></div>
+                                            @if(isset($user) && ($user->avatr == null || $user->avatr == ''))
+                                            <img class="signed_url" src="{{asset('assets\images\user-img.png')}}" style="height: 50px;width:50px;" alt="">
+                                            @else
+                                            <img class="signed_url"  src="{{App\Services\UploadImage::getExistsSignedUrl($user->avatr)}}" style="height: 50px;width:50px;" alt="">
+                                            @endif
+                                            @if ($errors->has('profile'))
+                                            <p class="arror_text">{{ $errors->first('profile') }}</p>
+                                           @endif
                                         </div>
                                     </div>
                                 </div>
@@ -62,3 +87,10 @@
         </div>
     </section>
 @endsection
+<script type="text/javascript" src="https://code.jquery.com/jquery-1.11.3.min.js"></script>
+<script>
+    function showFileName(that){
+        $("#file-name").text(that.files[0].name);
+    }
+</script>
+

@@ -2,7 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Inventory;
+use App\Models\Vendor;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Session;
+use Yajra\DataTables\Contracts\DataTable;
+use Yajra\DataTables\Facades\DataTables;
 
 class AdminController extends Controller
 {
@@ -12,50 +19,169 @@ class AdminController extends Controller
     }
     public function dashboard()
     {
-        return view('Admin.dashboard');
+        try{
+            $user = Auth::user();
+            return view('Admin.dashboard')->with([
+                'user' => $user
+            ]);
+     }catch(\Exception $e)
+     {
+        Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+        $notification = [
+         'message'    => 'An error occurred. Please try again later.',
+         'alert-type' => 'error'
+        ];
+         return redirect()->back()->withErrors($notification);
+     }
     }
     public function AdminProfile()
     {
-        return view('Admin.admin-profile');
+        try{
+            $user = Auth::user();
+            return view('Admin.admin-profile')->with([
+                'user' => $user
+            ]);
+     }catch(\Exception $e)
+     {
+        Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+        $notification = [
+         'message'    => 'An error occurred. Please try again later.',
+         'alert-type' => 'error'
+        ];
+         return redirect()->back()->withErrors($notification);
+     }
     }
-    public function vendor()
+    public function vendor(Request $request)
     {
-        return view('Admin.vendor');
+        try{
+        $vendor = Vendor::select('id','slug', 'company_name','gstin','address','created_at', 'status');
+        if ($request->ajax()) {
+            $vendors = DataTables::of($vendor)
+                ->addColumn('status', function($row) {
+                 return '<label class="switch_togal">
+                                    <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
+                                    <span class="slider_togal round"></span>
+                                </label>';
+                })
+                ->rawColumns(['status'])
+                ->make(true);
+            return $vendors;
+        }
+        return view('Admin.vendor')->with(['vendor' => $vendor->get()]);
+    }catch(\Exception $e)
+        {
+            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->withErrors($notification);
+        }
     }
-    public function inventory()
+    public function inventory(Request $request)
     {
-        return view('Admin.inventory');
+        try{
+            $inventory = Inventory::with('vendor')->select('id','slug','mfid','artical_no','created_at','vendor_id','qty');
+            if ($request->ajax()) {
+                $inventories = DataTables::of($inventory)
+                ->addColumn ('action',function($row){
+                    return '<div class="table_view_icon">
+                                <a class="view_icon_table" href="' . route('inventory-view', ['id' => $row->slug]) . '">
+                                    <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
+                                </a>
+                                <a href="' . route('inventory-edit', ['id' => $row->slug]) . '">
+                                    <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                </a>
+                            </div>
+                        ';
+                })
+                ->rawColumns(['action'])
+                    ->make(true);
+                return $inventories;
+            }
+            return view('Admin.inventory')->with(['inventory' => $inventory->get()]);
+        }catch(\Exception $e)
+            {
+                Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->withErrors($notification);
+            }
     }
     public function inventoryView()
     {
-        return view('Admin.inventory-view');
+        try{
+            return view('Admin.inventory-view');
+        }catch(\Exception $e){
+            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->withErrors($notification);
+        }
     }
     public function inventoryEdit()
     {
         return view('Admin.inventory-edit');
     }
-    public function orders()
-    {
-        return view('Admin.orders');
-    }
+   
     public function garment()
     {
         return view('Admin.garment');
     }
     public function customer()
     {
-        return view('Admin.customer');
+        return view('Admin.Customers.customer');
     }
     public function customerAllOrder()
     {
-        return view('Admin.customer-all-order');
+        return view('Admin.Customers.customer-all-order');
     }
     public function customerProfileEdit()
     {
-        return view('Admin.customer-profile-edit');
+        return view('Admin.Customers.customer-profile-edit');
     }
     public function customerViewOrderDetail()
     {
-        return view('Admin.customer-view-order-detail');
+        return view('Admin.Customers.customer-view-order-detail');
+    }
+    public function customerEditOrderDetail()
+    {
+        return view('Admin.Customers.customer-edit-order-detail');
+    }
+    public function users()
+    {
+        return view('Admin.users');
+    }
+    public function userAdd()
+    {
+        return view('Admin.user-add');
+    }
+    public function userEdit()
+    {
+        return view('Admin.user-edit');
+    }
+    public function orders()
+    {
+        return view('Admin.Orders.orders');
+    }
+    public function RunningOrdersView()
+    {
+        return view('Admin.Orders.running-orders-view');
+    }
+    public function RunningOrdersEdit()
+    {
+        return view('Admin.Orders.running-orders-edit');
+    }
+    public function CompleteOrdersView()
+    {
+        return view('Admin.Orders.complete-order-view');
+    }
+    public function CompleteOrdersEdit()
+    {
+        return view('Admin.Orders.complete-order-edit');
     }
 }
