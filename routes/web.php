@@ -34,6 +34,9 @@ Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function (
     Route::get('/running-order-edit', [AdminController::class, 'RunningOrdersEdit'])->name('running-order-edit');
     Route::get('/complete-order-view', [AdminController::class, 'CompleteOrdersView'])->name('complete-order-view');
     Route::get('/complete-order-edit', [AdminController::class, 'CompleteOrdersEdit'])->name('complete-order-edit');
+    Route::get('/inventory-report', [AdminController::class, 'ReportInventory'])->name('inventory-report');
+    Route::get('/inventory-report-list', [AdminController::class, 'ReportInventoryList'])->name('inventory-report-list');
+    Route::get('/inventory-report-fabric-list', [AdminController::class, 'ReportInventoryFabricList'])->name('inventory-report-fabric-list');
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:billing'])->group(function () {

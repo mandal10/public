@@ -184,4 +184,16 @@ class AdminController extends Controller
     {
         return view('Admin.Orders.complete-order-edit');
     }
+    public function ReportInventory()
+    {
+        return view('Admin.Reports.inventory-report');
+    }
+    public function ReportInventoryList()
+    {
+        return view('Admin.Reports.inventory-report-list');
+    }
+    public function ReportInventoryFabricList()
+    {
+        return view('Admin.Reports.inventory-report-fabric-list');
+    }
 }
