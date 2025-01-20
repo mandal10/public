@@ -14,9 +14,10 @@ return new class extends Migration
         Schema::create('vendors', function (Blueprint $table) {
             $table->id();
             $table->string('slug')->nullable()->index();
-            $table->string('comapny_name')->nullable()->index();
+            $table->string('company_name')->nullable()->index();
             $table->string('account_head_name')->nullable()->index();
             $table->string('gstin')->nullable()->index();
+            $table->bigInteger('contact_no')->nullable()->index();
             $table->longText('address')->nullable();
             $table->string('state')->nullable()->index();
             $table->string('city')->nullable()->index();

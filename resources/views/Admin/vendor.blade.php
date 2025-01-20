@@ -2,6 +2,7 @@
 @section('title', 'Vendor')
 
 @section('main-content')
+
     <section class="main_container_section">
         <div class="container-fluid">
             <div class="row">
@@ -12,60 +13,18 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
                                                     <th scope="col">Vendor Name</th>
                                                     <th scope="col">GST No.</th>
-                                                    <th scope="col">Address</th>
+                                                    <th class="th_Address" scope="col">Address</th>
                                                     <th scope="col">Created at</th>
                                                     <th scope="col">Status</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td>Clothing Inn Pvt. Ltd.</td>
-                                                    <td>06AAGCG3936N1Z8</td>
-                                                    <td class="td_Address">201-C, near Paras Ram Chowk, Model Town, Yamuna Nagar, Haryana
-                                                        135001 </td>
-                                                    <td>15/10/2024</td>
-                                                    <td>
-                                                        <label class="switch_togal">
-                                                            <input class="switch_togal_input" type="checkbox" checked>
-                                                            <span class="slider_togal round"></span>
-                                                        </label>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>Clothing Inn Pvt. Ltd.</td>
-                                                    <td>06AAGCG3936N1Z8</td>
-                                                    <td class="td_Address">201-C, near Paras Ram Chowk, Model Town, Yamuna Nagar, Haryana
-                                                        135001</td>
-                                                    <td>15/10/2024</td>
-                                                    <td>
-                                                        <label class="switch_togal">
-                                                            <input class="switch_togal_input" type="checkbox" checked>
-                                                            <span class="slider_togal round"></span>
-                                                        </label>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>Clothing Inn Pvt. Ltd.</td>
-                                                    <td>06AAGCG3936N1Z8</td>
-                                                    <td class="td_Address">201-C, near Paras Ram Chowk, Model Town, Yamuna Nagar, Haryana
-                                                        135001 </td>
-                                                    <td>15/10/2024</td>
-                                                    <td>
-                                                        <label class="switch_togal">
-                                                            <input class="switch_togal_input" type="checkbox" checked>
-                                                            <span class="slider_togal round"></span>
-                                                        </label>
-                                                    </td>
-                                                </tr>
                                             </tbody>
                                         </table>
                                     </div>
@@ -77,4 +36,65 @@
             </div>
         </div>
     </section>
+
+    <script>
+         var table;
+        $(document).ready(function() {
+            table = new $('.data-table').DataTable({
+                "processing": true,
+                "serverSide": true,
+                "ordering": false,
+                "bLengthChange": true,
+                "searching": false, 
+                "info": true,
+                "language": {
+                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+                },
+                ajax: {
+                    url: "{{ route('vendor') }}",
+                },
+                "columns": [{
+                        "data": "id"
+                    },
+                    {
+                        "data": "company_name"
+                    },
+                    {
+                        "data": "gstin"
+                    },
+                    {
+                        "data": "address"
+                    },
+                    {
+                        "data": "created_at"
+                        
+                    },
+                    {
+                        "data": "status"
+                    },
+                ],
+            });
+        });
+    </script>
+    <script>
+    function changeStatus(slug)
+    {
+           $.ajax({
+               url: "{{ route('change-vendor-status') }}",
+               method: "get",
+               dataType: "json",
+               data: {
+                   "_token":  "{{ csrf_token() }}",
+                   "vendorSlug": slug,
+               },
+               success: function(response) {
+                table.draw();
+                toastr.success(response.success);
+               },
+               error: function(xhr, request, status, errorsponse) {
+                   toastr.error(xhr.responseText);
+               }
+           });
+    }
+       </script>
 @endsection

@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use App\Trait\StatusTrait;
 use App\Services\LogServices;
-
+use App\Services\ApiMaskedServices;
 
 class LoginController extends Controller
 {
@@ -16,15 +16,19 @@ class LoginController extends Controller
     
     #Bind the log services
     protected $logServices;
+    
+    #Bind the ApiMaskedServices 
+    protected $apiMaskedServices;
 
     /**
      * @method
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices)
+    public function __construct(LogServices $logServices,ApiMaskedServices $apiMaskedServices)
     {
-        $this->logServices = $logServices;
+        $this->logServices        = $logServices;
+        $this->apiMaskedServices  = $apiMaskedServices;
     }
 
     /**
@@ -35,22 +39,23 @@ class LoginController extends Controller
     public function login(Request $request)
     {
         try{
-            if(Auth::attempt(['email' => $request->email, 'password' => $request->password])){ 
+            if(Auth::attempt(['username' => $request->username, 'password' => $request->password])){ 
                 if(Auth::user()->status == 1){
                     $user = Auth::user(); 
-                    $success['token'] =  $user->createToken($this->appname)->accessToken; 
-                    $success['name']  =  $user->name;
+                    $token =  $user->createToken($this->appname)->accessToken; 
+                    $data['name']  =  $user->name;
                     $this->logServices->createInfoLog("User login successfully.-".$user->name); 
                     return response()->json([
                                                 'status'  => $this->success,
-                                                'data'    => $success, 
-                                                'message' => 'User login successfully'
+                                                'message' => 'User Login Successfully',
+                                                'token'   => $token,
+                                                'data'    => $data
                                             ]);
                 }else{
                     $this->logServices->createErrorLog("User is blocked"); 
                     return response()->json([
-                                                'status'=>$this->error,
-                                                'message'=>'User is blocked', 
+                                                'status'  => $this->error,
+                                                'message' => 'User is blocked', 
                                             ]);
                 }
                 
@@ -58,16 +63,16 @@ class LoginController extends Controller
             }else{ 
                 $this->logServices->createErrorLog("Enter valid credential."); 
                 return response()->json([
-                                            'status'=>$this->error,
-                                            'message'=>'Enter valid credential', 
+                                            'status'  => $this->error,
+                                            'message' => 'Enter valid credential', 
                                         ]);
     
             } 
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Login Function".$e->getMessage()); 
             return response()->json([
-                                        'status'=>$this->error,
-                                        'message'=>'Something went wrong', 
+                                        'status'   => $this->error,
+                                        'message'  => 'Something went wrong', 
                                     ]);
         }
         
@@ -78,20 +83,26 @@ class LoginController extends Controller
      * @param
      * @return response with user details
      */
-    public function getUser(Request $request)
+    public function getUserProfile(Request $request)
     {
         try{
             $this->logServices->createInfoLog("Get User Details"); 
+            $userDetails = [
+                                'name'    => $this->apiMaskedServices->userName() ??'',
+                                'email'   => $this->apiMaskedServices->userEmail() ??'',
+                                'contact' => $this->apiMaskedServices->userContact() ??'',
+                                'avtar'   => $this->apiMaskedServices->userAvtar() ??'',
+                           ];
             return response()->json([
-                                        'userDetails' => Auth::guard('api')->user(), 
-                                        'message'     =>'Details Fetched successfully',
-                                        'status'      =>$this->success
+                                        'status'    => $this->success,
+                                        'message'   => 'Details Fetched Successfully',
+                                        'data'      => $userDetails, 
                                     ]);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get user Detail Function -".$e->getMessage()); 
             return response()->json([
-                                        'status'=>$this->error,
-                                        'message'=>'Something went wrong', 
+                                        'status'  => $this->error,
+                                        'message' => 'Something went wrong', 
                                     ]);
         }
     }

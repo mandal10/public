@@ -14,7 +14,6 @@ class InventoryStock extends Model
                             'inventory_id',
                             'vendor_id',
                             'bill_no',
-                            'mfid',
                             'artical_no',
                             'qty',
                             'alert_level',
@@ -24,7 +23,7 @@ class InventoryStock extends Model
                             'margin_by_amount',
                             'block_no',
                             'total_amount',
-                            'block_no',
+                            'stock_type',
                             'added_by',
                             'updated_by',
                             'deleted_by'
