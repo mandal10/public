@@ -46,16 +46,18 @@ class LoginController extends Controller
                     $data['name']  =  $user->name;
                     $this->logServices->createInfoLog("User login successfully.-".$user->name); 
                     return response()->json([
-                                                'status'  => $this->success,
-                                                'message' => 'User Login Successfully',
-                                                'token'   => $token,
-                                                'data'    => $data
+                                                'status_code'  => $this->success_code,
+                                                'status'       => $this->success,
+                                                'message'      => 'User Login Successfully',
+                                                'token'        => $token,
+                                                'data'         => $data
                                             ]);
                 }else{
                     $this->logServices->createErrorLog("User is blocked"); 
                     return response()->json([
-                                                'status'  => $this->error,
-                                                'message' => 'User is blocked', 
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
+                                                'message'      => 'User is blocked', 
                                             ]);
                 }
                 
@@ -63,15 +65,17 @@ class LoginController extends Controller
             }else{ 
                 $this->logServices->createErrorLog("Enter valid credential."); 
                 return response()->json([
-                                            'status'  => $this->error,
-                                            'message' => 'Enter valid credential', 
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Enter valid credential', 
                                         ]);
     
             } 
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Login Function".$e->getMessage()); 
             return response()->json([
-                                        'status'   => $this->error,
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
                                         'message'  => 'Something went wrong', 
                                     ]);
         }
@@ -94,14 +98,16 @@ class LoginController extends Controller
                                 'avtar'   => $this->apiMaskedServices->userAvtar() ??'',
                            ];
             return response()->json([
-                                        'status'    => $this->success,
-                                        'message'   => 'Details Fetched Successfully',
-                                        'data'      => $userDetails, 
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message'      => 'Details Fetched Successfully',
+                                        'data'         => $userDetails, 
                                     ]);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get user Detail Function -".$e->getMessage()); 
             return response()->json([
-                                        'status'  => $this->error,
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
                                         'message' => 'Something went wrong', 
                                     ]);
         }
@@ -119,13 +125,15 @@ class LoginController extends Controller
             $user->token()->revoke();
             $this->logServices->createInfoLog("Logout user"); 
             return response()->json([
-                                    'status'  =>$this->success,
-                                    'message' =>'Logout successfully.'
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message' =>'Logout successfully.'
                                     ]);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Logout Function -".$e->getMessage()); 
             return response()->json([
-                                        'status'=>$this->error,
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
                                         'message'=>'Something went wrong', 
                                     ]);
         }

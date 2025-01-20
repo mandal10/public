@@ -8,6 +8,7 @@
                 <div class="col-md-12">
                     <div class="content-area">
                         <h1>Order ID - #0002 - View</h1>
+                        
                         <form action="">
                             <div class="row">
                                 <div class="col-lg-4 col-md-6 col-sm-6">

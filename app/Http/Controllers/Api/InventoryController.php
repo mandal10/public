@@ -65,18 +65,20 @@ class InventoryController extends Controller
                                         ];
             }
             return response()->json([
+                                        'status_code'        => $this->success_code,
                                         'status'             => $this->success,
                                         'message'            => 'Inventory Fetched Successfully !!', 
                                         'totalPrice'         => $inventoryDetails->sum('selling_price'),
-                                        'totalItems'         =>  count($inventoryDetails),
-                                        'totalQty'           =>  $inventoryDetails->sum('qty'),
-                                        'data'               =>  $inventoryItemDetail,
+                                        'totalItems'         => count($inventoryDetails),
+                                        'totalQty'           => $inventoryDetails->sum('qty'),
+                                        'data'               => $inventoryItemDetail,
                                     ]);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Inventory Function".$e->getMessage()); 
             return response()->json([
-                                        'status'  => $this->error,
-                                        'message' => 'Something went wrong', 
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
                                     ]);
         }
     }
@@ -93,8 +95,9 @@ class InventoryController extends Controller
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Create Inventory Function".$e->getMessage()); 
             return response()->json([
-                                        'status'  => $this->error,
-                                        'message' => 'Something went wrong', 
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
                                     ]);
         }
     }
@@ -112,8 +115,9 @@ class InventoryController extends Controller
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Edit Inventory Function".$e->getMessage()); 
             return response()->json([
-                                        'status'  => $this->error,
-                                        'message' => 'Something went wrong', 
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
                                     ]);
         }
     }
@@ -130,8 +134,9 @@ class InventoryController extends Controller
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Update Inventory Function".$e->getMessage()); 
             return response()->json([
-                                        'status'  => $this->error,
-                                        'message' => 'Something went wrong', 
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
                                     ]);
         }
     }
@@ -148,8 +153,9 @@ class InventoryController extends Controller
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Restock Inventory Function".$e->getMessage()); 
             return response()->json([
-                                        'status'  => $this->error,
-                                        'message' => 'Something went wrong', 
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
                                     ]);
         }
     }

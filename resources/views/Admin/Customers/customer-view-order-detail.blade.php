@@ -287,7 +287,7 @@
                                                     </div>
                                                     <div class="Upper_body_Measurement_box">
                                                         <p>Lower body Measurement</p>
-                                                        <div class="item_name_box mb-2">
+                                                        <div class="item_name_box mb-0">
                                                             <div class="upper_size_box">
                                                                 <p class="size_name">L</p>
                                                                 <p class="size_no">40</p>
@@ -488,7 +488,7 @@
                                                     </div>
                                                     <div class="Upper_body_Measurement_box">
                                                         <p>Lower body Measurement</p>
-                                                        <div class="item_name_box mb-2">
+                                                        <div class="item_name_box mb-0">
                                                             <div class="upper_size_box">
                                                                 <p class="size_name">L</p>
                                                                 <p class="size_no">40</p>
@@ -534,12 +534,6 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-6 col-sm-6 col-6">
-                                <div class="scanner_qr">
-                                    <img src="{{ url('/assets/images/scanner.png') }}" alt="Scanner">
-                                </div>
-                            </div>
-
                         </div>
                     </div>
                 </div>

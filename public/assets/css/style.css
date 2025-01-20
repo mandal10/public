@@ -230,6 +230,10 @@ button.header_drop_btn.dropdown-toggle img {
     position: relative;
 }
 
+.password_show {
+    position: relative;
+}
+
 .password_eye_icon {
     position: absolute;
     right: 14px;
@@ -561,6 +565,7 @@ a:-webkit-any-link:focus-visible {
 
 .table_view_icon img {
     height: 17px;
+    cursor: pointer;
 }
 
 .arror_text {
@@ -568,6 +573,7 @@ a:-webkit-any-link:focus-visible {
     font-weight: normal;
     font-size: 14px !important;
     margin: 0px !important;
+    padding-left: 5px;
 }
 
 .view_icon_table {
@@ -707,11 +713,12 @@ select {
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 20px;
     flex-wrap: wrap;
+    margin-top: 15px;
 }
 
-.upload_img_show img {
+.upload_img_show .select_image {
     width: 70px;
     border: 1px solid #E6E6E6;
     padding: 0px;
@@ -719,6 +726,46 @@ select {
     object-fit: scale-down;
     height: 70px;
 }
+
+.edit_image {
+    position: relative;
+}
+
+.edit_select_img {
+    height: 20px;
+    z-index: 9;
+    cursor: pointer;
+    margin-right: 6px;
+}
+
+.cancel_icon {
+    text-align: center;
+}
+
+.cancle_select_img {
+    height: 20px;
+    cursor: pointer;
+}
+
+.input--file {
+    cursor: pointer;
+    display: inline-block;
+    width: 30px;
+}
+
+.input--file input {
+    padding: 0px;
+    cursor: pointer;
+}
+
+.input--file input[type="file"] {
+    position: absolute;
+    left: 0;
+    opacity: 0;
+    height: auto;
+    width: inherit;
+}
+
 
 /* Rounded sliders */
 
@@ -822,7 +869,8 @@ select {
     border-top: none;
     border-top-left-radius: 0px;
     border-top-right-radius: 0px;
-    padding: 15px 20px;
+    padding: 15px 0px;
+    padding-bottom: 0px;
 }
 
 #main .garment_drop .Garment_Detail_btn:after {
@@ -871,7 +919,9 @@ select {
     align-items: center;
     column-gap: 30px;
     flex-wrap: wrap;
-    margin-bottom: 40px;
+    margin-bottom: 30px;
+    padding: 10px 20px;
+    box-shadow: 0px 7px 8px 2px #00000008;
 }
 
 .item_name_box1 {
@@ -908,6 +958,8 @@ select {
     align-items: flex-start;
     flex-wrap: nowrap;
     width: 100%;
+    box-shadow: 0px 7px 8px 2px #00000008;
+    padding: 10px 20px;
 }
 
 .garment_img_box {
@@ -941,9 +993,10 @@ select {
 
 .Upper_body_Measurement_box p {
     color: #202B47;
-    margin-bottom: 10px;
+    margin-bottom: 4px;
     font-size: 16px;
     font-weight: bold;
+    padding-left: 20px;
 }
 
 .upper_size_box {
@@ -959,6 +1012,7 @@ select {
     font-weight: normal;
     margin: 0;
     line-height: 19px;
+    padding-left: 0px;
 }
 
 .upper_size_box .size_no {
@@ -974,6 +1028,7 @@ select {
 
 .Upper_body_Measurement_box .item_name_box {
     row-gap: 15px;
+    padding-bottom: 20px;
 }
 
 audio::-webkit-media-controls-play-button,
@@ -1072,6 +1127,96 @@ span a.paginate_button.current {
     color: #ffffff !important;
 }
 
+#orderDeleteModal .modal-dialog {
+    max-width: 350px !important;
+}
+
+.deleteModalHeader {
+    background-color: #D6B882;
+}
+
+.delete_modal_body p {
+    color: #202B47;
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 20px;
+    text-align: center;
+    margin: 0;
+}
+
+.modal-header.deleteModalHeader {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+.deleteModalHeader .modal-title {
+    color: #fff;
+    font-size: 20px;
+    font-weight: normal;
+    line-height: 28px;
+    margin: 0;
+}
+
+.delete_modal_footer {
+    border: none !important;
+    justify-content: center !important;
+    padding-top: 0px !important;
+    padding-bottom: 20px !important;
+}
+
+.Confirm_btn {
+    background-color: #202B47;
+    padding: 8px 30px;
+    border: none;
+    color: #fff;
+    font-size: 16px;
+    font-weight: normal;
+    border-radius: 10px;
+    text-align: center;
+    margin: 0px !important;
+    margin-right: 30px !important;
+}
+
+.Cancel_btn {
+    background-color: #ffffff;
+    padding: 7px 30px;
+    border: 1px solid #202B47;
+    color: #202B47;
+    font-size: 16px;
+    font-weight: normal;
+    text-align: center;
+    border-radius: 10px;
+    margin: 0px !important;
+}
+
+.modal-body.delete_modal_body {
+    padding: 30px 20px;
+}
+
+.deleteModalHeader .close {
+    color: #FFFFFF;
+    opacity: 1;
+}
+.deleteModalHeader .close:hover{
+    color: #fff;
+    opacity: 1 !important;
+}
+
+#orderDeleteModal .modal-content{
+    border: none !important;
+    border-radius: 10px !important;
+}
+
+.MF_id_td input{
+    border: 1px solid #202B47B2;
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 14px;
+    font-weight: normal;
+    color: #202B47B2;
+}
 
 @media (max-width: 800px) {
     .web-header {
