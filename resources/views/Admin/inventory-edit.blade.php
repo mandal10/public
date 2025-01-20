@@ -17,12 +17,7 @@
                                         <input type="text" name="name" id="name" placeholder="Company Name" value="{{isset($inventory->vendor)  ? $inventory->vendor->company_name : ''}}">
                                     </div>
                                 </div>
-                                {{-- <div class="col-lg-4 col-md-6 col-sm-6">
-                                    <div class="input_box">
-                                        <label for="">Bill No <sup>*</sup></label>
-                                        <input type="text" name="bill" id="bill" placeholder="Bill No">
-                                    </div>
-                                </div> --}}
+                                
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Item Name <sup>*</sup></label>
@@ -172,13 +167,93 @@
                                         </div>
                                     </div>
                                 </div>
-                              
-                                @endif
-                                <div class="col-lg-4 col-md-12 col-sm-12 right_btn_box">
+
+                                <div class="col-lg-8 col-md-12 col-sm-12 right_btn_box">
                                     <button class="save_btn" type="submit">Save</button>
                                 </div>
                             </div>
                         </form>
+                        <div class="table_main_section mt-4">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead class="table_thead">
+                                                <tr>
+                                                    <th class="SN_no" scope="col">S.No.</th>
+                                                    <th scope="col">MF ID</th>
+                                                    <th scope="col">Bill No.</th>
+                                                    <th scope="col">Fabric ID</th>
+                                                    <th scope="col">Bill Date</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="table_tbody">
+                                                <tr>
+                                                    <td>01</td>
+                                                    <td>
+                                                        #0001 
+                                                    </td>
+                                                    <td>
+                                                        <div class="MF_id_td">
+                                                            <input type="text" name="name" id="name"
+                                                                placeholder="#2341">
+                                                        </div>
+                                                    </td>
+                                                    <td>9501736242</td>
+                                                    
+                                                    <td>
+                                                        <div class="MF_id_td">
+                                                            <input type="date" name="date" id="date"
+                                                                placeholder="Date">
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>02</td>
+                                                    <td>
+                                                        #0002
+                                                    </td>
+                                                    <td>
+                                                        <div class="MF_id_td">
+                                                            <input type="text" name="name" id="name"
+                                                                placeholder="#2332">
+                                                        </div>
+                                                    </td>
+                                                    <td>9501736242</td>
+                                                    
+                                                    <td>
+                                                        <div class="MF_id_td">
+                                                            <input type="date" name="date" id="date"
+                                                                placeholder="Date">
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>03</td>
+                                                    <td>
+                                                        #0003
+                                                    </td>
+                                                    <td>
+                                                        <div class="MF_id_td">
+                                                            <input type="text" name="name" id="name"
+                                                                placeholder="#2330">
+                                                        </div>
+                                                    </td>
+                                                    <td>9501736242</td>
+                                                    
+                                                    <td>
+                                                        <div class="MF_id_td">
+                                                            <input type="date" name="date" id="date"
+                                                                placeholder="Date">
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

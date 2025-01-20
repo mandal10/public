@@ -26,13 +26,14 @@ class VendorCreateRequest extends FormRequest
         return [
                     'company_name'       =>'required|min:3|max:100',
                     'account_head_name'  =>'required|min:3|max:60',
-                    'gstin'              =>'required|min:16|max:16',
+                    'gstin'              =>'required|min:15|max:15',
                     'contact_no'         =>'required|digits:10',
                     'address'            =>'required|min:3|max:500',
                     'state'              =>'required|min:2|max:20',
                     'city'               =>'required|min:3|max:20',
-                    'gst_state'          =>'required|numeric|min:3|max:20',
+                    'gst_state'          =>'required|min:3|max:20',
                     'pan'                =>'required|min:10|max:10',
+                    'registration_date'  =>'required',
               ];
     }
     
@@ -46,8 +47,8 @@ class VendorCreateRequest extends FormRequest
                     'account_head_name.min'           => "Account head name must be of at least 3 characters",
                     'account_head_name.max'           => "Account head must not exceed 60 characters.",
                     'gstin.required'                  => "Gstin field is required.",
-                    'gstin.min'                       => "Gstin must be of at least 16 characters",
-                    'gstin.max'                       => "Gstin must not exceed 16 characters.",
+                    'gstin.min'                       => "Gstin must be of at least 15 characters",
+                    'gstin.max'                       => "Gstin must not exceed 15 characters.",
                     'contact_no.required'             => "Contact no. field is required.",
                     'contact_no.digits'               => "Contact no. must be of 10 digits.",
                     'address.required'                => "Address must be of at least 3 characters",
@@ -66,6 +67,7 @@ class VendorCreateRequest extends FormRequest
                     'pan.required'                    => "Pan field is required",
                     'pan.min'                         => "Pan must be of at least 10 characters",
                     'pan.max'                         => "Pan must not exceed 10 characters.",
+                    'registration_date.required'      => "Registration date field is required.",
                 ];
     }
 

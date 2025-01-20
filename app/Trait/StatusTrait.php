@@ -3,17 +3,29 @@ namespace App\Trait;
 
 trait StatusTrait{
    
-    #Success code
-    protected $success ="200";
+    #success code
+    protected $success_code ="200";
     
-    #Error code
-    protected $error ="300";
+    #error code
+    protected $error_code ="400";
+    
+    #unauthorized code
+    protected $unauthorized_code ="401";
+
+    #Success message
+    protected $success ="success";
+    
+    #Error message
+    protected $error ="fail";
+
+    #unauthorized message
+    protected $unauthorized ="unauthorized";
 
     #Application Name
     protected $appname = "mfdarzi_app";
 
     #base url
-    protected $baseurl = "mfdarzi_app";
+    protected $baseurl = "";
    
 }
-?>
+?> 
