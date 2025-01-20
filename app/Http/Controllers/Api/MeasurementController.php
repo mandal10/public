@@ -19,5 +19,9 @@ class MeasurementController extends Controller
         $this->logServices = $logServices;
     }
     
+
+    public function mesurementCustomerList(){
+       
+    }
     
 }

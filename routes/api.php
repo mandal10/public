@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\LoginController;
 use App\Http\Controllers\Api\VendorController;
 use App\Http\Controllers\Api\InventoryController;
+use App\Http\Controllers\Api\MeasurementController;
 
 /*
 |--------------------------------------------------------------------------
@@ -35,4 +36,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
 
     Route::get('get-profile',[LoginController::class,'getUserProfile']);
     Route::post('logout',[LoginController::class,'logout']);
+
+/* ------------------------------------------------mesurements routes---------------------------------*/ 
+Route::get('mesurement-list',[MeasurementController::class,'mesurementCustomerList']);
 });
