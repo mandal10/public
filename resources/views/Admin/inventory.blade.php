@@ -60,7 +60,7 @@
                         "data": "mfid"
                     },
                     {
-                        "data": "artical_no"
+                        "data": "article_no"
                     },
                     {
                         "data": "qty"

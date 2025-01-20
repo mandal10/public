@@ -22,7 +22,7 @@
                                     <div class="input_box">
                                         <label for="">Item Name <sup>*</sup></label>
                                         <input type="text" name="item" id="item" placeholder="Item Name"
-                                            value="{{ isset($inventory) ? $inventory->artical_name : '' }}" readonly>
+                                            value="{{ isset($inventory) ? $inventory->article_name : '' }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -36,7 +36,7 @@
                                     <div class="input_box">
                                         <label for="">Article No <sup>*</sup></label>
                                         <input type="text" name="article" id="article" placeholder="Article No"
-                                            value="{{ isset($inventory) ? $inventory->artical_no : '' }}" readonly>
+                                            value="{{ isset($inventory) ? $inventory->article_no : '' }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -130,7 +130,7 @@
                                 </div>
                             </div>
                         </form>
-
+{{-- 
                         <div class="table_main_section mt-4">
                             <div class="row">
                                 <div class="col-md-12">
@@ -162,7 +162,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div> --}}
                     </div>
                 </div>
             </div>
