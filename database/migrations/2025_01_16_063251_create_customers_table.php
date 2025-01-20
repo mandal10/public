@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('slug')->nullable()->index();
             $table->string('customer_id')->nullable()->index();
             $table->string('name')->nullable()->index();
+            $table->string('email')->nullable()->index();
             $table->string('contact')->nullable()->index();
             $table->string('city')->nullable()->index();
             $table->string('state')->nullable()->index();

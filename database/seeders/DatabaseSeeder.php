@@ -16,7 +16,8 @@ class DatabaseSeeder extends Seeder
         	UsersSeeder::class,
         	RoleSeeder::class,
             VendorSeeder::class,
-            InventorySeeder::class
+            InventorySeeder::class,
+            CustomerSeeder::class
     	]);
     }
 }
