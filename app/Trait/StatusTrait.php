@@ -11,6 +11,9 @@ trait StatusTrait{
 
     #Application Name
     protected $appname = "mfdarzi_app";
+
+    #base url
+    protected $baseurl = "mfdarzi_app";
    
 }
 ?>

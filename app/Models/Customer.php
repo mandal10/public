@@ -14,6 +14,7 @@ class Customer extends Model
                             'slug',
                             'customer_id',
                             'name',
+                            'email',
                             'contact',
                             'city',
                             'state',

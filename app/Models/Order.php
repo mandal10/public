@@ -15,6 +15,8 @@ class Order extends Model
                             'order_no',
                             'order_type',
                             'status',
+                            'measurment_assign_to',
+                            'measurment_status',
                             'total_item',
                             'added_by',
                             'updated_by',
