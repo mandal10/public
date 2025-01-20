@@ -65,12 +65,12 @@ class InventoryController extends Controller
                                         ];
             }
             return response()->json([
-                                        'status'            => $this->success,
-                                        'message'           => 'Inventory Fetched Successfully !!', 
-                                        'totalPrice'        => $inventoryDetails->sum('selling_price'),
-                                        'totalItem'         =>  count($inventoryDetails),
-                                        'totalqty'          =>  $inventoryDetails->sum('qty'),
-                                        'data'              =>  $inventoryItemDetail,
+                                        'status'             => $this->success,
+                                        'message'            => 'Inventory Fetched Successfully !!', 
+                                        'totalPrice'         => $inventoryDetails->sum('selling_price'),
+                                        'totalItems'         =>  count($inventoryDetails),
+                                        'totalQty'           =>  $inventoryDetails->sum('qty'),
+                                        'data'               =>  $inventoryItemDetail,
                                     ]);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Inventory Function".$e->getMessage()); 
