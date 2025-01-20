@@ -125,7 +125,7 @@ class AdminController extends Controller
     public function inventoryView(Request $request,$slug)
     {
         try{
-           $inventorRecord =  $this->inventory->with('vendor')->where('slug',$slug)->first();
+           $inventorRecord =  $this->inventory->with('vendor','inventoryStocks')->where('slug',$slug)->first();
            if($inventorRecord)
            {
              return view('Admin.inventory-view')->with(['inventory' => $inventorRecord]);

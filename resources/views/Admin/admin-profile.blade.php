@@ -33,10 +33,10 @@
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
-                                        <label for="">Email ID <sup>*</sup></label>
-                                        <input type="email" name="email" id="email" placeholder="Enter Email ID" value="{{isset($user) ? $user->email :''}}">
-                                        @if ($errors->has('email'))
-                                        <p class="arror_text">{{ $errors->first('email') }}</p>
+                                        <label for="">Username <sup>*</sup></label>
+                                        <input type="text" name="username" id="username" placeholder="Enter Username" value="{{isset($user) ? $user->username :''}}">
+                                        @if ($errors->has('username'))
+                                        <p class="arror_text">{{ $errors->first('username') }}</p>
                                        @endif
                                     </div>
                                 </div>

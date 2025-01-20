@@ -33,7 +33,7 @@ class LoginController extends Controller
     public function authenticate(WebLoginRequest $request)
     {
         try {
-                $credentials = $request->only('email', 'password');
+                $credentials = $request->only('username', 'password');
                 if (Auth::attempt($credentials)) {
                     Log::channel('infoLog')->info("User successfully logged In :". $this->authinfo->getUserName());
                     $notification = [
@@ -60,7 +60,7 @@ class LoginController extends Controller
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
                ];
-                return redirect()->back()->withErrors($notification);
+                return redirect()->back()->with($notification);
         }
     }
     /**

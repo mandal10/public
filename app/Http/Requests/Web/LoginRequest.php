@@ -22,14 +22,14 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-                'email'    => 'required',
-                'password' => 'required|min:6|max:50'
+                'username'    => 'required',
+                'password'    => 'required|min:6|max:50'
                ];
     }
 
     public function messages(){
         return [
-                'email.required'    => 'Email address is required',
+                'username.required' => 'Username is required',
                 'password.required' => 'Password is required',
                ];
     }
