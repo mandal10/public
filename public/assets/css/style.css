@@ -229,7 +229,8 @@ button.header_drop_btn.dropdown-toggle img {
     margin-bottom: 20px;
     position: relative;
 }
-.password_show{
+
+.password_show {
     position: relative;
 }
 
@@ -564,6 +565,7 @@ a:-webkit-any-link:focus-visible {
 
 .table_view_icon img {
     height: 17px;
+    cursor: pointer;
 }
 
 .arror_text {
@@ -750,7 +752,8 @@ select {
     display: inline-block;
     width: 30px;
 }
-.input--file input{
+
+.input--file input {
     padding: 0px;
     cursor: pointer;
 }
@@ -1124,6 +1127,96 @@ span a.paginate_button.current {
     color: #ffffff !important;
 }
 
+#orderDeleteModal .modal-dialog {
+    max-width: 350px !important;
+}
+
+.deleteModalHeader {
+    background-color: #D6B882;
+}
+
+.delete_modal_body p {
+    color: #202B47;
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 20px;
+    text-align: center;
+    margin: 0;
+}
+
+.modal-header.deleteModalHeader {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+.deleteModalHeader .modal-title {
+    color: #fff;
+    font-size: 20px;
+    font-weight: normal;
+    line-height: 28px;
+    margin: 0;
+}
+
+.delete_modal_footer {
+    border: none !important;
+    justify-content: center !important;
+    padding-top: 0px !important;
+    padding-bottom: 20px !important;
+}
+
+.Confirm_btn {
+    background-color: #202B47;
+    padding: 8px 30px;
+    border: none;
+    color: #fff;
+    font-size: 16px;
+    font-weight: normal;
+    border-radius: 10px;
+    text-align: center;
+    margin: 0px !important;
+    margin-right: 30px !important;
+}
+
+.Cancel_btn {
+    background-color: #ffffff;
+    padding: 7px 30px;
+    border: 1px solid #202B47;
+    color: #202B47;
+    font-size: 16px;
+    font-weight: normal;
+    text-align: center;
+    border-radius: 10px;
+    margin: 0px !important;
+}
+
+.modal-body.delete_modal_body {
+    padding: 30px 20px;
+}
+
+.deleteModalHeader .close {
+    color: #FFFFFF;
+    opacity: 1;
+}
+.deleteModalHeader .close:hover{
+    color: #fff;
+    opacity: 1 !important;
+}
+
+#orderDeleteModal .modal-content{
+    border: none !important;
+    border-radius: 10px !important;
+}
+
+.MF_id_td input{
+    border: 1px solid #202B47B2;
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 14px;
+    font-weight: normal;
+    color: #202B47B2;
+}
 
 @media (max-width: 800px) {
     .web-header {
