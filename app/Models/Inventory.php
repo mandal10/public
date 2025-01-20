@@ -15,9 +15,9 @@ class Inventory extends Model
     protected $fillable = [
                             'slug',
                             'vendor_id',
-                            'artical_name',
+                            'article_name',
                             'mfid',
-                            'artical_no',
+                            'article_no',
                             'qr_code',
                             'qty',
                             'alert_level',
@@ -31,7 +31,7 @@ class Inventory extends Model
                             'updated_by',
                             'deleted_by'
                           ];
-
+                          
     // inventory having hasOne relation with vendor
     public function vendor():HasOne
     {
