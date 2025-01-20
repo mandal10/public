@@ -1199,23 +1199,81 @@ span a.paginate_button.current {
     color: #FFFFFF;
     opacity: 1;
 }
-.deleteModalHeader .close:hover{
+
+.deleteModalHeader .close:hover {
     color: #fff;
     opacity: 1 !important;
 }
 
-#orderDeleteModal .modal-content{
+#orderDeleteModal .modal-content {
     border: none !important;
     border-radius: 10px !important;
 }
 
-.MF_id_td input{
-    border: 1px solid #202B47B2;
+.MF_id_td input {
+    border: 1px solid #202b471a;
     border-radius: 6px;
     padding: 3px 10px;
     font-size: 14px;
     font-weight: normal;
     color: #202B47B2;
+}
+
+.date_filter_box {
+    display: flex;
+    align-items: center;
+}
+
+.date_filter_box h3 {
+    color: #202B47;
+    font-size: 20px;
+    font-weight: bold;
+    margin: 0;
+    line-height: 24px;
+    padding-right: 20px;
+    margin-right: 20px;
+    border-right: 2px solid #D6B882;
+}
+
+.date_filter_box input {
+    border: 1px solid #202B4726;
+    color: #91929E;
+    font-size: 14px;
+    font-weight: normal;
+    height: 36px;
+    border-radius: 5px;
+    padding: 0px 8px;
+    width: 170px !important;
+    background-color: transparent;
+    cursor: pointer;
+}
+
+.filter_date {
+    position: relative;
+    margin-right: 20px;
+}
+
+.btnCal-wrp {
+    display: inline-block;
+    width: 100%;
+    position: relative;
+    z-index: 10;
+}
+
+.btnCal-click::-webkit-calendar-picker-indicator {
+    opacity: 0;
+}
+
+.btnCal-click::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+}
+
+.btnCal {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    height: 15px;
+    cursor: pointer;
 }
 
 @media (max-width: 800px) {
