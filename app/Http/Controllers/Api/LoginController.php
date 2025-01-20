@@ -39,7 +39,7 @@ class LoginController extends Controller
     public function login(Request $request)
     {
         try{
-            if(Auth::attempt(['email' => $request->email, 'password' => $request->password])){ 
+            if(Auth::attempt(['username' => $request->username, 'password' => $request->password])){ 
                 if(Auth::user()->status == 1){
                     $user = Auth::user(); 
                     $token =  $user->createToken($this->appname)->accessToken; 
