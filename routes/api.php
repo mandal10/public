@@ -30,8 +30,9 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::post('update-status',[VendorController::class,'updateStatus']);
     
     /*-----------------------------------Inventory Routes-----------------------------------*/
-    Route::get('get-inventory',[InventoryController::class,'index']);
-    //Route::post('create-vendor',[InventoryController::class,'store']);
+    Route::get('get-inventory-stock',[InventoryController::class,'index']);
+    Route::get('get-inventory-article/{article_no}',[InventoryController::class,'getArticle']);
+    Route::post('create-inventory',[InventoryController::class,'store']);
 
     Route::get('get-profile',[LoginController::class,'getUserProfile']);
     Route::post('logout',[LoginController::class,'logout']);

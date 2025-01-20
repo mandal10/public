@@ -44,7 +44,7 @@
                 "processing": true,
                 "serverSide": true,
                 "ordering": false,
-                "bLengthChange": false,
+                "bLengthChange": true,
                 "searching": false, 
                 "info": true,
                 "language": {
