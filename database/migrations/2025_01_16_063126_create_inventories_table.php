@@ -15,10 +15,10 @@ return new class extends Migration
             $table->id();
             $table->string('slug')->nullable()->index();
             $table->integer('vendor_id')->nullable()->index();
-            $table->string('artical_name')->nullable()->index();
+            $table->string('article_name')->nullable()->index();
             $table->string('mfid')->nullable()->index();
-            $table->string('artical_no')->nullable()->index();
-            $table->bigInteger('qr_code')->nullable()->index();
+            $table->string('article_no')->nullable()->index();
+            $table->string('qr_code')->nullable()->index();
             $table->bigInteger('qty')->default(0)->index();
             $table->bigInteger('alert_level')->default(0)->index();
             $table->bigInteger('buying_price')->default(0)->index();

@@ -80,9 +80,9 @@ class VendorCreateRequest extends FormRequest
     {
         $errors = $validator->errors();
         $response = response()->json([
-                                        'status'  => 300,
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
                                         'message' => "Validation Error",
-                                        'errors'  => $errors,
                                      ]); 
 
         //Throw the validation exception with the custom response

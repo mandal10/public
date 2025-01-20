@@ -17,7 +17,7 @@ return new class extends Migration
             $table->integer('inventory_id')->nullable()->index();
             $table->integer('vendor_id')->nullable()->index();
             $table->string('bill_no')->nullable()->index();
-            $table->string('artical_no')->nullable()->index();
+            $table->string('article_no')->nullable()->index();
             $table->bigInteger('qty')->default(0)->index();
             $table->bigInteger('alert_level')->default(0)->index();
             $table->bigInteger('buying_price')->default(0)->index();
