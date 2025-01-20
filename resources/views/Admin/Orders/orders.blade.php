@@ -51,7 +51,8 @@
                                                         <td>₹1200</td>
                                                         <td>
                                                             <div class="table_view_icon">
-                                                                <a class="view_icon_table" href="{{ route('running-order-view') }}">
+                                                                <a class="view_icon_table"
+                                                                    href="{{ route('running-order-view') }}">
                                                                     <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                         alt="view-icon"></a>
                                                                 <a href="{{ route('running-order-edit') }}">
@@ -71,7 +72,8 @@
                                                         <td>₹1200</td>
                                                         <td>
                                                             <div class="table_view_icon">
-                                                                <a class="view_icon_table" href="{{ route('running-order-view') }}">
+                                                                <a class="view_icon_table"
+                                                                    href="{{ route('running-order-view') }}">
                                                                     <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                         alt="view-icon"></a>
                                                                 <a href="{{ route('running-order-edit') }}">
@@ -91,7 +93,8 @@
                                                         <td>₹1200</td>
                                                         <td>
                                                             <div class="table_view_icon">
-                                                                <a class="view_icon_table" href="{{ route('running-order-view') }}">
+                                                                <a class="view_icon_table"
+                                                                    href="{{ route('running-order-view') }}">
                                                                     <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                         alt="view-icon"></a>
                                                                 <a href="{{ route('running-order-edit') }}">
@@ -136,10 +139,12 @@
                                                         <td>₹1200</td>
                                                         <td>
                                                             <div class="table_view_icon">
-                                                                <a class="view_icon_table" href="{{ route('complete-order-view') }}">
+                                                                <a class="view_icon_table"
+                                                                    href="{{ route('complete-order-view') }}">
                                                                     <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                         alt="view-icon"></a>
-                                                                <a class="view_icon_table" href="{{ route('complete-order-edit') }}">
+                                                                <a class="view_icon_table"
+                                                                    href="{{ route('complete-order-edit') }}">
                                                                     <img src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                         alt="edit-icon"></a>
                                                                 <a href="#">
@@ -159,10 +164,12 @@
                                                         <td>₹1200</td>
                                                         <td>
                                                             <div class="table_view_icon">
-                                                                <a class="view_icon_table" href="{{ route('complete-order-view') }}">
+                                                                <a class="view_icon_table"
+                                                                    href="{{ route('complete-order-view') }}">
                                                                     <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                         alt="view-icon"></a>
-                                                                <a class="view_icon_table" href="{{ route('complete-order-edit') }}">
+                                                                <a class="view_icon_table"
+                                                                    href="{{ route('complete-order-edit') }}">
                                                                     <img src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                         alt="edit-icon"></a>
                                                                 <a href="#">
@@ -182,10 +189,12 @@
                                                         <td>₹1200</td>
                                                         <td>
                                                             <div class="table_view_icon">
-                                                                <a class="view_icon_table" href="{{ route('complete-order-view') }}">
+                                                                <a class="view_icon_table"
+                                                                    href="{{ route('complete-order-view') }}">
                                                                     <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                         alt="view-icon"></a>
-                                                                <a class="view_icon_table" href="{{ route('complete-order-edit') }}">
+                                                                <a class="view_icon_table"
+                                                                    href="{{ route('complete-order-edit') }}">
                                                                     <img src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                         alt="edit-icon"></a>
                                                                 <a href="#">
@@ -205,6 +214,30 @@
                     </div>
                 </div>
             </div>
+
+            <div class="modal" id="myModal">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+
+                        <!-- Modal Header -->
+                        <div class="modal-header">
+                            <h4 class="modal-title">Modal Heading</h4>
+                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        </div>
+
+                        <!-- Modal body -->
+                        <div class="modal-body">
+                            Modal body..
+                        </div>
+
+                        <!-- Modal footer -->
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>  
         </div>
     </section>
 @endsection

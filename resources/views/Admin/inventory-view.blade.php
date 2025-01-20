@@ -92,10 +92,26 @@
                                     <div class="input_box">
                                         <label for="">Images</label>
                                         <div class="upload_img_show">
-                                            <img src="{{ url('/assets/images/profile2.jpg') }}" alt="Images">
-                                            <img src="{{ url('/assets/images/profile1.jpg') }}" alt="Images">
-                                            <img src="{{ url('/assets/images/admin-img.png') }}" alt="Images">
-                                            <img src="{{ url('/assets/images/profile.jpg') }}" alt="Images">
+                                            <div class="edit_image">
+                                                <img class="select_image" src="{{ url('/assets/images/profile2.jpg') }}"
+                                                    alt="Images">
+                                                
+                                            </div>
+                                            <div class="edit_image">
+                                                <img class="select_image" src="{{ url('/assets/images/profile1.jpg') }}"
+                                                    alt="Images">
+                                                
+                                            </div>
+                                            <div class="edit_image">
+                                                <img class="select_image" src="{{ url('/assets/images/admin-img.png') }}"
+                                                    alt="Images">
+                                                
+                                            </div>
+                                            <div class="edit_image">
+                                                <img class="select_image" src="{{ url('/assets/images/profile.jpg') }}"
+                                                    alt="Images">
+                                                
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
