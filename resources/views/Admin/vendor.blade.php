@@ -37,8 +37,6 @@
         </div>
     </section>
 
-    <script type="text/javascript" src="https://code.jquery.com/jquery-1.11.3.min.js"></script>
-    <script src="https://cdn.datatables.net/1.10.8/js/jquery.dataTables.min.js" defer="defer"></script>
     <script>
          var table;
         $(document).ready(function() {
@@ -46,7 +44,7 @@
                 "processing": true,
                 "serverSide": true,
                 "ordering": false,
-                "bLengthChange": false,
+                "bLengthChange": true,
                 "searching": false, 
                 "info": true,
                 "language": {
@@ -69,11 +67,12 @@
                     },
                     {
                         "data": "created_at"
+                        
                     },
                     {
                         "data": "status"
                     },
-                ]
+                ],
             });
         });
     </script>

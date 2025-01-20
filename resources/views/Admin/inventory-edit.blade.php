@@ -94,16 +94,69 @@
                                         <label for="">Images</label>
                                         <div class="upload_img_show">
                                             <div class="edit_image">
-                                                <img src="{{ url('/assets/images/profile2.jpg') }}" alt="Images">
+                                                <img class="select_image" src="{{ url('/assets/images/profile2.jpg') }}"
+                                                    alt="Images">
+                                                <div class="cancel_icon">
+                                                    <div class="input--file">
+                                                        <span>
+                                                            <img class="edit_select_img"
+                                                                src="{{ url('/assets/images/edit-profile.png') }}"
+                                                                alt="edit-profile">
+                                                        </span>
+                                                        <input name="Select File" type="file" />
+                                                    </div>
+                                                    <img class="cancle_select_img"
+                                                        src="{{ url('/assets/images/cancel.png') }}" alt="cancle-profile">
+                                                </div>
                                             </div>
-                                            <div>
-                                                <img src="{{ url('/assets/images/profile1.jpg') }}" alt="Images">
+                                            <div class="edit_image">
+                                                <img class="select_image" src="{{ url('/assets/images/profile1.jpg') }}"
+                                                    alt="Images">
+                                                <div class="cancel_icon">
+                                                    <div class="input--file">
+                                                        <span>
+                                                            <img class="edit_select_img"
+                                                                src="{{ url('/assets/images/edit-profile.png') }}"
+                                                                alt="edit-profile">
+                                                        </span>
+                                                        <input name="Select File" type="file" />
+                                                    </div>
+                                                    <img class="cancle_select_img"
+                                                        src="{{ url('/assets/images/cancel.png') }}" alt="cancle-profile">
+                                                </div>
                                             </div>
-                                            <div>
-                                                <img src="{{ url('/assets/images/admin-img.png') }}" alt="Images">
+                                            <div class="edit_image">
+                                                <img class="select_image" src="{{ url('/assets/images/admin-img.png') }}"
+                                                    alt="Images">
+                                                <div class="cancel_icon">
+                                                    <div class="input--file">
+                                                        <span>
+                                                            <img class="edit_select_img"
+                                                                src="{{ url('/assets/images/edit-profile.png') }}"
+                                                                alt="edit-profile">
+                                                        </span>
+                                                        <input name="Select File" type="file" />
+                                                    </div>
+                                                    <img class="cancle_select_img"
+                                                        src="{{ url('/assets/images/cancel.png') }}" alt="cancle-profile">
+                                                </div>
                                             </div>
-                                            <div>
-                                                <img src="{{ url('/assets/images/profile.jpg') }}" alt="Images">
+                                            <div class="edit_image">
+                                                <img class="select_image" src="{{ url('/assets/images/profile.jpg') }}"
+                                                    alt="Images">
+                                                <div class="cancel_icon">
+                                                    <div class="input--file">
+                                                        <span>
+                                                            <img class="edit_select_img"
+                                                                src="{{ url('/assets/images/edit-profile.png') }}"
+                                                                alt="edit-profile">
+                                                        </span>
+                                                        <input name="Select File" type="file" />
+                                                    </div>
+                                                    <img class="cancle_select_img"
+                                                        src="{{ url('/assets/images/cancel.png') }}"
+                                                        alt="cancle-profile">
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

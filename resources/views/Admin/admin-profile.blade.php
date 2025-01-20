@@ -51,14 +51,14 @@
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
-                                        <label for="">Upload Profile Image<sup>*</sup></label>
+                                        <label for="">Upload Profile Image (Max file size : 1MB)<sup>*</sup></label>
                                         <div class="br-upload">
                                             <label class="upload-label" for="single-file">
                                                 <img class="upload-label-icon"
                                                     src="{{ url('/assets/images/select-icon.svg') }}" alt="Profile Image">
                                                 <div class="select_img_pro">
                                                     <h4>Select File</h4>
-                                                    <p>File size should be less then 1MB</p>
+                                                    {{-- <p>File size should be less then 1MB</p> --}}
                                                 </div>
                                             </label>
                                             <input class="upload-input" id="single-file" name="profile" type="file" aria-hidden="null"

@@ -287,7 +287,7 @@
                                                     </div>
                                                     <div class="Upper_body_Measurement_box">
                                                         <p>Lower body Measurement</p>
-                                                        <div class="item_name_box mb-2">
+                                                        <div class="item_name_box mb-0">
                                                             <div class="upper_size_box">
                                                                 <p class="size_name">L</p>
                                                                 <p class="size_no">40</p>
@@ -488,7 +488,7 @@
                                                     </div>
                                                     <div class="Upper_body_Measurement_box">
                                                         <p>Lower body Measurement</p>
-                                                        <div class="item_name_box mb-2">
+                                                        <div class="item_name_box mb-0">
                                                             <div class="upper_size_box">
                                                                 <p class="size_name">L</p>
                                                                 <p class="size_no">40</p>
