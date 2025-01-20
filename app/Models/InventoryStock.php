@@ -23,7 +23,7 @@ class InventoryStock extends Model
                             'margin_by_amount',
                             'block_no',
                             'total_amount',
-                            'block_no',
+                            'stock_type',
                             'added_by',
                             'updated_by',
                             'deleted_by'

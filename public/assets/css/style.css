@@ -356,6 +356,11 @@ button.header_drop_btn.dropdown-toggle img {
     font-weight: normal;
     border-radius: 0px !important;
     padding: 17px 20px !important;
+    border-bottom: 1px solid #334062;
+}
+
+.sidebar_menu li:last-child a {
+    border-bottom: 0px solid #334062 !important;
 }
 
 .sidebar_menu li:hover a {
@@ -872,6 +877,7 @@ select {
 .item_name_box1 {
     border-right: 1px solid #D6B882;
     padding-right: 25px;
+    display: inline-block;
 }
 
 .item_name_box .item_name_box1:last-child {
@@ -901,6 +907,20 @@ select {
     margin-bottom: 30px;
     align-items: flex-start;
     flex-wrap: nowrap;
+    width: 100%;
+}
+
+.garment_img_box {
+    width: 34%;
+}
+
+.voice_box {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 0;
+    width: 66%;
+    border-right: none !important;
 }
 
 .upload_Garment_img {
@@ -965,6 +985,7 @@ audio::-webkit-media-controls-panel {
 
 .audio_box {
     padding: 5px;
+    width: 240px;
 }
 
 .scanner_qr img {

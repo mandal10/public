@@ -17,7 +17,7 @@
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
-                                        <label for="">Name <sup>*</sup></label>
+                                        <label for="">User Name <sup>*</sup></label>
                                         <input type="text" name="name" id="name" placeholder="Enter Name">
                                     </div>
                                 </div>
