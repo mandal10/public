@@ -229,6 +229,9 @@ button.header_drop_btn.dropdown-toggle img {
     margin-bottom: 20px;
     position: relative;
 }
+.password_show{
+    position: relative;
+}
 
 .password_eye_icon {
     position: absolute;
@@ -568,6 +571,7 @@ a:-webkit-any-link:focus-visible {
     font-weight: normal;
     font-size: 14px !important;
     margin: 0px !important;
+    padding-left: 5px;
 }
 
 .view_icon_table {
@@ -707,11 +711,12 @@ select {
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 20px;
     flex-wrap: wrap;
+    margin-top: 15px;
 }
 
-.upload_img_show img {
+.upload_img_show .select_image {
     width: 70px;
     border: 1px solid #E6E6E6;
     padding: 0px;
@@ -719,6 +724,45 @@ select {
     object-fit: scale-down;
     height: 70px;
 }
+
+.edit_image {
+    position: relative;
+}
+
+.edit_select_img {
+    height: 20px;
+    z-index: 9;
+    cursor: pointer;
+    margin-right: 6px;
+}
+
+.cancel_icon {
+    text-align: center;
+}
+
+.cancle_select_img {
+    height: 20px;
+    cursor: pointer;
+}
+
+.input--file {
+    cursor: pointer;
+    display: inline-block;
+    width: 30px;
+}
+.input--file input{
+    padding: 0px;
+    cursor: pointer;
+}
+
+.input--file input[type="file"] {
+    position: absolute;
+    left: 0;
+    opacity: 0;
+    height: auto;
+    width: inherit;
+}
+
 
 /* Rounded sliders */
 
@@ -822,7 +866,8 @@ select {
     border-top: none;
     border-top-left-radius: 0px;
     border-top-right-radius: 0px;
-    padding: 15px 20px;
+    padding: 15px 0px;
+    padding-bottom: 0px;
 }
 
 #main .garment_drop .Garment_Detail_btn:after {
@@ -871,7 +916,9 @@ select {
     align-items: center;
     column-gap: 30px;
     flex-wrap: wrap;
-    margin-bottom: 40px;
+    margin-bottom: 30px;
+    padding: 10px 20px;
+    box-shadow: 0px 7px 8px 2px #00000008;
 }
 
 .item_name_box1 {
@@ -908,6 +955,8 @@ select {
     align-items: flex-start;
     flex-wrap: nowrap;
     width: 100%;
+    box-shadow: 0px 7px 8px 2px #00000008;
+    padding: 10px 20px;
 }
 
 .garment_img_box {
@@ -941,9 +990,10 @@ select {
 
 .Upper_body_Measurement_box p {
     color: #202B47;
-    margin-bottom: 10px;
+    margin-bottom: 4px;
     font-size: 16px;
     font-weight: bold;
+    padding-left: 20px;
 }
 
 .upper_size_box {
@@ -959,6 +1009,7 @@ select {
     font-weight: normal;
     margin: 0;
     line-height: 19px;
+    padding-left: 0px;
 }
 
 .upper_size_box .size_no {
@@ -974,6 +1025,7 @@ select {
 
 .Upper_body_Measurement_box .item_name_box {
     row-gap: 15px;
+    padding-bottom: 20px;
 }
 
 audio::-webkit-media-controls-play-button,

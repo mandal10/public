@@ -8,6 +8,12 @@
                 <div class="col-md-12">
                     <div class="content-area">
                         <h1>Order ID - #0002 - View</h1>
+                        <div class="heading_box">
+                            <h1>Order ID - #0002 - View</h1>
+                            <div class="scanner_qr">
+                                <img src="{{ url('/assets/images/scanner.png') }}" alt="Scanner">
+                            </div>
+                        </div>
                         <form action="">
                             <div class="row">
                                 <div class="col-lg-4 col-md-6 col-sm-6">
