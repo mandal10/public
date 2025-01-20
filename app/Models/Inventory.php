@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -36,8 +37,15 @@ class Inventory extends Model
     {
         return $this->hasOne(Vendor::class,'id','vendor_id');
     } 
+    // for customizing the created date
     public function getCreatedAtAttribute($date)
     {
         return Carbon::parse($date)->format('d/m/Y');
     }
+    // inventory is having HasMany relation with inventory_stocks
+    public function inventoryStocks():HasMany
+    {
+        return $this->hasMany(InventoryStock::class,'inventory_id','id');
+    }
+
 }

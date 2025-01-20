@@ -13,6 +13,18 @@ use Yajra\DataTables\Facades\DataTables;
 
 class AdminController extends Controller
 {
+    //Bind Inventory Model
+    protected $inventory;
+
+    // Bind Vendor Model
+    protected $vendor;
+
+
+    public function __construct(Inventory $inventory,Vendor $vendor)
+    {
+        $this->inventory = $inventory;
+        $this->vendor    = $vendor;
+    }
     public function login()
     {
         return view('layouts.login');
@@ -54,7 +66,7 @@ class AdminController extends Controller
     public function vendor(Request $request)
     {
         try{
-        $vendor = Vendor::select('id','slug', 'company_name','gstin','address','created_at', 'status');
+        $vendor = $this->vendor->select('id','slug', 'company_name','gstin','address','created_at', 'status');
         if ($request->ajax()) {
             $vendors = DataTables::of($vendor)
                 ->addColumn('status', function($row) {
@@ -75,13 +87,13 @@ class AdminController extends Controller
             'message'    => 'An error occurred. Please try again later.',
             'alert-type' => 'error'
             ];
-            return redirect()->back()->withErrors($notification);
+            return redirect()->back()->with($notification);
         }
     }
     public function inventory(Request $request)
     {
         try{
-            $inventory = Inventory::with('vendor')->select('id','slug','mfid','artical_no','created_at','vendor_id','qty');
+            $inventory = $this->inventory->with('vendor')->select('id','slug','mfid','artical_no','created_at','vendor_id','qty');
             if ($request->ajax()) {
                 $inventories = DataTables::of($inventory)
                 ->addColumn ('action',function($row){
@@ -107,13 +119,23 @@ class AdminController extends Controller
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
                 ];
-                return redirect()->back()->withErrors($notification);
+                return redirect()->back()->with($notification);
             }
     }
-    public function inventoryView()
+    public function inventoryView(Request $request,$slug)
     {
         try{
-            return view('Admin.inventory-view');
+           $inventorRecord =  $this->inventory->with('vendor','inventoryStocks')->where('slug',$slug)->first();
+           if($inventorRecord)
+           {
+             return view('Admin.inventory-view')->with(['inventory' => $inventorRecord]);
+           }else{
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+           } 
         }catch(\Exception $e){
             Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
             $notification = [
@@ -123,9 +145,28 @@ class AdminController extends Controller
             return redirect()->back()->withErrors($notification);
         }
     }
-    public function inventoryEdit()
+    public function inventoryEdit(Request $request,$slug)
     {
-        return view('Admin.inventory-edit');
+        try{
+            $inventorRecord =  $this->inventory->with('vendor')->where('slug',$slug)->first();
+            if($inventorRecord)
+            {
+                return view('Admin.inventory-edit')->with(['inventory' => $inventorRecord]);
+            }else{
+             $notification = [
+                 'message'    => 'An error occurred. Please try again later.',
+                 'alert-type' => 'error'
+                 ];
+                 return redirect()->back()->with($notification);
+            } 
+         }catch(\Exception $e){
+             Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+             $notification = [
+             'message'    => 'An error occurred. Please try again later.',
+             'alert-type' => 'error'
+             ];
+             return redirect()->back()->withErrors($notification);
+         }
     }
    
     public function garment()
