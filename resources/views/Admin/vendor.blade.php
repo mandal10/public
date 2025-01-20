@@ -89,6 +89,9 @@
                },
                success: function(response) {
                 table.draw();
+                toastr.options = {
+                    "timeOut": "1000" 
+                };
                 toastr.success(response.success);
                },
                error: function(xhr, request, status, errorsponse) {

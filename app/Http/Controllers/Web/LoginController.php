@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\LoginRequest;
+use App\Http\Requests\Web\LoginRequest as WebLoginRequest;
 use App\Services\AuthInfo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,7 +30,7 @@ class LoginController extends Controller
      * @param
      * @return 
      */
-    public function authenticate(LoginRequest $request)
+    public function authenticate(WebLoginRequest $request)
     {
         try {
                 $credentials = $request->only('email', 'password');

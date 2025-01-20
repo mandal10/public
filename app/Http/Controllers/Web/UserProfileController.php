@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UserProfileRequest;
+use App\Http\Requests\Web\UserProfileRequest as WebUserProfileRequest;
 use App\Models\User;
 use App\Services\UploadImage;
 use Illuminate\Http\Request;
@@ -28,7 +29,7 @@ class UserProfileController extends Controller
      * @param
      * @return 
      */
-    public function updateUserProfile(UserProfileRequest $request)
+    public function updateUserProfile(WebUserProfileRequest $request)
     {
         try {
             $getUser = User::where('slug', $request->slug)->first();

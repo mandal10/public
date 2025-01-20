@@ -13,85 +13,89 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Company Name <sup>*</sup></label>
-                                        <input type="text" name="name" id="name" placeholder="Company Name">
+                                        <input type="text" name="name" id="name" placeholder="Company Name" value="{{isset($inventory->vendor)  ? $inventory->vendor->company_name : ''}}" readonly>
                                     </div>
                                 </div>
-                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                {{-- <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Bill No <sup>*</sup></label>
-                                        <input type="text" name="bill" id="bill" placeholder="Bill No">
+                                        <input type="text" name="bill" id="bill" placeholder="Bill No" value="{{isset($inventory->inventoryStocks)  ? $inventory->inventoryStocks->bill_no : ''}}" readonly>
                                     </div>
-                                </div>
+                                </div> --}}
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Item Name <sup>*</sup></label>
-                                        <input type="text" name="item" id="item" placeholder="Item Name">
+                                        <input type="text" name="item" id="item" placeholder="Item Name" value="{{isset($inventory)  ? $inventory->artical_name : ''}}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">MF ID <sup>*</sup></label>
-                                        <input type="text" name="mfId" id="mfId" placeholder="MF ID">
+                                        <input type="text" name="mfId" id="mfId" placeholder="MF ID" value="{{isset($inventory)  ? $inventory->mfid : ''}}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Article No <sup>*</sup></label>
-                                        <input type="text" name="article" id="article" placeholder="Article No">
+                                        <input type="text" name="article" id="article" placeholder="Article No" value="{{isset($inventory)  ? $inventory->artical_no : ''}}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Quantity (meters) <sup>*</sup></label>
-                                        <input type="text" name="quantity" id="quantity" placeholder="Quantity meters">
+                                        <input type="text" name="quantity" id="quantity" placeholder="Quantity meters" value="{{isset($inventory)  ? $inventory->qty : ''}}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Min Level </label>
-                                        <input type="text" name="minLevel" id="minLevel" placeholder="Min Level">
+                                        <input type="text" name="minLevel" id="minLevel" placeholder="Min Level" value="{{isset($inventory)  ? $inventory->alert_level : ''}}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Buying Price <sup>*</sup></label>
-                                        <input type="text" name="buying" id="buying" placeholder="Buying Price">
+                                        <input type="text" name="buying" id="buying" placeholder="Buying Price" value="{{isset($inventory)  ? $inventory->buying_price : ''}}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Selling Price <sup>*</sup></label>
-                                        <input type="text" name="selling" id="selling" placeholder="Selling Price">
+                                        <input type="text" name="selling" id="selling" placeholder="Selling Price" value="{{isset($inventory)  ? $inventory->selling_price : ''}}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Margin ( By Times)</label>
-                                        <input type="text" name="margin" id="margin" placeholder="Margin By Times">
+                                        <input type="text" name="margin" id="margin" placeholder="Margin By Times" value="{{isset($inventory)  ? $inventory->margin_by_time : ''}}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Margin ( By Amount )</label>
-                                        <input type="text" name="marginamount" id="marginamount" placeholder="Margin By Amount">
+                                        <input type="text" name="marginamount" id="marginamount" placeholder="Margin By Amount" value="{{isset($inventory)  ? $inventory->margin_by_amount : ''}}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Block No.</label>
-                                        <input type="text" name="block" id="block" placeholder="Block No.">
+                                        <input type="text" name="block" id="block" placeholder="Block No." value="{{isset($inventory)  ? $inventory->block_no : ''}}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Total Value (on selling price)</label>
-                                        <input type="text" name="totalValue" id="totalValue" placeholder="Total Value">
+                                        <input type="text" name="totalValue" id="totalValue" placeholder="Total Value" value="{{isset($inventory)  ? $inventory->qty*$inventory->selling_price : ''}}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Images</label>
-                                        <div class="upload_img_show">
+                                        @if(isset($inventory->images) && !empty($inventory->images))
+                                        @else
+                                            No Images
+                                        @endif
+                                        {{-- <div class="upload_img_show">
                                             <div class="edit_image">
                                                 <img class="select_image" src="{{ url('/assets/images/profile2.jpg') }}"
                                                     alt="Images">
@@ -112,7 +116,7 @@
                                                     alt="Images">
                                                 
                                             </div>
-                                        </div>
+                                        </div> --}}
                                     </div>
                                 </div>
                             </div>

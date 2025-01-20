@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Api\InventoryController;
+use App\Http\Controllers\Web\InventoryController as WebInventoryController;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\UserProfileController;
 use App\Http\Controllers\Web\VendorController;
@@ -19,6 +21,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function (
     Route::get('/inventory', [AdminController::class, 'inventory'])->name('inventory');
     Route::get('/inventory-view/{id}', [AdminController::class, 'inventoryView'])->name('inventory-view');
     Route::get('/inventory-edit/{id}', [AdminController::class, 'inventoryEdit'])->name('inventory-edit');
+    Route::post('/inventory-update/{id}', [WebInventoryController::class, 'inventoryUpdate'])->name('inventory-update');
     Route::get('/order', [AdminController::class, 'orders'])->name('order');
     Route::get('/garment', [AdminController::class, 'garment'])->name('garment');
     Route::get('/customer', [AdminController::class, 'customer'])->name('customer');
