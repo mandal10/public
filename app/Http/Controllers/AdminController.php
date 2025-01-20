@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
 use App\Models\Inventory;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
@@ -19,11 +20,14 @@ class AdminController extends Controller
     // Bind Vendor Model
     protected $vendor;
 
+    // Bind Customer Model
+    protected $customer;
 
-    public function __construct(Inventory $inventory,Vendor $vendor)
+    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer)
     {
         $this->inventory = $inventory;
         $this->vendor    = $vendor;
+        $this->customer  = $customer;
     }
     public function login()
     {
@@ -165,7 +169,7 @@ class AdminController extends Controller
              'message'    => 'An error occurred. Please try again later.',
              'alert-type' => 'error'
              ];
-             return redirect()->back()->withErrors($notification);
+             return redirect()->back()->with($notification);
          }
     }
    
@@ -173,9 +177,38 @@ class AdminController extends Controller
     {
         return view('Admin.garment');
     }
-    public function customer()
+    public function customer(Request $request)
     {
-        return view('Admin.Customers.customer');
+        try{
+            $customer = $this->customer->select('id','slug','avtar','name','customer_id','contact','created_at');
+            if ($request->ajax()) {
+                dd("here we are");
+                $customers = DataTables::of($customer)
+                ->addColumn ('action',function($row){
+                    return '<div class="table_view_icon">
+                                <a class="view_icon_table" href="' . route('customer-all-order') . '">
+                                    <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
+                                </a>
+                                <a href="' . route('customer-profile', ['id' => $row->slug]) . '">
+                                    <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                </a>
+                            </div>
+                        ';
+                })
+                ->rawColumns(['action'])
+                    ->make(true);
+                return $customers;
+            }
+            return view('Admin.Customers.customer')->with(['customers' => $customer->get()]);
+        }catch(\Exception $e){
+            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+   
     }
     public function customerAllOrder()
     {
@@ -224,5 +257,17 @@ class AdminController extends Controller
     public function CompleteOrdersEdit()
     {
         return view('Admin.Orders.complete-order-edit');
+    }
+    public function ReportInventory()
+    {
+        return view('Admin.Reports.inventory-report');
+    }
+    public function ReportInventoryList()
+    {
+        return view('Admin.Reports.inventory-report-list');
+    }
+    public function ReportInventoryFabricList()
+    {
+        return view('Admin.Reports.inventory-report-fabric-list');
     }
 }

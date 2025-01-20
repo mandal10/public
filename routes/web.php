@@ -26,7 +26,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function (
     Route::get('/garment', [AdminController::class, 'garment'])->name('garment');
     Route::get('/customer', [AdminController::class, 'customer'])->name('customer');
     Route::get('/customer-all-order', [AdminController::class, 'customerAllOrder'])->name('customer-all-order');
-    Route::get('/customer-profile', [AdminController::class, 'customerProfileEdit'])->name('customer-profile');
+    Route::get('/customer-profile/{id}', [AdminController::class, 'customerProfileEdit'])->name('customer-profile');
     Route::get('/customer-view-order-detail', [AdminController::class, 'customerViewOrderDetail'])->name('customer-view-order-detail');
     Route::get('/customer-edit-order-detail', [AdminController::class, 'customerEditOrderDetail'])->name('customer-edit-order-detail');
     Route::get('/user', [AdminController::class, 'users'])->name('user');
@@ -37,6 +37,9 @@ Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function (
     Route::get('/running-order-edit', [AdminController::class, 'RunningOrdersEdit'])->name('running-order-edit');
     Route::get('/complete-order-view', [AdminController::class, 'CompleteOrdersView'])->name('complete-order-view');
     Route::get('/complete-order-edit', [AdminController::class, 'CompleteOrdersEdit'])->name('complete-order-edit');
+    Route::get('/inventory-report', [AdminController::class, 'ReportInventory'])->name('inventory-report');
+    Route::get('/inventory-report-list', [AdminController::class, 'ReportInventoryList'])->name('inventory-report-list');
+    Route::get('/inventory-report-fabric-list', [AdminController::class, 'ReportInventoryFabricList'])->name('inventory-report-fabric-list');
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:billing'])->group(function () {
