@@ -20,7 +20,7 @@
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
-                                                    <th scope="col">Name</th>
+                                                    <th scope="col">User Name</th>
                                                     <th scope="col">Mobile No.</th>
                                                     <th scope="col">Role</th>
                                                     <th scope="col">Status</th>
