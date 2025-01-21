@@ -13,7 +13,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table .data-table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
@@ -131,7 +131,10 @@
                        "data": "id"
                    },
                    {
-                       "data": "avtar"
+                       "data": "avtar",
+                       render: function (value) {
+                        if (value === null) return "No Image";
+                    }
                    },
                    {
                        "data": "name"

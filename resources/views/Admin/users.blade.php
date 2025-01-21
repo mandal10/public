@@ -16,7 +16,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
@@ -28,63 +28,6 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td>Piyush Singh</td>
-                                                    <td>9501736242</td>
-                                                    <td>Salesman</td>
-                                                    <td>
-                                                        <label class="switch_togal">
-                                                            <input class="switch_togal_input" type="checkbox" checked>
-                                                            <span class="slider_togal round"></span>
-                                                        </label>
-                                                    </td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a href="{{route('user-edit')}}"> <img
-                                                                    src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>Piyush Singh</td>
-                                                    <td>9501736242</td>
-                                                    <td>Salesman</td>
-                                                    <td>
-                                                        <label class="switch_togal">
-                                                            <input class="switch_togal_input" type="checkbox" checked>
-                                                            <span class="slider_togal round"></span>
-                                                        </label>
-                                                    </td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a href="{{route('user-edit')}}"> <img
-                                                                    src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>Piyush Singh</td>
-                                                    <td>9501736242</td>
-                                                    <td>Salesman</td>
-                                                    <td>
-                                                        <label class="switch_togal">
-                                                            <input class="switch_togal_input" type="checkbox" checked>
-                                                            <span class="slider_togal round"></span>
-                                                        </label>
-                                                    </td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a href="#"> <img
-                                                                    src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
                                             </tbody>
                                         </table>
                                     </div>
@@ -96,4 +39,72 @@
             </div>
         </div>
     </section>
+    <script>
+        var table;
+       $(document).ready(function() {
+           table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "bLengthChange": true,
+               "searching": false, 
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: "{{ route('user') }}",
+               },
+               "columns": [{
+                       "data": "id"
+                   },
+                   {
+                       "data": "username"
+                   },
+                   {
+                       "data": "contact"
+                   },
+                   {
+                       "data": "role.name"
+                   },
+                   {
+                       "data": "status"
+                       
+                   },
+                   {
+                       "data": "action"
+                   },
+               ],
+           });
+       });
+   </script>
+   <script>
+   function changeStatus(slug)
+   {
+      toastr.options = {
+                        "timeOut": "1000" 
+                    };
+          $.ajax({
+              url: "{{ route('change-user-status') }}",
+              method: "get",
+              dataType: "json",
+              data: {
+                  "_token":  "{{ csrf_token() }}",
+                  "userSlug": slug,
+              },
+              success: function(response) {
+                if(response.status)
+                {
+                    table.draw();
+                    toastr.success(response.success);
+                }else{
+                    toastr.error(response.error || "Something went wrong");
+                }
+              },
+              error: function(xhr, request, status, errorsponse) {
+                  toastr.error(xhr.responseText);
+              }
+          });
+   }
+      </script>
 @endsection

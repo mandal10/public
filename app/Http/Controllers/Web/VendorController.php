@@ -11,6 +11,10 @@ class VendorController extends Controller
 {
     // bind vendor model
     protected $vendor;
+    
+    // controller name
+    protected $controller = "UserProfileController";
+
     public function __construct(Vendor $vendor)
     {
         $this->vendor = $vendor;
@@ -36,7 +40,7 @@ class VendorController extends Controller
                 }
         }catch(\Exception $e)
         {
-            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller);
             $notification = [
              'message'    => 'An error occurred. Please try again later.',
              'alert-type' => 'error'

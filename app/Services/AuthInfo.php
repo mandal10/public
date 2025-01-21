@@ -53,4 +53,14 @@ class AuthInfo
     {
         return Auth::guard('web')->user()->name ??'';
     }
+
+     /**
+     * @method Get User Status
+     * @param
+     * @return 
+     */
+    public static function getUserStatus()
+    {
+        return Auth::guard('web')->user()->status ??'';
+    }
 }

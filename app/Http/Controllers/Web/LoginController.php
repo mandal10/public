@@ -20,6 +20,9 @@ class LoginController extends Controller
     //authinfo 
     protected $authinfo;
 
+    // controller name
+    protected $controller = "LoginController";
+
     // creating constructor to initialize some classes
     public function __construct(AuthInfo $authInfo)
     {
@@ -35,6 +38,14 @@ class LoginController extends Controller
         try {
                 $credentials = $request->only('username', 'password');
                 if (Auth::attempt($credentials)) {
+                    if($this->authinfo->getUserStatus() != 1)
+                    {
+                        $notification = [
+                            'message'    => 'Please Contact to admin',
+                            'alert-type' => 'error'
+                        ];
+                        return redirect()->back()->with($notification,400);
+                    }
                     Log::channel('infoLog')->info("User successfully logged In :". $this->authinfo->getUserName());
                     $notification = [
                         'message'    => 'Successfully logged in',
@@ -55,7 +66,7 @@ class LoginController extends Controller
                     return redirect()->back()->with($notification,400);
                 }
         } catch (\Exception $e) {
-               Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+               Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller);
                $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -81,7 +92,7 @@ class LoginController extends Controller
         }
         catch(\Exception $e)
         {
-            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller);
             return redirect()->back()->withErrors(['error' => 'An error occurred. Please try again later.']);
         }
     }
