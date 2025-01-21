@@ -13,10 +13,10 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="profile_image_box">
-                                        @if(isset($user) && ($user->avatr == null || $user->avatr == ''))
+                                        @if(isset($user) && ($user->avtar == null || $user->avtar == ''))
                                             <img  src="{{asset('assets\images\user-img.png')}}"  alt="">
                                             @else
-                                            <img src="{{isset($user) ? App\Services\UploadImage::getExistsSignedUrl($user->avatr) : url('/assets/images/profile.jpg') }} "alt="Profile Image">
+                                            <img src="{{isset($user) ? App\Services\UploadImage::getExistsSignedUrl($user->avtar) : url('/assets/images/profile.jpg') }} "alt="Profile Image">
                                             @endif
                                     </div>
                                 </div>
@@ -65,10 +65,10 @@
                                                 aria-label="enviar arquivo" onchange="showFileName(this)"/>
                                             <div class="upload-list"></div>
                                             <div id="file-name"></div>
-                                            @if(isset($user) && ($user->avatr == null || $user->avatr == ''))
+                                            @if(isset($user) && ($user->avtar == null || $user->avtar == ''))
                                             <img class="signed_url" src="{{asset('assets\images\user-img.png')}}" style="height: 50px;width:50px;" alt="">
                                             @else
-                                            <img class="signed_url"  src="{{App\Services\UploadImage::getExistsSignedUrl($user->avatr)}}" style="height: 50px;width:50px;" alt="">
+                                            <img class="signed_url"  src="{{App\Services\UploadImage::getExistsSignedUrl($user->avtar)}}" style="height: 50px;width:50px;" alt="">
                                             @endif
                                             @if ($errors->has('profile'))
                                             <p class="arror_text">{{ $errors->first('profile') }}</p>
@@ -87,7 +87,6 @@
         </div>
     </section>
 @endsection
-<script type="text/javascript" src="https://code.jquery.com/jquery-1.11.3.min.js"></script>
 <script>
     function showFileName(that){
         $("#file-name").text(that.files[0].name);

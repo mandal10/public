@@ -8,6 +8,14 @@ use Illuminate\Support\Facades\Log as FacadesLog;
 use Illuminate\Support\Facades\Storage;
 
 class UploadImage{
+    // use this s3 variable to initiaze 
+    protected static $s3;
+
+    public static function initS3()
+    {
+        self::$s3 = Storage::disk('s3');
+    }
+
     /**
      * @method Uplaod file to s3 bucket
      * @param File
@@ -16,8 +24,11 @@ class UploadImage{
     public static function uploadToS3($folderPath,$profile)
     {
         try {
-            $path        = Storage::disk('s3')->put($folderPath, $profile);
-            $path        = Storage::disk('s3')->url($path);
+            if (!self::$s3) {
+                self::initS3(); 
+            }
+            $path        = self::$s3->put($folderPath, $profile);
+            $path        = self::$s3->url($path);
             $parsedUrl   = parse_url($path);
             $path        = $parsedUrl['path'];
             $filePath    = ltrim($path, '/');
@@ -39,8 +50,11 @@ class UploadImage{
     public static function getExistsSignedUrl($filePath)
     {
         try{
-            if(Storage::disk('s3')->exists($filePath)){
-                $disk = Storage::disk('s3');
+            if (!self::$s3) {
+                self::initS3(); 
+            }
+            if(self::$s3->exists($filePath)){
+                $disk = self::$s3;
                 $url = $disk->temporaryUrl(
                     $filePath, 
                     now()->addMinutes(1440) 

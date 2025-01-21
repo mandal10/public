@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Customer;
 use App\Models\Inventory;
+use App\Models\Role;
+use App\Models\User;
 use App\Models\Vendor;
+use App\Services\AuthInfo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -26,12 +29,23 @@ class AdminController extends Controller
     // Bind User Model
     protected $user;
 
-    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user)
+    // Bind User Model
+    protected $role;
+
+     // Bind User AuthInfo service
+     protected $authinfo;
+
+    // Controller Name
+    protected $controller = "AdminController";
+
+    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user,Role $role,AuthInfo $authInfo)
     {
         $this->inventory = $inventory;
         $this->vendor    = $vendor;
         $this->customer  = $customer;
         $this->user      = $user;
+        $this->role      = $role;
+        $this->authinfo  = $authInfo;
     }
     public function login()
     {
@@ -46,7 +60,7 @@ class AdminController extends Controller
             ]);
      }catch(\Exception $e)
      {
-        Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+        Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
         $notification = [
          'message'    => 'An error occurred. Please try again later.',
          'alert-type' => 'error'
@@ -63,7 +77,7 @@ class AdminController extends Controller
             ]);
      }catch(\Exception $e)
      {
-        Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+        Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
         $notification = [
          'message'    => 'An error occurred. Please try again later.',
          'alert-type' => 'error'
@@ -90,7 +104,7 @@ class AdminController extends Controller
         return view('Admin.vendor')->with(['vendor' => $vendor->get()]);
     }catch(\Exception $e)
         {
-            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
             $notification = [
             'message'    => 'An error occurred. Please try again later.',
             'alert-type' => 'error'
@@ -122,7 +136,7 @@ class AdminController extends Controller
             return view('Admin.inventory')->with(['inventory' => $inventory->get()]);
         }catch(\Exception $e)
             {
-                Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+                Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
                 $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -145,7 +159,7 @@ class AdminController extends Controller
                 return redirect()->back()->with($notification);
            } 
         }catch(\Exception $e){
-            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
             $notification = [
             'message'    => 'An error occurred. Please try again later.',
             'alert-type' => 'error'
@@ -168,7 +182,7 @@ class AdminController extends Controller
                  return redirect()->back()->with($notification);
             } 
          }catch(\Exception $e){
-             Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+             Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
              $notification = [
              'message'    => 'An error occurred. Please try again later.',
              'alert-type' => 'error'
@@ -204,7 +218,7 @@ class AdminController extends Controller
             }
             return view('Admin.Customers.customer')->with(['customers' => $customer->get()]);
         }catch(\Exception $e){
-            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -232,31 +246,32 @@ class AdminController extends Controller
     public function users(Request $request)
     {
         try{
-            $user = $this->user->select('id','slug', 'username','contact','role_id','status');
-            // if ($request->ajax()) {
-            //     $users = DataTables::of($user)
-            //         ->addColumn('status', function($row) {
-            //          return '<label class="switch_togal">
-            //                             <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
-            //                             <span class="slider_togal round"></span>
-            //                         </label>';
-            //         })
-            //         ->addColumn ('action',function($row){
-            //             return '<div class="table_view_icon">
-            //                         <a href="' . route('user-edit', ['id' => $row->slug]) . '">
-            //                             <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
-            //                         </a>
-            //                     </div>
-            //                 ';
-            //         })
-            //         ->rawColumns(['status','action'])
-            //         ->make(true);
-            //     return $users;
-            // }
+
+            $user = $this->user->with('role')->where('role_id','!=',$this->authinfo->getUserRoleId())->select('id','slug', 'username','contact','role_id','status');
+            if ($request->ajax()) {
+                $users = DataTables::of($user)
+                    ->addColumn('status', function($row) {
+                     return '<label class="switch_togal">
+                                        <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
+                                        <span class="slider_togal round"></span>
+                                    </label>';
+                    })
+                    ->addColumn ('action',function($row){
+                        return '<div class="table_view_icon">
+                                    <a href="' . route('user-edit', ['id' => $row->slug]) . '">
+                                        <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                    </a>
+                                </div>
+                            ';
+                    })
+                    ->rawColumns(['status','action'])
+                    ->make(true);
+                return $users;
+            }
             return view('Admin.users')->with(['users' => $user->get()]);
         }catch(\Exception $e)
             {
-                Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+                Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
                 $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -266,11 +281,52 @@ class AdminController extends Controller
     }
     public function userAdd()
     {
-        return view('Admin.user-add');
+        try{
+            $roleData = $this->role->where('id','!=',$this->authinfo->getUserRoleId())->select('id','name')->get();
+            if($roleData)
+            {
+                return view('Admin.user-add')->with(['roles' => $roleData]);
+            }else{
+                $notification = [
+                    'message'    => 'An error occurred. Role not found.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
+        }catch(\Exception $e)
+            {
+                Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
-    public function userEdit()
+    public function userEdit($slug)
     {
-        return view('Admin.user-edit');
+        try{
+            $roleData = $this->role->where('id','!=',$this->authinfo->getUserRoleId())->select('id','name')->get();
+            $user     = $this->user->with('role')->where('slug',$slug)->first();
+            if($roleData && $user)
+            {
+                return view('Admin.user-edit')->with(['roles' => $roleData,'user' => $user]);
+            }else{
+                $notification = [
+                    'message'    => 'An error occurred. user not found.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
+        }catch(\Exception $e)
+            {
+                Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
     public function orders()
     {

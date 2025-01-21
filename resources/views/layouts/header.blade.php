@@ -34,20 +34,20 @@
                                 <button class="header_drop_btn dropdown-toggle" type="button" data-toggle="dropdown">
                                     {{-- <img src="{{ url('/assets/images/profile.jpg') }}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
                                      --}}
-                                     @if(Auth::user()->avatr == null || Auth::user()->avatr == '')
+                                     @if(Auth::user()->avtar == null || Auth::user()->avtar == '')
                                      <img src="{{asset('assets\images\user-img.png')}}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
                                      @else
-                                    <img src="{{App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avatr)}}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
+                                    <img src="{{App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avtar)}}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
                                     @endif
                                 </button>
                                 <div class="dropdown-menu header_admin_drop">
                                     <div class="admin_profile_box">
                                         {{-- <img src="{{ url('/assets/images/profile.jpg') }}" alt="user-icon" />
                                          --}}
-                                         @if(Auth::user()->avatr == null || Auth::user()->avatr == '')
+                                         @if(Auth::user()->avtar == null || Auth::user()->avtar == '')
                                         <img src="{{asset('assets\images\user-img.png')}}" alt="user-icon" /> 
                                         @else
-                                        <img src="{{App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avatr)}}" alt="user-icon" /> 
+                                        <img src="{{App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avtar)}}" alt="user-icon" /> 
                                         @endif
                                         <div>
                                             <h3>{{Auth::user()->name ?? "Admin"}}</h3>
