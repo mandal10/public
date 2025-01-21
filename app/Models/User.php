@@ -27,7 +27,7 @@ class User extends Authenticatable
                             'email',
                             'contact',
                             'password',
-                            'avatr',
+                            'avtar',
                             'address',
                             'balance',
                             'status',
@@ -58,5 +58,14 @@ class User extends Authenticatable
     public function role():HasOne
     {
         return $this->hasOne(Role::class,'id','role_id');
+    }
+    /**
+     * @method Get user role
+     * @param
+     * @return role
+     */ 
+    public function getRole()
+    {
+        return $this->belongsTo(Role::class,'role_id','id');
     }
 }
