@@ -23,7 +23,7 @@ class UserAddRequest extends FormRequest
     {
         $rules = [
                 'contact'                            => 'required|digits:10|starts_with:1,2,3,4,5,6,7,8,9',
-                'username'                           => 'required|unique:users,username|max:20',
+                'username'                           => 'required|unique:users,username|max:20|regex:/^[\S]+$/',
                 'profile'                            => 'required|file|image|mimes:jpeg,jpg,png|max:1000',
                 'password'                           => 'required|max:20',
                 'role'                               => 'required',

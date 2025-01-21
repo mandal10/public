@@ -27,9 +27,9 @@ class UserProfileRequest extends FormRequest
         $getUser = User::where('slug', $request->slug)->first();
     
         $rules = [
-            'name'        => 'required|max:30|alpha_num',
+            'name'        => 'required|max:30',
             'contact'     => 'required|digits:10|starts_with:1,2,3,4,5,6,7,8,9',
-            'username'    => 'required|max:20',
+            'username'    => 'required|max:20|regex:/^[\S]+$/',
             'profile'     => $getUser->avtar ? 'file|image|mimes:jpeg,jpg,png|max:1000' : 'required|file|image|mimes:jpeg,jpg,png|max:1000',
         ];
         if ($getUser && $getUser->username != $request->username && $getUser->avtar) {
