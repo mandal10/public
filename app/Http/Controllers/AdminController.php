@@ -93,7 +93,7 @@ class AdminController extends Controller
     public function vendor(Request $request)
     {
         try{
-        $vendor = $this->vendor->select('id','slug', 'company_name','gstin','address','created_at', 'status');
+        $vendor = $this->vendor->select('id','slug', 'company_name','gstin','address','created_at', 'status')->orderBy('id','DESC');
         if ($request->ajax()) {
             $vendors = DataTables::of($vendor)
                 ->addColumn('status', function($row) {
@@ -120,7 +120,7 @@ class AdminController extends Controller
     public function inventory(Request $request)
     {
         try{
-            $inventory = $this->inventory->with('vendor')->select('id','slug','mfid','article_no','created_at','vendor_id','qty');
+            $inventory = $this->inventory->with('vendor')->select('id','slug','mfid','article_no','created_at','vendor_id','qty')->orderBy('id','DESC');
             if ($request->ajax()) {
                 $inventories = DataTables::of($inventory)
                 ->addColumn ('action',function($row){
@@ -203,7 +203,7 @@ class AdminController extends Controller
     public function customer(Request $request)
     {
         try{
-            $customer = $this->customer->select('id','slug','avtar','name','customer_id','contact','created_at');
+            $customer = $this->customer->select('id','slug','avtar','name','customer_id','contact','created_at')->orderBy('id','DESC');
             if ($request->ajax()) {
                 $customers = DataTables::of($customer)
                 ->addColumn ('action',function($row){
@@ -252,7 +252,7 @@ class AdminController extends Controller
     {
         try{
 
-            $user = $this->user->with('role')->where('role_id','!=',$this->authinfo->getUserRoleId())->select('id','slug', 'username','contact','role_id','status');
+            $user = $this->user->with('role')->where('role_id','!=',$this->authinfo->getUserRoleId())->select('id','slug', 'username','contact','role_id','status')->orderBy('id','DESC');
             if ($request->ajax()) {
                 $users = DataTables::of($user)
                     ->addColumn('status', function($row) {
