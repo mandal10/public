@@ -29,7 +29,7 @@ class UpdateProfileRequest extends FormRequest
         return [
                 'name'    =>'required|min:3|max:50',
                 'contact' =>'required|digits:10',
-                'avtar'   =>'required|file|mimes:jpeg,jpg,png|max:2000',
+                'avtar'   =>'file|mimes:jpeg,jpg,png|max:2000',
         ];
     }
     
@@ -40,7 +40,7 @@ class UpdateProfileRequest extends FormRequest
                     'name.min'                => "Name must be of at least 3 characters",
                     'name.max'                => "Name must not exceed 100 characters.",
                     'contact.required'        => "Contact field is required.",
-                    'avtar.required'          => "Avtar field is required.",
+                    //'avtar.required'          => "Avtar field is required.",
                ];
     }
     /**

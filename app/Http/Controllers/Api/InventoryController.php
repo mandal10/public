@@ -339,6 +339,7 @@ class InventoryController extends Controller
     public function uploadInventoryImage(InventoryImageRequest $request)
     {
         try{
+            
             $imagePath = $this->uploadImage->uploadToS3('Inventory',$request->article_image);
             return response()->json([
                                         'status_code'  => $this->success_code,
