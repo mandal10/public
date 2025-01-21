@@ -39,6 +39,7 @@ class InventoryCreateRequest extends FormRequest
                 'margin_by_amount' =>'required|numeric|min:0',
                 'block_no'         =>'required|numeric|min:1',
                 'total_amount'     =>'required|numeric|min:0',
+                'article_image'    =>'required',
               ];
     }
     
@@ -70,6 +71,7 @@ class InventoryCreateRequest extends FormRequest
                     'block_no.min'                    => "Block no. must be of at least 1",
                     'total_amount.required'           => "Total amount field is required.",
                     'total_amount.min'                => "Total amount must be of at least 0",
+                    'article_image.required'          => "Article_image field is required.",
                 ];
     }
 

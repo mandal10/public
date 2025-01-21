@@ -37,5 +37,6 @@ Route::group(['middleware'=>'authenticateApi'],function(){
 
     Route::get('get-profile',[LoginController::class,'getUserProfile']);
     Route::post('update-profile',[LoginController::class,'updateProfile']);
+    
     Route::post('logout',[LoginController::class,'logout']);
 });
