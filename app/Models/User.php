@@ -26,7 +26,7 @@ class User extends Authenticatable
                             'email',
                             'contact',
                             'password',
-                            'avatr',
+                            'avtar',
                             'address',
                             'balance',
                             'status',
@@ -52,4 +52,14 @@ class User extends Authenticatable
     protected $casts = [
                             'email_verified_at' => 'datetime',
                         ];
+
+    /**
+     * @method Get user role
+     * @param
+     * @return role
+     */ 
+    public function getRole()
+    {
+        return $this->belongsTo(Role::class,'role_id','id');
+    }
 }
