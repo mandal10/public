@@ -75,7 +75,7 @@
                                                     <h4>Select File</h4>
                                                 </div>
                                             </label>
-                                            <input class="upload-input" id="single-file" type="file" aria-hidden="null"
+                                            <input class="upload-input" id="single-file" name="profile" type="file" aria-hidden="null"
                                                 aria-label="enviar arquivo" onchange="showFileName(this)"/>
                                             <div class="upload-list"></div>
                                             <div id="file-name"></div>
