@@ -28,12 +28,9 @@ class UploadImage{
             if (!self::$s3) {
                 self::initS3(); 
             }
-            $path        = self::$s3->put($folderPath, $profile);
-            $path        = self::$s3->url($path);
-            $parsedUrl   = parse_url($path);
-            $path        = $parsedUrl['path'];
-            $filePath    = ltrim($path, '/');
-            return $filePath;
+            $path = self::$s3->put($folderPath, $profile);
+            self::$s3->url($path);
+            return $path;
         } catch (\Exception $e) {
             FacadesLog::channel('errorLog')->error('Upload File Catch Block Request By '.AuthInfo::getUserName().''.$e->getMessage().'At line:'.$e->getLine());
             return redirect()->back()->with([
@@ -66,6 +63,7 @@ class UploadImage{
             }
         }
         catch(\Exception $e){
+            FacadesLog::channel('errorLog')->error('Upload File Catch Block Request By '.AuthInfo::getUserName().''.$e->getMessage().'At line:'.$e->getLine());
             return redirect()->back()->with([
                 'message' => 'An error occurred: ' . $e->getMessage(),
                 'alert-type' => 'error'

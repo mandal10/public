@@ -8,6 +8,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Services\AuthInfo;
+use App\Services\LogServices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -35,17 +36,21 @@ class AdminController extends Controller
      // Bind User AuthInfo service
      protected $authinfo;
 
+    //Bind LogServices
+    protected $logServices;
+
     // Controller Name
     protected $controller = "AdminController";
 
-    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user,Role $role,AuthInfo $authInfo)
+    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user,Role $role,AuthInfo $authInfo,LogServices $logServices)
     {
-        $this->inventory = $inventory;
-        $this->vendor    = $vendor;
-        $this->customer  = $customer;
-        $this->user      = $user;
-        $this->role      = $role;
-        $this->authinfo  = $authInfo;
+        $this->inventory   = $inventory;
+        $this->vendor      = $vendor;
+        $this->customer    = $customer;
+        $this->user        = $user;
+        $this->role        = $role;
+        $this->authinfo    = $authInfo;
+        $this->logServices = $logServices;
     }
     public function login()
     {
@@ -58,9 +63,9 @@ class AdminController extends Controller
             return view('Admin.dashboard')->with([
                 'user' => $user
             ]);
-     }catch(\Exception $e)
+     }catch(\Throwable $e)
      {
-        Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
+        $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
         $notification = [
          'message'    => 'An error occurred. Please try again later.',
          'alert-type' => 'error'
@@ -75,9 +80,9 @@ class AdminController extends Controller
             return view('Admin.admin-profile')->with([
                 'user' => $user
             ]);
-     }catch(\Exception $e)
+     }catch(\Throwable $e)
      {
-        Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
+        $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
         $notification = [
          'message'    => 'An error occurred. Please try again later.',
          'alert-type' => 'error'
@@ -88,7 +93,7 @@ class AdminController extends Controller
     public function vendor(Request $request)
     {
         try{
-        $vendor = $this->vendor->select('id','slug', 'company_name','gstin','address','created_at', 'status');
+        $vendor = $this->vendor->select('id','slug', 'company_name','gstin','address','created_at', 'status')->orderBy('id','DESC');
         if ($request->ajax()) {
             $vendors = DataTables::of($vendor)
                 ->addColumn('status', function($row) {
@@ -102,9 +107,9 @@ class AdminController extends Controller
             return $vendors;
         }
         return view('Admin.vendor')->with(['vendor' => $vendor->get()]);
-    }catch(\Exception $e)
+    }catch(\Throwable $e)
         {
-            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
             $notification = [
             'message'    => 'An error occurred. Please try again later.',
             'alert-type' => 'error'
@@ -115,7 +120,7 @@ class AdminController extends Controller
     public function inventory(Request $request)
     {
         try{
-            $inventory = $this->inventory->with('vendor')->select('id','slug','mfid','article_no','created_at','vendor_id','qty');
+            $inventory = $this->inventory->with('vendor')->select('id','slug','mfid','article_no','created_at','vendor_id','qty')->orderBy('id','DESC');
             if ($request->ajax()) {
                 $inventories = DataTables::of($inventory)
                 ->addColumn ('action',function($row){
@@ -134,9 +139,9 @@ class AdminController extends Controller
                 return $inventories;
             }
             return view('Admin.inventory')->with(['inventory' => $inventory->get()]);
-        }catch(\Exception $e)
+        }catch(\Throwable $e)
             {
-                Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
                 $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -158,8 +163,8 @@ class AdminController extends Controller
                 ];
                 return redirect()->back()->with($notification);
            } 
-        }catch(\Exception $e){
-            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
             $notification = [
             'message'    => 'An error occurred. Please try again later.',
             'alert-type' => 'error'
@@ -181,8 +186,8 @@ class AdminController extends Controller
                  ];
                  return redirect()->back()->with($notification);
             } 
-         }catch(\Exception $e){
-             Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
+         }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
              $notification = [
              'message'    => 'An error occurred. Please try again later.',
              'alert-type' => 'error'
@@ -198,7 +203,7 @@ class AdminController extends Controller
     public function customer(Request $request)
     {
         try{
-            $customer = $this->customer->select('id','slug','avtar','name','customer_id','contact','created_at');
+            $customer = $this->customer->select('id','slug','avtar','name','customer_id','contact','created_at')->orderBy('id','DESC');
             if ($request->ajax()) {
                 $customers = DataTables::of($customer)
                 ->addColumn ('action',function($row){
@@ -217,8 +222,8 @@ class AdminController extends Controller
                 return $customers;
             }
             return view('Admin.Customers.customer')->with(['customers' => $customer->get()]);
-        }catch(\Exception $e){
-            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -247,7 +252,7 @@ class AdminController extends Controller
     {
         try{
 
-            $user = $this->user->with('role')->where('role_id','!=',$this->authinfo->getUserRoleId())->select('id','slug', 'username','contact','role_id','status');
+            $user = $this->user->with('role')->where('role_id','!=',$this->authinfo->getUserRoleId())->select('id','slug', 'username','contact','role_id','status')->orderBy('id','DESC');
             if ($request->ajax()) {
                 $users = DataTables::of($user)
                     ->addColumn('status', function($row) {
@@ -269,9 +274,9 @@ class AdminController extends Controller
                 return $users;
             }
             return view('Admin.users')->with(['users' => $user->get()]);
-        }catch(\Exception $e)
+        }catch(\Throwable $e)
             {
-                Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
                 $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -293,9 +298,9 @@ class AdminController extends Controller
                     ];
                     return redirect()->back()->with($notification);
             }
-        }catch(\Exception $e)
+        }catch(\Throwable $e)
             {
-                Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
                 $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -318,9 +323,9 @@ class AdminController extends Controller
                     ];
                     return redirect()->back()->with($notification);
             }
-        }catch(\Exception $e)
+        }catch(\Throwable $e)
             {
-                Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine() . 'In.'.$this->controller);
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
                 $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
