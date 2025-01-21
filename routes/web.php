@@ -31,7 +31,8 @@ Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function (
     Route::get('/customer-edit-order-detail', [AdminController::class, 'customerEditOrderDetail'])->name('customer-edit-order-detail');
     Route::get('/user', [AdminController::class, 'users'])->name('user');
     Route::get('/user-add', [AdminController::class, 'userAdd'])->name('user-add');
-    Route::get('/user-edit', [AdminController::class, 'userEdit'])->name('user-edit');
+    Route::get('/user-edit/{id}', [AdminController::class, 'userEdit'])->name('user-edit');
+    Route::get('change-user-status',[UserProfileController::class,'changeUserStatus'])->name('change-user-status');
     Route::get('/order', [AdminController::class, 'orders'])->name('order');
     Route::get('/running-order-view', [AdminController::class, 'RunningOrdersView'])->name('running-order-view');
     Route::get('/running-order-edit', [AdminController::class, 'RunningOrdersEdit'])->name('running-order-edit');

@@ -69,5 +69,24 @@ class UserProfileController extends Controller
             ], 400);
         }
     }
+      /**
+     * @method change user status (GET)
+     * @param
+     * @return 
+     */
+    public function changeUserStatus(Request $request)
+    {
+        try{
+            dd($request->all());
+        }catch(\Exception $e)
+        {
+            Log::channel('errorLog')->error('Error: ' . $e->getMessage() . ' at line: ' . $e->getLine());
+
+            return redirect()->back()->with([
+                'message' => 'An error occurred: ' . $e->getMessage(),
+                'alert-type' => 'error'
+            ], 400);
+        }
+    }
 
 }

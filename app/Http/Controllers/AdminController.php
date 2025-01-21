@@ -23,11 +23,15 @@ class AdminController extends Controller
     // Bind Customer Model
     protected $customer;
 
-    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer)
+    // Bind User Model
+    protected $user;
+
+    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user)
     {
         $this->inventory = $inventory;
         $this->vendor    = $vendor;
         $this->customer  = $customer;
+        $this->user      = $user;
     }
     public function login()
     {
@@ -97,7 +101,7 @@ class AdminController extends Controller
     public function inventory(Request $request)
     {
         try{
-            $inventory = $this->inventory->with('vendor')->select('id','slug','mfid','artical_no','created_at','vendor_id','qty');
+            $inventory = $this->inventory->with('vendor')->select('id','slug','mfid','article_no','created_at','vendor_id','qty');
             if ($request->ajax()) {
                 $inventories = DataTables::of($inventory)
                 ->addColumn ('action',function($row){
@@ -182,7 +186,6 @@ class AdminController extends Controller
         try{
             $customer = $this->customer->select('id','slug','avtar','name','customer_id','contact','created_at');
             if ($request->ajax()) {
-                dd("here we are");
                 $customers = DataTables::of($customer)
                 ->addColumn ('action',function($row){
                     return '<div class="table_view_icon">
@@ -226,9 +229,40 @@ class AdminController extends Controller
     {
         return view('Admin.Customers.customer-edit-order-detail');
     }
-    public function users()
+    public function users(Request $request)
     {
-        return view('Admin.users');
+        try{
+            $user = $this->user->select('id','slug', 'username','contact','role_id','status');
+            // if ($request->ajax()) {
+            //     $users = DataTables::of($user)
+            //         ->addColumn('status', function($row) {
+            //          return '<label class="switch_togal">
+            //                             <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
+            //                             <span class="slider_togal round"></span>
+            //                         </label>';
+            //         })
+            //         ->addColumn ('action',function($row){
+            //             return '<div class="table_view_icon">
+            //                         <a href="' . route('user-edit', ['id' => $row->slug]) . '">
+            //                             <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+            //                         </a>
+            //                     </div>
+            //                 ';
+            //         })
+            //         ->rawColumns(['status','action'])
+            //         ->make(true);
+            //     return $users;
+            // }
+            return view('Admin.users')->with(['users' => $user->get()]);
+        }catch(\Exception $e)
+            {
+                Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
     public function userAdd()
     {
