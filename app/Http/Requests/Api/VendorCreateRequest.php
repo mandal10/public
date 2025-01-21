@@ -5,9 +5,12 @@ namespace App\Http\Requests\Api;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Validation\ValidationException;
+use App\Trait\StatusTrait;
 
 class VendorCreateRequest extends FormRequest
 {
+    use StatusTrait;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -82,8 +85,9 @@ class VendorCreateRequest extends FormRequest
         $response = response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
-                                        'message' => "Validation Error",
-                                     ]); 
+                                        'message'      => "Validation Error",
+                                        'errors'       => $errors,
+                                     ],$this->error_code); 
 
         //Throw the validation exception with the custom response
         throw new ValidationException($validator, $response);

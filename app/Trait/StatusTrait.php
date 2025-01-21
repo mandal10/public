@@ -25,7 +25,7 @@ trait StatusTrait{
     protected $appname = "mfdarzi_app";
 
     #base url
-    protected $baseurl = "";
+    protected $imageBaseurl = "https://plvofc.s3.ap-south-1.amazonaws.com/";
    
 }
 ?> 

@@ -71,7 +71,7 @@ class ApiMaskedServices{
      */
     public static function userAvtar()
     {
-       return Auth::guard('api')->user()->avatr;
+       return Auth::guard('api')->user()->avtar;
     }
 
     /**
