@@ -18,7 +18,7 @@ class RoleCheck
     public function handle(Request $request, Closure $next,$role)
     {
          $role = Role::where(['name' => $role])->first();
-        if(Auth::check() && Auth::user()->role_id == (string)$role->id)
+        if(Auth::check() && Auth::user()->role_id == (string)$role->id && Auth::user()->status == 1)
         {
             return $next($request);
         }
