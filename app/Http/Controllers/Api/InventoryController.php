@@ -84,6 +84,7 @@ class InventoryController extends Controller
                                         'totalItems'         => count($inventoryDetails),
                                         'totalQty'           => $inventoryDetails->sum('qty'),
                                         'data'               => $inventoryItemDetail,
+                                        'basePath'           => $this->imageBaseurl ??'',
                                     ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Inventory Function".$e->getMessage()); 
@@ -121,7 +122,7 @@ class InventoryController extends Controller
                                         'margin_by_time'    => $request->margin_by_time ??'',
                                         'margin_by_amount'  => $request->margin_by_amount ??'',
                                         'block_no'          => $request->block_no ??'',
-                                        'images'            => $request->vendor_id ??'',
+                                        'images'            => $request->article_image ??'',
                                         'added_by'          => $this->apiMaskedServices->userId() ??'',
                                     ];
                 $getInventory = $this->inventory->create($inventoryDetails);
@@ -225,7 +226,8 @@ class InventoryController extends Controller
                                     'margin_by_time'    => $getInventoryDetails->margin_by_time ??'',
                                     'margin_by_amount'  => $getInventoryDetails->margin_by_amount ??'',
                                     'block_no'          => $getInventoryDetails->block_no ??'',
-                                    
+                                    'article_image'     => $getInventoryDetails->images ??'',
+                                    'basePath'          => $this->imageBaseurl ??'',
                                    ];
                 return response()->json([
                                             'status_code'  => $this->success_code,
@@ -337,12 +339,14 @@ class InventoryController extends Controller
     public function uploadInventoryImage(InventoryImageRequest $request)
     {
         try{
+            
             $imagePath = $this->uploadImage->uploadToS3('Inventory',$request->article_image);
             return response()->json([
                                         'status_code'  => $this->success_code,
                                         'status'       => $this->success,
                                         'message'      => 'Image Uploded Successfully !!', 
-                                        'data'         => $imagePath
+                                        'data'         => $imagePath,
+                                        'basePath'     => $this->imageBaseurl ??'',
                                     ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Upload Inventory Image Function".$e->getMessage()); 
