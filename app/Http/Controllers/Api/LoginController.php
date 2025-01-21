@@ -134,7 +134,7 @@ class LoginController extends Controller
             $userDetails = [
                                 'name'    => $request->name ??'',
                                 'contact' => $request->contact ??'',
-                                'avtar'   => $this->uploadImage->uploadToS3('Profile',$request->avtar) ??'',
+                                'avtar'   => ($request->hasFile('avtar')) ? $this->uploadImage->uploadToS3('Profile',$request->avtar) : $this->apiMaskedServices->userAvtar() ??'',
                            ];
             $this->user->whereId($this->apiMaskedServices->userId())->update($userDetails);
             return response()->json([
