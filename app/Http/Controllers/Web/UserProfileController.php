@@ -8,6 +8,7 @@ use App\Http\Requests\Web\UserAddRequest;
 use App\Http\Requests\Web\UserProfileRequest as WebUserProfileRequest;
 use App\Http\Requests\Web\UserUpdateRequest;
 use App\Models\User;
+use App\Services\LogServices;
 use App\Services\UploadImage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -28,11 +29,15 @@ class UserProfileController extends Controller
     // initialize s3
     protected $s3;
 
-    public function __construct(User $user,UploadImage $upload)
+    // Bind LogServices
+    protected $logServices;
+
+    public function __construct(User $user,UploadImage $upload,LogServices $logServices)
     {
-        $this->user   = $user;
-        $this->upload = $upload;
-        $this->s3     = Storage::disk('s3');
+        $this->user        = $user;
+        $this->upload      = $upload;
+        $this->s3          = Storage::disk('s3');
+        $this->logServices = $logServices;
     }
     
     /**
@@ -70,8 +75,7 @@ class UserProfileController extends Controller
             ];
             return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
         } catch (\Exception $e) {
-
-            Log::channel('errorLog')->error('Error: ' . $e->getMessage() . ' at line: ' . $e->getLine(). 'In.'.$this->controller);
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
             return redirect()->back()->with([
                 'message' => 'An error occurred: ' . $e->getMessage(),
                 'alert-type' => 'error'
@@ -98,10 +102,9 @@ class UserProfileController extends Controller
                                     return response()->json(['error' => 'User not found'],404);
                                 }
             }
-        }catch(\Exception $e)
+        }catch(\Throwable $e)
         {
-            Log::channel('errorLog')->error('Error: ' . $e->getMessage() . ' at line: ' . $e->getLine(). 'In.'.$this->controller);
-
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
             return redirect()->back()->with([
                 'message' => 'An error occurred: ' . $e->getMessage(),
                 'alert-type' => 'error'
@@ -135,7 +138,7 @@ class UserProfileController extends Controller
             return redirect()->back()->with($notification, $userCreated ? 200 : 400);
         }catch(\Exception $e)
         {
-            Log::channel('errorLog')->error('Error: ' . $e->getMessage() . ' at line: ' . $e->getLine() . 'In.'.$this->controller);
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
             return redirect()->back()->with([
                 'message' => 'An error occurred: ' . $e->getMessage(),
                 'alert-type' => 'error'
@@ -151,10 +154,37 @@ class UserProfileController extends Controller
     public function updateUser(UserUpdateRequest $request,$slug)
     {
         try{
-            dd($request->all(),$slug);
+            $this->logServices->createInfoLog('Info: ' .$request->username ,'MFD_Web'); 
+            $getUser = User::where('slug', $slug)->first();
+            if (!$getUser) {
+                return redirect()->back()->with([
+                    'message' => 'User not found',
+                    'alert-type' => 'error'
+                ], 404);
+            }
+            $avtar = $getUser->avtar;
+            if ($request->hasFile('profile')) {
+                if ($avtar && $avtar != '' && $this->s3->exists($avtar)) {
+                    $this->s3->delete($avtar);
+                }
+                $avtar = $this->upload->uploadToS3('user/profile', $request->file('profile')) ?? '';
+            }
+            $data = [
+                'contact'  => $request->contact ?? $getUser->contact,
+                'avtar'    => $avtar,
+                'username' => $request->username ?? $getUser->username,
+                'password' => Hash::make($request->password) ?? $getUser->password,
+                'role_id'  => $request->role ?? $getUser->role_id,
+            ];
+            $updateSuccess = $getUser->update($data);
+            $notification = [
+                'message' => $updateSuccess ? 'User updated successfully' : 'Something went wrong',
+                'alert-type' => $updateSuccess ? 'success' : 'error'
+            ];
+            return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
         }catch(\Exception $e)
         {
-            Log::channel('errorLog')->error('Error: ' . $e->getMessage() . ' at line: ' . $e->getLine() . 'In.'.$this->controller);
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
             return redirect()->back()->with([
                 'message' => 'An error occurred: ' . $e->getMessage(),
                 'alert-type' => 'error'
