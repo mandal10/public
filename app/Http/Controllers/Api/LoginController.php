@@ -51,14 +51,14 @@ class LoginController extends Controller
                                                 'message'      => 'User Login Successfully',
                                                 'token'        => $token,
                                                 'data'         => $data
-                                            ]);
+                                            ],$this->success_code);
                 }else{
                     $this->logServices->createErrorLog("User is blocked"); 
                     return response()->json([
                                                 'status_code'  => $this->error_code,
                                                 'status'       => $this->error,
                                                 'message'      => 'User is blocked', 
-                                            ]);
+                                            ],$this->error_code);
                 }
                 
     
@@ -68,7 +68,7 @@ class LoginController extends Controller
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
                                             'message'      => 'Enter valid credential', 
-                                        ]);
+                                         ],$this->error_code);
     
             } 
         }catch(\Exception $e){
@@ -76,8 +76,8 @@ class LoginController extends Controller
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
-                                        'message'  => 'Something went wrong', 
-                                    ]);
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
         }
         
     }
@@ -102,14 +102,14 @@ class LoginController extends Controller
                                         'status'       => $this->success,
                                         'message'      => 'Details Fetched Successfully',
                                         'data'         => $userDetails, 
-                                    ]);
+                                    ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get user Detail Function -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
-                                        'message' => 'Something went wrong', 
-                                    ]);
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
         }
     }
 
@@ -127,15 +127,15 @@ class LoginController extends Controller
             return response()->json([
                                         'status_code'  => $this->success_code,
                                         'status'       => $this->success,
-                                        'message' =>'Logout successfully.'
-                                    ]);
+                                        'message'      =>'Logout successfully.'
+                                    ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Logout Function -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
-                                        'message'=>'Something went wrong', 
-                                    ]);
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
         }
     }
 }

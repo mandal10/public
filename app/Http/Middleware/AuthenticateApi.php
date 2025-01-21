@@ -26,7 +26,7 @@ class AuthenticateApi
                                         'status_code' => $this->unauthorized_code,
                                         'status'      => $this->unauthorized,
                                         'message'     => 'Unauthorized access.'
-                                    ]);  
+                                    ],$this->unauthorized_code);  
         }
 
     }

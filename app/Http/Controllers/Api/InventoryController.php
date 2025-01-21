@@ -77,14 +77,14 @@ class InventoryController extends Controller
                                         'totalItems'         => count($inventoryDetails),
                                         'totalQty'           => $inventoryDetails->sum('qty'),
                                         'data'               => $inventoryItemDetail,
-                                    ]);
+                                    ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Inventory Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
                                         'message'      => 'Something went wrong', 
-                                    ]);
+                                    ],$this->error_code);
         }
     }
     
@@ -141,7 +141,7 @@ class InventoryController extends Controller
                                             'status_code'  => $this->success_code,
                                             'status'       => $this->success,
                                             'message'      => 'Inventory Added Successfully !!', 
-                                        ]);
+                                        ],$this->success_code);
             }else{
                 
                 $restockData = [
@@ -182,7 +182,7 @@ class InventoryController extends Controller
                                             'status_code'  => $this->success_code,
                                             'status'       => $this->success,
                                             'message'      => 'Inventory Restock Successfully !!', 
-                                        ]);
+                                        ],$this->success_code);
                 
             }
         }catch(\Exception $e){
@@ -191,7 +191,7 @@ class InventoryController extends Controller
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
                                         'message'      => 'Something went wrong', 
-                                    ]);
+                                    ],$this->error_code);
         }
     }
     
@@ -225,14 +225,14 @@ class InventoryController extends Controller
                                             'status'       => $this->success,
                                             'message'      => 'Article Fetched Successfully !!', 
                                             'data'         => $articleDetails
-                                        ]);
+                                        ],$this->success_code);
 
             }else{
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
                                             'message'      => 'Article Not Found !!', 
-                                        ]);
+                                        ],$this->error_code);
             }
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Article details Function".$e->getMessage()); 
@@ -240,7 +240,7 @@ class InventoryController extends Controller
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
                                         'message'      => 'Something went wrong', 
-                                    ]);
+                                    ],$this->error_code);
         }
     }
 
@@ -259,7 +259,7 @@ class InventoryController extends Controller
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
                                         'message'      => 'Something went wrong', 
-                                    ]);
+                                    ],$this->error_code);
         }
     }
 
@@ -280,7 +280,7 @@ class InventoryController extends Controller
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
                                         'message'      => 'Something went wrong', 
-                                    ]);
+                                    ],$this->error_code);
         }
     }
 
@@ -299,7 +299,7 @@ class InventoryController extends Controller
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
                                         'message'      => 'Something went wrong', 
-                                    ]);
+                                    ],$this->error_code);
         }
     }
 
@@ -318,7 +318,7 @@ class InventoryController extends Controller
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
                                         'message'      => 'Something went wrong', 
-                                    ]);
+                                    ],$this->error_code);
         }
     }
 }
