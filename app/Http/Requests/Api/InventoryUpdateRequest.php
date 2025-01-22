@@ -30,7 +30,7 @@ class InventoryUpdateRequest extends FormRequest
                 'vendor_id'        =>'required',
                 'bill_no'          =>'required',
                 'article_name'     =>'required|min:3|max:60',
-                'mfid'             =>'required|min:3|max:20',
+                #'mfid'             =>'required|min:3|max:20',
                 'article_no'       =>'required|min:0',
                 'qty'              =>'required|numeric|min:0',
                 'alert_level'      =>'required|numeric|min:1',
