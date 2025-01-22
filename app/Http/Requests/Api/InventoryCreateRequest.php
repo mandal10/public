@@ -28,6 +28,7 @@ class InventoryCreateRequest extends FormRequest
     {
         return [
                 'vendor_id'        =>'required',
+                'bill_no'          =>'required',
                 'article_name'     =>'required|min:3|max:60',
                 'mfid'             =>'required|min:3|max:20',
                 'article_no'       =>'required|min:0',
@@ -47,6 +48,7 @@ class InventoryCreateRequest extends FormRequest
     {
         return [
                     'vendor_id.required'              => "Company name field is required.",
+                    'bill_no.required'                => "Bill no. field is required.",
                     'article_name.required'           => "Article name name field is required.",
                     'article_name.min'                => "Article name name must be of at least 3 characters",
                     'article_name.max'                => "Article name must not exceed 60 characters.",
