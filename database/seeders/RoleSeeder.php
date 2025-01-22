@@ -31,6 +31,10 @@ class RoleSeeder extends Seeder
                'slug' => str()->random(6),
                'name' => "admin",
            ],
+            [
+                'slug' => str()->random(6),
+                'name' => "inventory",
+            ],
            [
                'slug' => str()->random(6),
                'name' => "billing",
