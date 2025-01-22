@@ -114,7 +114,7 @@ class InventoryController extends Controller
                                         'slug'              => $this->slugServices->smallSlug() ??'',
                                         'vendor_id'         => $request->vendor_id ??'',
                                         'article_name'      => $request->article_name ??'',
-                                        'mfid'              => $request->mfid ??'',
+                                        'mfid'              => 'MF_'.str_pad($this->inventory->count()+1, 3, '0', STR_PAD_LEFT) ??'',
                                         'article_no'        => $request->article_no ??'',
                                         'qr_code'           => $this->slugServices->smallSlug() ??'',
                                         'qty'               => $request->qty ??'',
@@ -124,7 +124,7 @@ class InventoryController extends Controller
                                         'margin_by_time'    => $request->margin_by_time ??'',
                                         'margin_by_amount'  => $request->margin_by_amount ??'',
                                         'block_no'          => $request->block_no ??'',
-                                        'images'            => $request->article_image ??'',
+                                        'images'            => json_encode($request->article_image) ??'',
                                         'added_by'          => $this->apiMaskedServices->userId() ??'',
                                     ];
                 $getInventory = $this->inventory->create($inventoryDetails);
@@ -157,7 +157,7 @@ class InventoryController extends Controller
                 $restockData =  [
                                     'article_name'      => $request->article_name ??'',
                                     'qty'               => $getInventoryDetails->qty + $request->qty ??'',
-                                    'mfid'              => $request->mfid ??'',
+                                    #'mfid'              => $request->mfid ??'',
                                     'alert_level'       => $request->alert_level ??'',
                                     'buying_price'      => $request->buying_price ??'',
                                     'selling_price'     => $request->selling_price ??'',
@@ -211,10 +211,10 @@ class InventoryController extends Controller
      * @param article no
      * @return article details
      */
-    public function getArticle($article_no)
+    public function getArticle($inventoryId)
     {
         try{
-            $getInventoryDetails = $this->inventory->where('article_no',$article_no)->first();
+            $getInventoryDetails = $this->inventory->whereId($inventoryId)->first();
             if(!empty($getInventoryDetails)){
                 $articleDetails = [
                                     'id'                => $getInventoryDetails->id ??'',
@@ -223,6 +223,7 @@ class InventoryController extends Controller
                                     'article_name'      => $getInventoryDetails->article_name ??'',
                                     'mfid'              => $getInventoryDetails->mfid ??'',
                                     'qty'               => $getInventoryDetails->qty ??'',
+                                    'qr_code'           => $getInventoryDetails->qr_code ??'',
                                     'alert_level'       => $getInventoryDetails->alert_level ??'',
                                     'buying_price'      => $getInventoryDetails->buying_price ??'',
                                     'selling_price'     => $getInventoryDetails->selling_price ??'',
@@ -282,13 +283,10 @@ class InventoryController extends Controller
      * @param inventory id and article no
      * @return Edit Inventory
      */
-    public function edit($id,$article_no)
+    public function edit($inventoryId)
     {
         try{
-            $getInventoryDetails = $this->inventory->select('id','mfid','article_no','qr_code','images')->where([
-                                                                                                                    'id'         => $id,
-                                                                                                                    'article_no' => $article_no
-                                                                                                                ])->first();
+            $getInventoryDetails = $this->inventory->select('id','mfid','article_no','qr_code','images')->whereId($inventoryId)->first();
             $inventoryDetails = [];
             foreach($getInventoryDetails->inventoryStocks  as $stock){
                 $inventoryDetails[] = [
@@ -349,7 +347,7 @@ class InventoryController extends Controller
                                 'vendor_id'         => $request->vendor_id ??'',
                                 'article_name'      => $request->article_name ??'',
                                 'article_no'        => ($getInventoryStockDetail->stock_type == 1) ? $request->article_no : $getInventoryDetail->article_no ??'',
-                                'mfid'              => ($getInventoryStockDetail->stock_type == 1) ? $request->mfid : $getInventoryDetail->mfid ??'',
+                                #'mfid'             => ($getInventoryStockDetail->stock_type == 1) ? $request->mfid : $getInventoryDetail->mfid ??'',
                                 'qty'               => $updatedQty ??'',
                                 'alert_level'       => $request->alert_level ??'',
                                 'buying_price'      => $request->buying_price ??'',
@@ -393,6 +391,57 @@ class InventoryController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method Get Restock article details
+     * @param qrcode
+     * @return article details
+     */
+    public function getRestockArticle($qrcode)
+    {
+        try{
+            $getInventoryDetails = $this->inventory->where('qr_code',$qrcode)->first();
+            if(!empty($getInventoryDetails)){
+                $articleDetails = [
+                                    'id'                => $getInventoryDetails->id ??'',
+                                    'vendor_id'         => $getInventoryDetails->vendor_id ??'',
+                                    'article_no'        => $getInventoryDetails->article_no ??'',
+                                    'article_name'      => $getInventoryDetails->article_name ??'',
+                                    'mfid'              => $getInventoryDetails->mfid ??'',
+                                    #'qty'               => $getInventoryDetails->qty ??'',
+                                    'qr_code'           => $getInventoryDetails->qr_code ??'',
+                                    'alert_level'       => $getInventoryDetails->alert_level ??'',
+                                    'buying_price'      => $getInventoryDetails->buying_price ??'',
+                                    'selling_price'     => $getInventoryDetails->selling_price ??'',
+                                    'margin_by_time'    => $getInventoryDetails->margin_by_time ??'',
+                                    'margin_by_amount'  => $getInventoryDetails->margin_by_amount ??'',
+                                    'block_no'          => $getInventoryDetails->block_no ??'',
+                                    'article_image'     => json_decode($getInventoryDetails->images) ??'',
+                                    'basePath'          => $this->imageBaseurl ??'',
+                                   ];
+                return response()->json([
+                                            'status_code'  => $this->success_code,
+                                            'status'       => $this->success,
+                                            'message'      => 'Article Fetched Successfully !!', 
+                                            'data'         => $articleDetails
+                                        ],$this->success_code);
+
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Article Not Found !!', 
+                                        ],$this->error_code);
+            }
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Restock Article details Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 
     /**
      * @method Restock Inventory 
@@ -402,12 +451,12 @@ class InventoryController extends Controller
     public function restock(InventoryRestockRequest $request)
     {
         try{
-            $getInventoryDetails = $this->inventory->where('article_no',$request->article_no)->first();
+            $getInventoryDetails = $this->inventory->where('qr_code',$request->qr_code)->first();
             $restockData =  [
                                 'vendor_id'         => $getInventoryDetails->vendor_id ??'',
                                 'article_name'      => $request->article_name ??'',
                                 #'article_no'        => $request->article_no ??'',
-                                'mfid'              => $request->mfid ??'',
+                                #'mfid'              => $request->mfid ??'',
                                 'qty'               => $getInventoryDetails->qty + $request->qty ??'',
                                 'alert_level'       => $request->alert_level ??'',
                                 'buying_price'      => $request->buying_price ??'',
@@ -425,7 +474,7 @@ class InventoryController extends Controller
                                         'inventory_id'      => $getInventoryDetails->id ??'',
                                         'vendor_id'         => $getInventoryDetails->vendor_id ??'',
                                         'bill_no'           => $request->bill_no ??'',
-                                        'article_no'        => $request->article_no ??'',
+                                        'article_no'        => $getInventoryDetails->article_no ??'',
                                         'qty'               => $request->qty ??'',
                                         'alert_level'       => $request->alert_level ??'',
                                         'buying_price'      => $request->buying_price ??'',
