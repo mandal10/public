@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Http\Requests\Api;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Validation\ValidationException;
+use App\Trait\StatusTrait;
+
+class InventoryImageRequest extends FormRequest
+{
+    use StatusTrait;
+
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+                 'article_image'  =>'required|file|mimes:jpeg,jpg,png|max:2000'
+               ];
+    }
+
+    public function messages()
+    {
+        return [
+                  'article_image.required'  => "Article image is required",
+                  'article_image.max'       => "Article image allowed upto 2 MB",
+                  'article_image.mimes'     => "Article image must be .jpeg,.jpg,.png formate",
+               ];
+    }
+    
+    /**
+     * @method
+     * @param
+     * @return
+     */
+    protected function failedValidation(Validator $validator)
+    {
+        $errors = $validator->errors();
+        $response = response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => "Validation Error",
+                                        'errors'       => $errors,
+                                     ],$this->error_code); 
+
+        //Throw the validation exception with the custom response
+        throw new ValidationException($validator, $response);
+    }
+    
+}

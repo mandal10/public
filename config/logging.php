@@ -131,16 +131,12 @@ return [
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
         ],
-        'errorLog' => [
-            'driver' => 'single',
-            'path' => storage_path('logs/errorLog/admin_panel.log'),
-            'level' => 'debug',  
-        ],
-        'infoLog' => [
-            'driver' => 'single',
-            'path' => storage_path('logs/infoLog/admin_panel.log'),
-            'level' => 'debug',  
-        ],
+        'MFD_Web' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/Web/MFD_Web.log'),
+            'level' => 'info',
+            'days' => 28,
+            ],
     ],
 
 ];

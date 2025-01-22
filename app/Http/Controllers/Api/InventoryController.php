@@ -12,6 +12,9 @@ use App\Models\Inventory;
 use App\Models\InventoryStock;
 use Illuminate\Support\Facades\DB;
 use App\Services\ApiMaskedServices;
+use App\Http\Requests\Api\InventoryCreateRequest;
+use App\Services\UploadImage;
+use App\Http\Requests\Api\InventoryImageRequest;
 
 class InventoryController extends Controller
 {
@@ -31,15 +34,19 @@ class InventoryController extends Controller
     
     #Bind the ApiMaskedServices 
     protected $apiMaskedServices;
+    
+    #Bind upload file services
+    protected $uploadImage;
 
     /**
      * @method
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices,Inventory $inventory,SlugServices $slugServices,InventoryStock $inventoryStock,ApiMaskedServices $apiMaskedServices)
+    public function __construct(LogServices $logServices,Inventory $inventory,SlugServices $slugServices,InventoryStock $inventoryStock,ApiMaskedServices $apiMaskedServices,UploadImage $uploadImage)
     {
         $this->inventory          = $inventory;
+        $this->uploadImage        = $uploadImage;
         $this->slugServices       = $slugServices;
         $this->logServices        = $logServices;
         $this->inventoryStock     = $inventoryStock;
@@ -77,14 +84,15 @@ class InventoryController extends Controller
                                         'totalItems'         => count($inventoryDetails),
                                         'totalQty'           => $inventoryDetails->sum('qty'),
                                         'data'               => $inventoryItemDetail,
-                                    ]);
+                                        'basePath'           => $this->imageBaseurl ??'',
+                                    ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Inventory Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
                                         'message'      => 'Something went wrong', 
-                                    ]);
+                                    ],$this->error_code);
         }
     }
     
@@ -93,13 +101,13 @@ class InventoryController extends Controller
      * @param article details
      * @return add new article
      */
-    public function store(Request $request)
+    public function store(InventoryCreateRequest $request)
     {
         try{
             $getInventoryDetails = $this->inventory->where('article_no',$request->article_no)->first();
 
             if(empty($getInventoryDetails)){
-
+                
                 $inventoryDetails = [
                                         'slug'              => $this->slugServices->smallSlug() ??'',
                                         'vendor_id'         => $request->vendor_id ??'',
@@ -111,10 +119,10 @@ class InventoryController extends Controller
                                         'alert_level'       => $request->alert_level ??'',
                                         'buying_price'      => $request->buying_price ??'',
                                         'selling_price'     => $request->selling_price ??'',
-                                        'margin_by_time'    => $request->vendor_id ??'',
-                                        'margin_by_amount'  => $request->vendor_id ??'',
+                                        'margin_by_time'    => $request->margin_by_time ??'',
+                                        'margin_by_amount'  => $request->margin_by_amount ??'',
                                         'block_no'          => $request->block_no ??'',
-                                        //'images'          => $request->vendor_id ??'',
+                                        'images'            => $request->article_image ??'',
                                         'added_by'          => $this->apiMaskedServices->userId() ??'',
                                     ];
                 $getInventory = $this->inventory->create($inventoryDetails);
@@ -141,20 +149,20 @@ class InventoryController extends Controller
                                             'status_code'  => $this->success_code,
                                             'status'       => $this->success,
                                             'message'      => 'Inventory Added Successfully !!', 
-                                        ]);
+                                        ],$this->success_code);
             }else{
                 
-                $restockData = [
+                $restockData =  [
                                     'slug'              => $this->slugServices->smallSlug() ??'',
                                     'article_name'      => $request->article_name ??'',
                                     'qty'               => $getInventoryDetails->qty + $request->qty ??'',
                                     'alert_level'       => $request->alert_level ??'',
                                     'buying_price'      => $request->buying_price ??'',
                                     'selling_price'     => $request->selling_price ??'',
-                                    'margin_by_time'    => $request->vendor_id ??'',
-                                    'margin_by_amount'  => $request->vendor_id ??'',
+                                    'margin_by_time'    => $request->margin_by_time ??'',
+                                    'margin_by_amount'  => $request->margin_by_amount ??'',
                                     'block_no'          => $request->block_no ??'',
-                                    //'images'          => $request->vendor_id ??'',
+                                    'images'            => $request->article_image ??'',
                                     'updated_by'        => $this->apiMaskedServices->userId() ??'',
                                 ];
                 $this->inventory->whereId($getInventoryDetails->id)->update($restockData);
@@ -182,7 +190,7 @@ class InventoryController extends Controller
                                             'status_code'  => $this->success_code,
                                             'status'       => $this->success,
                                             'message'      => 'Inventory Restock Successfully !!', 
-                                        ]);
+                                        ],$this->success_code);
                 
             }
         }catch(\Exception $e){
@@ -191,7 +199,7 @@ class InventoryController extends Controller
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
                                         'message'      => 'Something went wrong', 
-                                    ]);
+                                    ],$this->error_code);
         }
     }
     
@@ -218,21 +226,22 @@ class InventoryController extends Controller
                                     'margin_by_time'    => $getInventoryDetails->margin_by_time ??'',
                                     'margin_by_amount'  => $getInventoryDetails->margin_by_amount ??'',
                                     'block_no'          => $getInventoryDetails->block_no ??'',
-                                    
+                                    'article_image'     => $getInventoryDetails->images ??'',
+                                    'basePath'          => $this->imageBaseurl ??'',
                                    ];
                 return response()->json([
                                             'status_code'  => $this->success_code,
                                             'status'       => $this->success,
                                             'message'      => 'Article Fetched Successfully !!', 
                                             'data'         => $articleDetails
-                                        ]);
+                                        ],$this->success_code);
 
             }else{
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
                                             'message'      => 'Article Not Found !!', 
-                                        ]);
+                                        ],$this->error_code);
             }
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Article details Function".$e->getMessage()); 
@@ -240,7 +249,7 @@ class InventoryController extends Controller
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
                                         'message'      => 'Something went wrong', 
-                                    ]);
+                                    ],$this->error_code);
         }
     }
 
@@ -259,7 +268,7 @@ class InventoryController extends Controller
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
                                         'message'      => 'Something went wrong', 
-                                    ]);
+                                    ],$this->error_code);
         }
     }
 
@@ -280,7 +289,7 @@ class InventoryController extends Controller
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
                                         'message'      => 'Something went wrong', 
-                                    ]);
+                                    ],$this->error_code);
         }
     }
 
@@ -299,7 +308,7 @@ class InventoryController extends Controller
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
                                         'message'      => 'Something went wrong', 
-                                    ]);
+                                    ],$this->error_code);
         }
     }
 
@@ -318,7 +327,35 @@ class InventoryController extends Controller
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
                                         'message'      => 'Something went wrong', 
-                                    ]);
+                                    ],$this->error_code);
         }
     }
+
+    /**
+     * @method Upload Inventory Images  
+     * @param images
+     * @return image url
+     */
+    public function uploadInventoryImage(InventoryImageRequest $request)
+    {
+        try{
+            
+            $imagePath = $this->uploadImage->uploadToS3('Inventory',$request->article_image);
+            return response()->json([
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message'      => 'Image Uploded Successfully !!', 
+                                        'data'         => $imagePath,
+                                        'basePath'     => $this->imageBaseurl ??'',
+                                    ],$this->success_code);
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Upload Inventory Image Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
 }

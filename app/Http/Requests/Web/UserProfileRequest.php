@@ -25,34 +25,18 @@ class UserProfileRequest extends FormRequest
     {
    
         $getUser = User::where('slug', $request->slug)->first();
-        if ($getUser->username != $request->username && ($getUser->avatr != '' || $getUser->avatr != null)) {
-            return [
-                'name'                               => 'required|max:30|alpha_num',
-                'contact'                            => 'required|digits:10|starts_with:1,2,3,4,5,6,7,8,9',
-                // 'email'                              => 'required|regex:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/|unique:users,email',
-                'username'                           => 'required|max:20',
-                'profile'                            => 'file|image|mimes:jpeg,jpg,png|max:1000'
-               ];
-        }else if($getUser->avatr != '' || $getUser->avatr != null)
-        {
-               return [
-                'name'                               => 'required|max:30|alpha_num',
-                'contact'                            => 'required|digits:10|starts_with:1,2,3,4,5,6,7,8,9',
-                // 'email'                              => 'required|regex:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/|email',
-                'username'                           => 'required|max:20',
-                'profile'                            => 'file|image|mimes:jpeg,jpg,png|max:1000'
-               ];
+    
+        $rules = [
+            'name'        => 'required|max:30',
+            'contact'     => 'required|digits:10|starts_with:1,2,3,4,5,6,7,8,9',
+            'username'    => 'required|max:20|regex:/^[\S]+$/',
+            'profile'     => $getUser->avtar ? 'file|image|mimes:jpeg,jpg,png|max:1000' : 'required|file|image|mimes:jpeg,jpg,png|max:1000',
+        ];
+        if ($getUser && $getUser->username != $request->username && $getUser->avtar) {
+            $rules['username'] = 'required|unique:users,username|max:20';
         }
-        else{
-        return [
-                'name'                               => 'required|max:30|alpha_num',
-                'contact'                            => 'required|digits:10|starts_with:1,2,3,4,5,6,7,8,9',
-                'username'                           => 'required|max:20',
-                'profile'                            => 'required|file|image|mimes:jpeg,jpg,png|max:1000'
-               ];
-            }
+        return $rules;
     }
-
     public function messages(){
         return [
                 'name.required'                       => "The user name is required",

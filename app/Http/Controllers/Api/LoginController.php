@@ -9,11 +9,17 @@ use Illuminate\Http\Response;
 use App\Trait\StatusTrait;
 use App\Services\LogServices;
 use App\Services\ApiMaskedServices;
+use App\Models\User;
+use App\Services\UploadImage;
+use App\Http\Requests\Api\UpdateProfileRequest;
 
 class LoginController extends Controller
 {
     use StatusTrait;
     
+    #Bind the user model
+    protected $user;
+
     #Bind the log services
     protected $logServices;
     
@@ -25,9 +31,11 @@ class LoginController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices,ApiMaskedServices $apiMaskedServices)
+    public function __construct(LogServices $logServices,ApiMaskedServices $apiMaskedServices,User $user,UploadImage $uploadImage)
     {
+        $this->user               = $user;
         $this->logServices        = $logServices;
+        $this->uploadImage        = $uploadImage;
         $this->apiMaskedServices  = $apiMaskedServices;
     }
 
@@ -44,6 +52,7 @@ class LoginController extends Controller
                     $user = Auth::user(); 
                     $token =  $user->createToken($this->appname)->accessToken; 
                     $data['name']  =  $user->name;
+                    $data['role']  =  $user->getRole->name; 
                     $this->logServices->createInfoLog("User login successfully.-".$user->name); 
                     return response()->json([
                                                 'status_code'  => $this->success_code,
@@ -51,14 +60,14 @@ class LoginController extends Controller
                                                 'message'      => 'User Login Successfully',
                                                 'token'        => $token,
                                                 'data'         => $data
-                                            ]);
+                                            ],$this->success_code);
                 }else{
                     $this->logServices->createErrorLog("User is blocked"); 
                     return response()->json([
                                                 'status_code'  => $this->error_code,
                                                 'status'       => $this->error,
                                                 'message'      => 'User is blocked', 
-                                            ]);
+                                            ],$this->error_code);
                 }
                 
     
@@ -68,7 +77,7 @@ class LoginController extends Controller
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
                                             'message'      => 'Enter valid credential', 
-                                        ]);
+                                         ],$this->error_code);
     
             } 
         }catch(\Exception $e){
@@ -76,8 +85,8 @@ class LoginController extends Controller
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
-                                        'message'  => 'Something went wrong', 
-                                    ]);
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
         }
         
     }
@@ -90,29 +99,60 @@ class LoginController extends Controller
     public function getUserProfile(Request $request)
     {
         try{
-            $this->logServices->createInfoLog("Get User Details"); 
+
             $userDetails = [
                                 'name'    => $this->apiMaskedServices->userName() ??'',
                                 'email'   => $this->apiMaskedServices->userEmail() ??'',
                                 'contact' => $this->apiMaskedServices->userContact() ??'',
-                                'avtar'   => $this->apiMaskedServices->userAvtar() ??'',
+                                'avtar'   => $this->imageBaseurl.$this->apiMaskedServices->userAvtar() ??'',
                            ];
             return response()->json([
                                         'status_code'  => $this->success_code,
                                         'status'       => $this->success,
                                         'message'      => 'Details Fetched Successfully',
                                         'data'         => $userDetails, 
-                                    ]);
+                                    ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get user Detail Function -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
-                                        'message' => 'Something went wrong', 
-                                    ]);
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
         }
     }
 
+    /**
+     * @method Get user Details
+     * @param
+     * @return response with user details
+     */
+    public function updateProfile(UpdateProfileRequest $request)
+    {
+        try{
+
+            $userDetails = [
+                                'name'    => $request->name ??'',
+                                'contact' => $request->contact ??'',
+                                'avtar'   => ($request->hasFile('avtar')) ? $this->uploadImage->uploadToS3('Profile',$request->avtar) : $this->apiMaskedServices->userAvtar() ??'',
+                           ];
+            $this->user->whereId($this->apiMaskedServices->userId())->update($userDetails);
+            return response()->json([
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message'      => 'Profile Updated Successfully',
+                                    ],$this->success_code);
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Update user profile function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+   
     /**
      * @method Logout authenticate user
      * @param 
@@ -127,15 +167,15 @@ class LoginController extends Controller
             return response()->json([
                                         'status_code'  => $this->success_code,
                                         'status'       => $this->success,
-                                        'message' =>'Logout successfully.'
-                                    ]);
+                                        'message'      =>'Logout successfully.'
+                                    ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Logout Function -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
-                                        'message'=>'Something went wrong', 
-                                    ]);
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
         }
     }
 }

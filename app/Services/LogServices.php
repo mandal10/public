@@ -1,6 +1,7 @@
 <?php 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Log as FacadesLog;
 use Log;
 
 class LogServices{
@@ -10,9 +11,9 @@ class LogServices{
      * @param
      * @return
      */ 
-    public static function createInfoLog($details)
+    public static function createInfoLog($details,$default ='MFD_Api')
     {
-        Log::channel('MFD_Api')->info($details); 
+        FacadesLog::channel($default)->info($details); 
         return true;
     } 
 
@@ -21,10 +22,10 @@ class LogServices{
      * @param
      * @return
      */ 
-	public static function createErrorLog($details)
+	public static function createErrorLog($details,$default ='MFD_Api')
 	{
         
-        Log::channel('MFD_Api')->error($details); 
+        FacadesLog::channel($default)->error($details); 
         return true ;
 	} 
 
@@ -33,10 +34,11 @@ class LogServices{
      * @param
      * @return
      */ 
-    public static function createWarningLog($details)
+    public static function createWarningLog($details,$default ='MFD_Api')
     {
-        Log::channel('MFD_Api')->warning($details); 
+        FacadesLog::channel($default)->warning($details); 
         return true ;
     } 
+
 }
 ?>

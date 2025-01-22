@@ -54,7 +54,11 @@
                     url: "{{ route('vendor') }}",
                 },
                 "columns": [{
-                        "data": "id"
+                        "data": "id",
+                        "render":function(data, type, row, meta)
+                       {
+                        return meta.settings._iDisplayStart + meta.row + 1;
+                       }
                     },
                     {
                         "data": "company_name"
