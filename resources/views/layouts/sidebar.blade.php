@@ -14,14 +14,14 @@
             </a>
         </li>
         <li class="">
-            <a href="{{ route('vendor') }}" class=" {{ Route::is('vendor') ? ' active' : '' }}">
+            <a href="{{ route('vendor') }}" class=" {{ route::is('vendor') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/vendor.svg') }}" alt="Vendor-icon" />
                 Vendor
             </a>
         </li>
         <li class="">
             <a href="{{ route('inventory') }}"
-                class=" {{ Route::is('inventory') || Route::is('inventory-view') || Route::is('inventory-edit') ? ' active' : '' }}">
+                class=" {{ route::is('inventory') || route::is('inventory-view') || route::is('inventory-edit') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/inventory.svg') }}"
                     alt="Inventory-icon" />
                 Inventory
@@ -29,7 +29,7 @@
         </li>
         <li class="">
             <a href="{{ route('customer') }}"
-                class=" {{ Route::is('customer') || Route::is('customer-all-order') || Route::is('customer-profile') || Route::is('customer-view-order-detail') || Route::is('customer-edit-order-detail') ? ' active' : '' }}">
+                class=" {{ route::is('customer') || route::is('customer-all-order') || route::is('customer-profile') || Route::is('customer-view-order-detail') || Route::is('customer-edit-order-detail') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/customers.svg') }}"
                     alt="Customers-icon" />
                 Customers
@@ -37,14 +37,14 @@
         </li>
         <li class="">
             <a href="{{ route('user') }}"
-                class=" {{ Route::is('user') || Route::is('user-add') || Route::is('user-edit') ? ' active' : '' }}">
+                class=" {{ route::is('user') || route::is('user-add') || route::is('user-edit') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/users.svg') }}" alt="Users-icon" />
                 Users
             </a>
         </li>
         <li class="">
             <a href="{{ route('order') }}"
-                class=" {{ route::is('order') || Route::is('running-order-view') || Route::is('running-order-edit') || Route::is('complete-order-view') || Route::is('complete-order-edit') ? ' active' : '' }}">
+                class=" {{ route::is('order') || route::is('running-order-view') || route::is('running-order-edit') || route::is('complete-order-view') || route::is('complete-order-edit') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/Orders.svg') }}" alt="Orders-icon" />
                 Orders
             </a>
@@ -64,27 +64,42 @@
                     <div id="Reports" class="collapse" aria-labelledby="ReportTab" data-parent="#faq">
                         <div class="card-body sidebar_drop_body">
                             <li class="">
-                                <a href="{{ route('inventory-report') }}" class=" {{ route::is('inventory-report') || Route::is('inventory-report-list') || Route::is('inventory-report-fabric-list') ? ' active' : '' }}">
+                                <a href="{{ route('inventory-report') }}"
+                                    class=" {{ route::is('inventory-report') || route::is('inventory-report-list') || route::is('inventory-report-fabric-list') ? ' active' : '' }}">
                                     Inventory
                                 </a>
                             </li>
                             <li class="">
-                                <a href="#">Salesman</a>
+                                <a href="{{ route('salesman-report') }}"
+                                    class="{{ route::is('salesman-report') || route::is('salesman-report-list') ? 'active' : '' }}">
+                                    Salesman
+                                </a>
                             </li>
                             <li class="">
-                                <a href="#">Salesman Incentive</a>
+                                <a href="{{ route('salesman-incentive') }}"
+                                    class="{{ route::is('salesman-incentive') || route::is('salesman-incentive-list') ? 'active' : '' }}">
+                                    Salesman Incentive
+                                </a>
                             </li>
                             <li class="">
-                                <a href="#">Garment</a>
+                                <a href="{{route('garment')}}" class="{{route::is('garment') ? 'active' : ''}}">
+                                    Garment
+                                </a>
                             </li>
                             <li class="">
-                                <a href="#">Pattern Cutter</a>
+                                <a href="{{route('pattern-cutter')}}" class="{{route::is('pattern-cutter') || route::is('pattern-cutter-complete-list') || route::is('pattern-cutter-panding-list') ? 'active' : ''}}">
+                                    Pattern Cutter
+                                </a>
                             </li>
                             <li class="">
-                                <a href="#">Factory Head</a>
+                                <a href="{{route('factory-head')}}" class="{{route::is('factory-head') || route::is('factory-head-tailor-report') || route::is('factory-head-alteration-report') ? 'active' : ''}}">
+                                    Factory Head
+                                </a>
                             </li>
                             <li class="">
-                                <a href="#">Inhouse</a>
+                                <a href="{{route('inhouse')}}" class="{{route::is('inhouse') ? 'active' : ''}}">
+                                    Inhouse
+                                </a>
                             </li>
                             <li class="">
                                 <a href="#">Delayed Order</a>

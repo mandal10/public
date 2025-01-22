@@ -97,7 +97,7 @@ class AdminController extends Controller
     public function inventory(Request $request)
     {
         try{
-            $inventory = $this->inventory->with('vendor')->select('id','slug','mfid','artical_no','created_at','vendor_id','qty');
+            $inventory = $this->inventory->with('vendor')->select('id','slug','mfid','article_no','created_at','vendor_id','qty');
             if ($request->ajax()) {
                 $inventories = DataTables::of($inventory)
                 ->addColumn ('action',function($row){
@@ -173,10 +173,6 @@ class AdminController extends Controller
          }
     }
    
-    public function garment()
-    {
-        return view('Admin.garment');
-    }
     public function customer(Request $request)
     {
         try{
@@ -269,5 +265,53 @@ class AdminController extends Controller
     public function ReportInventoryFabricList()
     {
         return view('Admin.Reports.inventory-report-fabric-list');
+    }
+    public function SalesmanReport()
+    {
+        return view('Admin.Reports.salesman-report');
+    }
+    public function SalesmanReportList()
+    {
+        return view('Admin.Reports.salesman-report-list');
+    }
+    public function SalesmanIncentiveReport()
+    {
+        return view('Admin.Reports.salesman-incentive-report');
+    }
+    public function SalesmanIncentiveReportList()
+    {
+        return view('Admin.Reports.salesman-incentive-report-list');
+    }
+    public function Garment()
+    {
+        return view('Admin.Reports.garment');
+    }
+    public function PatternCutter()
+    {
+        return view('Admin.Reports.pattern-cutter');
+    }
+    public function PatternCutterPandingList()
+    {
+        return view('Admin.Reports.pattern-cutter-panding-list');
+    }
+    public function PatternCutterCompleteList()
+    {
+        return view('Admin.Reports.pattern-cutter-complete-list');
+    }
+    public function FactoryHead()
+    {
+        return view('Admin.Reports.factory-head');
+    }
+    public function FactoryHeadTailor()
+    {
+        return view('Admin.Reports.factory-head-tailor-report');
+    }
+    public function FactoryHeadAlteration()
+    {
+        return view('Admin.Reports.factory-head-alteration-report');
+    }
+    public function Inhouse()
+    {
+        return view('Admin.Reports.inhouse');
     }
 }
