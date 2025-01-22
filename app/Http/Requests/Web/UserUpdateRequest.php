@@ -27,13 +27,13 @@ class UserUpdateRequest extends FormRequest
         $getUser = User::where('slug', $request->slug)->first();
         $rules = [
             'contact'     => 'required|digits:10|starts_with:1,2,3,4,5,6,7,8,9',
-            'username'    => 'required|max:20',
+            'username'    => 'required|max:20|regex:/^[\S]+$/',
             'password'    => 'max:20',
             'role'        => 'required',
             'profile'     => $getUser->avtar ? 'file|image|mimes:jpeg,jpg,png|max:1000' : 'required|file|image|mimes:jpeg,jpg,png|max:1000',
         ];
         if ($getUser && $getUser->username != $request->username && $getUser->avtar) {
-            $rules['username'] = 'required|unique:users,username|max:20';
+            $rules['username'] = 'required|unique:users,username|max:20|regex:/^[\S]+$/';
         }
         return $rules;
     }

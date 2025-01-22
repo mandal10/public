@@ -23,7 +23,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function (
     Route::get('/inventory-edit/{id}', [AdminController::class, 'inventoryEdit'])->name('inventory-edit');
     Route::post('/inventory-update/{id}', [WebInventoryController::class, 'inventoryUpdate'])->name('inventory-update');
     Route::get('/order', [AdminController::class, 'orders'])->name('order');
-    Route::get('/garment', [AdminController::class, 'garment'])->name('garment');
+    Route::get('/garment', [AdminController::class, 'Garment'])->name('garment');
     Route::get('/customer', [AdminController::class, 'customer'])->name('customer');
     Route::get('/customer-all-order', [AdminController::class, 'customerAllOrder'])->name('customer-all-order');
     Route::get('/customer-profile/{id}', [AdminController::class, 'customerProfileEdit'])->name('customer-profile');
@@ -44,6 +44,17 @@ Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function (
     Route::get('/inventory-report', [AdminController::class, 'ReportInventory'])->name('inventory-report');
     Route::get('/inventory-report-list', [AdminController::class, 'ReportInventoryList'])->name('inventory-report-list');
     Route::get('/inventory-report-fabric-list', [AdminController::class, 'ReportInventoryFabricList'])->name('inventory-report-fabric-list');
+    Route::get('/salesman-report', [AdminController::class, 'SalesmanReport'])->name('salesman-report');
+    Route::get('/salesman-report-list', [AdminController::class, 'SalesmanReportList'])->name('salesman-report-list');
+    Route::get('/salesman-incentive', [AdminController::class, 'SalesmanIncentiveReport'])->name('salesman-incentive');
+    Route::get('/salesman-incentive-list', [AdminController::class, 'SalesmanIncentiveReportList'])->name('salesman-incentive-list');
+    Route::get('/pattern-cutter', [AdminController::class, 'PatternCutter'])->name('pattern-cutter');
+    Route::get('/pattern-cutter-complete-list', [AdminController::class, 'PatternCutterCompleteList'])->name('pattern-cutter-complete-list');
+    Route::get('/pattern-cutter-panding-list', [AdminController::class, 'PatternCutterPandingList'])->name('pattern-cutter-panding-list');
+    Route::get('/factory-head', [AdminController::class, 'FactoryHead'])->name('factory-head');
+    Route::get('/factory-head-tailor-report', [AdminController::class, 'FactoryHeadTailor'])->name('factory-head-tailor-report');
+    Route::get('/factory-head-alteration-report', [AdminController::class, 'FactoryHeadAlteration'])->name('factory-head-alteration-report');
+    Route::get('/inhouse', [AdminController::class, 'Inhouse'])->name('inhouse');
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:billing'])->group(function () {

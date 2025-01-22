@@ -45,6 +45,8 @@ class LoginController extends Controller
                 if (Auth::attempt($credentials)) {
                     if($this->authinfo->getUserStatus() != 1)
                     {
+                        Auth::logout();
+                        $request->session()->invalidate();
                         $notification = [
                             'message'    => 'Please Contact to admin',
                             'alert-type' => 'error'

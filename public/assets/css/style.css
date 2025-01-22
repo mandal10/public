@@ -216,12 +216,13 @@ button.header_drop_btn.dropdown-toggle img {
     font-size: 30px;
     line-height: 36px;
     margin: 0;
+    margin-bottom: 5px;
 }
 
 .login_form_box p {
     color: #202B47B2;
     font-weight: normal;
-    font-size: 15px;
+    font-size: 14px;
     line-height: 17px;
 }
 
@@ -504,7 +505,7 @@ a:-webkit-any-link:focus-visible {
 
 .table_thead {
     background-color: #F4F7FF;
-    border: 1px solid #F4F7FF;
+    border: 0px solid #F4F7FF !important;
 }
 
 .table_thead th:first-child {
@@ -543,6 +544,7 @@ a:-webkit-any-link:focus-visible {
 .table_main_section .table {
     margin: 0px;
     width: 100% !important;
+    margin-bottom: 1px;
 }
 
 .table_thead .th_Address {
@@ -568,12 +570,50 @@ a:-webkit-any-link:focus-visible {
     cursor: pointer;
 }
 
+.dataTables_length label select {
+    width: auto;
+    padding: 0px 10px 0px 0px;
+    height: 35px;
+}
+
+.tr_bg_color{
+    background-color: #202B47;
+}
+
+.tr_bg_color .total_text{
+    font-weight: bold !important;
+    font-size: 18px !important;
+}
+.tr_bg_color td{
+    color: #ffffff !important;
+}
+
 .arror_text {
     color: #ff0000de !important;
     font-weight: normal;
     font-size: 14px !important;
     margin: 0px !important;
     padding-left: 5px;
+}
+
+.text_green_td {
+    color: #34C201 !important;
+    font-weight: bold !important;
+}
+
+.text_red_td {
+    color: #FF0000 !important;
+}
+
+.td_status {
+    display: inline-block;
+    background-color: #FFAAAA26;
+    border: 1px solid #FF0000;
+    color: #FF0000;
+    margin: 0;
+    text-align: center;
+    padding: 5px 15px;
+    border-radius: 15px;
 }
 
 .view_icon_table {
@@ -1276,6 +1316,55 @@ span a.paginate_button.current {
     cursor: pointer;
 }
 
+.pattern_cutter_heading_box {
+    display: flex;
+    align-items: baseline;
+}
+
+img.Design_Image_td {
+    height: 35px;
+    border-radius: 6px;
+    border: 1px solid #E6E6E6;
+    object-fit: cover;
+    object-position: top;
+}
+
+.table_th_space tr th{
+    width: 170px;
+    min-width: 170px;
+}
+.table_main_section .table .SN_no {
+    min-width: 70px;
+}
+
+@media (max-width: 1350px) {
+    .table_main_section .table th {
+        min-width: 170px;
+    }
+
+    .table_main_section .table .SN_no {
+        min-width: 100px;
+    }
+
+    .table_thead .th_Address {
+        width: 400px;
+        min-width: 400px !important;
+    }
+
+    .date_filter_box input {
+        width: 130px !important;
+    }
+
+    .running_Order_tab_box {
+        padding: 6px 7px !important;
+    }
+
+    .running_Order_tab_box .nav-link {
+        padding: 6px 12px !important;
+        font-size: 14px;
+    }
+}
+
 @media (max-width: 800px) {
     .web-header {
         display: none;
@@ -1363,23 +1452,6 @@ span a.paginate_button.current {
     .upload_Garment_image {
         flex-wrap: wrap;
     }
-}
-
-
-@media (max-width: 1350px) {
-    .table_main_section .table th {
-        min-width: 170px;
-    }
-
-    .table_main_section .table .SN_no {
-        min-width: 100px;
-    }
-
-    .table_thead .th_Address {
-        width: 400px;
-        min-width: 400px !important;
-    }
-
 }
 
 @media (max-width: 450px) {

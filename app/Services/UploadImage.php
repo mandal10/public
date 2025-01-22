@@ -12,9 +12,14 @@ class UploadImage{
     // use this s3 variable to initiaze 
     protected static $s3;
 
+    //Bind logServices
+    protected static $logServices;
+
     public static function initS3()
     {
-        self::$s3 = Storage::disk('s3');
+        self::$s3          = Storage::disk('s3');
+        self::$logServices = LogServices::class;
+        
     }
 
     /**
@@ -32,7 +37,7 @@ class UploadImage{
             self::$s3->url($path);
             return $path;
         } catch (\Exception $e) {
-            FacadesLog::channel('errorLog')->error('Upload File Catch Block Request By '.AuthInfo::getUserName().''.$e->getMessage().'At line:'.$e->getLine());
+            self::$logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine()."In UploadImage",'MFD_Web'); 
             return redirect()->back()->with([
                                                 'message' => 'An error occurred: ' . $e->getMessage(),
                                                 'alert-type' => 'error'
@@ -63,7 +68,7 @@ class UploadImage{
             }
         }
         catch(\Exception $e){
-            FacadesLog::channel('errorLog')->error('Upload File Catch Block Request By '.AuthInfo::getUserName().''.$e->getMessage().'At line:'.$e->getLine());
+            self::$logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine()."In UploadImage",'MFD_Web'); 
             return redirect()->back()->with([
                 'message' => 'An error occurred: ' . $e->getMessage(),
                 'alert-type' => 'error'
