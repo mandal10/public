@@ -293,7 +293,7 @@ class InventoryController extends Controller
     public function edit($inventoryId)
     {
         try{
-            $getInventoryDetails = $this->inventory->select('id','mfid','article_no','qr_code','images')->whereId($inventoryId)->first();
+            $getInventoryDetails = $this->inventory->select('id','mfid','item_id','article_no','qr_code','images')->whereId($inventoryId)->first();
             $inventoryDetails = [];
             foreach($getInventoryDetails->inventoryStocks  as $stock){
                 $inventoryDetails[] = [
