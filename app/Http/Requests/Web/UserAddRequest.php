@@ -25,13 +25,17 @@ class UserAddRequest extends FormRequest
                 'contact'                            => 'required|digits:10|starts_with:1,2,3,4,5,6,7,8,9',
                 'username'                           => 'required|unique:users,username|max:20|regex:/^[\S]+$/',
                 'profile'                            => 'required|file|image|mimes:jpeg,jpg,png|max:1000',
-                'password'                           => 'required|max:20',
+                'password'                           => 'required|min:6|max:20',
                 'role'                               => 'required',
+                'name'                               => 'required|max:100',
+                'email'                              => 'required|regex:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/|email',
         ];
         return $rules;
     }
     public function messages(){
         return [
+                'name.required'                       => "The name field is required",
+                'email.required'                      => "The email field is required",
                 'contact.required'                    => "The contact field is required.",
                 'contact.digits'                      => "The contact field must be 10 digits.",
                 'contact.starts_with'                 => "The contact field can't start with zero",

@@ -10,6 +10,7 @@ use App\Trait\StatusTrait;
 use App\Services\LogServices;
 use App\Services\ApiMaskedServices;
 use App\Models\User;
+use App\Models\Inventory;
 use App\Services\UploadImage;
 use App\Http\Requests\Api\UpdateProfileRequest;
 
@@ -23,6 +24,9 @@ class LoginController extends Controller
     #Bind the log services
     protected $logServices;
     
+    #Bind the Model Inventory
+    protected $inventory;
+
     #Bind the ApiMaskedServices 
     protected $apiMaskedServices;
 
@@ -31,9 +35,10 @@ class LoginController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices,ApiMaskedServices $apiMaskedServices,User $user,UploadImage $uploadImage)
+    public function __construct(LogServices $logServices,ApiMaskedServices $apiMaskedServices,User $user,UploadImage $uploadImage, Inventory $inventory)
     {
         $this->user               = $user;
+        $this->inventory          = $inventory;
         $this->logServices        = $logServices;
         $this->uploadImage        = $uploadImage;
         $this->apiMaskedServices  = $apiMaskedServices;
@@ -62,7 +67,8 @@ class LoginController extends Controller
                                                 'data'         => $data
                                             ],$this->success_code);
                 }else{
-                    $this->logServices->createErrorLog("User is blocked"); 
+                    Auth::logout();
+                    #$this->logServices->createErrorLog("User is blocked"); 
                     return response()->json([
                                                 'status_code'  => $this->error_code,
                                                 'status'       => $this->error,
@@ -89,6 +95,49 @@ class LoginController extends Controller
                                     ],$this->error_code);
         }
         
+    }
+    
+    /**
+     * @method Get dashboard Details
+     * @param
+     * @return response dashboard details
+     */
+    public function dashboard(Request $request)
+    {
+        try{
+            $inventoryDetails = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images')->get();
+            $inventory['totalPrice']   = $inventoryDetails->sum('selling_price');
+            $inventory['totalItems']   = count($inventoryDetails);
+            $inventory['totalQty']     = $inventoryDetails->sum('qty');
+
+            $orderSummary['orders']      = 20;
+            $orderSummary['totalQty']    = 35.25;
+            $orderSummary['totalValue']  = 565256;
+            
+            $shirting['orders']      = 30;
+            $shirting['totalValue']  = 86021;
+
+
+            $suiting['orders']      = 40;
+            $suiting['totalValue']  = 96021;
+
+            return response()->json([
+                                        'status_code'     => $this->success_code,
+                                        'status'          => $this->success,
+                                        'message'         => 'Dashboard Details Fetched Successfully',
+                                        'inventoryDetail' => $inventory,
+                                        'orderSummary'    => $orderSummary,
+                                        'shirting'        => $shirting,
+                                        'suiting'         => $suiting,
+                                    ],$this->success_code);
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get dashboard Detail Function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
     }
 
     /**
