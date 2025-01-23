@@ -442,4 +442,8 @@ class AdminController extends Controller
     {
         return view('Admin.Reports.alteration-delayed');
     }
+    public function BillingReport()
+    {
+        return view('Admin.Reports.billing-report');
+    }
 }
