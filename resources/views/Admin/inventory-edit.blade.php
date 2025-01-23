@@ -216,7 +216,9 @@
             cancelButtonText: 'No'
                 }).then((result) => {
                 if (result.isConfirmed) {
-                    var slug =  document.getElementById('slug').value
+                    
+                    // #just to hide the images
+                var slug =  document.getElementById('slug').value
                 var image = document.querySelectorAll(`img[data-index="${index}"]`);
 
                 for(let i=0;i<image.length;i++)
@@ -255,8 +257,6 @@
             }
         });   
         }
-
-
           /*
            helps to show file name
         */
