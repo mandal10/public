@@ -697,6 +697,8 @@ select {
     font-size: 16px;
     padding: 10px 40px;
     border-radius: 6px;
+    display: flex;
+    align-items: center;
 }
 
 .add_btn {
@@ -1476,6 +1478,12 @@ p.delivery {
     font-size: 16px;
     font-weight: normal;
     line-height: 20px;
+}
+
+div#loader {
+    width: 20px !important;
+    height: 20px !important;
+    margin-left: 13px;
 }
 
 @media (max-width: 1360px) {
