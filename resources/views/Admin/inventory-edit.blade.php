@@ -15,257 +15,170 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Company Name <sup>*</sup></label>
-                                        <input type="text" name="name" id="name" placeholder="Company Name"
-                                            value="{{ isset($inventory->vendor) ? $inventory->vendor->company_name : '' }}">
+                                        <input type="text" name="company_name" id="company_name" placeholder="Company Name"
+                                            value="{{ old('name',isset($inventory->vendor) ? $inventory->vendor->company_name : '' )}}">
+                                            @if ($errors->has('company_name'))
+                                            <p class="arror_text">{{ $errors->first('company_name') }}</p>
+                                           @endif
                                     </div>
                                 </div>
-
+                                <input type="hidden" name="slug" value="{{isset($inventory) ? $inventory->slug : ''}}">
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Item Name <sup>*</sup></label>
-                                        <input type="text" name="item" id="item" placeholder="Item Name"
-                                            value="{{ isset($inventory) ? $inventory->article_name : '' }}">
+                                        <input type="text" name="article_name" id="article_name" placeholder="Item Name"
+                                            value="{{ old('article_name',isset($inventory) ? $inventory->article_name : '' )}}">
+                                            @if ($errors->has('article_name'))
+                                            <p class="arror_text">{{ $errors->first('article_name') }}</p>
+                                           @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">MF ID <sup>*</sup></label>
-                                        <input type="text" name="mfId" id="mfId" placeholder="MF ID"
-                                            value="{{ isset($inventory) ? $inventory->mfid : '' }}">
+                                        <input type="text" name="mfid" id="mfid" placeholder="MF ID"
+                                            value="{{ old('mfid', isset($inventory) ? $inventory->mfid : '')}}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Article No <sup>*</sup></label>
-                                        <input type="text" name="article" id="article" placeholder="Article No"
-                                            value="{{ isset($inventory) ? $inventory->article_no : '' }}">
+                                        <input type="text" name="article_no" id="article_no" placeholder="Article No"
+                                            value="{{old('article_no',isset($inventory) ? $inventory->article_no : '')}}">
+                                            @if ($errors->has('article_no'))
+                                            <p class="arror_text">{{ $errors->first('article_no') }}</p>
+                                           @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Quantity (meters) <sup>*</sup></label>
-                                        <input type="text" name="quantity" id="quantity" placeholder="Quantity meters"
-                                            value="{{ isset($inventory) ? $inventory->qty : '' }}">
+                                        <input type="text" name="qty" id="qty" placeholder="Quantity meters"
+                                            value="{{old('qty',isset($inventory) ? $inventory->qty : '' )}}">
+                                            @if ($errors->has('qty'))
+                                            <p class="arror_text">{{ $errors->first('qty') }}</p>
+                                           @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
-                                        <label for="">Min Level </label>
-                                        <input type="text" name="minLevel" id="minLevel" placeholder="Min Level"
-                                            value="{{ isset($inventory) ? $inventory->alert_level : '' }}">
+                                        <label for="">Min Level <sup>*</sup></label>
+                                        <input type="text" name="alert_level" id="alert_level" placeholder="Min Level"
+                                            value="{{old('alert_level',isset($inventory) ? $inventory->alert_level : '')}}">
+                                            @if ($errors->has('alert_level'))
+                                            <p class="arror_text">{{ $errors->first('alert_level') }}</p>
+                                           @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Buying Price <sup>*</sup></label>
-                                        <input type="text" name="buying" id="buying" placeholder="Buying Price"
-                                            value="{{ isset($inventory) ? $inventory->buying_price : '' }}">
+                                        <input type="text" name="buying_price" id="buying_price" placeholder="Buying Price"
+                                            value="{{ old('buying_price',isset($inventory) ? $inventory->buying_price : '')}}">
+                                            @if ($errors->has('buying_price'))
+                                            <p class="arror_text">{{ $errors->first('buying_price') }}</p>
+                                           @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Selling Price <sup>*</sup></label>
-                                        <input type="text" name="selling" id="selling" placeholder="Selling Price"
-                                            value="{{ isset($inventory) ? $inventory->selling_price : '' }}">
+                                        <input type="text" name="selling_price" id="selling_price" placeholder="Selling Price"
+                                            value="{{ old('selling_price',isset($inventory) ? $inventory->selling_price : '' )}}">
+                                            @if ($errors->has('selling_price'))
+                                            <p class="arror_text">{{ $errors->first('selling_price') }}</p>
+                                           @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
-                                        <label for="">Margin ( By Times)</label>
-                                        <input type="text" name="margin" id="margin" placeholder="Margin By Times"
-                                            value="{{ isset($inventory) ? $inventory->margin_by_time : '' }}">
+                                        <label for="">Margin ( By Times) <sup>*</sup></label>
+                                        <input type="text" name="margin_by_time" id="margin_by_time" placeholder="Margin By Times"
+                                            value="{{ old('margin_by_time',isset($inventory) ? $inventory->margin_by_time : '' )}}">
+                                            @if ($errors->has('margin_by_time'))
+                                            <p class="arror_text">{{ $errors->first('margin_by_time') }}</p>
+                                           @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
-                                        <label for="">Margin ( By Amount )</label>
-                                        <input type="text" name="marginAmount" id="marginAmount"
+                                        <label for="">Margin ( By Amount ) <sup>*</sup></label>
+                                        <input type="text" name="margin_by_amount" id="margin_by_amount"
                                             placeholder="Margin By Amount"
-                                            value="{{ isset($inventory) ? $inventory->margin_by_amount : '' }}">
+                                            value="{{ old('margin_by_amount', isset($inventory) ? $inventory->margin_by_amount : '')}}">
+                                            @if ($errors->has('margin_by_amount'))
+                                            <p class="arror_text">{{ $errors->first('margin_by_amount') }}</p>
+                                           @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
-                                        <label for="">Block No.</label>
-                                        <input type="text" name="block" id="block" placeholder="Block No."
-                                            value="{{ isset($inventory) ? $inventory->block_no : '' }}">
+                                        <label for="">Block No. <sup>*</sup></label>
+                                        <input type="text" name="block_no" id="block_no" placeholder="Block No."
+                                            value="{{ old('block_no',isset($inventory) ? $inventory->block_no : '')}}">
+                                            @if ($errors->has('block_no'))
+                                            <p class="arror_text">{{ $errors->first('block_no') }}</p>
+                                           @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
-                                        <label for="">Total Value (on selling price)</label>
+                                        <label for="">Total Value (on selling price) <sup>*</sup></label>
                                         <input type="text" name="totalValue" id="totalValue"
                                             placeholder="Total Value"
-                                            value="{{ isset($inventory) ? $inventory->qty * $inventory->selling_price : '' }}">
+                                            value="{{ old('totalValue', isset($inventory) ? $inventory->qty * $inventory->selling_price : '' )}}">
+                                            @if ($errors->has('totalValue'))
+                                            <p class="arror_text">{{ $errors->first('totalValue') }}</p>
+                                           @endif
                                     </div>
                                 </div>
-                                @if (isset($inventory->images) && !empty($inventory->images))
-                                    {{-- <div class="col-lg-4 col-md-6 col-sm-6">
-                                    <div class="input_box">
-                                        <label for="">Images</label>
-                                        <div class="upload_img_show">
-                                            <div class="edit_image">
-                                                <img class="select_image" src="{{ url('/assets/images/profile2.jpg') }}"
-                                                    alt="Images">
-                                                <div class="cancel_icon">
-                                                    <div class="input--file">
-                                                        <span>
-                                                            <img class="edit_select_img"
-                                                                src="{{ url('/assets/images/edit-profile.png') }}"
-                                                                alt="edit-profile">
-                                                        </span>
-                                                        <input name="Select File" type="file" />
-                                                    </div>
-                                                    <img class="cancle_select_img"
-                                                        src="{{ url('/assets/images/cancel.png') }}" alt="cancle-profile">
-                                                </div>
-                                            </div>
-                                            <div class="edit_image">
-                                                <img class="select_image" src="{{ url('/assets/images/profile1.jpg') }}"
-                                                    alt="Images">
-                                                <div class="cancel_icon">
-                                                    <div class="input--file">
-                                                        <span>
-                                                            <img class="edit_select_img"
-                                                                src="{{ url('/assets/images/edit-profile.png') }}"
-                                                                alt="edit-profile">
-                                                        </span>
-                                                        <input name="Select File" type="file" />
-                                                    </div>
-                                                    <img class="cancle_select_img"
-                                                        src="{{ url('/assets/images/cancel.png') }}" alt="cancle-profile">
-                                                </div>
-                                            </div>
-                                            <div class="edit_image">
-                                                <img class="select_image" src="{{ url('/assets/images/admin-img.png') }}"
-                                                    alt="Images">
-                                                <div class="cancel_icon">
-                                                    <div class="input--file">
-                                                        <span>
-                                                            <img class="edit_select_img"
-                                                                src="{{ url('/assets/images/edit-profile.png') }}"
-                                                                alt="edit-profile">
-                                                        </span>
-                                                        <input name="Select File" type="file" />
-                                                    </div>
-                                                    <img class="cancle_select_img"
-                                                        src="{{ url('/assets/images/cancel.png') }}" alt="cancle-profile">
-                                                </div>
-                                            </div>
-                                            <div class="edit_image">
-                                                <img class="select_image" src="{{ url('/assets/images/profile.jpg') }}"
-                                                    alt="Images">
-                                                <div class="cancel_icon">
-                                                    <div class="input--file">
-                                                        <span>
-                                                            <img class="edit_select_img"
-                                                                src="{{ url('/assets/images/edit-profile.png') }}"
-                                                                alt="edit-profile">
-                                                        </span>
-                                                        <input name="Select File" type="file" />
-                                                    </div>
-                                                    <img class="cancle_select_img"
-                                                        src="{{ url('/assets/images/cancel.png') }}"
-                                                        alt="cancle-profile">
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div> --}}
-                                @else
                                     <div class="col-lg-4 col-md-6 col-sm-6">
-                                        <div class="input_box">
-                                            <label for="">Images</label>
-                                            <div class="upload_img_show">
-                                                No Images
+                                    <div class="input_box">
+                                        <label for="">Upload Images (Max file size : 1MB)<sup>*</sup></label>
+                                        <label class="upload-label" for="single-file">
+                                            <img class="upload-label-icon"
+                                                src="{{ url('/assets/images/select-icon.svg') }}" alt="Profile Image">
+                                            <div class="select_img_pro">
+                                                <h4>Select Images</h4>
                                             </div>
-                                        </div>
-                                    </div>
-                                    @endif
-                                    
-                                    {{-- <div class="col-md-12">
-                                        <div class="table_main_section mt-4">
-                                            <div class="row">
-                                                <div class="col-md-12">
-                                                    <div class="table-responsive">
-                                                        <table class="table">
-                                                            <thead class="table_thead">
-                                                                <tr>
-                                                                    <th class="SN_no" scope="col">S.No.</th>
-                                                                    <th scope="col">MF ID</th>
-                                                                    <th scope="col">Bill No.</th>
-                                                                    <th scope="col">Fabric ID</th>
-                                                                    <th scope="col">Bill Date</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody class="table_tbody">
-                                                                <tr>
-                                                                    <td>01</td>
-                                                                    <td>
-                                                                        #0001
-                                                                    </td>
-                                                                    <td>
-                                                                        <div class="MF_id_td">
-                                                                            <input type="text" name="name" id="name"
-                                                                                placeholder="#2341">
-                                                                        </div>
-                                                                    </td>
-                                                                    <td>9501736242</td>
-                
-                                                                    <td>
-                                                                        <div class="MF_id_td">
-                                                                            <input type="date" name="date" id="date"
-                                                                                placeholder="Date">
-                                                                        </div>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td>02</td>
-                                                                    <td>
-                                                                        #0002
-                                                                    </td>
-                                                                    <td>
-                                                                        <div class="MF_id_td">
-                                                                            <input type="text" name="name" id="name"
-                                                                                placeholder="#2332">
-                                                                        </div>
-                                                                    </td>
-                                                                    <td>9501736242</td>
-                
-                                                                    <td>
-                                                                        <div class="MF_id_td">
-                                                                            <input type="date" name="date" id="date"
-                                                                                placeholder="Date">
-                                                                        </div>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td>03</td>
-                                                                    <td>
-                                                                        #0003
-                                                                    </td>
-                                                                    <td>
-                                                                        <div class="MF_id_td">
-                                                                            <input type="text" name="name" id="name"
-                                                                                placeholder="#2330">
-                                                                        </div>
-                                                                    </td>
-                                                                    <td>9501736242</td>
-                
-                                                                    <td>
-                                                                        <div class="MF_id_td">
-                                                                            <input type="date" name="date" id="date"
-                                                                                placeholder="Date">
-                                                                        </div>
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
+                                        </label>
+                                        <input class="upload-input" id="single-file" name="image[]" type="file" aria-hidden="null"
+                                                aria-label="enviar arquivo" onchange="showFileName(this)" multiple hidden/>
+                                            <div class="upload-list"></div>
+                                            <div id="file-name"></div>
+                                            @if ($errors->has('image'))
+                                            <p class="arror_text">{{ $errors->first('image') }}</p>
+                                           @endif
+                                        <div class="upload_img_show">
+                                        @if (isset($inventory->images) && !empty($inventory->images))
+                                            @foreach(json_decode($inventory->images, true) as $item)
+                                            <div class="edit_image">
+                                                        <div class="edit_image">
+                                                            <img class="select_image" src="{{App\Services\UploadImage::getExistsSignedUrl($item)}}" alt="Images" data-index="{{ $loop->iteration - 1 }}">
+                                                        </div>
+                                                <div class="cancel_icon">
+                                                    {{-- <div class="input--file">
+                                                        <span>
+                                                            <img class="edit_select_img"
+                                                                src="{{ url('/assets/images/edit-profile.png') }}"
+                                                                alt="edit-profile">
+                                                        </span>
+                                                        <input name="Select File" type="file" />
+                                                    </div> --}}
+                                                    <img class="cancle_select_img"
+                                                        src="{{ url('/assets/images/cancel.png') }}" alt="cancle-profile" onclick="deleteImage({{ $loop->iteration - 1 }})"
+                                                        data-index="{{ $loop->iteration - 1 }}" >
                                                 </div>
                                             </div>
+                                            @endforeach
+                                            @else
+                                                No Images
+                                            @endif
                                         </div>
-                                    </div> --}}
+                                      
+                                    </div>
+                                </div>
+                                <input type="hidden" id="deletedIndexes" name="deletedIndexes" value="[]">
 
                                     <div class="col-lg-8 col-md-12 col-sm-12 right_btn_box">
                                         <button class="save_btn" type="submit">Save</button>
@@ -278,4 +191,33 @@
             </div>
         </div>
     </section>
+    <script>
+         /*
+           helps to get deleted index of files
+        */
+        function deleteImage(index) {
+            var image = document.querySelectorAll(`img[data-index="${index}"]`);
+            for(let i=0;i<image.length;i++)
+            {
+                image[i].style.display = "none";
+            }
+            var deletedIndexes = JSON.parse(document.getElementById('deletedIndexes').value);
+            if (!deletedIndexes.includes(index)) {
+                deletedIndexes.push(index);
+            }
+            document.getElementById('deletedIndexes').value = JSON.stringify(deletedIndexes);
+        }
+        /*
+           helps to show file name
+        */
+        function showFileName(that){
+            let filename = [];
+            let length = that.files.length;
+            for(let i = 0;i<length; i++)
+            {
+                filename.push(that.files[i].name);
+            }
+            $("#file-name").text(filename.join(", "));
+        }
+    </script>
 @endsection

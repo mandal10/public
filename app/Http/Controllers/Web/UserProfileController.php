@@ -48,7 +48,7 @@ class UserProfileController extends Controller
     public function updateUserProfile(WebUserProfileRequest $request)
     {
         try {
-            $getUser = User::where('slug', $request->slug)->first();
+            $getUser = $this->user->where('slug', $request->slug)->first();
             if (!$getUser) {
                 return redirect()->back()->with([
                     'message' => 'User not found',
@@ -155,7 +155,7 @@ class UserProfileController extends Controller
     {
         try{
             $this->logServices->createInfoLog('Info: ' .$request->username ,'MFD_Web'); 
-            $getUser = User::where('slug', $slug)->first();
+            $getUser = $this->user->where('slug', $slug)->first();
             if (!$getUser) {
                 return redirect()->back()->with([
                     'message' => 'User not found',
