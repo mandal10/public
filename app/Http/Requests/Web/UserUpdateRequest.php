@@ -28,7 +28,7 @@ class UserUpdateRequest extends FormRequest
         $rules = [
             'contact'     => 'required|digits:10|starts_with:1,2,3,4,5,6,7,8,9',
             'username'    => 'required|max:20|regex:/^[\S]+$/',
-            'password'    => 'max:20',
+            'password'    => 'min:6|max:20',
             'role'        => 'required',
             'name'        => 'required|max:100',
             'email'       => 'required|regex:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/|email',

@@ -27,11 +27,6 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Item Name <sup>*</sup></label>
-                                        {{-- <input type="text" name="article_name" id="article_name" placeholder="Item Name"
-                                            value="{{ old('article_name',isset($inventory) ? $inventory->article_name : '' )}}">
-                                            @if ($errors->has('article_name'))
-                                            <p class="arror_text">{{ $errors->first('article_name') }}</p>
-                                           @endif --}}
                                            <select name="item_id" id="item_id">
                                             <option value="">Please select item</option>
                                             @if(isset($items) && !empty($items))
@@ -66,7 +61,7 @@
                                     <div class="input_box">
                                         <label for="">Quantity (meters) <sup>*</sup></label>
                                         <input type="text" name="qty" id="qty" placeholder="Quantity meters"
-                                            value="{{old('qty',isset($inventory) ? $inventory->qty : '' )}}">
+                                            value="{{old('qty',isset($inventory) ? $inventory->qty : '' )}}" oninput="makeTotalValue(this)">
                                             @if ($errors->has('qty'))
                                             <p class="arror_text">{{ $errors->first('qty') }}</p>
                                            @endif
@@ -96,7 +91,7 @@
                                     <div class="input_box">
                                         <label for="">Selling Price <sup>*</sup></label>
                                         <input type="text" name="selling_price" id="selling_price" placeholder="Selling Price"
-                                            value="{{ old('selling_price',isset($inventory) ? $inventory->selling_price : '' )}}">
+                                            value="{{ old('selling_price',isset($inventory) ? $inventory->selling_price : '' )}}" oninput="makeTotalValue(this)">
                                             @if ($errors->has('selling_price'))
                                             <p class="arror_text">{{ $errors->first('selling_price') }}</p>
                                            @endif
@@ -138,7 +133,7 @@
                                         <label for="">Total Value (on selling price) <sup>*</sup></label>
                                         <input type="text" name="totalValue" id="totalValue"
                                             placeholder="Total Value"
-                                            value="{{ old('totalValue', isset($inventory) ? $inventory->qty * $inventory->selling_price : '' )}}">
+                                            value="{{ old('totalValue', isset($inventory) ? $inventory->qty * $inventory->selling_price : '' )}}" readonly>
                                             @if ($errors->has('totalValue'))
                                             <p class="arror_text">{{ $errors->first('totalValue') }}</p>
                                            @endif
@@ -197,12 +192,19 @@
                                     </div>
                             </div>
                         </form>
-                      
                     </div>
                 </div>
             </div>
         </div>
     </section>
+    <script>
+        function makeTotalValue(that)
+        {
+           let totalValue =  that.name == "qty" ? that.value * (document.getElementById('selling_price').value) : that.value * (document.getElementById('qty').value);
+           document.getElementById('totalValue').value = totalValue;
+        }
+
+    </script>
     <script>
         $(function() {
             $('#inventory-update').submit(function(event) {
