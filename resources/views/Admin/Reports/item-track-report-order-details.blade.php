@@ -7,6 +7,9 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
+                        <a href="{{ route('item-track-report') }}" class="back_arrow">
+                            <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
+                        </a>
                         <div class="heading_box" style="align-items: baseline;">
                             <div class="pattern_cutter_heading_box">
                                 <h1>Order ID - #0002</h1>

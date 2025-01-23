@@ -24,7 +24,7 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Name</label>
-                                        <input type="text" name="name" id="name" placeholder="Enter Name">
+                                        <input type="text" name="name" id="name" placeholder="Enter Name" value="{{isset($user) ? $user->name : ''}}">
                                         @if ($errors->has('name'))
                                         <p class="arror_text">{{ $errors->first('name') }}</p>
                                     @endif
@@ -33,7 +33,7 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Email</label>
-                                        <input type="text" name="email" id="email" placeholder="Enter Email">
+                                        <input type="text" name="email" id="email" placeholder="Enter Email" value="{{isset($user) ? $user->email : ''}}">
                                         @if ($errors->has('email'))
                                         <p class="arror_text">{{ $errors->first('email') }}</p>
                                     @endif
