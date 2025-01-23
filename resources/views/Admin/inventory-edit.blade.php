@@ -147,9 +147,9 @@
                                                 aria-label="enviar arquivo" onchange="showFileName(this)" multiple hidden/>
                                             <div class="upload-list"></div>
                                             <div id="file-name"></div>
-                                            {{-- @if ($errors->has('image'))
+                                            @if ($errors->has('image'))
                                             <p class="arror_text">{{ $errors->first('image') }}</p>
-                                           @endif --}}
+                                           @endif
                                            @error('image.*')
                                            <div class="arror_text">{{ $message }}</div>
                                            @enderror
