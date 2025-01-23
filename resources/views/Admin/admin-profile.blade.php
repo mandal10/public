@@ -8,7 +8,7 @@
                 <div class="col-md-12">
                     <div class="content-area">
                         <h1>Profile</h1>
-                        <form action="{{route('update-user-profile')}}" method="post" enctype="multipart/form-data" id="user-profile">
+                        <form action="{{route('update-user-profile')}}" id="user-profile" method="post" enctype="multipart/form-data" id="user-profile">
                             @csrf
                             <div class="row">
                                 <div class="col-md-12">
@@ -77,7 +77,11 @@
                                     </div>
                                 </div>
                                 <div class="col-lg-8 col-md-12 col-sm-12 right_btn_box">
-                                    <button class="save_btn" type="submit">Save</button>
+                                    <button class="save_btn FormSubmitBtn" type="submit">Save
+                                        <div class="spinner-border" id="loader" style="display: none;" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                          </div>
+                                    </button>
                                 </div>
                             </div>
                         </form>
@@ -86,10 +90,21 @@
             </div>
         </div>
     </section>
+    <script>
+        function showFileName(that){
+            $("#file-name").text(that.files[0].name);
+        }
+    </script>
+    <script>
+        $(function() {
+            $('#user-profile').submit(function(event) {
+                 event.preventDefault();
+                 $(this).find('.FormSubmitBtn').prop('disabled', true);
+                 $(this).find('#loader').css('display', 'block');
+               this.submit();
+    });
+        });
+    </script>
 @endsection
-<script>
-    function showFileName(that){
-        $("#file-name").text(that.files[0].name);
-    }
-</script>
+
 

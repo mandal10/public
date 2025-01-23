@@ -8,12 +8,30 @@
                 <div class="col-md-12">
                     <div class="content-area">
                         <h1>User Add</h1>
-                        <form action="{{route('user-create')}}" method="POST" enctype="multipart/form-data">
+                        <form action="{{route('user-create')}}" method="POST" enctype="multipart/form-data" id="add-user">
                             @csrf
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="profile_image_box">
                                         <img src="{{ url('/assets/images/user-img.png') }}" alt="Profile Image">
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
+                                        <label for="">Name</label>
+                                        <input type="text" name="name" id="name" placeholder="Enter Name" value="{{old('name')}}">
+                                        @if ($errors->has('name'))
+                                        <p class="arror_text">{{ $errors->first('name') }}</p>
+                                    @endif
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
+                                        <label for="">Email</label>
+                                        <input type="text" name="email" id="email" placeholder="Enter Email" value="{{old('email')}}">
+                                        @if ($errors->has('email'))
+                                        <p class="arror_text">{{ $errors->first('email') }}</p>
+                                    @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -82,7 +100,11 @@
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6 right_btn_box">
-                                    <button class="save_btn" type="submit">Save</button>
+                                    <button class="save_btn FormSubmitBtn" type="submit">Save
+                                        <div class="spinner-border" id="loader" style="display: none;" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                          </div>
+                                    </button>
                                 </div>
                             </div>
                         </form>
@@ -95,5 +117,15 @@
     function showFileName(that){
         $("#file-name").text(that.files[0].name);
     }
+</script>
+<script>
+    $(function() {
+        $('#add-user').submit(function(event) {
+             event.preventDefault();
+             $(this).find('.FormSubmitBtn').prop('disabled', true);
+             $(this).find('#loader').css('display', 'block');
+           this.submit();
+});
+    });
 </script>
 @endsection
