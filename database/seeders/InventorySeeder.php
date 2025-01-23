@@ -35,7 +35,11 @@ class InventorySeeder extends Seeder
                 'margin_by_time'   => 0,
                 'margin_by_amount' => 0,
                 'block_no'         => 1,
-                'images'           => null,
+                // 'images'           => null,
+                'images'           => json_encode([
+                                            "user/profile/OSDCXNHsMkS1zEXi1wczQrLT6dX0kcTFVDWq9gUO.jpg",
+                                            "user/profile/FKwpnRTMiq0Ls0p9wCrAD8yUFkOQkMdoR4Rph97f.jpg",
+                                        ]),
                 'added_by'         => 4,
                 'updated_by'       => 5,
                 'created_at'       => Carbon::now()->toDateTimeString(),

@@ -100,69 +100,21 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Images</label>
+                                        <div class="upload_img_show">
                                         @if (isset($inventory->images) && !empty($inventory->images))
-                                        @else
-                                            No Images
-                                        @endif
-                                        {{-- <div class="upload_img_show">
+                                        @foreach(json_decode($inventory->images, true) as $item)
                                             <div class="edit_image">
-                                                <img class="select_image" src="{{ url('/assets/images/profile2.jpg') }}"
-                                                    alt="Images">
-
+                                                <img class="select_image" src="{{App\Services\UploadImage::getExistsSignedUrl($item)}}" alt="Images">
                                             </div>
-                                            <div class="edit_image">
-                                                <img class="select_image" src="{{ url('/assets/images/profile1.jpg') }}"
-                                                    alt="Images">
-
-                                            </div>
-                                            <div class="edit_image">
-                                                <img class="select_image" src="{{ url('/assets/images/admin-img.png') }}"
-                                                    alt="Images">
-
-                                            </div>
-                                            <div class="edit_image">
-                                                <img class="select_image" src="{{ url('/assets/images/profile.jpg') }}"
-                                                    alt="Images">
-
-                                            </div>
-                                        </div> --}}
+                                        @endforeach
+                                    @else
+                                        No Images
+                                    @endif
+                                </div>
                                     </div>
                                 </div>
                             </div>
                         </form>
-{{-- 
-                        <div class="table_main_section mt-4">
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <div class="table-responsive">
-                                        <table class="table">
-                                            <thead class="table_thead">
-                                                <tr>
-                                                    <th class="SN_no" scope="col">S.No.</th>
-                                                    <th scope="col">MF ID</th>
-                                                    <th scope="col">Fabric ID</th>
-                                                    <th scope="col">Bill No.</th>
-                                                    <th scope="col">Bill Date</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody class="table_tbody">
-                                                @if( !empty($inventory->inventoryStocks) && isset($inventory->inventoryStocks))
-                                                @foreach($inventory->inventoryStocks as $item)
-                                                <tr>
-                                                    <td>{{$loop->iteration}}</td>
-                                                    <td>{{ isset($inventory) ? $inventory->mfid : '' }}</td>
-                                                    <td>{{ isset($item->artical_no) ? $item->artical_no : '' }}</td>
-                                                    <td>{{ isset($item->bill_no) ? $item->bill_no : ''}}</td>
-                                                    <td>{{ isset($item->created_at) ? $item->created_at :'' }}</td>
-                                                </tr>
-                                                @endforeach
-                                                @endif
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div> --}}
                     </div>
                 </div>
             </div>

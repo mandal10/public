@@ -54,7 +54,11 @@ class User extends Authenticatable
                             'email_verified_at' => 'datetime',
                         ];
 
-    // User is having HasOne relation with roles 
+    /**
+     * @method helps to define relation between user and role
+     * @param
+     * @return relation
+     */
     public function role():HasOne
     {
         return $this->hasOne(Role::class,'id','role_id');

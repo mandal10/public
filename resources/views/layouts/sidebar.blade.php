@@ -54,7 +54,7 @@
             <div class="accordion" id="faq">
                 <div class="car">
                     <li class="card_drop" id="ReportTab">
-                        <a href="#" class="btn btn-header-link" data-toggle="collapse" data-target="#Reports"
+                        <a class="btn btn-header-link" data-toggle="collapse" data-target="#Reports"
                             aria-expanded="true" aria-controls="Reports">
                             <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/Orders.svg') }}"
                                 alt="Reports-icon" />
@@ -97,18 +97,32 @@
                                 </a>
                             </li>
                             <li class="">
-                                <a href="{{route('inhouse')}}" class="{{route::is('inhouse') ? 'active' : ''}}">
+                                <a href="{{route('inhouse')}}" class="{{route::is('inhouse') || route::is('inhouse-non-expiry-view') || route::is('inhouse-expiry-view') ? 'active' : ''}}">
                                     Inhouse
                                 </a>
                             </li>
                             <li class="">
-                                <a href="#">Delayed Order</a>
+                                <a href="{{route('delayed-order')}}" class="{{route::is('delayed-order') || route::is('delayed-order-view') ? 'active' : '' }} ">
+                                    Delayed Order
+                                </a>
                             </li>
                             <li class="">
                                 <a href="#">Alteration</a>
                             </li>
                             <li class="">
-                                <a href="#">Item Track Report</a>
+                                <a href="{{route('item-track-report')}}" class="{{route::is('item-track-report') || route::is('item-track-report-order-details') || route::is('item-track-report-history') ? 'active' : ''}}">
+                                    Item Track Report
+                                </a>
+                            </li>
+                            <li class="">
+                                <a href="{{route('alteration-delayed')}}" class="{{route::is('alteration-delayed') ? 'active' : ''}}">
+                                    Alteration Delayed
+                                </a>
+                            </li>
+                            <li class="">
+                                <a href="#" class="">
+                                    Billing Report
+                                </a>
                             </li>
                         </div>
                     </div>
@@ -158,7 +172,6 @@
     $isFinanacialTool = in_array(request()->segment(1), $financialToolList);
 @endphp
 
-
 <script>
     $("#close-menu").on("click", function() {
         $(".main_sidebar_section").removeClass("addsidebar");
@@ -166,9 +179,6 @@
 
     var isFinActive = '{{ $isFinanacialTool }}';
     if (isFinActive) {
-        $('#ReportTab.card_drop').trigger('click');
-        $('#Reports .collapse').css({
-            "display": "block"
-        });
+        $('#Reports, .show').trigger('click');
     }
 </script>
