@@ -409,4 +409,36 @@ class AdminController extends Controller
     {
         return view('Admin.Reports.inhouse');
     }
+    public function InhouseNonExpiryView()
+    {
+        return view('Admin.Reports.inhouse-non-expiry-view');
+    }
+    public function InhouseExpiryView()
+    {
+        return view('Admin.Reports.inhouse-expiry-view');
+    }
+    public function DelayedOrder()
+    {
+        return view('Admin.Reports.delayed-order');
+    }
+    public function DelayedOrderView()
+    {
+        return view('Admin.Reports.delayed-order-view');
+    }
+    public function ItemTrackReport()
+    {
+        return view('Admin.Reports.item-track-report');
+    }
+    public function ItemTrackReportOrderDetails()
+    {
+        return view('Admin.Reports.item-track-report-order-details');
+    }
+    public function ItemTrackReportHistory()
+    {
+        return view('Admin.Reports.item-track-report-history');
+    }
+    public function AlterationDelayed()
+    {
+        return view('Admin.Reports.alteration-delayed');
+    }
 }
