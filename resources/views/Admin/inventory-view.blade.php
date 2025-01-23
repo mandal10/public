@@ -22,7 +22,7 @@
                                     <div class="input_box">
                                         <label for="">Item Name <sup>*</sup></label>
                                         <input type="text" name="item" id="item" placeholder="Item Name"
-                                            value="{{ isset($inventory) ? $inventory->article_name : '' }}" readonly>
+                                            value="{{ isset($inventory->getItem) ? $inventory->getItem->name : '' }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">

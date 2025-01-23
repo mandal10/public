@@ -67,7 +67,7 @@ class InventoryController extends Controller
             $resultantImagepathToSave = array_merge($imagePathToSave,$images);
             $data = [
                 'slug'                 => str()->random(6), 
-                'article_name'         => $request->article_name ?? $inventory->article_name,
+                'item_id'              => $request->item_id ?? $inventory->item_id,
                 'mfid'                 => $request->mfid ?? $inventory->mfid,
                 'article_no'           => $request->article_no ?? $inventory->article_no,
                 'qty'                  => $request->qty ?? $inventory->qty,

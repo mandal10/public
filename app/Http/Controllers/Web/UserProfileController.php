@@ -124,11 +124,13 @@ class UserProfileController extends Controller
             }
             $data = [
                 'username'    => $request->username ?? '',
-                'password'   => Hash::make($request->password) ?? Hash::make('123456'),
+                'password'    => Hash::make($request->password) ?? Hash::make('123456'),
                 'contact'     => $request->contact ?? '',
                 'avtar'       => $avtar,
                 'role_id'     => $request->role,
                 'slug'        => str()->random(6),
+                'name'        => $request->name ?? null,
+                'email'       => $request->email ?? null,
             ];
             $userCreated = $this->user->create($data);
             $notification = [
@@ -175,6 +177,8 @@ class UserProfileController extends Controller
                 'username' => $request->username ?? $getUser->username,
                 'password' => Hash::make($request->password) ?? $getUser->password,
                 'role_id'  => $request->role ?? $getUser->role_id,
+                'name'        => $request->name ?? $getUser->name,
+                'email'       => $request->email ?? $getUser->email,
             ];
             $updateSuccess = $getUser->update($data);
             $notification = [
