@@ -9,6 +9,7 @@ use App\Services\LogServices;
 use App\Services\SlugServices;
 use App\Models\BillDetail;
 use App\Models\Bill;
+use App\Http\Requests\Api\CreateBillRequest;
 
 class BillingController extends Controller
 {
@@ -76,14 +77,14 @@ class BillingController extends Controller
     }
 
     /**
-     * @method
+     * @method Store Bill
      * @param
      * @return
      */
-    public function store(Request $request)
+    public function store(CreateBillRequest $request)
     {
         try{
-           
+            
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Store Bill Function".$e->getMessage()); 
             return response()->json([

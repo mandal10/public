@@ -416,7 +416,7 @@ class InventoryController extends Controller
                                     'article_no'        => $getInventoryDetails->article_no ??'',
                                     'item_id'           => $getInventoryDetails->getItem->name ??'',
                                     'mfid'              => $getInventoryDetails->mfid ??'',
-                                    #'qty'               => $getInventoryDetails->qty ??'',
+                                    #'qty'              => $getInventoryDetails->qty ??'',
                                     'qr_code'           => $getInventoryDetails->qr_code ??'',
                                     'alert_level'       => $getInventoryDetails->alert_level ??'',
                                     'buying_price'      => $getInventoryDetails->buying_price ??'',
