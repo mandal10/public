@@ -25,7 +25,7 @@ class Inventory extends Model
     protected $fillable = [
                             'slug',
                             'vendor_id',
-                            'article_name',
+                            'item_id',
                             'mfid',
                             'article_no',
                             'qr_code',
@@ -71,5 +71,16 @@ class Inventory extends Model
     {
         return $this->hasMany(InventoryStock::class,'inventory_id','id');
     }
+
+    /**
+     * @method Get vendor details
+     * @param
+     * @return detail
+     */
+    public function getItem():HasOne
+    {
+        return $this->hasOne(Vendor::class,'id','item_id');
+    } 
+
 
 }
