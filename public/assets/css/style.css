@@ -697,6 +697,8 @@ select {
     font-size: 16px;
     padding: 10px 40px;
     border-radius: 6px;
+    display: flex;
+    align-items: center;
 }
 
 .add_btn {
@@ -1438,7 +1440,53 @@ p.delivery {
     column-gap: 7px;
 }
 
-@media (max-width: 1370px) {
+.billing_cash_box{
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    border-radius: 6px;
+    background-color: #EAF0FF;
+    border-bottom: 2px solid #C9D8FF;
+}
+
+.billing_card_box{
+    background-color: #FFF3DD;
+    border-bottom: 2px solid #D6B882;
+}
+
+.billing_upi_box{
+    background-color: #ECFFE5;
+    border-bottom: 2px solid #34C201;
+}
+
+.billing_cash_box img{
+    height: 45px;
+    margin-right: 10px;
+}
+
+.billing_cash_box h4{
+    color: #202B47;
+    margin: 0;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 20px;
+}
+
+.billing_cash_box p{
+    color: #202B47;
+    margin-bottom: 5px;
+    font-size: 16px;
+    font-weight: normal;
+    line-height: 20px;
+}
+
+div#loader {
+    width: 20px !important;
+    height: 20px !important;
+    margin-left: 13px;
+}
+
+@media (max-width: 1360px) {
     .table_main_section .table th {
         min-width: 170px;
     }

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('slug')->nullable()->index();
             $table->integer('vendor_id')->nullable()->index();
-            $table->string('article_name')->nullable()->index();
+            $table->integer('item_id')->nullable()->index();
             $table->string('mfid')->nullable()->index();
             $table->string('article_no')->nullable()->index();
             $table->string('qr_code')->nullable()->index();
