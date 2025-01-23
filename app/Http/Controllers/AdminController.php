@@ -153,6 +153,7 @@ class AdminController extends Controller
     {
         try{
            $inventorRecord =  $this->inventory->with('vendor','inventoryStocks')->where('slug',$slug)->first();
+        //    dd(json_decode($inventorRecord->images,true));
            if($inventorRecord)
            {
              return view('Admin.inventory-view')->with(['inventory' => $inventorRecord]);

@@ -21,6 +21,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function (
     Route::get('/inventory', [AdminController::class, 'inventory'])->name('inventory');
     Route::get('/inventory-view/{id}', [AdminController::class, 'inventoryView'])->name('inventory-view');
     Route::get('/inventory-edit/{id}', [AdminController::class, 'inventoryEdit'])->name('inventory-edit');
+    Route::get('delete-inventory-image',[WebInventoryController::class,'deleteInventoryImage'])->name('delete-inventory-image');
     Route::post('/inventory-update/{id}', [WebInventoryController::class, 'inventoryUpdate'])->name('inventory-update');
     Route::get('/order', [AdminController::class, 'orders'])->name('order');
     Route::get('/garment', [AdminController::class, 'Garment'])->name('garment');

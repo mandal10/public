@@ -12,6 +12,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Inventory extends Model
 {
     use HasFactory, SoftDeletes;
+   
+    /**
+     * @method helps to cast image json to array
+     * @param nothing
+     * @return array of image json
+     */
+    protected $casts = [
+        'images' => 'array',
+    ];
+
     protected $fillable = [
                             'slug',
                             'vendor_id',
@@ -32,17 +42,31 @@ class Inventory extends Model
                             'deleted_by'
                           ];
                           
-    // inventory having hasOne relation with vendor
+     /**
+     * @method helps to define relation between vendor and inventory
+     * @param
+     * @return relation
+     */
     public function vendor():HasOne
     {
         return $this->hasOne(Vendor::class,'id','vendor_id');
     } 
-    // for customizing the created date
+
+    /**
+     * @method helps to modify the created at date
+     * @param
+     * @return date
+     */
     public function getCreatedAtAttribute($date)
     {
         return Carbon::parse($date)->format('d/m/Y');
     }
-    // inventory is having HasMany relation with inventory_stocks
+ 
+     /**
+     * @method helps to define relation between inventory and inventory stocks
+     * @param
+     * @return relation
+     */
     public function inventoryStocks():HasMany
     {
         return $this->hasMany(InventoryStock::class,'inventory_id','id');
