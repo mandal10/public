@@ -55,7 +55,7 @@ class Inventory extends Model
      */
     public function getItem():HasOne
     {
-        return $this->hasOne(Vendor::class,'id','item_id');
+        return $this->hasOne(Item::class,'id','item_id');
     } 
 
 

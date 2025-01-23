@@ -67,8 +67,7 @@ class LoginController extends Controller
                                                 'data'         => $data
                                             ],$this->success_code);
                 }else{
-                    $user = Auth::guard('api')->user();
-                    $user->token()->revoke();
+                    Auth::logout();
                     #$this->logServices->createErrorLog("User is blocked"); 
                     return response()->json([
                                                 'status_code'  => $this->error_code,

@@ -68,5 +68,24 @@ class ItemController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method Store Bill details
+     * @param bill details
+     * @return response
+     */
+    public function store()
+    {
+        try{
+            
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Item List  Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 
 }
