@@ -27,11 +27,22 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Item Name <sup>*</sup></label>
-                                        <input type="text" name="article_name" id="article_name" placeholder="Item Name"
+                                        {{-- <input type="text" name="article_name" id="article_name" placeholder="Item Name"
                                             value="{{ old('article_name',isset($inventory) ? $inventory->article_name : '' )}}">
                                             @if ($errors->has('article_name'))
                                             <p class="arror_text">{{ $errors->first('article_name') }}</p>
-                                           @endif
+                                           @endif --}}
+                                           <select name="item_id" id="item_id">
+                                            <option value="">Please select item</option>
+                                            @if(isset($items) && !empty($items))
+                                            @foreach($items as $item)
+                                            <option value="{{$item->id}}" {{$item->id == (isset($inventory->getItem) ? $inventory->getItem->id : '') ? 'selected' : ''}}>{{$item->name}}</option>
+                                            @endforeach
+                                            @endif
+                                        </select>
+                                        @if ($errors->has('item_id'))
+                                        <p class="arror_text">{{ $errors->first('item_id') }}</p>
+                                    @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">

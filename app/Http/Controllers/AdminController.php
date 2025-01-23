@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Customer;
 use App\Models\Inventory;
+use App\Models\Item;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Vendor;
@@ -39,10 +40,13 @@ class AdminController extends Controller
     //Bind LogServices
     protected $logServices;
 
+     //Bind Item Model
+     protected $item;
+
     // Controller Name
     protected $controller = "AdminController";
 
-    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user,Role $role,AuthInfo $authInfo,LogServices $logServices)
+    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user,Role $role,AuthInfo $authInfo,LogServices $logServices,Item $item)
     {
         $this->inventory   = $inventory;
         $this->vendor      = $vendor;
@@ -51,6 +55,7 @@ class AdminController extends Controller
         $this->role        = $role;
         $this->authinfo    = $authInfo;
         $this->logServices = $logServices;
+        $this->item        = $item;
     }
     public function login()
     {
@@ -152,8 +157,7 @@ class AdminController extends Controller
     public function inventoryView(Request $request,$slug)
     {
         try{
-           $inventorRecord =  $this->inventory->with('vendor','inventoryStocks')->where('slug',$slug)->first();
-        //    dd(json_decode($inventorRecord->images,true));
+           $inventorRecord =  $this->inventory->with('vendor','inventoryStocks','getItem')->where('slug',$slug)->first();
            if($inventorRecord)
            {
              return view('Admin.inventory-view')->with(['inventory' => $inventorRecord]);
@@ -176,10 +180,11 @@ class AdminController extends Controller
     public function inventoryEdit(Request $request,$slug)
     {
         try{
-            $inventorRecord =  $this->inventory->with('vendor')->where('slug',$slug)->first();
+            $inventorRecord =  $this->inventory->with('vendor','getItem')->where('slug',$slug)->first();
+            $getItems       =  $this->item->get();
             if($inventorRecord)
             {
-                return view('Admin.inventory-edit')->with(['inventory' => $inventorRecord]);
+                return view('Admin.inventory-edit')->with(['inventory' => $inventorRecord,'items' => $getItems]);
             }else{
              $notification = [
                  'message'    => 'An error occurred. Please try again later.',
