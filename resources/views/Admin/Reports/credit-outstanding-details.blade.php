@@ -1,0 +1,90 @@
+@extends('layouts.main')
+@section('title', 'Credit Outstanding - Details')
+
+@section('main-content')
+    <section class="main_container_section">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="content-area">
+                        <a href="{{route('credit-outstanding')}}" class="back_arrow">
+                            <img src="{{url('/assets/images/back-arrow1.png')}}" alt="back image">
+                        </a>
+                        <div class="heading_box">
+                            <h1>Credit Outstanding - Details</h1>
+                            <div class="date_filter_box">
+                                <h3>Filter</h3>
+                                <div class="filter_date">
+                                    <div class="btnCal-wrp">
+                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="date"
+                                            id="date" placeholder="Form Date">
+                                    </div>
+                                    <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
+                                </div>
+                                <div class="filter_date">
+                                    <div class="btnCal-wrp">
+                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="date"
+                                            id="date" placeholder="To Date">
+                                    </div>
+                                    <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
+                                </div>
+                                <button type="button" class="add_btn">Submit</button>
+                            </div>
+                        </div>
+
+                        <div class="table_main_section">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead class="table_thead">
+                                                <tr>
+                                                    <th scope="col">Order ID</th>
+                                                    <th scope="col">Total Pending Amount</th>
+                                                    <th scope="col">Salesman</th>
+                                                    <th scope="col">Total Order Amount</th>
+                                                    <th scope="col">Delivery Date</th>
+                                                    <th scope="col">Order Created Date</th>
+                                                    <th scope="col">No. of Item</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="table_tbody">
+                                                <tr>
+                                                    <td>#0002</td>
+                                                    <td>₹8000</td>
+                                                    <td>Avneesh Kumar</td>
+                                                    <td>₹10000</td>
+                                                    <td>15/10/2024</td>
+                                                    <td>20/10/2024</td>
+                                                    <td>05</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>#0002</td>
+                                                    <td>₹8000</td>
+                                                    <td>Avneesh Kumar</td>
+                                                    <td>₹10000</td>
+                                                    <td>15/10/2024</td>
+                                                    <td>20/10/2024</td>
+                                                    <td>05</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>#0002</td>
+                                                    <td>₹8000</td>
+                                                    <td>Avneesh Kumar</td>
+                                                    <td>₹10000</td>
+                                                    <td>15/10/2024</td>
+                                                    <td>20/10/2024</td>
+                                                    <td>05</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+@endsection

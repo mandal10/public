@@ -120,7 +120,7 @@
                                 </a>
                             </li>
                             <li class="">
-                                <a href="{{route('billing-report')}}" class="{{route::is('billing-report') ? 'active' : ''}}">
+                                <a href="{{route('billing-report')}}" class="{{route::is('billing-report') || route::is('billing-report-cash-listing') ? 'active' : ''}}">
                                     Billing Report
                                 </a>
                             </li>

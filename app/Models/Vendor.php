@@ -23,6 +23,7 @@ class Vendor extends Model
                             'gst_state',
                             'pan',
                             'status',
+                            'registration_date',
                             'added_by',
                             'updated_by',
                             'deleted_by'
