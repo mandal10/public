@@ -7,6 +7,7 @@ use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Validation\ValidationException;
 use App\Trait\StatusTrait;
 
+
 class CreateBillRequest extends FormRequest
 {
     use StatusTrait;
