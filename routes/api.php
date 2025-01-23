@@ -31,10 +31,14 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     
     /*-----------------------------------Inventory Routes-----------------------------------*/
     Route::get('get-inventory-stock',[InventoryController::class,'index']);
-    Route::get('get-inventory-article/{article_no}',[InventoryController::class,'getArticle']);
+    Route::get('get-inventory-article/{inventoryId}',[InventoryController::class,'getArticle']);
     Route::post('create-inventory',[InventoryController::class,'store']);
     Route::post('upload-inventory-image',[InventoryController::class,'uploadInventoryImage']);
-     
+    Route::post('restock-inventory',[InventoryController::class,'restock']);
+    Route::get('get-restock-article/{qrcode}',[InventoryController::class,'getRestockArticle']);
+    Route::get('edit-inventory/{inventoryId}',[InventoryController::class,'edit']);
+    Route::post('update-inventory',[InventoryController::class,'update']);
+
     Route::get('get-profile',[LoginController::class,'getUserProfile']);
     Route::post('update-profile',[LoginController::class,'updateProfile']);
     
