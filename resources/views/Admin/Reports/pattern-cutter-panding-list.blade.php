@@ -7,9 +7,11 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
+                        <a href="{{ route('pattern-cutter') }}" class="back_arrow">
+                            <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
+                        </a>
                         <div class="heading_box">
                             <h1>Pattern Cutter Pending Report List</h1>
-
                             <div class="date_filter_box">
                                 <h3>Filter</h3>
                                 <div class="filter_date">
@@ -36,54 +38,29 @@
                                         <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
-                                                    <th class="SN_no" scope="col">S.No.</th>
-                                                    <th scope="col">Pattern Cutter Name</th>
-                                                    <th scope="col">Total Article</th>
-                                                    <th scope="col">Action</th>
+                                                    <th class="" scope="col">S.No.</th>
+                                                    <th scope="col">Garment Name</th>
+                                                    <th scope="col">Garment Quantity </th>
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
                                                 <tr>
                                                     <td>01</td>
-                                                    <td>Ankul Prashad</td>
+                                                    <td>Shirt</td>
                                                     <td>40</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table"
-                                                                href="{{ route('running-order-view') }}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
+                                                    
                                                 </tr>
                                                 <tr>
                                                     <td>02</td>
-                                                    <td>Shubham</td>
+                                                    <td>Pent</td>
                                                     <td>10</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table"
-                                                                href="{{ route('running-order-view') }}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
+                                                    
                                                 </tr>
                                                 <tr>
                                                     <td>03</td>
-                                                    <td>Manish Sharma</td>
+                                                    <td>Coat</td>
                                                     <td>30</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table"
-                                                                href="{{ route('running-order-view') }}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
+                                                    
                                                 </tr>
                                             </tbody>
                                         </table>

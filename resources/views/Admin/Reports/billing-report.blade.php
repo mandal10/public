@@ -30,36 +30,36 @@
                         </div>
                         <div class="row mb-4">
                             <div class="col-md-4 col-lg-4">
-                                <div class="billing_cash_box">
+                                <a href="{{ route('billing-report-cash-listing') }}" class="billing_cash_box">
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Cash</p>
                                         <h4>₹6000.00</h4>
                                     </div>
-                                </div>
+                                </a>
                             </div>
                             <div class="col-md-4 col-lg-4">
-                                <div class="billing_cash_box billing_card_box">
+                                <a href="" class="billing_cash_box billing_card_box">
                                     <img src="{{ url('/assets/images/card.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Card</p>
                                         <h4>₹6000.00</h4>
                                     </div>
-                                </div>
+                                </a>
                             </div>
                             <div class="col-md-4 col-lg-4">
-                                <div class="billing_cash_box billing_upi_box">
+                                <a href="" class="billing_cash_box billing_upi_box">
                                     <img src="{{ url('/assets/images/upi.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>UPI</p>
                                         <h4>₹6000.00</h4>
                                     </div>
-                                </div>
+                                </a>
                             </div>
                         </div>
 
                         <h1>Payment Summary</h1>
-                        <div class="row mb-4">
+                        <div class="row mb-5">
                             <div class="col-md-4 col-lg-4">
                                 <div class="billing_cash_box">
                                     <img src="{{ url('/assets/images/total-expense.svg') }}" alt="Cash Icon">
@@ -88,7 +88,10 @@
                                 </div>
                             </div>
                         </div>
-                        <h1>Petty Cash</h1>
+                        <div class="heading_box">
+                            <h1>Petty Cash</h1>
+                            <a href="{{ route('credit-outstanding') }}" class="add_btn">Credit Outstanding Details View</a>
+                        </div>
                         <div class="table_main_section">
                             <div class="row">
                                 <div class="col-md-12">

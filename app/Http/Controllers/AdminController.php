@@ -446,4 +446,16 @@ class AdminController extends Controller
     {
         return view('Admin.Reports.billing-report');
     }
+    public function BillingReportCashListing()
+    {
+        return view('Admin.Reports.billing-report-cash-listing');
+    }
+    public function CreditOutstanding()
+    {
+        return view('Admin.Reports.credit-outstanding');
+    }
+    public function CreditOutstandingDetails()
+    {
+        return view('Admin.Reports.credit-outstanding-details');
+    }
 }

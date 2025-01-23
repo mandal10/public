@@ -119,7 +119,7 @@
                                                     <tr>
                                                         <td>01</td>
                                                         <td>Ankul Prashad</td>
-                                                        <td>40</td>
+                                                        <td>50</td>
                                                         <td>
                                                             <div class="table_view_icon">
                                                                 <a class="view_icon_table"
@@ -133,7 +133,7 @@
                                                     <tr>
                                                         <td>02</td>
                                                         <td>Shubham</td>
-                                                        <td>10</td>
+                                                        <td>30</td>
                                                         <td>
                                                             <div class="table_view_icon">
                                                                 <a class="view_icon_table"
@@ -147,7 +147,7 @@
                                                     <tr>
                                                         <td>03</td>
                                                         <td>Manish Sharma</td>
-                                                        <td>30</td>
+                                                        <td>10</td>
                                                         <td>
                                                             <div class="table_view_icon">
                                                                 <a class="view_icon_table"

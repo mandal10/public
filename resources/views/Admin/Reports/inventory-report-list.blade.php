@@ -7,6 +7,9 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
+                        <a href="{{ route('inventory-report') }}" class="back_arrow">
+                            <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
+                        </a>
                         <div class="heading_box">
                             <h1>Inventory Report - Shirt Fabric List</h1>
                             <div class="date_filter_box">
@@ -110,4 +113,3 @@
         </div>
     </section>
 @endsection
-

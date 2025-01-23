@@ -65,6 +65,9 @@ Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function (
     Route::get('/item-track-report-history', [AdminController::class, 'ItemTrackReportHistory'])->name('item-track-report-history');
     Route::get('/alteration-delayed', [AdminController::class, 'AlterationDelayed'])->name('alteration-delayed');
     Route::get('/billing-report', [AdminController::class, 'BillingReport'])->name('billing-report');
+    Route::get('/billing-report-cash-listing', [AdminController::class, 'BillingReportCashListing'])->name('billing-report-cash-listing');
+    Route::get('/credit-outstanding', [AdminController::class, 'CreditOutstanding'])->name('credit-outstanding');
+    Route::get('/credit-outstanding-details', [AdminController::class, 'CreditOutstandingDetails'])->name('credit-outstanding-details');
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:billing'])->group(function () {
