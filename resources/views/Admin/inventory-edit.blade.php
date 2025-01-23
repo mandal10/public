@@ -2,6 +2,7 @@
 @section('title', 'Inventory Edit')
 
 @section('main-content')
+
     <section class="main_container_section">
         <div class="container-fluid">
             <div class="row">
@@ -9,7 +10,7 @@
                     <div class="content-area">
                         <h1>Inventory Edit</h1>
                         <form action="{{ route('inventory-update', ['id' => $inventory->slug]) }}" method="POST"
-                            enctype="multipart/form-data">
+                            enctype="multipart/form-data" id="inventory-update">
                             @csrf
                             <div class="row">
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -22,7 +23,7 @@
                                            @endif
                                     </div>
                                 </div>
-                                <input type="hidden" name="slug" value="{{isset($inventory) ? $inventory->slug : ''}}">
+                                <input type="hidden" name="slug" id="slug" value="{{isset($inventory) ? $inventory->slug : ''}}">
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Item Name <sup>*</sup></label>
@@ -149,6 +150,9 @@
                                             @if ($errors->has('image'))
                                             <p class="arror_text">{{ $errors->first('image') }}</p>
                                            @endif
+                                           @error('image.*')
+                                           <div class="arror_text">{{ $message }}</div>
+                                           @enderror
                                         <div class="upload_img_show">
                                         @if (isset($inventory->images) && !empty($inventory->images))
                                             @foreach(json_decode($inventory->images, true) as $item)
@@ -157,16 +161,8 @@
                                                             <img class="select_image" src="{{App\Services\UploadImage::getExistsSignedUrl($item)}}" alt="Images" data-index="{{ $loop->iteration - 1 }}">
                                                         </div>
                                                 <div class="cancel_icon">
-                                                    {{-- <div class="input--file">
-                                                        <span>
-                                                            <img class="edit_select_img"
-                                                                src="{{ url('/assets/images/edit-profile.png') }}"
-                                                                alt="edit-profile">
-                                                        </span>
-                                                        <input name="Select File" type="file" />
-                                                    </div> --}}
                                                     <img class="cancle_select_img"
-                                                        src="{{ url('/assets/images/cancel.png') }}" alt="cancle-profile" onclick="deleteImage({{ $loop->iteration - 1 }})"
+                                                        src="{{ url('/assets/images/cancel.png') }}" alt="cancle-profile" onclick="deleteImage({{ $loop->iteration - 1}})"
                                                         data-index="{{ $loop->iteration - 1 }}" >
                                                 </div>
                                             </div>
@@ -181,7 +177,12 @@
                                 <input type="hidden" id="deletedIndexes" name="deletedIndexes" value="[]">
 
                                     <div class="col-lg-8 col-md-12 col-sm-12 right_btn_box">
-                                        <button class="save_btn" type="submit">Save</button>
+                                       
+                                        <button class="save_btn FormSubmitBtn" type="submit" id="submitBtn">Save
+                                            <div class="spinner-border" id="loader" style="display: none;" role="status">
+                                                <span class="sr-only">Loading...</span>
+                                              </div>
+                                        </button>
                                     </div>
                             </div>
                         </form>
@@ -192,25 +193,74 @@
         </div>
     </section>
     <script>
-         /*
+        $(function() {
+            $('#inventory-update').submit(function(event) {
+                 event.preventDefault();
+                 $(this).find('.FormSubmitBtn').prop('disabled', true);
+                 $(this).find('#loader').css('display', 'block');
+               this.submit();
+    });
+        });
+    </script>
+<script>
+        /*
            helps to get deleted index of files
         */
         function deleteImage(index) {
-            var image = document.querySelectorAll(`img[data-index="${index}"]`);
-            for(let i=0;i<image.length;i++)
-            {
-                image[i].style.display = "none";
+            Swal.fire({
+            title: 'Confirmation',
+            text: 'Are you sure you want to remove this image?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes',
+            cancelButtonText: 'No'
+                }).then((result) => {
+                if (result.isConfirmed) {
+                    var slug =  document.getElementById('slug').value
+                var image = document.querySelectorAll(`img[data-index="${index}"]`);
+
+                for(let i=0;i<image.length;i++)
+                {
+                    image[i].style.display = "none";
+                }
+                var deletedIndexes = JSON.parse(document.getElementById('deletedIndexes').value);
+                if (!deletedIndexes.includes(index)) {
+                    deletedIndexes.push(index);
+                }
+                document.getElementById('deletedIndexes').value = JSON.stringify(deletedIndexes);
+           $.ajax({
+               url: "{{ route('delete-inventory-image') }}",
+               method: "get",
+               dataType: "json",
+               data: {
+                   "_token":  "{{ csrf_token() }}",
+                   "deletedIndexes":deletedIndexes ,
+                   "slug"   : slug
+               },
+               success: function(response) {
+                if(response.status)
+                {
+                    toastr.options = {
+                        "timeOut": "1000" 
+                    };
+                    toastr.success(response.success);
+                }else{
+                    toastr.error(response.error || "Something went wrong");
+                }
+               },
+               error: function(xhr, request, status, errorsponse) {
+                   toastr.error(xhr.responseText);
+               }
+           }); 
             }
-            var deletedIndexes = JSON.parse(document.getElementById('deletedIndexes').value);
-            if (!deletedIndexes.includes(index)) {
-                deletedIndexes.push(index);
-            }
-            document.getElementById('deletedIndexes').value = JSON.stringify(deletedIndexes);
+        });   
         }
-        /*
+
+
+          /*
            helps to show file name
         */
-        function showFileName(that){
+           function showFileName(that){
             let filename = [];
             let length = that.files.length;
             for(let i = 0;i<length; i++)
@@ -219,5 +269,5 @@
             }
             $("#file-name").text(filename.join(", "));
         }
-    </script>
+</script>
 @endsection

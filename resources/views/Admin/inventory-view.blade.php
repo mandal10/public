@@ -97,6 +97,7 @@
                                             readonly>
                                     </div>
                                 </div>
+
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Images</label>
@@ -110,7 +111,7 @@
                                     @else
                                         No Images
                                     @endif
-                                </div>
+                                </div> 
                                     </div>
                                 </div>
                             </div>
