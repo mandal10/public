@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\LoginController;
 use App\Http\Controllers\Api\VendorController;
 use App\Http\Controllers\Api\InventoryController;
+use App\Http\Controllers\Api\BillingController;
+use App\Http\Controllers\Api\ItemController;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,6 +23,9 @@ use App\Http\Controllers\Api\InventoryController;
 Route::post('login',[LoginController::class, 'login']);
 
 Route::group(['middleware'=>'authenticateApi'],function(){
+    
+    /*-----------------------------------Dashboard Routes-----------------------------------*/
+    Route::get('dashboard',[LoginController::class,'dashboard']);
 
     /*-----------------------------------Vendor Routes-----------------------------------*/
     Route::get('get-vendors',[VendorController::class,'index']);
@@ -38,7 +43,14 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-restock-article/{qrcode}',[InventoryController::class,'getRestockArticle']);
     Route::get('edit-inventory/{inventoryId}',[InventoryController::class,'edit']);
     Route::post('update-inventory',[InventoryController::class,'update']);
+    
+    /*-----------------------------------Items Routes-----------------------------------*/
+    Route::get('get-items',[ItemController::class,'index']);
 
+    /*-----------------------------------Billing Routes-----------------------------------*/
+    Route::get('get-bills',[BillingController::class,'index']);
+
+    /*-----------------------------------Profile Routes-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);
     Route::post('update-profile',[LoginController::class,'updateProfile']);
     
