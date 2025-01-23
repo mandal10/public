@@ -12,11 +12,11 @@
                                 <h1>Inhouse Report</h1>
                                 <ul class="nav nav-tabs running_Order_tab_box ml-3" role="tablist">
                                     <li class="nav-item">
-                                        <a class="nav-link active" data-toggle="tab" href="#TailorTab" role="tab">
+                                        <a class="nav-link active" data-toggle="tab" href="#Non-ExpiryTab" role="tab">
                                             Non-Expiry Delivery</a>
                                     </li>
-                                    <li class="nav-item ml-xl-3">
-                                        <a class="nav-link" data-toggle="tab" href="#AlterationTab" role="tab">Expiry
+                                    <li class="nav-item ">
+                                        <a class="nav-link" data-toggle="tab" href="#ExpiryTab" role="tab">Expiry
                                             Delivery</a>
                                     </li>
                                 </ul>
@@ -41,7 +41,7 @@
                             </div>
                         </div>
                         <div class="tab-content">
-                            <div class="tab-pane active table_main_section" id="TailorTab" role="tabpanel">
+                            <div class="tab-pane active table_main_section" id="Non-ExpiryTab" role="tabpanel">
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="table-responsive">
@@ -84,7 +84,7 @@
                                                         <td>
                                                             <div class="table_view_icon">
                                                                 <a class="view_icon_table"
-                                                                    href="{{ route('factory-head-tailor-report') }}">
+                                                                    href="{{ route('inhouse-non-expiry-view') }}">
                                                                     <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                         alt="view-icon">
                                                                 </a>
@@ -109,7 +109,7 @@
                                                         <td>
                                                             <div class="table_view_icon">
                                                                 <a class="view_icon_table"
-                                                                    href="{{ route('factory-head-tailor-report') }}">
+                                                                    href="{{ route('inhouse-non-expiry-view') }}">
                                                                     <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                         alt="view-icon">
                                                                 </a>
@@ -134,7 +134,7 @@
                                                         <td>
                                                             <div class="table_view_icon">
                                                                 <a class="view_icon_table"
-                                                                    href="{{ route('factory-head-tailor-report') }}">
+                                                                    href="{{ route('inhouse-non-expiry-view') }}">
                                                                     <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                         alt="view-icon">
                                                                 </a>
@@ -147,7 +147,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="tab-pane table_main_section" id="AlterationTab" role="tabpanel">
+                            <div class="tab-pane table_main_section" id="ExpiryTab" role="tabpanel">
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="table-responsive">
@@ -190,7 +190,7 @@
                                                         <td>
                                                             <div class="table_view_icon">
                                                                 <a class="view_icon_table"
-                                                                    href="{{ route('factory-head-tailor-report') }}">
+                                                                    href="{{ route('inhouse-expiry-view') }}">
                                                                     <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                         alt="view-icon">
                                                                 </a>
@@ -215,7 +215,7 @@
                                                         <td>
                                                             <div class="table_view_icon">
                                                                 <a class="view_icon_table"
-                                                                    href="{{ route('factory-head-tailor-report') }}">
+                                                                    href="{{ route('inhouse-expiry-view') }}">
                                                                     <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                         alt="view-icon">
                                                                 </a>
@@ -240,7 +240,7 @@
                                                         <td>
                                                             <div class="table_view_icon">
                                                                 <a class="view_icon_table"
-                                                                    href="{{ route('factory-head-tailor-report') }}">
+                                                                    href="{{ route('inhouse-expiry-view') }}">
                                                                     <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                         alt="view-icon">
                                                                 </a>

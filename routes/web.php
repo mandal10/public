@@ -56,6 +56,14 @@ Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function (
     Route::get('/factory-head-tailor-report', [AdminController::class, 'FactoryHeadTailor'])->name('factory-head-tailor-report');
     Route::get('/factory-head-alteration-report', [AdminController::class, 'FactoryHeadAlteration'])->name('factory-head-alteration-report');
     Route::get('/inhouse', [AdminController::class, 'Inhouse'])->name('inhouse');
+    Route::get('/inhouse-non-expiry-view', [AdminController::class, 'InhouseNonExpiryView'])->name('inhouse-non-expiry-view');
+    Route::get('/inhouse-expiry-view', [AdminController::class, 'InhouseExpiryView'])->name('inhouse-expiry-view');
+    Route::get('/delayed-order', [AdminController::class, 'DelayedOrder'])->name('delayed-order');
+    Route::get('/delayed-order-view', [AdminController::class, 'DelayedOrderView'])->name('delayed-order-view');
+    Route::get('/item-track-report', [AdminController::class, 'ItemTrackReport'])->name('item-track-report');
+    Route::get('/item-track-report-order-details', [AdminController::class, 'ItemTrackReportOrderDetails'])->name('item-track-report-order-details');
+    Route::get('/item-track-report-history', [AdminController::class, 'ItemTrackReportHistory'])->name('item-track-report-history');
+    Route::get('/alteration-delayed', [AdminController::class, 'AlterationDelayed'])->name('alteration-delayed');
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:billing'])->group(function () {
