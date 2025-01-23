@@ -44,4 +44,15 @@ class InventoryUpdateRequest extends FormRequest
         ];
         return $rules;
     }
+    public function messages()
+    {
+        return [
+            'image.required' => 'The image field is required .',
+            'image.array'    => 'The image field must be an array.',
+            'image.*.file'   => 'Each file must be a valid file.',
+            'image.*.image'  => 'Each file must be an image.',
+            'image.*.mimes'  => 'Each image must be a jpeg, jpg, or png file.',
+            'image.*.max'    => 'Each image must not exceed 1MB in size.',
+        ];
+    }
 }
