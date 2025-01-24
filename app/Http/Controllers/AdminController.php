@@ -2,8 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
 use App\Models\Inventory;
+use App\Models\Item;
+use App\Models\Role;
+use App\Models\User;
 use App\Models\Vendor;
+use App\Services\AuthInfo;
+use App\Services\LogServices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -13,6 +19,44 @@ use Yajra\DataTables\Facades\DataTables;
 
 class AdminController extends Controller
 {
+    //Bind Inventory Model
+    protected $inventory;
+
+    // Bind Vendor Model
+    protected $vendor;
+
+    // Bind Customer Model
+    protected $customer;
+
+    // Bind User Model
+    protected $user;
+
+    // Bind User Model
+    protected $role;
+
+     // Bind User AuthInfo service
+     protected $authinfo;
+
+    //Bind LogServices
+    protected $logServices;
+
+     //Bind Item Model
+     protected $item;
+
+    // Controller Name
+    protected $controller = "AdminController";
+
+    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user,Role $role,AuthInfo $authInfo,LogServices $logServices,Item $item)
+    {
+        $this->inventory   = $inventory;
+        $this->vendor      = $vendor;
+        $this->customer    = $customer;
+        $this->user        = $user;
+        $this->role        = $role;
+        $this->authinfo    = $authInfo;
+        $this->logServices = $logServices;
+        $this->item        = $item;
+    }
     public function login()
     {
         return view('layouts.login');
@@ -24,9 +68,9 @@ class AdminController extends Controller
             return view('Admin.dashboard')->with([
                 'user' => $user
             ]);
-     }catch(\Exception $e)
+     }catch(\Throwable $e)
      {
-        Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+        $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
         $notification = [
          'message'    => 'An error occurred. Please try again later.',
          'alert-type' => 'error'
@@ -41,9 +85,9 @@ class AdminController extends Controller
             return view('Admin.admin-profile')->with([
                 'user' => $user
             ]);
-     }catch(\Exception $e)
+     }catch(\Throwable $e)
      {
-        Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+        $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
         $notification = [
          'message'    => 'An error occurred. Please try again later.',
          'alert-type' => 'error'
@@ -54,7 +98,7 @@ class AdminController extends Controller
     public function vendor(Request $request)
     {
         try{
-        $vendor = Vendor::select('id','slug', 'company_name','gstin','address','created_at', 'status');
+        $vendor = $this->vendor->select('id','slug', 'company_name','gstin','address','created_at', 'status')->orderBy('id','DESC');
         if ($request->ajax()) {
             $vendors = DataTables::of($vendor)
                 ->addColumn('status', function($row) {
@@ -68,20 +112,20 @@ class AdminController extends Controller
             return $vendors;
         }
         return view('Admin.vendor')->with(['vendor' => $vendor->get()]);
-    }catch(\Exception $e)
+    }catch(\Throwable $e)
         {
-            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
             $notification = [
             'message'    => 'An error occurred. Please try again later.',
             'alert-type' => 'error'
             ];
-            return redirect()->back()->withErrors($notification);
+            return redirect()->back()->with($notification);
         }
     }
     public function inventory(Request $request)
     {
         try{
-            $inventory = Inventory::with('vendor')->select('id','slug','mfid','artical_no','created_at','vendor_id','qty');
+            $inventory = $this->inventory->with('vendor')->select('id','slug','mfid','article_no','created_at','vendor_id','qty')->orderBy('id','DESC');
             if ($request->ajax()) {
                 $inventories = DataTables::of($inventory)
                 ->addColumn ('action',function($row){
@@ -100,22 +144,32 @@ class AdminController extends Controller
                 return $inventories;
             }
             return view('Admin.inventory')->with(['inventory' => $inventory->get()]);
-        }catch(\Exception $e)
+        }catch(\Throwable $e)
             {
-                Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
                 $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
                 ];
-                return redirect()->back()->withErrors($notification);
+                return redirect()->back()->with($notification);
             }
     }
-    public function inventoryView()
+    public function inventoryView(Request $request,$slug)
     {
         try{
-            return view('Admin.inventory-view');
-        }catch(\Exception $e){
-            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+           $inventorRecord =  $this->inventory->with('vendor','inventoryStocks','getItem')->where('slug',$slug)->first();
+           if($inventorRecord)
+           {
+             return view('Admin.inventory-view')->with(['inventory' => $inventorRecord]);
+           }else{
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+           } 
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
             $notification = [
             'message'    => 'An error occurred. Please try again later.',
             'alert-type' => 'error'
@@ -123,18 +177,62 @@ class AdminController extends Controller
             return redirect()->back()->withErrors($notification);
         }
     }
-    public function inventoryEdit()
+    public function inventoryEdit(Request $request,$slug)
     {
-        return view('Admin.inventory-edit');
+        try{
+            $inventorRecord =  $this->inventory->with('vendor','getItem')->where('slug',$slug)->first();
+            $getItems       =  $this->item->get();
+            if($inventorRecord)
+            {
+                return view('Admin.inventory-edit')->with(['inventory' => $inventorRecord,'items' => $getItems]);
+            }else{
+             $notification = [
+                 'message'    => 'An error occurred. Please try again later.',
+                 'alert-type' => 'error'
+                 ];
+                 return redirect()->back()->with($notification);
+            } 
+         }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+             $notification = [
+             'message'    => 'An error occurred. Please try again later.',
+             'alert-type' => 'error'
+             ];
+             return redirect()->back()->with($notification);
+         }
     }
    
-    public function garment()
+    public function customer(Request $request)
     {
-        return view('Admin.garment');
-    }
-    public function customer()
-    {
-        return view('Admin.Customers.customer');
+        try{
+            $customer = $this->customer->select('id','slug','avtar','name','customer_id','contact','created_at')->orderBy('id','DESC');
+            if ($request->ajax()) {
+                $customers = DataTables::of($customer)
+                ->addColumn ('action',function($row){
+                    return '<div class="table_view_icon">
+                                <a class="view_icon_table" href="' . route('customer-all-order') . '">
+                                    <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
+                                </a>
+                                <a href="' . route('customer-profile', ['id' => $row->slug]) . '">
+                                    <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                </a>
+                            </div>
+                        ';
+                })
+                ->rawColumns(['action'])
+                    ->make(true);
+                return $customers;
+            }
+            return view('Admin.Customers.customer')->with(['customers' => $customer->get()]);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+   
     }
     public function customerAllOrder()
     {
@@ -152,17 +250,90 @@ class AdminController extends Controller
     {
         return view('Admin.Customers.customer-edit-order-detail');
     }
-    public function users()
+    public function users(Request $request)
     {
-        return view('Admin.users');
+        try{
+
+            $user = $this->user->with('role')->where('role_id','!=',$this->authinfo->getUserRoleId())->select('id','slug', 'username','contact','role_id','status')->orderBy('id','DESC');
+            if ($request->ajax()) {
+                $users = DataTables::of($user)
+                    ->addColumn('status', function($row) {
+                     return '<label class="switch_togal">
+                                        <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
+                                        <span class="slider_togal round"></span>
+                                    </label>';
+                    })
+                    ->addColumn ('action',function($row){
+                        return '<div class="table_view_icon">
+                                    <a href="' . route('user-edit', ['id' => $row->slug]) . '">
+                                        <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                    </a>
+                                </div>
+                            ';
+                    })
+                    ->rawColumns(['status','action'])
+                    ->make(true);
+                return $users;
+            }
+            return view('Admin.users')->with(['users' => $user->get()]);
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
     public function userAdd()
     {
-        return view('Admin.user-add');
+        try{
+            $roleData = $this->role->where('id','!=',$this->authinfo->getUserRoleId())->select('id','name')->get();
+            if($roleData)
+            {
+                return view('Admin.user-add')->with(['roles' => $roleData]);
+            }else{
+                $notification = [
+                    'message'    => 'An error occurred. Role not found.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
-    public function userEdit()
+    public function userEdit($slug)
     {
-        return view('Admin.user-edit');
+        try{
+            $roleData = $this->role->where('id','!=',$this->authinfo->getUserRoleId())->select('id','name')->get();
+            $user     = $this->user->with('role')->where('slug',$slug)->first();
+            if($roleData && $user)
+            {
+                return view('Admin.user-edit')->with(['roles' => $roleData,'user' => $user]);
+            }else{
+                $notification = [
+                    'message'    => 'An error occurred. user not found.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
     public function orders()
     {
@@ -183,5 +354,113 @@ class AdminController extends Controller
     public function CompleteOrdersEdit()
     {
         return view('Admin.Orders.complete-order-edit');
+    }
+    public function ReportInventory()
+    {
+        return view('Admin.Reports.inventory-report');
+    }
+    public function ReportInventoryList()
+    {
+        return view('Admin.Reports.inventory-report-list');
+    }
+    public function ReportInventoryFabricList()
+    {
+        return view('Admin.Reports.inventory-report-fabric-list');
+    }
+    public function SalesmanReport()
+    {
+        return view('Admin.Reports.salesman-report');
+    }
+    public function SalesmanReportList()
+    {
+        return view('Admin.Reports.salesman-report-list');
+    }
+    public function SalesmanIncentiveReport()
+    {
+        return view('Admin.Reports.salesman-incentive-report');
+    }
+    public function SalesmanIncentiveReportList()
+    {
+        return view('Admin.Reports.salesman-incentive-report-list');
+    }
+    public function Garment()
+    {
+        return view('Admin.Reports.garment');
+    }
+    public function PatternCutter()
+    {
+        return view('Admin.Reports.pattern-cutter');
+    }
+    public function PatternCutterPandingList()
+    {
+        return view('Admin.Reports.pattern-cutter-panding-list');
+    }
+    public function PatternCutterCompleteList()
+    {
+        return view('Admin.Reports.pattern-cutter-complete-list');
+    }
+    public function FactoryHead()
+    {
+        return view('Admin.Reports.factory-head');
+    }
+    public function FactoryHeadTailor()
+    {
+        return view('Admin.Reports.factory-head-tailor-report');
+    }
+    public function FactoryHeadAlteration()
+    {
+        return view('Admin.Reports.factory-head-alteration-report');
+    }
+    public function Inhouse()
+    {
+        return view('Admin.Reports.inhouse');
+    }
+    public function InhouseNonExpiryView()
+    {
+        return view('Admin.Reports.inhouse-non-expiry-view');
+    }
+    public function InhouseExpiryView()
+    {
+        return view('Admin.Reports.inhouse-expiry-view');
+    }
+    public function DelayedOrder()
+    {
+        return view('Admin.Reports.delayed-order');
+    }
+    public function DelayedOrderView()
+    {
+        return view('Admin.Reports.delayed-order-view');
+    }
+    public function ItemTrackReport()
+    {
+        return view('Admin.Reports.item-track-report');
+    }
+    public function ItemTrackReportOrderDetails()
+    {
+        return view('Admin.Reports.item-track-report-order-details');
+    }
+    public function ItemTrackReportHistory()
+    {
+        return view('Admin.Reports.item-track-report-history');
+    }
+    public function AlterationDelayed()
+    {
+        return view('Admin.Reports.alteration-delayed');
+    }
+    public function BillingReport()
+    {
+        return view('Admin.Reports.billing-report');
+    }
+    public function BillingReportCashListing()
+    {
+        return view('Admin.Reports.billing-report-cash-listing');
+    }
+    public function CreditOutstanding()
+    {
+        return view('Admin.Reports.credit-outstanding');
+    }
+    public function CreditOutstandingDetails()
+    {
+        return view('Admin.Reports.credit-outstanding-details');
     }
 }

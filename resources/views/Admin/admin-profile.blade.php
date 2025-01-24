@@ -8,15 +8,15 @@
                 <div class="col-md-12">
                     <div class="content-area">
                         <h1>Profile</h1>
-                        <form action="{{route('update-user-profile')}}" method="post" enctype="multipart/form-data" id="user-profile">
+                        <form action="{{route('update-user-profile')}}" id="user-profile" method="post" enctype="multipart/form-data" id="user-profile">
                             @csrf
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="profile_image_box">
-                                        @if(isset($user) && ($user->avatr == null || $user->avatr == ''))
+                                        @if(isset($user) && ($user->avtar == null || $user->avtar == ''))
                                             <img  src="{{asset('assets\images\user-img.png')}}"  alt="">
                                             @else
-                                            <img src="{{isset($user) ? App\Services\UploadImage::getExistsSignedUrl($user->avatr) : url('/assets/images/profile.jpg') }} "alt="Profile Image">
+                                            <img src="{{isset($user) ? App\Services\UploadImage::getExistsSignedUrl($user->avtar) : url('/assets/images/profile.jpg') }} "alt="Profile Image">
                                             @endif
                                     </div>
                                 </div>
@@ -33,10 +33,10 @@
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
-                                        <label for="">Email ID <sup>*</sup></label>
-                                        <input type="email" name="email" id="email" placeholder="Enter Email ID" value="{{isset($user) ? $user->email :''}}">
-                                        @if ($errors->has('email'))
-                                        <p class="arror_text">{{ $errors->first('email') }}</p>
+                                        <label for="">Username <sup>*</sup></label>
+                                        <input type="text" name="username" id="username" placeholder="Enter Username" value="{{isset($user) ? $user->username :''}}">
+                                        @if ($errors->has('username'))
+                                        <p class="arror_text">{{ $errors->first('username') }}</p>
                                        @endif
                                     </div>
                                 </div>
@@ -65,10 +65,10 @@
                                                 aria-label="enviar arquivo" onchange="showFileName(this)"/>
                                             <div class="upload-list"></div>
                                             <div id="file-name"></div>
-                                            @if(isset($user) && ($user->avatr == null || $user->avatr == ''))
+                                            @if(isset($user) && ($user->avtar == null || $user->avtar == ''))
                                             <img class="signed_url" src="{{asset('assets\images\user-img.png')}}" style="height: 50px;width:50px;" alt="">
                                             @else
-                                            <img class="signed_url"  src="{{App\Services\UploadImage::getExistsSignedUrl($user->avatr)}}" style="height: 50px;width:50px;" alt="">
+                                            <img class="signed_url"  src="{{App\Services\UploadImage::getExistsSignedUrl($user->avtar)}}" style="height: 50px;width:50px;" alt="">
                                             @endif
                                             @if ($errors->has('profile'))
                                             <p class="arror_text">{{ $errors->first('profile') }}</p>
@@ -77,7 +77,11 @@
                                     </div>
                                 </div>
                                 <div class="col-lg-8 col-md-12 col-sm-12 right_btn_box">
-                                    <button class="save_btn" type="submit">Save</button>
+                                    <button class="save_btn FormSubmitBtn" type="submit">Save
+                                        <div class="spinner-border" id="loader" style="display: none;" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                          </div>
+                                    </button>
                                 </div>
                             </div>
                         </form>
@@ -86,11 +90,21 @@
             </div>
         </div>
     </section>
+    <script>
+        function showFileName(that){
+            $("#file-name").text(that.files[0].name);
+        }
+    </script>
+    <script>
+        $(function() {
+            $('#user-profile').submit(function(event) {
+                 event.preventDefault();
+                 $(this).find('.FormSubmitBtn').prop('disabled', true);
+                 $(this).find('#loader').css('display', 'block');
+               this.submit();
+    });
+        });
+    </script>
 @endsection
-<script type="text/javascript" src="https://code.jquery.com/jquery-1.11.3.min.js"></script>
-<script>
-    function showFileName(that){
-        $("#file-name").text(that.files[0].name);
-    }
-</script>
+
 

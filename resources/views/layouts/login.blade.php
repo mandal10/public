@@ -36,9 +36,9 @@
                                 <h3>Welcome Back</h3>
                                 <p>Hello there, Log in to continue</p>
                                 <div class="login_input_box">
-                                    <input type="text" name="email" id="email" placeholder="Enter Username">
-                                    @if ($errors->has('email'))
-                                        <p class="arror_text">{{ $errors->first('email') }}</p>
+                                    <input type="text" name="username" id="username" placeholder="Enter Username">
+                                    @if ($errors->has('username'))
+                                        <p class="arror_text">{{ $errors->first('username') }}</p>
                                     @endif
                                 </div>
                                 <div class="login_input_box">

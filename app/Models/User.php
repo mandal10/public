@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Passport\HasApiTokens;
@@ -26,7 +27,7 @@ class User extends Authenticatable
                             'email',
                             'contact',
                             'password',
-                            'avatr',
+                            'avtar',
                             'address',
                             'balance',
                             'status',
@@ -52,4 +53,23 @@ class User extends Authenticatable
     protected $casts = [
                             'email_verified_at' => 'datetime',
                         ];
+
+    /**
+     * @method helps to define relation between user and role
+     * @param
+     * @return relation
+     */
+    public function role():HasOne
+    {
+        return $this->hasOne(Role::class,'id','role_id');
+    }
+    /**
+     * @method Get user role
+     * @param
+     * @return role
+     */ 
+    public function getRole()
+    {
+        return $this->belongsTo(Role::class,'role_id','id');
+    }
 }

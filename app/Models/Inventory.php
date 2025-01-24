@@ -5,18 +5,29 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Inventory extends Model
 {
     use HasFactory, SoftDeletes;
+   
+    /**
+     * @method helps to cast image json to array
+     * @param nothing
+     * @return array of image json
+     */
+    protected $casts = [
+        'images' => 'array',
+    ];
+
     protected $fillable = [
                             'slug',
                             'vendor_id',
-                            'artical_name',
+                            'item_id',
                             'mfid',
-                            'artical_no',
+                            'article_no',
                             'qr_code',
                             'qty',
                             'alert_level',
@@ -30,14 +41,46 @@ class Inventory extends Model
                             'updated_by',
                             'deleted_by'
                           ];
-
-    // inventory having hasOne relation with vendor
+                          
+     /**
+     * @method helps to define relation between vendor and inventory
+     * @param
+     * @return relation
+     */
     public function vendor():HasOne
     {
         return $this->hasOne(Vendor::class,'id','vendor_id');
     } 
+
+    /**
+     * @method helps to modify the created at date
+     * @param
+     * @return date
+     */
     public function getCreatedAtAttribute($date)
     {
         return Carbon::parse($date)->format('d/m/Y');
     }
+ 
+     /**
+     * @method helps to define relation between inventory and inventory stocks
+     * @param
+     * @return relation
+     */
+    public function inventoryStocks():HasMany
+    {
+        return $this->hasMany(InventoryStock::class,'inventory_id','id');
+    }
+
+    /**
+     * @method Get vendor details
+     * @param
+     * @return detail
+     */
+    public function getItem():HasOne
+    {
+        return $this->hasOne(Item::class,'id','item_id');
+    } 
+
+
 }

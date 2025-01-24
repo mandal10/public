@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\LoginRequest;
+use App\Http\Requests\Web\LoginRequest as WebLoginRequest;
 use App\Services\AuthInfo;
+use App\Services\LogServices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -20,22 +21,39 @@ class LoginController extends Controller
     //authinfo 
     protected $authinfo;
 
+    // controller name
+    protected $controller = "LoginController";
+
+    // Bind LogServices
+    protected $logServices;
+
     // creating constructor to initialize some classes
-    public function __construct(AuthInfo $authInfo)
+    public function __construct(AuthInfo $authInfo,LogServices $logServices)
     {
-        $this->authinfo = $authInfo;
+        $this->authinfo    = $authInfo;
+        $this->logServices = $logServices;
     }
     /**
      * @method POST
      * @param
      * @return 
      */
-    public function authenticate(LoginRequest $request)
+    public function authenticate(WebLoginRequest $request)
     {
         try {
-                $credentials = $request->only('email', 'password');
+                $credentials = $request->only('username', 'password');
                 if (Auth::attempt($credentials)) {
-                    Log::channel('infoLog')->info("User successfully logged In :". $this->authinfo->getUserName());
+                    if($this->authinfo->getUserStatus() != 1)
+                    {
+                        Auth::logout();
+                        $request->session()->invalidate();
+                        $notification = [
+                            'message'    => 'Please Contact to admin',
+                            'alert-type' => 'error'
+                        ];
+                        return redirect()->back()->with($notification,400);
+                    }
+                    $this->logServices->createInfoLog("User successfully logged In :". $this->authinfo->getUserName(),'MFD_Web'); 
                     $notification = [
                         'message'    => 'Successfully logged in',
                         'alert-type' => 'success'
@@ -54,13 +72,13 @@ class LoginController extends Controller
                     ];
                     return redirect()->back()->with($notification,400);
                 }
-        } catch (\Exception $e) {
-               Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+        } catch (\Throwable $e) {
+              $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
                $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
                ];
-                return redirect()->back()->withErrors($notification);
+                return redirect()->back()->with($notification);
         }
     }
     /**
@@ -79,9 +97,9 @@ class LoginController extends Controller
             ];
             return redirect('/')->with($notification);
         }
-        catch(\Exception $e)
+        catch(\Throwable $e)
         {
-            Log::channel('errorLog')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine());
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
             return redirect()->back()->withErrors(['error' => 'An error occurred. Please try again later.']);
         }
     }

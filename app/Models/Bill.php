@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Bill extends Model
 {
@@ -29,4 +30,13 @@ class Bill extends Model
                             'updated_by',
                             'deleted_by'
                         ];
+    /**
+     * @method Get vendor details
+     * @param
+     * @return detail
+     */
+    public function getVendor():HasOne
+    {
+        return $this->hasOne(Vendor::class,'id','vendor_id');
+    } 
 }

@@ -61,17 +61,19 @@ class VendorController extends Controller
                                  ];
             }
             return response()->json([
-                                        'status'      => $this->success,
-                                        'message'     => 'Vendor Fetched Successfully !', 
-                                        'totalVendors'=> count($vendors),
-                                        'data'        => $vendorDetails,
-                                    ]);
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message'      => 'Vendor Fetched Successfully !', 
+                                        'totalVendors' => count($vendors),
+                                        'data'         => $vendorDetails,
+                                    ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Vendor Function".$e->getMessage()); 
             return response()->json([
-                                        'status'  => $this->error,
-                                        'message' => 'Something went wrong', 
-                                    ]);
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
         }
     }
 
@@ -113,16 +115,18 @@ class VendorController extends Controller
                             ]; 
             $this->vendor->create($vendorDetail);
             return response()->json([
-                                        'status'  => $this->success,
-                                        'message' => 'Vendor Created Successfully !!', 
-                                    ]);
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message'      => 'Vendor Created Successfully !!', 
+                                    ],$this->success_code);
 
         }catch(\Exception $e){ 
             $this->logServices->createErrorLog("Create Vendor Function".$e->getMessage()); 
             return response()->json([
-                                        'status'  => $this->error,
-                                        'message' => 'Something went wrong', 
-                                    ]);
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
         }
     }
 
@@ -150,23 +154,26 @@ class VendorController extends Controller
                                     'registration_date' => $getVendorDetails->registration_date ??'',
                                 ];
                 return response()->json([
-                                            'status' => $this->success,
-                                            'message'=> 'Vendor Fetched Successfully !!',
-                                            'data'   => $vendorDetail,
-                                        ]);
+                                            'status_code'  => $this->success_code,
+                                            'status'       => $this->success,
+                                            'message'      => 'Vendor Fetched Successfully !!',
+                                            'data'         => $vendorDetail,
+                                        ],$this->success_code);
             }else{
                 return response()->json([
-                                            'status'  => $this->error,
-                                            'message' => 'Vendor Not Found !!', 
-                                        ]);
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Vendor Not Found !!', 
+                                        ],$this->error_code);
             }
             
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Edit Vendor Function".$e->getMessage()); 
             return response()->json([
-                                        'status'  => $this->error,
-                                        'message' => 'Something went wrong', 
-                                    ]);
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
         }
     }
 
@@ -194,15 +201,17 @@ class VendorController extends Controller
                             ]; 
             $this->vendor->whereId($request->id)->update($vendorDetail);
             return response()->json([
-                                        'status'  => $this->success,
-                                        'message' => 'Vendor Updated Successfully !!', 
-                                    ]);
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message'      => 'Vendor Updated Successfully !!', 
+                                    ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Update Vendor Function".$e->getMessage()); 
             return response()->json([
-                                        'status'=>$this->error,
-                                        'message'=>'Something went wrong', 
-                                    ]);
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      =>'Something went wrong', 
+                                    ],$this->error_code);
         }
     }
 
@@ -233,22 +242,25 @@ class VendorController extends Controller
             if(!empty($vendor)){
                 $vendor->delete();
                 return response()->json([
-                                            'status'  => $this->success,
-                                            'message' => 'Vendor Deleted Successfully !!', 
-                                        ]);
+                                            'status_code'  => $this->success_code,
+                                            'status'       => $this->success,
+                                            'message'      => 'Vendor Deleted Successfully !!', 
+                                        ],$this->success_code);
             }else{
                 return response()->json([
-                                            'status'  => $this->error,
-                                            'message' => 'Vendor Not Found !!', 
-                                        ]);
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Vendor Not Found !!', 
+                                        ],$this->error_code);
             }
             
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Delete Vendor Function".$e->getMessage()); 
             return response()->json([
-                                        'status'=>$this->error,
-                                        'message'=>'Something went wrong', 
-                                    ]);
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      =>'Something went wrong', 
+                                    ],$this->error_code);
         }
     }
 
@@ -266,15 +278,17 @@ class VendorController extends Controller
                             ]; 
             $this->vendor->whereId($request->id)->update($vendorDetail);
             return response()->json([
-                                        'status'  => $this->success,
-                                        'message' => 'Vendor Status Updated Successfully !!', 
-                                    ]);  
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message'      => 'Vendor Status Updated Successfully !!', 
+                                    ],$this->success_code);  
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Update Vendor Status Function".$e->getMessage()); 
             return response()->json([
-                                        'status'  => $this->error,
-                                        'message' => 'Something went wrong', 
-                                    ]);
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
         }
     }
 }

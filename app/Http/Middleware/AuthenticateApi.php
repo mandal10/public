@@ -23,9 +23,10 @@ class AuthenticateApi
             return $next($request);
         }else{
             return response()->json([
-                                        'status' => $this->error,
-                                        'message' => 'Unauthorized access.'
-                                    ]);  
+                                        'status_code' => $this->unauthorized_code,
+                                        'status'      => $this->unauthorized,
+                                        'message'     => 'Unauthorized access.'
+                                    ],$this->unauthorized_code);  
         }
 
     }

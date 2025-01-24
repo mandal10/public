@@ -34,20 +34,20 @@
                                 <button class="header_drop_btn dropdown-toggle" type="button" data-toggle="dropdown">
                                     {{-- <img src="{{ url('/assets/images/profile.jpg') }}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
                                      --}}
-                                     @if(Auth::user()->avatr == null || Auth::user()->avatr == '')
+                                     @if(Auth::user()->avtar == null || Auth::user()->avtar == '')
                                      <img src="{{asset('assets\images\user-img.png')}}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
                                      @else
-                                    <img src="{{App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avatr)}}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
+                                    <img src="{{App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avtar)}}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
                                     @endif
                                 </button>
                                 <div class="dropdown-menu header_admin_drop">
                                     <div class="admin_profile_box">
                                         {{-- <img src="{{ url('/assets/images/profile.jpg') }}" alt="user-icon" />
                                          --}}
-                                         @if(Auth::user()->avatr == null || Auth::user()->avatr == '')
+                                         @if(Auth::user()->avtar == null || Auth::user()->avtar == '')
                                         <img src="{{asset('assets\images\user-img.png')}}" alt="user-icon" /> 
                                         @else
-                                        <img src="{{App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avatr)}}" alt="user-icon" /> 
+                                        <img src="{{App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avtar)}}" alt="user-icon" /> 
                                         @endif
                                         <div>
                                             <h3>{{Auth::user()->name ?? "Admin"}}</h3>
@@ -83,6 +83,7 @@
             </div>
         </div>
     </header>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
@@ -94,23 +95,23 @@
             switch (type) {
                 case 'info':
 
-                    toastr.options.timeOut = 10000;
+                    toastr.options.timeOut = 1000;
                     toastr.info("{{ Session::get('message') }}");
                     break;
                 case 'success':
 
-                    toastr.options.timeOut = 10000;
+                    toastr.options.timeOut = 1000;
                     toastr.success("{{ Session::get('message') }}");
 
                     break;
                 case 'warning':
 
-                    toastr.options.timeOut = 10000;
+                    toastr.options.timeOut = 1000;
                     toastr.warning("{{ Session::get('message') }}");
                     break;
                 case 'error':
 
-                    toastr.options.timeOut = 10000;
+                    toastr.options.timeOut = 1000;
                     toastr.error("{{ Session::get('message') }}");
                     break;
             }

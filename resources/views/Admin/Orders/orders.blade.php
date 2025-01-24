@@ -147,7 +147,7 @@
                                                                     href="{{ route('complete-order-edit') }}">
                                                                     <img src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                         alt="edit-icon"></a>
-                                                                <a href="#">
+                                                                <a data-toggle="modal" data-target="#orderDeleteModal">
                                                                     <img src="{{ url('/assets/images/delete.png') }}"
                                                                         alt="edit-icon"></a>
                                                             </div>
@@ -172,7 +172,7 @@
                                                                     href="{{ route('complete-order-edit') }}">
                                                                     <img src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                         alt="edit-icon"></a>
-                                                                <a href="#">
+                                                                <a data-toggle="modal" data-target="#orderDeleteModal">
                                                                     <img src="{{ url('/assets/images/delete.png') }}"
                                                                         alt="edit-icon"></a>
                                                             </div>
@@ -197,7 +197,7 @@
                                                                     href="{{ route('complete-order-edit') }}">
                                                                     <img src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                         alt="edit-icon"></a>
-                                                                <a href="#">
+                                                                <a data-toggle="modal" data-target="#orderDeleteModal">
                                                                     <img src="{{ url('/assets/images/delete.png') }}"
                                                                         alt="edit-icon"></a>
                                                             </div>
@@ -210,34 +210,27 @@
                                 </div>
                             </div>
                         </div>
-
                     </div>
                 </div>
             </div>
 
-            <div class="modal" id="myModal">
-                <div class="modal-dialog">
+            <div class="modal" id="orderDeleteModal">
+                <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
-
-                        <!-- Modal Header -->
-                        <div class="modal-header">
-                            <h4 class="modal-title">Modal Heading</h4>
+                        <div class="modal-header deleteModalHeader">
+                            <h4 class="modal-title">Delete</h4>
                             <button type="button" class="close" data-dismiss="modal">&times;</button>
                         </div>
-
-                        <!-- Modal body -->
-                        <div class="modal-body">
-                            Modal body..
+                        <div class="modal-body delete_modal_body">
+                            <p>Do you really want to delete these records? This records cannot be undone.</p>
                         </div>
-
-                        <!-- Modal footer -->
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                        <div class="modal-footer delete_modal_footer">
+                            <button type="button" class="Confirm_btn">Confirm</button>
+                            <button type="button" class="Cancel_btn" data-dismiss="modal">Cancel</button>
                         </div>
-
                     </div>
                 </div>
-            </div>  
+            </div>
         </div>
     </section>
 @endsection

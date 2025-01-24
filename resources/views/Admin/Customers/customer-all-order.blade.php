@@ -7,6 +7,9 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
+                        <a href="{{ route('customer') }}" class="back_arrow">
+                            <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
+                        </a>
                         <h1>Piyush Singh - All Order</h1>
 
                         <div class="table_main_section">

@@ -44,7 +44,7 @@
                 "processing": true,
                 "serverSide": true,
                 "ordering": false,
-                "bLengthChange": false,
+                "bLengthChange": true,
                 "searching": false, 
                 "info": true,
                 "language": {
@@ -54,13 +54,17 @@
                     url: "{{ route('inventory') }}",
                 },
                 "columns": [{
-                        "data": "id"
+                        "data": "id",
+                        "render":function(data, type, row, meta)
+                       {
+                        return meta.settings._iDisplayStart + meta.row + 1;
+                       }
                     },
                     {
                         "data": "mfid"
                     },
                     {
-                        "data": "artical_no"
+                        "data": "article_no"
                     },
                     {
                         "data": "qty"

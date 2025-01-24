@@ -6,40 +6,45 @@
             <img class="logo" src="{{ url('/assets/images/logo.png') }}" alt="Website Logo" />
         </div>
         <li class="">
-            <a href="{{ route('dashboard') }}" class=" {{ Route::is('dashboard') || Route::is('profile') ? ' active' : '' }}">
+            <a href="{{ route('dashboard') }}"
+                class=" {{ Route::is('dashboard') || Route::is('profile') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/dashboard.svg') }}"
                     alt="Dashboard-icon" />
                 Dashboard
             </a>
         </li>
         <li class="">
-            <a href="{{ route('vendor') }}" class=" {{ Route::is('vendor') ? ' active' : '' }}">
+            <a href="{{ route('vendor') }}" class=" {{ route::is('vendor') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/vendor.svg') }}" alt="Vendor-icon" />
                 Vendor
             </a>
         </li>
         <li class="">
-            <a href="{{ route('inventory') }}" class=" {{ Route::is('inventory') || Route::is('inventory-view') || Route::is('inventory-edit') ? ' active' : '' }}">
+            <a href="{{ route('inventory') }}"
+                class=" {{ route::is('inventory') || route::is('inventory-view') || route::is('inventory-edit') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/inventory.svg') }}"
                     alt="Inventory-icon" />
                 Inventory
             </a>
         </li>
         <li class="">
-            <a href="{{ route('customer') }}" class=" {{ Route::is('customer') || Route::is('customer-all-order') || Route::is('customer-profile') || Route::is('customer-view-order-detail') || Route::is('customer-edit-order-detail') ? ' active' : '' }}">
+            <a href="{{ route('customer') }}"
+                class=" {{ route::is('customer') || route::is('customer-all-order') || route::is('customer-profile') || Route::is('customer-view-order-detail') || Route::is('customer-edit-order-detail') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/customers.svg') }}"
                     alt="Customers-icon" />
                 Customers
             </a>
         </li>
         <li class="">
-            <a href="{{ route('user') }}" class=" {{ Route::is('user') || Route::is('user-add') || Route::is('user-edit') ? ' active' : '' }}">
+            <a href="{{ route('user') }}"
+                class=" {{ route::is('user') || route::is('user-add') || route::is('user-edit') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/users.svg') }}" alt="Users-icon" />
                 Users
             </a>
         </li>
         <li class="">
-            <a href="{{ route('order') }}" class=" {{ route::is('order') || Route::is('running-order-view') || Route::is('running-order-edit') || Route::is('complete-order-view') || Route::is('complete-order-edit') ? ' active' : '' }}">
+            <a href="{{ route('order') }}"
+                class=" {{ route::is('order') || route::is('running-order-view') || route::is('running-order-edit') || route::is('complete-order-view') || route::is('complete-order-edit') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/Orders.svg') }}" alt="Orders-icon" />
                 Orders
             </a>
@@ -48,45 +53,76 @@
         <div id="main">
             <div class="accordion" id="faq">
                 <div class="car">
-                    <li class="card_drop" id="faqhead1">
-                        <a href="#" class="btn btn-header-link" data-toggle="collapse" data-target="#faq1"
-                            aria-expanded="true" aria-controls="faq1">
+                    <li class="card_drop" id="ReportTab">
+                        <a class="btn btn-header-link" data-toggle="collapse" data-target="#Reports"
+                            aria-expanded="true" aria-controls="Reports">
                             <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/Orders.svg') }}"
                                 alt="Reports-icon" />
                             Reports
                         </a>
                     </li>
-                    <div id="faq1" class="collapse" aria-labelledby="faqhead1" data-parent="#faq">
+                    <div id="Reports" class="collapse" aria-labelledby="ReportTab" data-parent="#faq">
                         <div class="card-body sidebar_drop_body">
                             <li class="">
-                                <a href="#">Inventory</a>
+                                <a href="{{ route('inventory-report') }}"
+                                    class=" {{ route::is('inventory-report') || route::is('inventory-report-list') || route::is('inventory-report-fabric-list') ? ' active' : '' }}">
+                                    Inventory
+                                </a>
                             </li>
                             <li class="">
-                                <a href="#">Salesman</a>
+                                <a href="{{ route('salesman-report') }}"
+                                    class="{{ route::is('salesman-report') || route::is('salesman-report-list') ? 'active' : '' }}">
+                                    Salesman
+                                </a>
                             </li>
                             <li class="">
-                                <a href="#">Salesman Incentive</a>
+                                <a href="{{ route('salesman-incentive') }}"
+                                    class="{{ route::is('salesman-incentive') || route::is('salesman-incentive-list') ? 'active' : '' }}">
+                                    Salesman Incentive
+                                </a>
                             </li>
                             <li class="">
-                                <a href="#">Garment</a>
+                                <a href="{{route('garment')}}" class="{{route::is('garment') ? 'active' : ''}}">
+                                    Garment
+                                </a>
                             </li>
                             <li class="">
-                                <a href="#">Pattern Cutter</a>
+                                <a href="{{route('pattern-cutter')}}" class="{{route::is('pattern-cutter') || route::is('pattern-cutter-complete-list') || route::is('pattern-cutter-panding-list') ? 'active' : ''}}">
+                                    Pattern Cutter
+                                </a>
                             </li>
                             <li class="">
-                                <a href="#">Factory Head</a>
+                                <a href="{{route('factory-head')}}" class="{{route::is('factory-head') || route::is('factory-head-tailor-report') || route::is('factory-head-alteration-report') ? 'active' : ''}}">
+                                    Factory Head
+                                </a>
                             </li>
                             <li class="">
-                                <a href="#">Inhouse</a>
+                                <a href="{{route('inhouse')}}" class="{{route::is('inhouse') || route::is('inhouse-non-expiry-view') || route::is('inhouse-expiry-view') ? 'active' : ''}}">
+                                    Inhouse
+                                </a>
                             </li>
                             <li class="">
-                                <a href="#">Delayed Order</a>
+                                <a href="{{route('delayed-order')}}" class="{{route::is('delayed-order') || route::is('delayed-order-view') ? 'active' : '' }} ">
+                                    Delayed Order
+                                </a>
                             </li>
                             <li class="">
                                 <a href="#">Alteration</a>
                             </li>
                             <li class="">
-                                <a href="#">Item Track Report</a>
+                                <a href="{{route('item-track-report')}}" class="{{route::is('item-track-report') || route::is('item-track-report-order-details') || route::is('item-track-report-history') ? 'active' : ''}}">
+                                    Item Track Report
+                                </a>
+                            </li>
+                            <li class="">
+                                <a href="{{route('alteration-delayed')}}" class="{{route::is('alteration-delayed') ? 'active' : ''}}">
+                                    Alteration Delayed
+                                </a>
+                            </li>
+                            <li class="">
+                                <a href="{{route('billing-report')}}" class="{{route::is('billing-report') || route::is('billing-report-cash-listing') ? 'active' : ''}}">
+                                    Billing Report
+                                </a>
                             </li>
                         </div>
                     </div>
@@ -104,7 +140,8 @@
                     <div id="settingsDrop" class="collapse" aria-labelledby="Settings" data-parent="#faq">
                         <div class="card-body sidebar_drop_body">
                             <li class="">
-                                <a href="{{ route('garment') }}" class=" {{ route::is('garment') ? ' active' : '' }}">
+                                <a href="{{ route('garment') }}"
+                                    class=" {{ route::is('garment') ? ' active' : '' }}">
                                     Garment
                                 </a>
                             </li>
@@ -121,7 +158,7 @@
             </div>
         </div>
         <li class="">
-            <a href="{{route('logout')}}">
+            <a href="{{ route('logout') }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/logout.svg') }}"
                     alt="logout-icon" />
                 Logout
@@ -131,10 +168,9 @@
 </section>
 
 @php
-    $financialToolList = ['operating-cost', 'show-spendingcost', 'financial-service'];
+    $financialToolList = ['inventory-report', 'inventory-report-list', 'inventory-report-fabric-list'];
     $isFinanacialTool = in_array(request()->segment(1), $financialToolList);
 @endphp
-
 
 <script>
     $("#close-menu").on("click", function() {
@@ -143,6 +179,6 @@
 
     var isFinActive = '{{ $isFinanacialTool }}';
     if (isFinActive) {
-        $('.dropdown-btns').trigger('click');
+        $('#Reports, .show').trigger('click');
     }
 </script>

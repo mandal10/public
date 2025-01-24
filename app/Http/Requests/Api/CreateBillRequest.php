@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Http\Requests\Api;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Validation\ValidationException;
+use App\Trait\StatusTrait;
+
+
+class CreateBillRequest extends FormRequest
+{
+    use StatusTrait;
+
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+                'vendor_id'          =>'required',
+                'bill_no'            =>'required|min:3|max:60',
+                'bill_date'          =>'required',
+                'receiving_date'     =>'required',
+                'gst'                =>'required|min:15|max:15',
+                'sgst'               =>'required|numeric',
+                'cgst'               =>'required|numeric',
+                'sub_total'          =>'required|numeric|min:0',  
+                'discount'           =>'required',
+                'tax_amount'         =>'required|numeric|min:0',
+                'freight_amount'     =>'required|numeric|min:0',
+                'other_charges'      =>'required|numeric|min:1',
+                'net_amount'         =>'required|numeric|min:0',
+                'article'            =>'required',
+              ];
+    }
+    
+    public function messages()
+    {
+        return [
+                    'vendor_id.required'              => "Company name field is required.",
+                    'bill_no.required'                => "Bill no. field is required.",
+                    'bill_no.min'                     => "Bill no. must be of at least 3 characters",
+                    'bill_no.max'                     => "Bill no. must not exceed 60 characters.",
+                    'bill_date.required'              => "Bill date field is required.",
+                    'receiving_date.required'         => "Receiving date field is required.",
+                    'gst.required'                    => "Gst field is required. ",
+                    'gst.min'                         => "Gst must be of atleast 15 digits",
+                    'gst.max'                         => "Gst must be of atleast 15 digits",
+                    'sgst.required'                   => "SGST field is required. ",
+                    'cgst.required'                   => "CGST field is required. ",
+                    'sub_total.required'              => "Sub-total field is required. ",
+                    'sub_total.min'                   => "Sub-total must be of at least 0",
+                    'discount.required'               => "Discount field is required. ",
+                    'tax_amount.required'             => "Total amount field is required.",
+                    'tax_amount.min'                  => "Total amount must be atleast 0",
+                    'freight_amount.required'         => "Freight amount field is required.",
+                    'freight_amount.min'              => "Freight amount must be atleast 0",
+                ];
+    }
+
+    /**
+     * @method
+     * @param
+     * @return
+     */
+    protected function failedValidation(Validator $validator)
+    {
+        $errors = $validator->errors();
+        $response = response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => "Validation Error",
+                                        'errors'       => $errors,
+                                     ],$this->error_code); 
+
+        //Throw the validation exception with the custom response
+        throw new ValidationException($validator, $response);
+    }
+}

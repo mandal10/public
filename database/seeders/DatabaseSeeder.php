@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+
+
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -17,7 +19,9 @@ class DatabaseSeeder extends Seeder
         	RoleSeeder::class,
             VendorSeeder::class,
             InventorySeeder::class,
-            CustomerSeeder::class
+            CustomerSeeder::class,
+            InventoryStocks::class,
+            ItemSeeder::class,
     	]);
     }
 }

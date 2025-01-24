@@ -3,29 +3,29 @@ namespace App\Trait;
 
 trait StatusTrait{
    
-    #Success code
+    #success code
     protected $success_code ="200";
     
-    #Error code
-    protected $error_code ="300";
+    #error code
+    protected $error_code ="400";
     
-    #Unauthenticat code
-    protected $unauthenticated_code ="401";
+    #unauthorized code
+    protected $unauthorized_code ="401";
 
     #Success message
     protected $success ="success";
     
     #Error message
-    protected $error ="error";
+    protected $error ="fail";
 
-    #Unauthenticat code
-    protected $unauthenticated ="unauthenticated";
+    #unauthorized message
+    protected $unauthorized ="unauthorized";
 
     #Application Name
     protected $appname = "mfdarzi_app";
 
     #base url
-    protected $baseurl = "";
+    protected $imageBaseurl = "https://plvofc.s3.ap-south-1.amazonaws.com/";
    
 }
 ?> 

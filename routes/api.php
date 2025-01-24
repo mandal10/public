@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\LoginController;
 use App\Http\Controllers\Api\VendorController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\MeasurementController;
+use App\Http\Controllers\Api\BillingController;
+use App\Http\Controllers\Api\ItemController;
 
 /*
 |--------------------------------------------------------------------------
@@ -22,6 +24,9 @@ use App\Http\Controllers\Api\MeasurementController;
 Route::post('login',[LoginController::class, 'login']);
 
 Route::group(['middleware'=>'authenticateApi'],function(){
+    
+    /*-----------------------------------Dashboard Routes-----------------------------------*/
+    Route::get('dashboard',[LoginController::class,'dashboard']);
 
     /*-----------------------------------Vendor Routes-----------------------------------*/
     Route::get('get-vendors',[VendorController::class,'index']);
@@ -31,10 +36,25 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::post('update-status',[VendorController::class,'updateStatus']);
     
     /*-----------------------------------Inventory Routes-----------------------------------*/
-    Route::get('get-inventory',[InventoryController::class,'index']);
-    //Route::post('create-vendor',[InventoryController::class,'store']);
+    Route::get('get-inventory-stock',[InventoryController::class,'index']);
+    Route::get('get-inventory-article/{inventoryId}',[InventoryController::class,'getArticle']);
+    Route::post('create-inventory',[InventoryController::class,'store']);
+    Route::post('upload-inventory-image',[InventoryController::class,'uploadInventoryImage']);
+    Route::post('restock-inventory',[InventoryController::class,'restock']);
+    Route::get('get-restock-article/{qrcode}',[InventoryController::class,'getRestockArticle']);
+    Route::get('edit-inventory/{inventoryId}',[InventoryController::class,'edit']);
+    Route::post('update-inventory',[InventoryController::class,'update']);
+    
+    /*-----------------------------------Items Routes-----------------------------------*/
+    Route::get('get-items',[ItemController::class,'index']);
 
+    /*-----------------------------------Billing Routes-----------------------------------*/
+    Route::get('get-bills',[BillingController::class,'index']);
+
+    /*-----------------------------------Profile Routes-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);
+    Route::post('update-profile',[LoginController::class,'updateProfile']);
+    
     Route::post('logout',[LoginController::class,'logout']);
 
 /* ------------------------------------------------mesurements routes---------------------------------*/ 
