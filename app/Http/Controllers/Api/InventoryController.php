@@ -323,10 +323,12 @@ class InventoryController extends Controller
                                         'status'          => $this->success,
                                         'message'         => 'Inventory Fetched Successfully !!', 
                                         'id'              => $getInventoryDetails->id,
+                                        'vendor_id'       => $getInventoryDetails->vendor_id ??'',
                                         'article_no'      => $getInventoryDetails->article_no,
                                         'item_id'         => $getInventoryDetails->getItem->name,  
                                         'mfid'            => $getInventoryDetails->mfid,
                                         'qr_code'         => $getInventoryDetails->qr_code,
+                                        'basePath'        => $this->imageBaseurl ??'',
                                         'article_image'   => json_decode($getInventoryDetails->images),
                                         'data'            => $inventoryDetails,
                                     ],$this->success_code);
