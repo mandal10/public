@@ -194,11 +194,19 @@ class InventoryController extends Controller
                                             'added_by'          => $this->apiMaskedServices->userId() ??'',
                                          ];
                 $this->inventoryStock->create($inventoryStockDetails);
+                
+                $inventoryDetails =[
+                                            'qr_code'      => $getInventoryDetails->qr_code ??'',
+                                            'article_no'   => $getInventoryDetails->article_no ??'',
+                                            'mfid'         => $getInventoryDetails->mfid ??'',
+                                            'selling_price'=> $request->selling_price ??'',
+                                    ];
 
                 return response()->json([
                                             'status_code'  => $this->success_code,
                                             'status'       => $this->success,
                                             'message'      => 'Inventory Restock Successfully !!', 
+                                            'data'         => $inventoryDetails
                                         ],$this->success_code);
                 
             }
