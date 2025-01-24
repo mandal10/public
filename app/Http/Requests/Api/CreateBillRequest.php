@@ -28,20 +28,27 @@ class CreateBillRequest extends FormRequest
     public function rules(): array
     {
         return [
-                'vendor_id'          =>'required',
-                'bill_no'            =>'required|min:3|max:60',
-                'bill_date'          =>'required',
-                'receiving_date'     =>'required',
-                'gst'                =>'required|min:15|max:15',
-                'sgst'               =>'required|numeric',
-                'cgst'               =>'required|numeric',
-                'sub_total'          =>'required|numeric|min:0',  
-                'discount'           =>'required',
-                'tax_amount'         =>'required|numeric|min:0',
-                'freight_amount'     =>'required|numeric|min:0',
-                'other_charges'      =>'required|numeric|min:1',
-                'net_amount'         =>'required|numeric|min:0',
-                'article'            =>'required',
+                'vendor_id'                       =>'required',
+                'bill_no'                         =>'required|min:3|max:60',
+                'bill_date'                       =>'required|date',
+                'receiving_date'                  =>'required|date',
+                'gst'                             =>'required|min:15|max:15',
+                'sgst'                            =>'required|numeric',
+                'cgst'                            =>'required|numeric',
+                'sub_total'                       =>'required|numeric|min:0',  
+                'discount'                        =>'required|numeric|min:0',
+                'tax_amount'                      =>'required|numeric|min:0',
+                'freight_amount'                  =>'required|numeric|min:0',
+                'other_charges'                   =>'required|numeric|min:1',
+                'net_amount'                      =>'required|numeric|min:0',
+                'article'                         =>'required|array',
+                'article.*.artical_no'            => 'required',
+                'article.*.qty'                   => 'required',
+                'article.*.buying_price'          => 'required',
+                'article.*.sub_total_amount'      => 'required',
+                'article.*.discount'              => 'required',
+                'article.*.total_amount'          => 'required',
+                'article.*.hsn_code'              => 'required',
               ];
     }
     
@@ -66,7 +73,14 @@ class CreateBillRequest extends FormRequest
                     'tax_amount.min'                  => "Total amount must be atleast 0",
                     'freight_amount.required'         => "Freight amount field is required.",
                     'freight_amount.min'              => "Freight amount must be atleast 0",
-                ];
+                    'article.*.artical_no'            => "Article no field is required",
+                    'article.*.qty'                   => "Qty field is required.",
+                    'article.*.buying_price'          => "Buying price field is required.",
+                    'article.*.sub_total_amount'      => "Total amount field is required.",
+                    'article.*.discount'              => "Discount field is required.",
+                    'article.*.total_amount'          => "Total amount field is required.",
+                    'article.*.hsn_code'              => "Hsn code field is required.",
+            ];
     }
 
     /**
