@@ -41,6 +41,7 @@ class InventoryCreateRequest extends FormRequest
                 'block_no'         =>'required|numeric|min:1',
                 'total_amount'     =>'required|numeric|min:0',
                 'article_image'    =>'required',
+                
               ];
     }
     
