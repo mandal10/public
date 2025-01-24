@@ -110,15 +110,15 @@ class BillingController extends Controller
             if(count($request->article)){
                foreach($request->article as $article){
                     $articleDetail = [
-                                      'bill_id'         => $billData->id ??'',
-                                      'artical_no'      => $article->artical_no ??'',
-                                      'qty'             => $article->qty ??'',
-                                      'buying_price'    => $article->buying_price ??'',
-                                      'sub_total_amount'=> $article->sub_total_amount ??'',
-                                      'discount'        => $article->discount ??'',
-                                      'total_amount'    => $article->total_amount ??'',
-                                      'hsn_code'        => $article->hsn_code ??'',
-                                      'added_by'        => $this->apiMaskedServices->userId() ??'',
+                                        'bill_id'         => $billData->id ??'',
+                                        'artical_no'      => $article->artical_no ??'',
+                                        'qty'             => $article->qty ??'',
+                                        'buying_price'    => $article->buying_price ??'',
+                                        'sub_total_amount'=> $article->sub_total_amount ??'',
+                                        'discount'        => $article->discount ??'',
+                                        'total_amount'    => $article->total_amount ??'',
+                                        'hsn_code'        => $article->hsn_code ??'',
+                                        'added_by'        => $this->apiMaskedServices->userId() ??'',
                                      ];
                     $this->billDetail->create($articleDetail);
                }
