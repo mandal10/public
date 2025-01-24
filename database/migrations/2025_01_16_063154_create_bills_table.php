@@ -19,8 +19,8 @@ return new class extends Migration
             $table->date('bill_date')->nullable()->index();
             $table->date('receiving_date')->nullable()->index();
             $table->string('gst')->nullable()->index();
-            $table->string('sgst')->nullable()->index();
-            $table->string('cgst')->nullable()->index();
+            $table->bigInteger('sgst')->nullable()->index();
+            $table->bigInteger('cgst')->nullable()->index();
             $table->bigInteger('sub_total')->default(0)->index();
             $table->bigInteger('discount')->default(0)->comment('discount in percent')->index();
             $table->bigInteger('tax_amount')->default(0)->index();
