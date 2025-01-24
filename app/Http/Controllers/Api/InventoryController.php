@@ -306,7 +306,7 @@ class InventoryController extends Controller
             foreach($getInventoryDetails->inventoryStocks  as $stock){
                 $inventoryDetails[] = [
                                        'id'                => $stock->id ??'',
-                                       'inventory_id '     => $stock->inventory_id ??'',
+                                       'inventory_id'     => $stock->inventory_id ??'',
                                        'bill_no'           => $stock->bill_no ??'',
                                        'qty'               => $stock->qty ??'',
                                        'alert_level'       => $stock->alert_level ??'',
