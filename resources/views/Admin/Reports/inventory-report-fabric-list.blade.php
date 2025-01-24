@@ -7,10 +7,12 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
+                        <a href="{{ route('inventory-report-list') }}" class="back_arrow">
+                            <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
+                        </a>
                         <div class="heading_box">
                             <h1>Inventory Report - Shirt Fabric List > 01MF29478 </h1>
                         </div>
-
                         <div class="table_main_section">
                             <div class="row">
                                 <div class="col-md-12">

@@ -7,10 +7,12 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
+                        <a href="{{ route('delayed-order') }}" class="back_arrow">
+                            <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
+                        </a>
                         <div class="heading_box">
                             <h1>Order ID - #0002 - View</h1>
                         </div>
-
                         <div id="main">
                             <div class="accordion" id="faqGarment">
                                 <div class="card">
