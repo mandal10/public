@@ -46,9 +46,9 @@ class BillingController extends Controller
     }
     
     /**
-     * @method Get Inventory details
+     * @method Get bill List
      * @param
-     * @return vendor list
+     * @return bill list
      */
     public function index()
     {
@@ -108,16 +108,17 @@ class BillingController extends Controller
                           ];
             $billData = $this->bill->create($billDetail);
             if(count($request->article)){
-               foreach($request->article as $article){
+               foreach($request->article as $getArticle){
+                
                     $articleDetail = [
                                         'bill_id'         => $billData->id ??'',
-                                        'artical_no'      => $article->artical_no ??'',
-                                        'qty'             => $article->qty ??'',
-                                        'buying_price'    => $article->buying_price ??'',
-                                        'sub_total_amount'=> $article->sub_total_amount ??'',
-                                        'discount'        => $article->discount ??'',
-                                        'total_amount'    => $article->total_amount ??'',
-                                        'hsn_code'        => $article->hsn_code ??'',
+                                        'artical_no'      => $getArticle['artical_no'] ??'',
+                                        'qty'             => $getArticle['qty'] ??'',
+                                        'buying_price'    => $getArticle['buying_price'] ??'',
+                                        'sub_total_amount'=> $getArticle['sub_total_amount'] ??'',
+                                        'discount'        => $getArticle['discount'] ??'',
+                                        'total_amount'    => $getArticle['total_amount'] ??'',
+                                        'hsn_code'        => $getArticle['hsn_code'] ??'',
                                         'added_by'        => $this->apiMaskedServices->userId() ??'',
                                      ];
                     $this->billDetail->create($articleDetail);
@@ -138,4 +139,76 @@ class BillingController extends Controller
                                     ],$this->error_code);
         }
     }
+
+    /**
+     * @method Get bill Details
+     * @param
+     * @return bill Details
+     */
+    public function getBillDetail($billId)
+    {
+        try{
+            $billDetails = $this->bill->whereId($billId)->first();
+            if(!empty($billDetails)){
+
+                $billItemDetails = $this->billDetail->where('bill_id',$billDetails->id)->get();
+
+                $billData = [
+                                'id'             => $billDetails->id ??'',
+                                'vendor_id'      => $billDetails->vendor_id ??'',
+                                'bill_no'        => $billDetails->bill_no ??'',
+                                'bill_date'      => $billDetails->bill_date ??'',
+                                'receiving_date' => $billDetails->receiving_date ??'',
+                                'gst'            => $billDetails->gst ??'',
+                                'sgst'           => $billDetails->sgst ??'',
+                                'cgst'           => $billDetails->cgst ??'',
+                                'sub_total'      => $billDetails->sub_total ??'',
+                                'discount'       => $billDetails->discount ??'',
+                                'tax_amount'     => $billDetails->tax_amount ??'',
+                                'freight_amount' => $billDetails->freight_amount ??'',
+                                'other_charges'  => $billDetails->other_charges ??'',
+                                'net_amount'     => $billDetails->net_amount ??'',
+                            ];
+
+                $billItemData= [];
+                foreach($billItemDetails as $billItemDetail)
+                {
+                $billItemData[] = [
+                                            'id'                  => $billItemDetail->id ??'',
+                                            'artical_no'          => $billItemDetail->artical_no ??'',
+                                            'qty'                 => $billItemDetail->qty ??'',
+                                            'buying_price'        => $billItemDetail->buying_price ??'',
+                                            'sub_total_amount'    => $billItemDetail->sub_total_amount ??'',
+                                            'discount'            => $billItemDetail->discount ??'',
+                                            'total_amount'        => $billItemDetail->total_amount ??'',
+                                            'hsn_code'            => $billItemDetail->hsn_code ??'',
+                                            'updated_by'          => $this->apiMaskedServices->userId() ??'',
+                                        ];
+                }
+                
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Bill Details Fetched Successfully !!', 
+                                            'data'               => $billData,
+                                            'billItemData'       => $billItemData
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Bill Not Found !!', 
+                                        ],$this->error_code);
+            }
+            
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Bill List  Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
 }
