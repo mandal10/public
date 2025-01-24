@@ -7,6 +7,9 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
+                        <a href="{{ route('user') }}" class="back_arrow">
+                            <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
+                        </a>
                         <h1>User Edit</h1>
                         <form action="{{route('update-user',['id' => $user->slug])}}" id="edit-user" method="POST" enctype="multipart/form-data">
                             @csrf
