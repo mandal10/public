@@ -30,7 +30,7 @@ class InventoryCreateRequest extends FormRequest
                 'vendor_id'        =>'required',
                 'bill_no'          =>'required',
                 'item_id'          =>'required',
-                #'mfid'             =>'required|min:3|max:20',
+                #'mfid'            =>'required|min:3|max:20',
                 'article_no'       =>'required|min:0',
                 'qty'              =>'required|numeric|min:0',
                 'alert_level'      =>'required|numeric|min:1',
@@ -41,6 +41,7 @@ class InventoryCreateRequest extends FormRequest
                 'block_no'         =>'required|numeric|min:1',
                 'total_amount'     =>'required|numeric|min:0',
                 'article_image'    =>'required',
+                
               ];
     }
     

@@ -123,7 +123,7 @@ class InventoryController extends Controller
                                         'margin_by_time'    => $request->margin_by_time ??'',
                                         'margin_by_amount'  => $request->margin_by_amount ??'',
                                         'block_no'          => $request->block_no ??'',
-                                        'images'            => json_encode($request->article_image) ??'',
+                                        'images'            => $request->article_image ??'',
                                         'added_by'          => $this->apiMaskedServices->userId() ??'',
                                     ];
                 $getInventory = $this->inventory->create($inventoryDetails);
@@ -171,7 +171,7 @@ class InventoryController extends Controller
                                     'margin_by_time'    => $request->margin_by_time ??'',
                                     'margin_by_amount'  => $request->margin_by_amount ??'',
                                     'block_no'          => $request->block_no ??'',
-                                    'images'            => json_encode($request->article_image) ??'',
+                                    'images'            => $request->article_image ??'',
                                     'updated_by'        => $this->apiMaskedServices->userId() ??'',
                                 ];
                 $this->inventory->whereId($getInventoryDetails->id)->update($restockData);
@@ -301,7 +301,7 @@ class InventoryController extends Controller
     public function edit($inventoryId)
     {
         try{
-            $getInventoryDetails = $this->inventory->select('id','mfid','item_id','article_no','qr_code','images')->whereId($inventoryId)->first();
+            $getInventoryDetails = $this->inventory->select('id','mfid','item_id','qr_code','vendor_id','article_no','qr_code','images')->whereId($inventoryId)->first();
             $inventoryDetails = [];
             foreach($getInventoryDetails->inventoryStocks  as $stock){
                 $inventoryDetails[] = [
@@ -323,10 +323,14 @@ class InventoryController extends Controller
                                         'status'          => $this->success,
                                         'message'         => 'Inventory Fetched Successfully !!', 
                                         'id'              => $getInventoryDetails->id,
+                                        'vendor_id'       => $getInventoryDetails->vendor_id ??'',
+                                        'vendor_name'     => $getInventoryDetails->vendor->company_name ??'',
                                         'article_no'      => $getInventoryDetails->article_no,
-                                        'item_id'         => $getInventoryDetails->getItem->name,  
+                                        'item_id'         => $getInventoryDetails->item_id,  
+                                        'item_name'       => $getInventoryDetails->getItem->name,  
                                         'mfid'            => $getInventoryDetails->mfid,
                                         'qr_code'         => $getInventoryDetails->qr_code,
+                                        'basePath'        => $this->imageBaseurl ??'',
                                         'article_image'   => json_decode($getInventoryDetails->images),
                                         'data'            => $inventoryDetails,
                                     ],$this->success_code);
@@ -371,7 +375,7 @@ class InventoryController extends Controller
                                 'margin_by_time'    => $request->margin_by_time ??'',
                                 'margin_by_amount'  => $request->margin_by_amount ??'',
                                 'block_no'          => $request->block_no ??'',
-                                'images'            => json_encode($request->article_image) ??'',
+                                'images'            => $request->article_image ??'',
                                 'updated_by'        => $this->apiMaskedServices->userId() ??'',
                             ];
             $this->inventory->whereId($request->inventory_id)->update($updateData);
@@ -480,7 +484,7 @@ class InventoryController extends Controller
                                 'margin_by_time'    => $request->margin_by_time ??'',
                                 'margin_by_amount'  => $request->margin_by_amount ??'',
                                 'block_no'          => $request->block_no ??'',
-                                'images'            => json_encode($request->article_image) ??'',
+                                'images'            => $request->article_image ??'',
                                 'updated_by'        => $this->apiMaskedServices->userId() ??'',
                             ];
             $this->inventory->whereId($getInventoryDetails->id)->update($restockData);

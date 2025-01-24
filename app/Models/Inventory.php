@@ -13,7 +13,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Inventory extends Model
 {
     use HasFactory, SoftDeletes;
-  
+   
+    /**
+     * @method helps to cast image json to array
+     * @param nothing
+     * @return array of image json
+     */
+    // protected $casts = [
+    //     'images' => 'array',
+    // ];
+
     protected $fillable = [
                             'slug',
                             'vendor_id',
@@ -67,7 +76,7 @@ class Inventory extends Model
     /**
      * @method Get vendor details
      * @param
-     * @return detail
+     * @return details
      */
     public function getItem():HasOne
     {
