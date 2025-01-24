@@ -27,11 +27,12 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
+                                                @foreach($items as $item)
                                                 <tr>
-                                                    <td>1</td>
-                                                    <td>Coat</td>
-                                                    <td>10M</td>
-                                                    <td>04</td>
+                                                    <td>{{$loop->iteration}}</td>
+                                                    <td>{{$item->name}}</td>
+                                                    <td>{{$item->total_qty}}M</td>
+                                                    <td>{{$item->total_count}}</td>
                                                     <td>
                                                         ₹4000
                                                     </td>
@@ -43,6 +44,7 @@
                                                         </div>
                                                     </td>
                                                 </tr>
+                                                @endforeach
                                      
                                             </tbody>
                                         </table>

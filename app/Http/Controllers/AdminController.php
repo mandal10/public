@@ -356,7 +356,17 @@ class AdminController extends Controller
     public function ReportInventory()
     {
         try{
-            return view('Admin.Reports.inventory-report');
+            
+            // $sum = $this->item->withSum('getInventory', 'qty')->item_sum_qty;
+            $items = $this->item->withSum('inventories as total_qty', 'qty')
+                                ->withCount('inventories as total_count')->get();
+       
+        
+        
+            $inventoryReport =  $this->inventory->with('vendor','inventoryStocks','getItem')->orderBy('item_id','DESC')->get()->groupBy('item_id');
+
+            // dd($inventoryReport, $items);
+            return view('Admin.Reports.inventory-report')->with(['items' => $items]);
     }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
