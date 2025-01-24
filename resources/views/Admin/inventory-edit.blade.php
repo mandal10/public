@@ -8,6 +8,9 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
+                        <a href="{{ route('inventory') }}" class="back_arrow">
+                            <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
+                        </a>
                         <h1>Inventory Edit</h1>
                         <form action="{{ route('inventory-update', ['id' => $inventory->slug]) }}" method="POST"
                             enctype="multipart/form-data" id="inventory-update">
