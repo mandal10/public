@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -75,12 +76,23 @@ class Inventory extends Model
     /**
      * @method Get vendor details
      * @param
-     * @return detail
+     * @return details
      */
     public function getItem():HasOne
     {
         return $this->hasOne(Item::class,'id','item_id');
     } 
+
+
+      /**
+     * @method made it for has many relation ship
+     * @param
+     * @return detail
+     */
+    public function item():BelongsTo
+    {
+        return $this->belongsTo(Item::class, 'item_id');
+    }
 
 
 }

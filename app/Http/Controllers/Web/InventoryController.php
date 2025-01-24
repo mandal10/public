@@ -77,7 +77,7 @@ class InventoryController extends Controller
                 'margin_by_time'       => $request->margin_by_time ?? $inventory->margin_by_time,
                 'margin_by_amount'     => $request->margin_by_amount ?? $inventory->margin_by_amount,
                 'block_no'             => $request->block_no ?? $inventory->block_no,
-                'images'               => json_encode($resultantImagepathToSave) ?? $inventory->images
+                'images'               => $resultantImagepathToSave ?? $inventory->images
             ];
             $updateSuccess = $inventory->update($data);
             $notification = [
