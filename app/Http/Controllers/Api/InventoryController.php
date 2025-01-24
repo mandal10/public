@@ -301,7 +301,7 @@ class InventoryController extends Controller
     public function edit($inventoryId)
     {
         try{
-            $getInventoryDetails = $this->inventory->select('id','mfid','item_id','article_no','qr_code','images')->whereId($inventoryId)->first();
+            $getInventoryDetails = $this->inventory->select('id','mfid','item_id','qr_code','vendor_id','article_no','qr_code','images')->whereId($inventoryId)->first();
             $inventoryDetails = [];
             foreach($getInventoryDetails->inventoryStocks  as $stock){
                 $inventoryDetails[] = [
@@ -324,6 +324,7 @@ class InventoryController extends Controller
                                         'message'         => 'Inventory Fetched Successfully !!', 
                                         'id'              => $getInventoryDetails->id,
                                         'vendor_id'       => $getInventoryDetails->vendor_id ??'',
+                                        'vendor_name'     => $getInventoryDetails->vendor->company_name ??'',
                                         'article_no'      => $getInventoryDetails->article_no,
                                         'item_id'         => $getInventoryDetails->getItem->name,  
                                         'mfid'            => $getInventoryDetails->mfid,
