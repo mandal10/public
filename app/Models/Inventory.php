@@ -38,6 +38,7 @@ class Inventory extends Model
                             'margin_by_amount',
                             'block_no',
                             'images',
+                            'total_price',
                             'added_by',
                             'updated_by',
                             'deleted_by'
