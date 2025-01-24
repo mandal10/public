@@ -40,6 +40,7 @@ class InventoryUpdateRequest extends FormRequest
                 'margin_by_amount' =>'required|numeric|min:0',
                 'block_no'         =>'required|numeric|min:1',
                 'total_amount'     =>'required|numeric|min:0',
+                'article_image'    =>'required',
               ];
     }
     
