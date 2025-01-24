@@ -43,11 +43,11 @@ class CreateBillRequest extends FormRequest
                 'net_amount'                      =>'required|numeric|min:0',
                 'article'                         =>'required|array',
                 'article.*.artical_no'            => 'required',
-                'article.*.qty'                   => 'required',
-                'article.*.buying_price'          => 'required',
-                'article.*.sub_total_amount'      => 'required',
-                'article.*.discount'              => 'required',
-                'article.*.total_amount'          => 'required',
+                'article.*.qty'                   => 'required|numeric|min:0',
+                'article.*.buying_price'          => 'required|numeric|min:0',
+                'article.*.sub_total_amount'      => 'required|numeric|min:0',
+                'article.*.discount'              => 'required|numeric|min:0',
+                'article.*.total_amount'          => 'required|numeric|min:0',
                 'article.*.hsn_code'              => 'required',
               ];
     }
