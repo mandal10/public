@@ -28,8 +28,8 @@
                                             </thead>
                                             <tbody class="table_tbody">
                                                 <tr>
-                                                    <td>01</td>
-                                                    <td>Shirt</td>
+                                                    <td>1</td>
+                                                    <td>Coat</td>
                                                     <td>10M</td>
                                                     <td>04</td>
                                                     <td>
@@ -43,38 +43,7 @@
                                                         </div>
                                                     </td>
                                                 </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>Pent</td>
-                                                    <td>12M</td>
-                                                    <td>04</td>
-                                                    <td>
-                                                        ₹7000
-                                                    </td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="{{route('inventory-report-list')}}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>Coat</td>
-                                                    <td>15M</td>
-                                                    <td>04</td>
-                                                    <td>
-                                                        ₹5000
-                                                    </td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="{{route('inventory-report-list')}}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
+                                     
                                             </tbody>
                                         </table>
                                     </div>

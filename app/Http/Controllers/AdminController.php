@@ -158,16 +158,14 @@ class AdminController extends Controller
     {
         try{
            $inventorRecord =  $this->inventory->with('vendor','inventoryStocks','getItem')->where('slug',$slug)->first();
-           if($inventorRecord)
-           {
-             return view('Admin.inventory-view')->with(['inventory' => $inventorRecord]);
-           }else{
-            $notification = [
-                'message'    => 'An error occurred. Please try again later.',
-                'alert-type' => 'error'
-                ];
-                return redirect()->back()->with($notification);
-           } 
+        //    dd($inventorRecord);
+           if (!$inventorRecord) {
+                return redirect()->back()->with([
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error',
+                ]);
+            }
+        return view('Admin.inventory-view')->with(['inventory' => $inventorRecord]);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
             $notification = [
@@ -357,7 +355,17 @@ class AdminController extends Controller
     }
     public function ReportInventory()
     {
-        return view('Admin.Reports.inventory-report');
+        try{
+            return view('Admin.Reports.inventory-report');
+    }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
     public function ReportInventoryList()
     {
