@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\VendorController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\BillingController;
 use App\Http\Controllers\Api\ItemController;
+use App\Http\Controllers\Api\OrderController;
 
 /*
 |--------------------------------------------------------------------------
@@ -51,6 +52,11 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-bills',[BillingController::class,'index']);
     Route::post('create-bills',[BillingController::class,'store']);
     Route::get('get-bill-details/{billId}',[BillingController::class,'getBillDetail']);
+    Route::post('update-bills-article',[BillingController::class,'updateBillArticle']);
+    Route::post('update-bills',[BillingController::class,'update']);
+
+    /*-----------------------------------Order Routes-----------------------------------*/
+    Route::get('get-orders',[OrderController::class,'index']);
 
     /*-----------------------------------Profile Routes-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);
