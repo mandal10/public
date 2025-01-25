@@ -10,12 +10,11 @@
                         <div class="heading_box">
                             <h1>Inventory Report</h1>
                         </div>
-
                         <div class="table_main_section">
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
@@ -27,26 +26,8 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
-                                                @foreach($items as $item)
-                                                <tr>
-                                                    <td>{{$loop->iteration}}</td>
-                                                    <td>{{$item->name}}</td>
-                                                    <td>{{$item->total_qty}}M</td>
-                                                    <td>{{$item->total_count}}</td>
-                                                    <td>
-                                                        ₹4000
-                                                    </td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="{{route('inventory-report-list')}}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                @endforeach
-                                     
                                             </tbody>
+                                           
                                         </table>
                                     </div>
                                 </div>
@@ -57,4 +38,46 @@
             </div>
         </div>
     </section>
+    <script>
+        var table;
+       $(document).ready(function() {
+           table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "bLengthChange": true,
+               "searching": false, 
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: "{{ route('inventory-report') }}",
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                      {
+                       return meta.settings._iDisplayStart + meta.row + 1;
+                      }
+                   },
+                   {
+                       "data": "name"
+                   },
+                   {
+                       "data": "total_qty"
+                   },
+                   {
+                       "data": "total_count"
+                   },
+                   {
+                       "data": "stock_amount_value"
+                   },
+                   {
+                       "data": "action"
+                   },
+               ]
+           });
+       });
+   </script>
 @endsection

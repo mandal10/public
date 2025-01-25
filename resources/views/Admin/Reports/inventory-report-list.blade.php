@@ -36,7 +36,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
@@ -50,58 +50,8 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td>01MF29478</td>
-                                                    <td>01MF29478</td>
-                                                    <td>Clothing Inn Pvt. Ltd.</td>
-                                                    <td>100M</td>
-                                                    <td>10M</td>
-                                                    <td>₹20,000</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table"
-                                                                href="{{ route('inventory-report-fabric-list') }}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>01MF29478</td>
-                                                    <td>01MF29478</td>
-                                                    <td>Alpha Pvt. Ltd.</td>
-                                                    <td>100M</td>
-                                                    <td>10M</td>
-                                                    <td>₹20,000</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table"
-                                                                href="{{ route('inventory-report-fabric-list') }}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>01MF29478</td>
-                                                    <td>01MF29478</td>
-                                                    <td>Ready cloths Pvt. Ltd.</td>
-                                                    <td>100M</td>
-                                                    <td>10M</td>
-                                                    <td>₹20,000</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table"
-                                                                href="{{ route('inventory-report-fabric-list') }}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
                                             </tbody>
+                                          
                                         </table>
                                     </div>
                                 </div>
@@ -112,4 +62,56 @@
             </div>
         </div>
     </section>
+    <script>
+        var table;
+    
+       $(document).ready(function() {
+           table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "bLengthChange": true,
+               "searching": false, 
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: "{{ route('inventory-report-list')}}",
+                   error: function(xhr, status, error) {
+                   alert("Error occurred while fetching data: " );
+            }
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                      {
+                       return meta.settings._iDisplayStart + meta.row + 1;
+                      }
+                   },
+                   {
+                       "data": "mfid"
+                   },
+                   {
+                       "data": "article_no"
+                   },
+                   {
+                       "data": "vendor.company_name"
+                   },
+                   {
+                       "data": "total_qty"
+                   },
+                   {
+                       "data": "qty"
+                   },
+                   {
+                       "data": "total_price"
+                   },
+                   {
+                       "data": "action"
+                   },
+               ]
+           });
+       });
+   </script>
 @endsection

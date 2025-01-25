@@ -158,7 +158,6 @@ class AdminController extends Controller
     {
         try{
            $inventorRecord =  $this->inventory->with('vendor','inventoryStocks','getItem')->where('slug',$slug)->first();
-        //    dd($inventorRecord);
            if (!$inventorRecord) {
                 return redirect()->back()->with([
                     'message'    => 'An error occurred. Please try again later.',
@@ -353,33 +352,66 @@ class AdminController extends Controller
     {
         return view('Admin.Orders.complete-order-edit');
     }
-    public function ReportInventory()
+    public function ReportInventory(Request $request)
     {
         try{
-            
-            // $sum = $this->item->withSum('getInventory', 'qty')->item_sum_qty;
             $items = $this->item->withSum('inventories as total_qty', 'qty')
-                                ->withCount('inventories as total_count')->get();
-       
-        
-        
-            $inventoryReport =  $this->inventory->with('vendor','inventoryStocks','getItem')->orderBy('item_id','DESC')->get()->groupBy('item_id');
-
-            // dd($inventoryReport, $items);
-            return view('Admin.Reports.inventory-report')->with(['items' => $items]);
-    }catch(\Throwable $e)
-        {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-            $notification = [
-            'message'    => 'An error occurred. Please try again later.',
-            'alert-type' => 'error'
-            ];
-            return redirect()->back()->with($notification);
-        }
+                                ->withSum('inventories as stock_amount_value','total_price')
+                                ->withCount('inventories as total_count');
+                if ($request->ajax()) {
+                $inventoryReport = DataTables::of($items)
+                ->addColumn ('action',function($row){
+                return '<div class="table_view_icon">
+                            <a class="view_icon_table" href="' . route('inventory-report-list', ['id' => $row->slug]) . '">
+                                <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
+                            </a>
+                        </div>
+                    ';
+                })->rawColumns(['action'])
+                    ->make(true);
+                    return $inventoryReport;
+                }
+            return view('Admin.Reports.inventory-report')->with(['items' => $items->get()]);
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
-    public function ReportInventoryList()
+    public function ReportInventoryList(Request $request,$slug)
     {
-        return view('Admin.Reports.inventory-report-list');
+        try{
+                $getItem               = $this->item->whereSlug($slug)->select('id')->first();
+                $getAllInventoryRecord = $this->inventory
+                                                        ->with('vendor')
+                                                        ->withSum('inventoryStocks as total_qty', 'qty') 
+                                                        ->where('item_id', $getItem->id);
+                if ($request->ajax()) {
+                $inventoryReport = DataTables::of($getAllInventoryRecord)
+                ->addColumn ('action',function($row){
+                return '<div class="table_view_icon">
+                            <a class="view_icon_table" href="' . route('inventory-report-fabric-list', ['id' => $row->slug]) . '">
+                                <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
+                            </a>
+                        </div>';
+                })->rawColumns(['action'])
+                    ->make(true);
+                    return $inventoryReport;
+                }
+                return view('Admin.Reports.inventory-report-list')->with(['inventoryRecord' => $getAllInventoryRecord->get()]);
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
     public function ReportInventoryFabricList()
     {
