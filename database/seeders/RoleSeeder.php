@@ -29,59 +29,63 @@ class RoleSeeder extends Seeder
        $roleData = [
            [
                'slug' => str()->random(6),
-               'name' => "admin",
+               'name' => "Admin",
            ],
             [
                 'slug' => str()->random(6),
-                'name' => "inventory",
+                'name' => "Inventory",
             ],
            [
                'slug' => str()->random(6),
-               'name' => "billing",
+               'name' => "Billing",
            ],
            [
               'slug' => str()->random(6),
-               'name' => "measurement",
+               'name' => "Measurement",
            ],
            [
                'slug' => str()->random(6),
-               'name' => "fabric_collector",
+               'name' => "Fabric collector",
            ],
            [
                'slug' => str()->random(6),
-               'name' => "factory_head",
+               'name' => "Factory head",
            ],
            [
                'slug' => str()->random(6),
-               'name' => "pattern_cutter",
+               'name' => "Pattern cutter",
            ],
            [
                'slug' => str()->random(6),
-               'name' => "inhouse",
+               'name' => "Inhouse",
            ],
            [
                'slug' => str()->random(6),
-               'name' => "trial",
+               'name' => "Trial",
            ],
            [
                'slug' => str()->random(6),
-               'name'  => "trims",
+               'name'  => "Trims",
            ],
            [
                'slug' => str()->random(6),
-               'name' => "tailor",
+               'name' => "Tailor",
            ],
            [
                'slug' => str()->random(6),
-               'name' => "alteration",
+               'name' => "Alteration",
            ],
            [
                'slug' => str()->random(6),
-               'name' =>"delivery"
+               'name' =>"Delivery"
            ],
            [
                'slug' => str()->random(6),
-               'name' => "general",
+               'name' => "General",
+           ],
+           [
+               'slug' => str()->random(6),
+               'name' => "Salesman",
            ]
        ];
        foreach($roleData as $role)
