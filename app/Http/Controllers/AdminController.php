@@ -513,4 +513,48 @@ class AdminController extends Controller
     {
         return view('Admin.Reports.credit-outstanding-details');
     }
+    public function FabricSelling()
+    {
+        return view('Admin.fabric-selling');
+    }
+    public function FabricSellingView()
+    {
+        return view('Admin.fabric-selling-view');
+    }
+    public function FabricSellingBillHistory()
+    {
+        return view('Admin.fabric-selling-bill-history');
+    }
+    public function Enquiry()
+    {
+        return view('Admin.enquiry');
+    }
+    public function CouponCode()
+    {
+        return view('Admin.Coupon.coupon-code');
+    }
+    public function CouponAdd()
+    {
+        return view('Admin.Coupon.coupon-add');
+    }
+    public function CouponEdit()
+    {
+        return view('Admin.Coupon.coupon-edit');
+    }
+    public function CouponUsedList()
+    {
+        return view('Admin.Coupon.coupon-used-list');
+    }
+    public function CreditCoupon ()
+    {
+        return view('Admin.Coupon.credit-coupon');
+    }
+    public function CreditCouponAdd ()
+    {
+        return view('Admin.Coupon.credit-coupon-add');
+    }
+    public function CreditCouponEdit ()
+    {
+        return view('Admin.Coupon.credit-coupon-edit');
+    }
 }
