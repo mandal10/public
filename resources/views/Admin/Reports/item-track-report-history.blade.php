@@ -16,15 +16,15 @@
                         <div id="main">
                             <div class="accordion" id="faqGarment">
                                 <div class="card">
-                                    <div class="garment_drop" id="GarmentDetails1">
+                                    <div class="garment_drop" id="ItemDetails">
                                         <a href="#" class="btn Garment_Detail_btn" data-toggle="collapse"
-                                            data-target="#Garment1" aria-expanded="true" aria-controls="Garment1">
+                                            data-target="#ItemDetail1" aria-expanded="true" aria-controls="ItemDetail1">
                                             <img class="" src="{{ url('/assets/images/garment.png') }}"
                                                 alt="Reports-icon" />
-                                            Garment Details (1)
+                                                Item Details 
                                         </a>
                                     </div>
-                                    <div id="Garment1" class="collapse show" aria-labelledby="GarmentDetails1"
+                                    <div id="ItemDetail1" class="collapse show" aria-labelledby="ItemDetails"
                                         data-parent="#faqGarment">
                                         <div class="card-body Garment_Details_box">
                                             <div class="item_name_box">

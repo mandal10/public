@@ -49,6 +49,27 @@
                 Orders
             </a>
         </li>
+        <li class="">
+            <a href="{{route('coupon-code')}}"
+                class="{{route::is('coupon-code') || route::is('coupon-add') || route::is('coupon-edit') || route::is('coupon-used-list') ? 'active' : ''}}">
+                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/coupon.svg') }}" alt="Orders-icon" />
+                Coupon Code
+            </a>
+        </li>
+        <li class="">
+            <a href="{{route('credit-coupon')}}"
+                class="{{route::is('credit-coupon') || route::is('credit-coupon-add') || route::is('credit-coupon-edit') ? 'active' : ''}}">
+                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/coupon.svg') }}" alt="Orders-icon" />
+                Credit Coupon 
+            </a>
+        </li>
+        <li class="">
+            <a href="{{route('fabric-selling')}}"
+                class="{{route::is('fabric-selling') || route::is('fabric-selling-view') || route::is('fabric-selling-bill-history') ? 'active' : ''}} ">
+                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/fabric.png') }}" alt="Fabric Selling" />
+                Fabric Selling
+            </a>
+        </li>
 
         <div id="main">
             <div class="accordion" id="faq">
@@ -157,6 +178,13 @@
                 </div>
             </div>
         </div>
+        <li class="">
+            <a href="{{route('enquiry')}}"
+                class="{{route::is('enquiry') ? 'active' : ''}} ">
+                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/search-file.png') }}" alt="search icon" />
+                Enquiry
+            </a>
+        </li>
         <li class="">
             <a href="{{ route('logout') }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/logout.svg') }}"
