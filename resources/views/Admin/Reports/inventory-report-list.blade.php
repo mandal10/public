@@ -7,7 +7,7 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
-                        <a href="{{ route('inventory-report') }}" class="back_arrow">
+                        <a href="{{route('inventory-report')}}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
@@ -16,19 +16,19 @@
                                 <h3>Filter</h3>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="date"
-                                            id="date" placeholder="Form Date">
+                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="fromDate"
+                                            id="fromDate" placeholder="From Date" required>
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="date"
-                                            id="date" placeholder="To Date">
+                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="toDate"
+                                            id="toDate" placeholder="To Date" required>
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
-                                <button type="button" class="add_btn">Submit</button>
+                                <button type="button" id="sendDate" class="add_btn">Submit</button>
                             </div>
                         </div>
 
@@ -64,9 +64,19 @@
     </section>
     <script>
         var table;
-    
-       $(document).ready(function() {
-           table = new $('.data-table').DataTable({
+        $(document).ready(function() {
+            let currentUrl = window.location.href;
+            let slug       = currentUrl.split("/").pop();
+            let url        = `{{ url('admin/inventory-report-list') }}/${slug}`;    
+            var fromDate;
+            var toDate;
+            $('#sendDate').on('click', function(e) {
+                e.preventDefault();
+                fromDate = $("#fromDate").val();
+                toDate   = $("#toDate").val();
+                table.draw();
+            });
+        table = new $('.data-table').DataTable({
                "processing": true,
                "serverSide": true,
                "ordering": false,
@@ -77,10 +87,11 @@
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
-                   url: "{{ route('inventory-report-list')}}",
-                   error: function(xhr, status, error) {
-                   alert("Error occurred while fetching data: " );
-            }
+                   url: url,
+                   data: function(d) {
+                        d.fromDate = fromDate;
+                        d.toDate   = toDate;
+                    },
                },
                "columns": [{
                        "data": "id",
@@ -110,8 +121,12 @@
                    {
                        "data": "action"
                    },
-               ]
+               ],
+            //    drawCallback: function(settings) {
+            //     let url = settings.json.url;
+            //     $('#dateFilter').attr('action', url);              
+            //     }
            });
-       });
+        });
    </script>
 @endsection

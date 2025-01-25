@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Api\InventoryController;
+use App\Http\Controllers\Web\CustomerController;
 use App\Http\Controllers\Web\InventoryController as WebInventoryController;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\UserProfileController;
@@ -28,6 +29,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function (
     Route::get('/customer', [AdminController::class, 'customer'])->name('customer');
     Route::get('/customer-all-order', [AdminController::class, 'customerAllOrder'])->name('customer-all-order');
     Route::get('/customer-profile/{id}', [AdminController::class, 'customerProfileEdit'])->name('customer-profile');
+    Route::post('/update-customer-profile/{id}',[CustomerController::class,'updateCustomerController'])->name('updateCustomer');
     Route::get('/customer-view-order-detail', [AdminController::class, 'customerViewOrderDetail'])->name('customer-view-order-detail');
     Route::get('/customer-edit-order-detail', [AdminController::class, 'customerEditOrderDetail'])->name('customer-edit-order-detail');
     Route::get('/user', [AdminController::class, 'users'])->name('user');
@@ -44,7 +46,8 @@ Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function (
     Route::get('/complete-order-edit', [AdminController::class, 'CompleteOrdersEdit'])->name('complete-order-edit');
     Route::get('/inventory-report', [AdminController::class, 'ReportInventory'])->name('inventory-report');
     Route::get('/inventory-report-list/{id}', [AdminController::class, 'ReportInventoryList'])->name('inventory-report-list');
-    Route::get('/inventory-report-fabric-list/{id}', [AdminController::class, 'ReportInventoryFabricList'])->name('inventory-report-fabric-list');
+    Route::post('/inventory-report-list/{id}', [AdminController::class, 'ReportInventoryList'])->name('inventory-report-list');
+    Route::get('/inventory-report-fabric-list', [AdminController::class, 'ReportInventoryFabricList'])->name('inventory-report-fabric-list');
     Route::get('/salesman-report', [AdminController::class, 'SalesmanReport'])->name('salesman-report');
     Route::get('/salesman-report-list', [AdminController::class, 'SalesmanReportList'])->name('salesman-report-list');
     Route::get('/salesman-incentive', [AdminController::class, 'SalesmanIncentiveReport'])->name('salesman-incentive');
