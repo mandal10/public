@@ -68,6 +68,18 @@ Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function (
     Route::get('/billing-report-cash-listing', [AdminController::class, 'BillingReportCashListing'])->name('billing-report-cash-listing');
     Route::get('/credit-outstanding', [AdminController::class, 'CreditOutstanding'])->name('credit-outstanding');
     Route::get('/credit-outstanding-details', [AdminController::class, 'CreditOutstandingDetails'])->name('credit-outstanding-details');
+    Route::get('/fabric-selling', [AdminController::class, 'FabricSelling'])->name('fabric-selling');
+    Route::get('/fabric-selling-view', [AdminController::class, 'FabricSellingView'])->name('fabric-selling-view');
+    Route::get('/fabric-selling-bill-history', [AdminController::class, 'FabricSellingBillHistory'])->name('fabric-selling-bill-history');
+    Route::get('/enquiry', [AdminController::class, 'Enquiry'])->name('enquiry');
+    Route::get('/coupon-code', [AdminController::class, 'CouponCode'])->name('coupon-code');
+    Route::get('/coupon-add', [AdminController::class, 'CouponAdd'])->name('coupon-add');
+    Route::get('/coupon-edit', [AdminController::class, 'CouponEdit'])->name('coupon-edit');
+    Route::get('/coupon-used-list', [AdminController::class, 'CouponUsedList'])->name('coupon-used-list');
+    Route::get('/credit-coupon', [AdminController::class, 'CreditCoupon'])->name('credit-coupon');
+    Route::get('/credit-coupon-add', [AdminController::class, 'CreditCouponAdd'])->name('credit-coupon-add');
+    Route::get('/credit-coupon-edit', [AdminController::class, 'CreditCouponEdit'])->name('credit-coupon-edit');
+
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:billing'])->group(function () {
