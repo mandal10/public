@@ -13,7 +13,7 @@ Route::get('/', [AdminController::class, 'login'])->name('login');
 Route::post('/',[LoginController::class,'authenticate'])->name('authenticate');
 Route::get('/logout',[LoginController::class,'logout'])->name('logout');
 
-Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function () {
+Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/profile', [AdminController::class, 'AdminProfile'])->name('profile');
     Route::post('/update-user-profile',[UserProfileController::class,'updateUserProfile'])->name('update-user-profile');
@@ -85,7 +85,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function (
 
 });
 
-Route::prefix('billing')->middleware(['auth:web', 'role:billing'])->group(function () {
+Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(function () {
     Route::get('/dashboard',function(){
         return "hii";
     });
