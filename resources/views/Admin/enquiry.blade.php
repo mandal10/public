@@ -1,0 +1,182 @@
+@extends('layouts.main')
+@section('title', 'Enquiry')
+
+@section('main-content')
+    <section class="main_container_section">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="content-area">
+                        <div class="heading_box">
+                            <h1>Enquiry</h1>
+                        </div>
+
+                        <div class="table_main_section">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead class="table_thead">
+                                                <tr>
+                                                    <th class="SN_no" scope="col">S.No.</th>
+                                                    <th scope="col">User Image</th>
+                                                    <th scope="col">User Name</th>
+                                                    <th scope="col">Total Enquiry</th>
+                                                    <th scope="col">Created Date</th>
+                                                    <th scope="col">Enquiry Status</th>
+                                                    <th scope="col">Trial Image</th>
+                                                    <th scope="col">Voice Note</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="table_tbody">
+                                                <tr>
+                                                    <td>01</td>
+                                                    <td>
+                                                        <div class="Trial_Image">
+                                                            <img class="Design_Image_td"
+                                                                src="{{ url('/assets/images/profile2.jpg') }}"
+                                                                alt="Design Image">
+                                                        </div>
+                                                    </td>
+                                                    <td>Avneesh</td>
+                                                    <td>2</td>
+                                                    <td>20/10/2024</td>
+                                                    <td>
+                                                        <p class="panding_status">Pending</p>
+                                                    </td>
+                                                    <td>
+                                                        <div class="Trial_Image">
+                                                            <img class="Design_Image_td"
+                                                                src="{{ url('/assets/images/profile2.jpg') }}"
+                                                                alt="Design Image">
+                                                            <img class="Design_Image_td"
+                                                                src="{{ url('/assets/images/profile2.jpg') }}"
+                                                                alt="Design Image">
+                                                            <img class="Design_Image_td"
+                                                                src="{{ url('/assets/images/profile2.jpg') }}"
+                                                                alt="Design Image">
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div>
+                                                            <audio id="track">
+                                                                <source src="https://cldup.com/qR72ozoaiQ.mp3"
+                                                                    type="audio/mpeg" />
+                                                            </audio>
+                                                            <div id="player-container">
+                                                                <div id="play-pause" class="play">Play</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>02</td>
+                                                    <td>
+                                                        <div class="Trial_Image">
+                                                            <img class="Design_Image_td"
+                                                                src="{{ url('/assets/images/profile2.jpg') }}"
+                                                                alt="Design Image">
+                                                        </div>
+                                                    </td>
+                                                    <td>Avneesh</td>
+                                                    <td>2</td>
+                                                    <td>20/10/2024</td>
+                                                    <td>
+                                                        <p class="panding_status">Pending</p>
+                                                    </td>
+                                                    <td>
+                                                        <div class="Trial_Image">
+                                                            <img class="Design_Image_td"
+                                                                src="{{ url('/assets/images/profile2.jpg') }}"
+                                                                alt="Design Image">
+                                                            <img class="Design_Image_td"
+                                                                src="{{ url('/assets/images/profile2.jpg') }}"
+                                                                alt="Design Image">
+                                                            <img class="Design_Image_td"
+                                                                src="{{ url('/assets/images/profile2.jpg') }}"
+                                                                alt="Design Image">
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div>
+                                                            <audio id="track">
+                                                                <source src="https://cldup.com/qR72ozoaiQ.mp3"
+                                                                    type="audio/mpeg" />
+                                                            </audio>
+                                                            <div id="player-container">
+                                                                <div id="play-pause" class="play">Play</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>03</td>
+                                                    <td>
+                                                        <div class="Trial_Image">
+                                                            <img class="Design_Image_td"
+                                                                src="{{ url('/assets/images/profile2.jpg') }}"
+                                                                alt="Design Image">
+                                                        </div>
+                                                    </td>
+                                                    <td>Avneesh</td>
+                                                    <td>2</td>
+                                                    <td>20/10/2024</td>
+                                                    <td>
+                                                        <p class="paid_status">Paid</p>
+                                                    </td>
+                                                    <td>
+                                                        <div class="Trial_Image">
+                                                            <img class="Design_Image_td"
+                                                                src="{{ url('/assets/images/profile2.jpg') }}"
+                                                                alt="Design Image">
+                                                            <img class="Design_Image_td"
+                                                                src="{{ url('/assets/images/profile2.jpg') }}"
+                                                                alt="Design Image">
+                                                            <img class="Design_Image_td"
+                                                                src="{{ url('/assets/images/profile2.jpg') }}"
+                                                                alt="Design Image">
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div>
+                                                            <audio id="track">
+                                                                <source src="https://cldup.com/qR72ozoaiQ.mp3"
+                                                                    type="audio/mpeg" />
+                                                            </audio>
+                                                            <div id="player-container">
+                                                                <div id="play-pause" class="play">Play</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        var track = document.getElementById('track');
+        var controlBtn = document.getElementById('play-pause');
+
+        function playPause() {
+            if (track.paused) {
+                track.play();
+                controlBtn.className = "pause";
+            } else {
+                track.pause();
+                controlBtn.className = "play";
+            }
+        }
+        controlBtn.addEventListener("click", playPause);
+        track.addEventListener("ended", function() {
+            controlBtn.className = "play";
+        });
+    </script>
+@endsection
