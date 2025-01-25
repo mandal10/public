@@ -12,6 +12,7 @@ use App\Models\Bill;
 use App\Http\Requests\Api\CreateBillRequest;
 use App\Services\ApiMaskedServices;
 use App\Http\Requests\Api\UpdateBillArticleRequest;
+use App\Http\Requests\Api\UpdateBillRequest;
 
 class BillingController extends Controller
 {
@@ -247,6 +248,45 @@ class BillingController extends Controller
                                     ],$this->error_code);
         }
     }
-
+    
+     /**
+     * @method Update bill article
+     * @param article details
+     * @return response 
+     */
+    public function update(UpdateBillRequest $request)
+    {
+        try{
+            $billDetail = [
+                            'vendor_id'      => $request->vendor_id ??'',
+                            'bill_no'        => $request->bill_no ??'',
+                            'bill_date'      => $request->bill_date ??'',
+                            'receiving_date' => $request->receiving_date ??'',
+                            'gst'            => $request->gst ??'',
+                            'sgst'           => $request->sgst ??'',
+                            'cgst'           => $request->cgst ??'',
+                            'sub_total'      => $request->sub_total ??'',
+                            'discount'       => $request->discount ??'',
+                            'tax_amount'     => $request->tax_amount ??'',
+                            'freight_amount' => $request->freight_amount ??'',
+                            'other_charges'  => $request->other_charges ??'',
+                            'net_amount'     => $request->net_amount ??'',
+                            'updated_by'     => $this->apiMaskedServices->userId() ??'',
+                        ];
+            $this->bill->whereId($request->id)->update($billDetail);
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Bill Updated Successfully !!', 
+                                    ],$this->success_code);
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Update Bill Details Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 
 }
