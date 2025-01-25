@@ -49,6 +49,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
 
     /*-----------------------------------Billing Routes-----------------------------------*/
     Route::get('get-bills',[BillingController::class,'index']);
+    Route::post('create-bills',[BillingController::class,'store']);
+    Route::get('get-bill-details/{billId}',[BillingController::class,'getBillDetail']);
 
     /*-----------------------------------Profile Routes-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);

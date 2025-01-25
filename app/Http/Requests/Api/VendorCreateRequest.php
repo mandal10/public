@@ -34,7 +34,7 @@ class VendorCreateRequest extends FormRequest
                     'address'            =>'required|min:3|max:500',
                     'state'              =>'required|min:2|max:20',
                     'city'               =>'required|min:3|max:20',
-                    'gst_state'          =>'required|min:3|max:20',
+                    'gst_state'          =>'required|min:1|max:20',
                     'pan'                =>'required|min:10|max:10',
                     'registration_date'  =>'required',
               ];
