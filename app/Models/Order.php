@@ -18,6 +18,7 @@ class Order extends Model
                             'measurment_assign_to',
                             'measurment_status',
                             'total_item',
+                            'advance_payment_status',
                             'added_by',
                             'updated_by',
                             'deleted_by'
