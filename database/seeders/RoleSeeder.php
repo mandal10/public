@@ -31,10 +31,6 @@ class RoleSeeder extends Seeder
                'slug' => str()->random(6),
                'name' => "Admin",
            ],
-            [
-                'slug' => str()->random(6),
-                'name' => "Inventory",
-            ],
            [
                'slug' => str()->random(6),
                'name' => "Billing",
@@ -86,6 +82,10 @@ class RoleSeeder extends Seeder
            [
                'slug' => str()->random(6),
                'name' => "Salesman",
+           ],
+           [
+               'slug' => str()->random(6),
+               'name' => "Inventory",
            ]
        ];
        foreach($roleData as $role)
