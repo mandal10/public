@@ -11,6 +11,7 @@ use App\Models\BillDetail;
 use App\Models\Bill;
 use App\Http\Requests\Api\CreateBillRequest;
 use App\Services\ApiMaskedServices;
+use App\Http\Requests\Api\UpdateBillArticleRequest;
 
 class BillingController extends Controller
 {
@@ -156,6 +157,7 @@ class BillingController extends Controller
                 $billData = [
                                 'id'             => $billDetails->id ??'',
                                 'vendor_id'      => $billDetails->vendor_id ??'',
+                                'vendor_name'    => $billDetails->getVendor->company_name ??'',
                                 'bill_no'        => $billDetails->bill_no ??'',
                                 'bill_date'      => $billDetails->bill_date ??'',
                                 'receiving_date' => $billDetails->receiving_date ??'',
@@ -182,7 +184,6 @@ class BillingController extends Controller
                                             'discount'            => $billItemDetail->discount ??'',
                                             'total_amount'        => $billItemDetail->total_amount ??'',
                                             'hsn_code'            => $billItemDetail->hsn_code ??'',
-                                            'updated_by'          => $this->apiMaskedServices->userId() ??'',
                                         ];
                 }
                 
@@ -216,12 +217,29 @@ class BillingController extends Controller
      * @param article details
      * @return response 
      */
-    public function updateBillArticle(Request $request)
+    public function updateBillArticle(UpdateBillArticleRequest $request)
     {
         try{
-            
+            $billItemData = [
+                                'artical_no'          => $request->artical_no ??'',
+                                'qty'                 => $request->qty ??'',
+                                'buying_price'        => $request->buying_price ??'',
+                                'sub_total_amount'    => $request->sub_total_amount ??'',
+                                'discount'            => $request->discount ??'',
+                                'total_amount'        => $request->total_amount ??'',
+                                'hsn_code'            => $request->hsn_code ??'',
+                                'updated_by'          => $this->apiMaskedServices->userId() ??'',
+                            ];
+            $this->billDetail->whereId($request->id)->update($billItemData);
+
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Bill Article Details Updated Successfully !!', 
+                                        'billItemData'       => $billItemData
+                                    ],$this->success_code);
         }catch(\Exception $e){
-            $this->logServices->createErrorLog("Update Bill Article  Function".$e->getMessage()); 
+            $this->logServices->createErrorLog("Update Bill Article Details Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,

@@ -9,6 +9,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Passport\HasApiTokens;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable
 {
@@ -63,6 +64,7 @@ class User extends Authenticatable
     {
         return $this->hasOne(Role::class,'id','role_id');
     }
+
     /**
      * @method Get user role
      * @param
@@ -71,5 +73,15 @@ class User extends Authenticatable
     public function getRole()
     {
         return $this->belongsTo(Role::class,'role_id','id');
+    }
+
+    /**
+     * @method get user orders added by(inentory)
+     * @param
+     * @return relation
+     */
+    public function getOrders():HasMany
+    {
+        return $this->hasMany(Order::class,'added_by');
     }
 }
