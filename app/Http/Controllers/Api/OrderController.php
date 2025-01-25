@@ -67,25 +67,33 @@ class OrderController extends Controller
     public function index()
     {
         try{
-            $getRole = $this->role->select('id')->where('name','inventory')->first();
+            $getRole = $this->role->select('id')->where('name','Salesman')->first();
             $users = $this->user->where('role_id',$getRole->id)->get();
+
             $userData= [];
             foreach($users as $user){
                 $orderCount = $this->order->where('added_by',$user->id)->count(); 
+                $newOrderCount = $this->order->where([
+                                                        'added_by'=>$user->id,
+                                                        'advance_payment_status'=>0
+                                                      ])->count(); 
                 $userData[] = [
-                                'name'   => $user->name ??'',
-                                'orders' => $orderCount ??'',
+                                'id'            => $user->id ??'',
+                                'name'          => $user->name ??'',
+                                'orders'        => $orderCount ??'',
+                                'newOrderCount' => $newOrderCount ??'',
                              ];
             }  
            
             return response()->json([
                                         'status_code'        => $this->success_code,
                                         'status'             => $this->success,
-                                        'message'            => 'Get Order by Salesman !!', 
-                                        'data'                => $userData
+                                        'message'            => 'Get Salesman Order !!', 
+                                        'data'               => $userData,
+                                        'totalOrder'         => $this->order->count()
                                     ],$this->success_code); 
         }catch(\Exception $e){
-            $this->logServices->createErrorLog("Login Function".$e->getMessage()); 
+            $this->logServices->createErrorLog("Get Salesman Order Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
