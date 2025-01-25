@@ -66,7 +66,7 @@ class InventoryController extends Controller
             $images                   = isset($inventory->images) ? json_decode($inventory->images, true) : [];
             $resultantImagepathToSave = array_merge($imagePathToSave,$images);
             $data = [
-                'slug'                 => str()->random(6), 
+                'slug'                 => str()->random(10), 
                 'item_id'              => $request->item_id ?? $inventory->item_id,
                 'mfid'                 => $request->mfid ?? $inventory->mfid,
                 'article_no'           => $request->article_no ?? $inventory->article_no,

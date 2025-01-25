@@ -13,6 +13,7 @@ use App\Models\Order;
 use App\Models\Customer;
 use App\Models\OrderDetail;
 use App\Models\OrderHistory;
+use Carbon\Carbon;
 
 class OrderController extends Controller
 {
@@ -67,25 +68,74 @@ class OrderController extends Controller
     public function index()
     {
         try{
-            $getRole = $this->role->select('id')->where('name','inventory')->first();
+            $getRole = $this->role->select('id')->where('name','Salesman')->first();
             $users = $this->user->where('role_id',$getRole->id)->get();
+
             $userData= [];
             foreach($users as $user){
                 $orderCount = $this->order->where('added_by',$user->id)->count(); 
+                $newOrderCount = $this->order->where([
+                                                        'added_by'=>$user->id,
+                                                        'advance_payment_status'=>1,
+                                                        'measurment_status'=>0
+                                                      ])->count(); 
                 $userData[] = [
-                                'name'   => $user->name ??'',
-                                'orders' => $orderCount ??'',
+                                'id'            => $user->id ??'',
+                                'name'          => $user->name ??'',
+                                'orders'        => $orderCount ??'',
+                                'newOrderCount' => $newOrderCount ??'',
                              ];
             }  
            
             return response()->json([
                                         'status_code'        => $this->success_code,
                                         'status'             => $this->success,
-                                        'message'            => 'Get Order by Salesman !!', 
-                                        'data'                => $userData
+                                        'message'            => 'Get Salesman Order !!', 
+                                        'data'               => $userData,
+                                        'totalOrder'         => $this->order->count()
                                     ],$this->success_code); 
         }catch(\Exception $e){
-            $this->logServices->createErrorLog("Login Function".$e->getMessage()); 
+            $this->logServices->createErrorLog("Get Salesman Order Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method get Salesman Customer Order 
+     * @param 
+     * @return
+     */
+    public function getSalesmanCustomerOrder($salesmanId)
+    {
+        try{
+            $getOrders = $this->order->where([
+                                                 'added_by'               => $salesmanId,
+                                                 'advance_payment_status' => 1,
+                                                 'measurment_status'      => 0
+                                                ])->get();
+           
+            $customerOrderData = [];
+            foreach($getOrders as $getOrder){
+
+                $customerOrderData[] = [
+                                            'id'            =>$getOrder->id ??'',
+                                            'name'          =>$getOrder->getCustomer->name ??'',
+                                            'customer_id'   =>$getOrder->getCustomer->customer_id ??'',
+                                            'created_at'    =>Carbon::parse($getOrder->created_at)->format('H:i') ??'',
+                                        ];
+            }
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Customer Fetched successfully !!', 
+                                        'data'               => $customerOrderData,
+                                    ],$this->success_code); 
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Salesman Customer Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
