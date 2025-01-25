@@ -57,7 +57,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
 
     /*-----------------------------------Order Routes-----------------------------------*/
     Route::get('get-salesman-list',[OrderController::class,'index']);
-    Route::get('get-salesman-customer/{salesmanId}',[OrderController::class,'getSalesmanCustomer']);
+    Route::get('get-salesman-customer-order/{salesmanId}',[OrderController::class,'getSalesmanCustomerOrder']);
 
     /*-----------------------------------Profile Routes-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);

@@ -76,7 +76,8 @@ class OrderController extends Controller
                 $orderCount = $this->order->where('added_by',$user->id)->count(); 
                 $newOrderCount = $this->order->where([
                                                         'added_by'=>$user->id,
-                                                        'advance_payment_status'=>1
+                                                        'advance_payment_status'=>1,
+                                                        'measurment_status'=>0
                                                       ])->count(); 
                 $userData[] = [
                                 'id'            => $user->id ??'',
@@ -104,16 +105,17 @@ class OrderController extends Controller
     }
 
     /**
-     * @method
-     * @param
+     * @method get Salesman Customer Order 
+     * @param 
      * @return
      */
-    public function getSalesmanCustomer($salesmanId)
+    public function getSalesmanCustomerOrder($salesmanId)
     {
         try{
             $getOrders = $this->order->where([
                                                  'added_by'               => $salesmanId,
-                                                 'advance_payment_status' =>1
+                                                 'advance_payment_status' => 1,
+                                                 'measurment_status'      => 0
                                                 ])->get();
            
             $customerOrderData = [];
