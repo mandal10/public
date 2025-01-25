@@ -211,4 +211,24 @@ class BillingController extends Controller
         }
     }
 
+    /**
+     * @method Update bill article
+     * @param article details
+     * @return response 
+     */
+    public function updateBillArticle(Request $request)
+    {
+        try{
+            
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Update Bill Article  Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+
 }
