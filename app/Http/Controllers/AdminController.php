@@ -256,6 +256,8 @@ class AdminController extends Controller
     public function customerAllOrder($slug)
     {
         try{
+            // $customerWithAllOrders = $this->customer->with('orders','orders.orderDetail')->whereSlug($slug)->first();
+            // dd($customerWithAllOrders,'here we are');
             return view('Admin.Customers.customer-all-order');
         }catch(\Throwable $e){
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
