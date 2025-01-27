@@ -167,7 +167,8 @@
                                 </a>
                             </li>
                             <li class="">
-                                <a href="{{route('garment-prep-details')}}" class="{{route::is('garment-prep-details') ? 'active' : ''}}">
+                                <a href="{{route('garment-prep-details')}}" 
+                                class="{{route::is('garment-prep-details') || route::is('add-garment-prep') || route::is('edit-garment-prep') ? 'active' : ''}}">
                                     Garment Prep. Time
                                 </a>
                             </li>
