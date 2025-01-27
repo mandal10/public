@@ -83,32 +83,32 @@
        });
    </script>
    <script>
-   function changeStatus(slug)
-   {
-      toastr.options = {
-                        "timeOut": "1000" 
-                    };
-          $.ajax({
-              url: "{{ route('change-user-status') }}",
-              method: "get",
-              dataType: "json",
-              data: {
-                  "_token":  "{{ csrf_token() }}",
-                  "userSlug": slug,
-              },
-              success: function(response) {
-                if(response.status)
-                {
-                    table.draw();
-                    toastr.success(response.success);
-                }else{
-                    toastr.error(response.error || "Something went wrong");
-                }
-              },
-              error: function(xhr, request, status, errorsponse) {
-                  toastr.error(xhr.responseText);
-              }
-          });
-   }
-      </script>
+    function changeStatus(slug)
+       {
+                toastr.options = {
+                                    "timeOut": "1000" 
+                                };
+                    $.ajax({
+                        url: "{{ route('change-user-status') }}",
+                        method: "get",
+                        dataType: "json",
+                        data: {
+                            "_token":  "{{ csrf_token() }}",
+                            "userSlug": slug,
+                        },
+                        success: function(response) {
+                            if(response.status)
+                            {
+                                table.draw();
+                                toastr.success(response.success);
+                            }else{
+                                toastr.error(response.error || "Something went wrong");
+                            }
+                        },
+                        error: function(xhr, request, status, errorsponse) {
+                            toastr.error(xhr.responseText);
+                        }
+                    });
+        }
+    </script>
 @endsection

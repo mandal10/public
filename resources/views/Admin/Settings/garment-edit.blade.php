@@ -11,11 +11,16 @@
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <h1>Edit Garment</h1>
-                        <form action="" method="">
+                        <form action="{{route('update-item',['id' => $item->slug])}}" method="POST" id="edit-item" enctype="multipart/form-data">
+                            @csrf
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="profile_image_box">
-                                        <img src="{{ url('/assets/images/profile.jpg') }} "alt="Profile Image">
+                                        @if(isset($item) && ($item->image == null || $item->image == ''))
+                                        <img  src="{{asset('assets\images\user-img.png')}}"  alt="">
+                                        @else
+                                        <img src="{{isset($item) ? App\Services\UploadImage::getExistsSignedUrl($item->image) : url('/assets/images/profile.jpg') }} "alt="Profile Image">
+                                        @endif
                                     </div>
                                 </div>
 
@@ -23,21 +28,30 @@
                                     <div class="input_box">
                                         <label for="">Garment Name</label>
                                         <input type="text" name="name" id="name"
-                                        placeholder="Garment Name">
+                                        placeholder="Garment Name" value="{{ old('name', isset($item) ? $item->name : '' )}}">
+                                        @if ($errors->has('name'))
+                                        <p class="arror_text">{{ $errors->first('name') }}</p>
+                                        @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Stitching Price - Customer</label>
-                                        <input type="text" name="username" id="username"
-                                            placeholder="Stitching Price Customer">
+                                        <input type="text" name="customer_stiching_price" id="customer_stiching_price"
+                                            placeholder="Stitching Price Customer" value="{{ old('customer_stiching_price', isset($item) ? $item->customer_stiching_price : '' )}}">
+                                            @if ($errors->has('customer_stiching_price'))
+                                            <p class="arror_text">{{ $errors->first('customer_stiching_price') }}</p>
+                                            @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Stitching Price - Tailor</label>
-                                        <input type="text" name="contact" id="contact"
-                                            placeholder="Stitching Price Tailor">
+                                        <input type="text" name="tailor_stiching_price" id="tailor_stiching_price"
+                                            placeholder="Stitching Price Tailor" value="{{ old('tailor_stiching_price', isset($item) ? $item->tailor_stiching_price : '' )}}">
+                                            @if ($errors->has('tailor_stiching_price'))
+                                            <p class="arror_text">{{ $errors->first('tailor_stiching_price') }}</p>
+                                            @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -49,17 +63,30 @@
                                                     src="{{ url('/assets/images/select-icon.svg') }}" alt="Profile Image">
                                                 <div class="select_img_pro">
                                                     <h4>Select File</h4>
-                                                    <p>File size should be less then 1MB</p>
                                                 </div>
                                             </label>
-                                            <input class="upload-input" id="single-file" name="profile" type="file"
-                                                aria-hidden="null" aria-label="enviar arquivo" />
+                                            <input class="upload-input" id="single-file" name="profile" type="file" aria-hidden="null"
+                                            aria-label="enviar arquivo" onchange="showFileName(this)"/>
+                                        <div class="upload-list"></div>
+                                        <div id="file-name"></div>
+                                            @if(isset($item) && ($item->image == null || $item->image == ''))
+                                            <img class="signed_url" src="{{asset('assets\images\user-img.png')}}" style="height: 50px;width:50px;" alt="">
+                                            @else
+                                            <img class="signed_url"  src="{{App\Services\UploadImage::getExistsSignedUrl($item->image)}}" style="height: 50px;width:50px;" alt="">
+                                            @endif
+                                            @if ($errors->has('profile'))
+                                            <p class="arror_text">{{ $errors->first('profile') }}</p>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
                                 
                                 <div class="col-lg-12 col-md-12 col-sm-12 right_btn_box">
-                                    <button class="save_btn" type="submit">Save</button>
+                                    <button class="save_btn FormSubmitBtn" type="submit">Save
+                                        <div class="spinner-border" id="loader" style="display: none;" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                          </div>
+                                    </button>
                                 </div>
                             </div>
                         </form>
@@ -68,5 +95,19 @@
             </div>
         </div>
     </section>
-
+    <script>
+        function showFileName(that){
+            $("#file-name").text(that.files[0].name);
+        }
+    </script>
+    <script>
+        $(function() {
+            $('#edit-item').submit(function(event) {
+                 event.preventDefault();
+                 $(this).find('.FormSubmitBtn').prop('disabled', true);
+                 $(this).find('#loader').css('display', 'block');
+               this.submit();
+    });
+        });
+    </script>
 @endsection

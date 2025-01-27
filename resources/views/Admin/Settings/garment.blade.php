@@ -28,6 +28,8 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
+                                            </tbody>
+                                            {{-- <tbody class="table_tbody">
                                                 <tr>
                                                     <td>01</td>
                                                     <td>Suit</td>
@@ -85,7 +87,7 @@
                                                         </div>
                                                     </td>
                                                 </tr>
-                                            </tbody>
+                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -96,4 +98,73 @@
             </div>
         </div>
     </section>
+    <script>
+        var table;
+       $(document).ready(function() {
+           table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "bLengthChange": true,
+               "searching": false, 
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: "{{ route('garment') }}",
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                       {
+                        return meta.settings._iDisplayStart + meta.row + 1;
+                       }
+                   },
+                   {
+                       "data": "name"
+                   },
+                   {
+                       "data": "customer_stiching_price"
+                   },
+                   {
+                       "data": "status"
+                       
+                   },
+                   {
+                       "data": "action"
+                   },
+               ],
+           });
+       });
+   </script>
+   <script>
+    function changeStatus(slug)
+       {
+                toastr.options = {
+                                    "timeOut": "1000" 
+                                };
+                    $.ajax({
+                        url: "{{ route('change-garment-status') }}",
+                        method: "get",
+                        dataType: "json",
+                        data: {
+                            "_token":  "{{ csrf_token() }}",
+                            "itemSlug": slug,
+                        },
+                        success: function(response) {
+                            if(response.status)
+                            {
+                                table.draw();
+                                toastr.success(response.success);
+                            }else{
+                                toastr.error(response.error || "Something went wrong");
+                            }
+                        },
+                        error: function(xhr, request, status, errorsponse) {
+                            toastr.error(xhr.responseText);
+                        }
+                    });
+        }
+        </script>
 @endsection
