@@ -84,4 +84,13 @@ class User extends Authenticatable
     {
         return $this->hasMany(Order::class,'added_by');
     }
+
+    /**
+     * @method get user specific role name
+     * @param
+     * @return relation
+     */
+        public function getRoleName(){
+            return $this->role()->first();
+        }
 }

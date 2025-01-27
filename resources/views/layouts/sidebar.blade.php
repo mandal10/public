@@ -1,6 +1,9 @@
 <section class="main_sidebar_section" id="sidebarScroll">
     <img id="close-menu" class="close-icon" src="{{ url('/assets/images/close.svg') }}" alt="Close Menu" />
 
+    
+    {{-- Admin Routes --}}
+    @if(strtolower(Auth::user()->getRoleName()->name) == "admin")
     <ul class="sidebar_menu">
         <div class="header_left_box">
             <img class="logo" src="{{ url('/assets/images/logo.png') }}" alt="Website Logo" />
@@ -13,6 +16,7 @@
                 Dashboard
             </a>
         </li>
+
         <li class="">
             <a href="{{ route('vendor') }}" class=" {{ route::is('vendor') ? ' active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/vendor.svg') }}" alt="Vendor-icon" />
@@ -204,6 +208,19 @@
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/search-file.png') }}"
                     alt="search icon" />
                 Enquiry
+            </a>
+        </li>
+    </ul>
+    @endif
+    {{-- end --}}
+
+    <ul class="sidebar_menu">
+        <li class="">
+            <a href="{{ route('dashboard') }}"
+                class=" {{ Route::is('dashboard') || Route::is('profile') ? ' active' : '' }}">
+                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/dashboard.svg') }}"
+                    alt="Dashboard-icon" />
+                Dashboard
             </a>
         </li>
         <li class="">
