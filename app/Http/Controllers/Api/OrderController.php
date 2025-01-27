@@ -219,6 +219,7 @@ class OrderController extends Controller
         try{
             $getOrderDetails = $this->orderDetail->where('order_id',$orderId)->get();
             if(!empty($getOrderDetails)){
+                $getOrders = $this->order->whereId($orderId)->first();
                 $qrCodeDetails = [
                                   'item_qr'    => $this->slugServices->smallSlug() ??'',
                                   'updated_by' => $this->apiMaskedServices->userId() ??'',
@@ -228,9 +229,12 @@ class OrderController extends Controller
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
                                             'message'            => 'QR Generated Successfully !!', 
-                                            'order_no'           => $getOrderDetails->order_no,
-                                            'data'               => $getOrderDetails->,
-                                            'customerData'       => $getOrderDetails->
+                                            'name'               => $getOrderDetails->item_name ??" ",
+                                            'article_no'         => $getOrderDetail->getInventory->article_no ??'',
+                                            'mfid'               => $getOrderDetail->getInventory->mfid ??'',
+                                            'customer_id'        => $getOrders->getCustomer->customer_id ??'',
+                                            'embroidery'         => ($getOrderDetails->embroidery_amount > 0) ? 1 : 0,
+                                            'delivery_date'      => $getOrderDetails->delivery_date ??'',
                                         ],$this->success_code); 
             }else{
                 return response()->json([
