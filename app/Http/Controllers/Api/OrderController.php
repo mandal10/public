@@ -83,7 +83,8 @@ class OrderController extends Controller
                 $newOrderCount = $this->order->where([
                                                         'added_by'=>$user->id,
                                                         'advance_payment_status'=>1,
-                                                        'measurment_status'=>0
+                                                        'measurment_status'=>0,
+                                                        'status'=>0
                                                       ])->count(); 
                 $userData[] = [
                                 'id'            => $user->id ??'',
