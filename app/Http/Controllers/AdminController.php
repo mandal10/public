@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\Vendor;
 use App\Services\AuthInfo;
 use App\Services\LogServices;
+use App\Services\UploadImage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -19,34 +20,37 @@ use Yajra\DataTables\Facades\DataTables;
 
 class AdminController extends Controller
 {
-    //Bind Inventory Model
+    # Bind Inventory Model
     protected $inventory;
 
-    // Bind Vendor Model
+    # Bind Vendor Model
     protected $vendor;
 
-    // Bind Customer Model
+    # Bind Customer Model
     protected $customer;
 
-    // Bind User Model
+    # Bind User Model
     protected $user;
 
-    // Bind User Model
+    # Bind User Model
     protected $role;
 
-     // Bind User AuthInfo service
+     # Bind User AuthInfo service
      protected $authinfo;
 
-    //Bind LogServices
+    # Bind LogServices
     protected $logServices;
 
-     //Bind Item Model
+     # Bind Item Model
      protected $item;
 
-    // Controller Name
+     # Bind UploadImage service
+    protected $upload;
+
+    # Bind Controller Name
     protected $controller = "AdminController";
 
-    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user,Role $role,AuthInfo $authInfo,LogServices $logServices,Item $item)
+    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user,Role $role,AuthInfo $authInfo,LogServices $logServices,Item $item,UploadImage $upload)
     {
         $this->inventory   = $inventory;
         $this->vendor      = $vendor;
@@ -56,6 +60,7 @@ class AdminController extends Controller
         $this->authinfo    = $authInfo;
         $this->logServices = $logServices;
         $this->item        = $item;
+        $this->upload      = $upload;
     }
     public function login()
     {
@@ -158,7 +163,6 @@ class AdminController extends Controller
     {
         try{
            $inventorRecord =  $this->inventory->with('vendor','inventoryStocks','getItem')->where('slug',$slug)->first();
-        //    dd($inventorRecord);
            if (!$inventorRecord) {
                 return redirect()->back()->with([
                     'message'    => 'An error occurred. Please try again later.',
@@ -206,6 +210,12 @@ class AdminController extends Controller
             $customer = $this->customer->select('id','slug','avtar','name','customer_id','contact','created_at')->orderBy('id','DESC');
             if ($request->ajax()) {
                 $customers = DataTables::of($customer)
+                // ->editColumn('avtar', function($row) {
+                //     $avatarUrl = $this->upload->getExistsSignedUrl($row->avtar);
+                //     return '<div class="td_Customer_image">
+                //                 <img src="' . $avatarUrl . '" alt="Customer Image">
+                //             </div>';
+                // })
                 ->addColumn ('action',function($row){
                     return '<div class="table_view_icon">
                                 <a class="view_icon_table" href="' . route('customer-all-order') . '">
@@ -236,9 +246,27 @@ class AdminController extends Controller
     {
         return view('Admin.Customers.customer-all-order');
     }
-    public function customerProfileEdit()
+    public function customerProfileEdit(Request $request,$slug)
     {
-        return view('Admin.Customers.customer-profile-edit');
+       try{
+            $customer = $this->customer->firstWhere(['slug'=> $slug]);
+            if(!$customer)
+            {
+                $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
+            return view('Admin.Customers.customer-profile-edit')->with(['customer' => $customer]);
+         }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+             $notification = [
+             'message'    => 'An error occurred. Please try again later.',
+             'alert-type' => 'error'
+             ];
+             return redirect()->back()->with($notification);
+         }
     }
     public function customerViewOrderDetail()
     {
@@ -353,23 +381,68 @@ class AdminController extends Controller
     {
         return view('Admin.Orders.complete-order-edit');
     }
-    public function ReportInventory()
+    public function ReportInventory(Request $request)
     {
         try{
-            return view('Admin.Reports.inventory-report');
-    }catch(\Throwable $e)
-        {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-            $notification = [
-            'message'    => 'An error occurred. Please try again later.',
-            'alert-type' => 'error'
-            ];
-            return redirect()->back()->with($notification);
-        }
+            $items = $this->item->withSum('inventories as total_qty', 'qty')
+                                ->withSum('inventories as stock_amount_value','total_price')
+                                ->withCount('inventories as total_count');
+                if ($request->ajax()) {
+                $inventoryReport = DataTables::of($items)
+                ->addColumn ('action',function($row){
+                return '<div class="table_view_icon">
+                            <a class="view_icon_table" href="' . route('inventory-report-list', ['id' => $row->slug]) . '">
+                                <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
+                            </a>
+                        </div>
+                    ';
+                })->rawColumns(['action'])
+                    ->make(true);
+                    return $inventoryReport;
+                }
+            return view('Admin.Reports.inventory-report')->with(['items' => $items->get()]);
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
-    public function ReportInventoryList()
+    public function ReportInventoryList(Request $request,$slug)
     {
-        return view('Admin.Reports.inventory-report-list');
+        try{
+            $getItem               = $this->item->whereSlug($slug)->select('id')->first();
+            $getAllInventoryRecord = $this->inventory->with('vendor')->withSum('inventoryStocks as total_qty', 'qty')->where('item_id', $getItem->id);
+                if(isset($request->fromDate) && isset($request->toDate))
+                {   
+                    $getAllInventoryRecord = $getAllInventoryRecord->whereBetween('created_at', [$request->fromDate, $request->toDate]);
+                }
+                if ($request->ajax()) {
+                $inventoryReport = DataTables::of($getAllInventoryRecord)
+                ->addColumn ('action',function($row){
+                return '<div class="table_view_icon">
+                            <a class="view_icon_table" href="' . route('inventory-report-fabric-list') . '">
+                                <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
+                            </a>
+                        </div>';
+                })
+                ->rawColumns(['action'])
+                    ->make(true);
+                    return $inventoryReport;
+                }
+                return view('Admin.Reports.inventory-report-list')->with(['inventoryRecord' => $getAllInventoryRecord->get()]);
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
     public function ReportInventoryFabricList()
     {

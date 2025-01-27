@@ -172,11 +172,11 @@ class UserProfileController extends Controller
                 $avtar = $this->upload->uploadToS3('user/profile', $request->file('profile')) ?? '';
             }
             $data = [
-                'contact'  => $request->contact ?? $getUser->contact,
-                'avtar'    => $avtar,
-                'username' => $request->username ?? $getUser->username,
-                'password' => Hash::make($request->password) ?? $getUser->password,
-                'role_id'  => $request->role ?? $getUser->role_id,
+                'contact'     => $request->contact ?? $getUser->contact,
+                'avtar'       => $avtar,
+                'username'    => $request->username ?? $getUser->username,
+                'password'    => Hash::make($request->password) ?? $getUser->password,
+                'role_id'     => $request->role ?? $getUser->role_id,
                 'name'        => $request->name ?? $getUser->name,
                 'email'       => $request->email ?? $getUser->email,
             ];

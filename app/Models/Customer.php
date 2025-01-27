@@ -27,8 +27,10 @@ class Customer extends Model
                             'updated_by',
                             'deleted_by'
                           ];
-     public function getCreatedAtAttribute($date)
+
+    public function getCreatedAtAttribute($date)
     {
         return Carbon::parse($date)->format('d/m/Y');
     }
+
 }
