@@ -127,6 +127,123 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="col-md-12">
+                                    <div class="Upper_body_Measurement_box">
+                                        <p>Upper body Measurement</p>
+                                        <div class="item_name_box">
+                                            <div class="upper_size_box">
+                                                <p class="size_name">BL</p>
+                                                <p class="size_no">40</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">SL</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">S. SL</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">SH</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">N</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">C</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">LC</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">W</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">H</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">AC</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">B</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">BC</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">RB</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">SB</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">RS</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">LS</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">E</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="Upper_body_Measurement_box">
+                                        <p>Lower body Measurement</p>
+                                        <div class="item_name_box">
+                                            <div class="upper_size_box">
+                                                <p class="size_name">L</p>
+                                                <p class="size_no">40</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">IL</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">W</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">H</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">C</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">B</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">S</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">TH</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+                                            <div class="upper_size_box">
+                                                <p class="size_name">K</p>
+                                                <p class="size_no">00</p>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </form>
                         <div class="row">
@@ -197,7 +314,7 @@
 
                                                         </div>
                                                     </div>
-                                                    <div class="item_name_box">
+                                                    <div class="item_name_box mb-0 pb-3">
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Stitching Amount</p>
                                                             <p class="item_Shirt">₹1000</p>
@@ -215,121 +332,7 @@
                                                             <p class="item_Shirt" style="color: #44A53B">₹5000</p>
                                                         </div>
                                                     </div>
-                                                    <div class="Upper_body_Measurement_box">
-                                                        <p>Upper body Measurement</p>
-                                                        <div class="item_name_box">
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">BL</p>
-                                                                <p class="size_no">40</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">SL</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">S. SL</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">SH</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">N</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">C</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">LC</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">W</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">H</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">AC</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">B</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">BC</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">RB</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">SB</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">RS</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">LS</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">E</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="Upper_body_Measurement_box">
-                                                        <p>Lower body Measurement</p>
-                                                        <div class="item_name_box mb-0">
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">L</p>
-                                                                <p class="size_no">40</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">IL</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">W</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">H</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">C</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">B</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">S</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">TH</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">K</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-
-                                                        </div>
-                                                    </div>
+                                                   
                                                 </div>
                                             </div>
                                         </div>
@@ -398,7 +401,7 @@
 
                                                         </div>
                                                     </div>
-                                                    <div class="item_name_box">
+                                                    <div class="item_name_box mb-0 pb-3">
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Stitching Amount</p>
                                                             <p class="item_Shirt">₹1000</p>
@@ -416,121 +419,7 @@
                                                             <p class="item_Shirt" style="color: #44A53B">₹5000</p>
                                                         </div>
                                                     </div>
-                                                    <div class="Upper_body_Measurement_box">
-                                                        <p>Upper body Measurement</p>
-                                                        <div class="item_name_box">
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">BL</p>
-                                                                <p class="size_no">40</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">SL</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">S. SL</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">SH</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">N</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">C</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">LC</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">W</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">H</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">AC</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">B</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">BC</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">RB</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">SB</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">RS</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">LS</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">E</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="Upper_body_Measurement_box">
-                                                        <p>Lower body Measurement</p>
-                                                        <div class="item_name_box mb-0">
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">L</p>
-                                                                <p class="size_no">40</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">IL</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">W</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">H</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">C</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">B</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">S</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">TH</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-                                                            <div class="upper_size_box">
-                                                                <p class="size_name">K</p>
-                                                                <p class="size_no">00</p>
-                                                            </div>
-
-                                                        </div>
-                                                    </div>
+                                                  
                                                 </div>
                                             </div>
                                         </div>

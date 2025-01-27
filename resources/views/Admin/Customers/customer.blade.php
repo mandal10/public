@@ -128,14 +128,22 @@
                    url: "{{ route('customer') }}",
                },
                "columns": [{
-                       "data": "id"
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                       {
+                        return meta.settings._iDisplayStart + meta.row + 1;
+                       }
                    },
                    {
-                       "data": "avtar",
-                       render: function (value) {
-                        if (value === null) return "No Image";
-                    }
-                   },
+                        "data": "avtar",
+                        "render": function(data, type, row, meta) {
+                            if(data){
+                                return '<div class="td_Customer_image"><img src="'+data+'" alt="image"></div>';
+                            }else{
+                                return '<div class="td_Customer_image"><img src="{{ asset('/assets/images/profile.jpg') }}" alt="Customer Image"></div>';
+                            }
+                        }
+                    },
                    {
                        "data": "name"
                    },
