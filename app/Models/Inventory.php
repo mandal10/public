@@ -19,9 +19,6 @@ class Inventory extends Model
      * @param nothing
      * @return array of image json
      */
-    // protected $casts = [
-    //     'images' => 'array',
-    // ];
 
     protected $fillable = [
                             'slug',
@@ -39,6 +36,7 @@ class Inventory extends Model
                             'block_no',
                             'images',
                             'total_price',
+                            'status',
                             'added_by',
                             'updated_by',
                             'deleted_by'
