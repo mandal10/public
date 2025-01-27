@@ -42,13 +42,12 @@
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
 
-
                                     <div class="input_box">
                                         <label for="">Timing</label>
                                         <div class="filter_date mr-0">
                                             <div class="btnCal-wrp add_coupon_input">
                                                 <input class="btnCal-click" type="time" name="time" id="time"
-                                                    placeholder="To Date">
+                                                    placeholder="Timing">
                                             </div>
                                             <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}"
                                                 alt="date icon">
