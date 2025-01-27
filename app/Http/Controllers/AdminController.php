@@ -632,4 +632,20 @@ class AdminController extends Controller
     {
         return view('Admin.Settings.edit-garment-prep');
     }
+    public function Measurement ()
+    {
+        return view('Admin.Settings.measurement');
+    }
+    public function AddMeasurement ()
+    {
+        return view('Admin.Settings.add-measurement');
+    }
+    public function EditMeasurement ()
+    {
+        return view('Admin.Settings.edit-measurement');
+    }
+    public function TailorList ()
+    {
+        return view('Admin.Settings.tailor-list');
+    }
 }
