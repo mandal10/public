@@ -20,6 +20,7 @@ return new class extends Migration
             $table->boolean('measurment_status')->default(0)->comment('1 for done and 0 pending')->index();
             $table->boolean('status')->default(1)->comment('1 for delivered, 0 for pending')->index();
             $table->integer('total_item')->default(0)->index();
+            $table->date('delivery_date')->nullable()->index();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
             $table->integer('deleted_by')->nullable()->index();
