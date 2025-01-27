@@ -28,7 +28,7 @@ return new class extends Migration
             $table->bigInteger('total_amount')->default(0)->index();
             $table->date('booking_date')->nullable()->index();
             $table->date('delivery_date')->nullable()->index();
-            $table->bigInteger('item_qr')->nullable()->index();
+            $table->string('item_qr')->nullable()->index();
             $table->bigInteger('tailor_amount')->comment('any extra amount to tailor/master ji')->nullable()->index();
             $table->bigInteger('assign_to')->comment('assign to tailor')->nullable()->index();
             $table->bigInteger('assign_by')->comment('assign to tailor by')->nullable()->index();
