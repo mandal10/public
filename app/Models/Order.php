@@ -23,6 +23,7 @@ class Order extends Model
                             'advance_payment_status',
                             'total_payment',
                             'advance_payment',
+                            'delivery_date',
                             'added_by',
                             'updated_by',
                             'deleted_by'

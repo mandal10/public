@@ -50,23 +50,24 @@
             </a>
         </li>
         <li class="">
-            <a href="{{route('coupon-code')}}"
-                class="{{route::is('coupon-code') || route::is('coupon-add') || route::is('coupon-edit') || route::is('coupon-used-list') ? 'active' : ''}}">
+            <a href="{{ route('coupon-code') }}"
+                class="{{ route::is('coupon-code') || route::is('coupon-add') || route::is('coupon-edit') || route::is('coupon-used-list') ? 'active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/coupon.svg') }}" alt="Orders-icon" />
                 Coupon Code
             </a>
         </li>
         <li class="">
-            <a href="{{route('credit-coupon')}}"
-                class="{{route::is('credit-coupon') || route::is('credit-coupon-add') || route::is('credit-coupon-edit') ? 'active' : ''}}">
+            <a href="{{ route('credit-coupon') }}"
+                class="{{ route::is('credit-coupon') || route::is('credit-coupon-add') || route::is('credit-coupon-edit') ? 'active' : '' }}">
                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/coupon.svg') }}" alt="Orders-icon" />
-                Credit Coupon 
+                Credit Coupon
             </a>
         </li>
         <li class="">
-            <a href="{{route('fabric-selling')}}"
-                class="{{route::is('fabric-selling') || route::is('fabric-selling-view') || route::is('fabric-selling-bill-history') ? 'active' : ''}} ">
-                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/fabric.png') }}" alt="Fabric Selling" />
+            <a href="{{ route('fabric-selling') }}"
+                class="{{ route::is('fabric-selling') || route::is('fabric-selling-view') || route::is('fabric-selling-bill-history') ? 'active' : '' }} ">
+                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/fabric.png') }}"
+                    alt="Fabric Selling" />
                 Fabric Selling
             </a>
         </li>
@@ -103,27 +104,32 @@
                                 </a>
                             </li>
                             <li class="">
-                                <a href="{{route('report-garment')}}" class="{{route::is('report-garment') ? 'active' : ''}}">
+                                <a href="{{ route('report-garment') }}"
+                                    class="{{ route::is('report-garment') ? 'active' : '' }}">
                                     Garment
                                 </a>
                             </li>
                             <li class="">
-                                <a href="{{route('pattern-cutter')}}" class="{{route::is('pattern-cutter') || route::is('pattern-cutter-complete-list') || route::is('pattern-cutter-panding-list') ? 'active' : ''}}">
+                                <a href="{{ route('pattern-cutter') }}"
+                                    class="{{ route::is('pattern-cutter') || route::is('pattern-cutter-complete-list') || route::is('pattern-cutter-panding-list') ? 'active' : '' }}">
                                     Pattern Cutter
                                 </a>
                             </li>
                             <li class="">
-                                <a href="{{route('factory-head')}}" class="{{route::is('factory-head') || route::is('factory-head-tailor-report') || route::is('factory-head-alteration-report') ? 'active' : ''}}">
+                                <a href="{{ route('factory-head') }}"
+                                    class="{{ route::is('factory-head') || route::is('factory-head-tailor-report') || route::is('factory-head-alteration-report') ? 'active' : '' }}">
                                     Factory Head
                                 </a>
                             </li>
                             <li class="">
-                                <a href="{{route('inhouse')}}" class="{{route::is('inhouse') || route::is('inhouse-non-expiry-view') || route::is('inhouse-expiry-view') ? 'active' : ''}}">
+                                <a href="{{ route('inhouse') }}"
+                                    class="{{ route::is('inhouse') || route::is('inhouse-non-expiry-view') || route::is('inhouse-expiry-view') ? 'active' : '' }}">
                                     Inhouse
                                 </a>
                             </li>
                             <li class="">
-                                <a href="{{route('delayed-order')}}" class="{{route::is('delayed-order') || route::is('delayed-order-view') ? 'active' : '' }} ">
+                                <a href="{{ route('delayed-order') }}"
+                                    class="{{ route::is('delayed-order') || route::is('delayed-order-view') ? 'active' : '' }} ">
                                     Delayed Order
                                 </a>
                             </li>
@@ -131,17 +137,20 @@
                                 <a href="#">Alteration</a>
                             </li>
                             <li class="">
-                                <a href="{{route('item-track-report')}}" class="{{route::is('item-track-report') || route::is('item-track-report-order-details') || route::is('item-track-report-history') ? 'active' : ''}}">
+                                <a href="{{ route('item-track-report') }}"
+                                    class="{{ route::is('item-track-report') || route::is('item-track-report-order-details') || route::is('item-track-report-history') ? 'active' : '' }}">
                                     Item Track Report
                                 </a>
                             </li>
                             <li class="">
-                                <a href="{{route('alteration-delayed')}}" class="{{route::is('alteration-delayed') ? 'active' : ''}}">
+                                <a href="{{ route('alteration-delayed') }}"
+                                    class="{{ route::is('alteration-delayed') ? 'active' : '' }}">
                                     Alteration Delayed
                                 </a>
                             </li>
                             <li class="">
-                                <a href="{{route('billing-report')}}" class="{{route::is('billing-report') || route::is('billing-report-cash-listing') ? 'active' : ''}}">
+                                <a href="{{ route('billing-report') }}"
+                                    class="{{ route::is('billing-report') || route::is('billing-report-cash-listing') ? 'active' : '' }}">
                                     Billing Report
                                 </a>
                             </li>
@@ -150,8 +159,8 @@
                 </div>
                 <div class="car">
                     <li class="card_drop" id="Settings">
-                        <a href="#" class="btn btn-header-link" data-toggle="collapse" data-target="#settingsDrop"
-                            aria-expanded="true" aria-controls="settingsDrop">
+                        <a href="#" class="btn btn-header-link" data-toggle="collapse"
+                            data-target="#settingsDrop" aria-expanded="true" aria-controls="settingsDrop">
                             <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/settings.svg') }}"
                                 alt="settings-icon" />
                             Settings
@@ -167,13 +176,22 @@
                                 </a>
                             </li>
                             <li class="">
-                                <a href="{{route('garment-prep-details')}}" 
-                                class="{{route::is('garment-prep-details') || route::is('add-garment-prep') || route::is('edit-garment-prep') ? 'active' : ''}}">
+                                <a href="{{ route('garment-prep-details') }}"
+                                    class="{{ route::is('garment-prep-details') || route::is('add-garment-prep') || route::is('edit-garment-prep') ? 'active' : '' }}">
                                     Garment Prep. Time
                                 </a>
                             </li>
                             <li class="">
-                                <a href="#">Measurement Time</a>
+                                <a href="{{ route('measurement') }}"
+                                    class="{{ route::is('measurement') || route::is('add-measurement') || route::is('edit-measurement') ? 'active' : '' }}">
+                                    Measurement Time
+                                </a>
+                            </li>
+                            <li class="">
+                                <a href="{{ route('tailor-list') }}"
+                                    class="{{ route::is('tailor-list') ? 'active' : '' }}">
+                                    Tailor list
+                                </a>
                             </li>
 
                         </div>
@@ -182,9 +200,9 @@
             </div>
         </div>
         <li class="">
-            <a href="{{route('enquiry')}}"
-                class="{{route::is('enquiry') ? 'active' : ''}} ">
-                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/search-file.png') }}" alt="search icon" />
+            <a href="{{ route('enquiry') }}" class="{{ route::is('enquiry') ? 'active' : '' }} ">
+                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/search-file.png') }}"
+                    alt="search icon" />
                 Enquiry
             </a>
         </li>
