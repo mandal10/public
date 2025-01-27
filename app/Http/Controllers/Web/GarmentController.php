@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Web\AddItemRequest;
+use App\Http\Requests\Web\UpdateItemRequest;
 use App\Models\Item;
 use App\Services\LogServices;
 use App\Services\UploadImage;
@@ -67,13 +69,80 @@ class GarmentController extends Controller
         }
     }
      /**
+     * @method helps to store garment
+     * @param 
+     * @return 
+     */
+    public function storeItem(AddItemRequest $request)
+    {
+        try{
+            if ($request->hasFile('profile')) {
+                $image = $this->upload->uploadToS3('item/image', $request->file('profile')) ?? null;
+            }
+            $data = [
+                'slug'                    => str()->random(10), 
+                'image'                   => $image,
+                'name'                    => $request->name ?? null,
+                'tailor_stiching_price'   => $request->tailor_stiching_price ?? 0,
+                'customer_stiching_price' => $request->customer_stiching_price ?? 0,
+            ];
+            $itemCreated = $this->item->create($data);
+            $notification = [
+                'message'    => $itemCreated ? 'Item created successfully' : 'Something went wrong',
+                'alert-type' => $itemCreated ? 'success' : 'error'
+            ];
+            return redirect()->back()->with($notification, $itemCreated ? 200 : 400);
+        }catch(\Exception $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
+            return redirect()->back()->with([
+                'message' => 'An error occurred: ' . $e->getMessage(),
+                'alert-type' => 'error'
+            ], 400);
+        }
+    }
+     /**
      * @method helps to update garment
      * @param 
      * @return 
      */
-    public function updateGarment($slug)
+    public function updateGarment(UpdateItemRequest $request ,$slug)
     {
-        dd($slug);
+        try{
+            $getItem = $this->item->where('slug', $slug)->first();
+            if (!$getItem) {
+                return redirect()->back()->with([
+                    'message' => 'Item not found',
+                    'alert-type' => 'error'
+                ], 404);
+            }
+            $image = $getItem->image;
+            if ($request->hasFile('profile')) {
+                if ($image && $image != '' && $this->s3->exists($image)) {
+                    $this->s3->delete($image);
+                }
+                $image = $this->upload->uploadToS3('item/image', $request->file('profile')) ?? '';
+            }
+            $data = [
+                'image'                    => $image,
+                'name'                     => $request->name ?? $getItem->name,
+                'customer_stiching_price'  => $request->customer_stiching_price ?? $getItem->customer_stiching_price,
+                'tailor_stiching_price'    => $request->tailor_stiching_price ?? $getItem->tailor_stiching_price,
+            ];
+            $updateSuccess = $getItem->update($data);
+            $notification = [
+                'message' => $updateSuccess ? 'Item updated successfully' : 'Something went wrong',
+                'alert-type' => $updateSuccess ? 'success' : 'error'
+            ];
+            return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+        }catch(\Exception $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
+            return redirect()->back()->with([
+                'message' => 'An error occurred: ' . $e->getMessage(),
+                'alert-type' => 'error'
+            ], 400);
+        }
 
     }
 

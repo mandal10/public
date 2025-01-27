@@ -54,6 +54,7 @@
                                             @endif
                                     </div>
                                 </div>
+                                <input type="hidden" name="slug" value="{{isset($item) ? $item->slug : ''}}">
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Upload Garment Image (Max file size : 1MB)<sup>*</sup></label>

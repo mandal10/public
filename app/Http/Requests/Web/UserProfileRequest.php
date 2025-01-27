@@ -32,7 +32,7 @@ class UserProfileRequest extends FormRequest
             'username'    => 'required|max:20|regex:/^[\S]+$/',
             'profile'     => $getUser->avtar ? 'file|image|mimes:jpeg,jpg,png|max:1000' : 'required|file|image|mimes:jpeg,jpg,png|max:1000',
         ];
-        if ($getUser && $getUser->username != $request->username && $getUser->avtar) {
+        if ($getUser && $getUser->username != $request->username && ($getUser->avtar || !$getUser->avtar)) {
             $rules['username'] = 'required|unique:users,username|max:20';
         }
         return $rules;
