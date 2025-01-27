@@ -1,236 +1,262 @@
 <section class="main_sidebar_section" id="sidebarScroll">
     <img id="close-menu" class="close-icon" src="{{ url('/assets/images/close.svg') }}" alt="Close Menu" />
 
-    
+
     {{-- Admin Routes --}}
-    @if(strtolower(Auth::user()->getRoleName()->name) == "admin")
-    <ul class="sidebar_menu">
-        <div class="header_left_box">
-            <img class="logo" src="{{ url('/assets/images/logo.png') }}" alt="Website Logo" />
-        </div>
-        <li class="">
-            <a href="{{ route('dashboard') }}"
-                class=" {{ Route::is('dashboard') || Route::is('profile') ? ' active' : '' }}">
-                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/dashboard.svg') }}"
-                    alt="Dashboard-icon" />
-                Dashboard
-            </a>
-        </li>
+    @if (strtolower(Auth::user()->getRoleName()->name) == 'admin')
+        <ul class="sidebar_menu">
+            <div class="header_left_box">
+                <img class="logo" src="{{ url('/assets/images/logo.png') }}" alt="Website Logo" />
+            </div>
+            <li class="">
+                <a href="{{ route('dashboard') }}"
+                    class=" {{ Route::is('dashboard') || Route::is('profile') ? ' active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/dashboard.svg') }}"
+                        alt="Dashboard-icon" />
+                    Dashboard
+                </a>
+            </li>
 
-        <li class="">
-            <a href="{{ route('vendor') }}" class=" {{ route::is('vendor') ? ' active' : '' }}">
-                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/vendor.svg') }}" alt="Vendor-icon" />
-                Vendor
-            </a>
-        </li>
-        <li class="">
-            <a href="{{ route('inventory') }}"
-                class=" {{ route::is('inventory') || route::is('inventory-view') || route::is('inventory-edit') ? ' active' : '' }}">
-                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/inventory.svg') }}"
-                    alt="Inventory-icon" />
-                Inventory
-            </a>
-        </li>
-        <li class="">
-            <a href="{{ route('customer') }}"
-                class=" {{ route::is('customer') || route::is('customer-all-order') || route::is('customer-profile') || Route::is('customer-view-order-detail') || Route::is('customer-edit-order-detail') ? ' active' : '' }}">
-                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/customers.svg') }}"
-                    alt="Customers-icon" />
-                Customers
-            </a>
-        </li>
-        <li class="">
-            <a href="{{ route('user') }}"
-                class=" {{ route::is('user') || route::is('user-add') || route::is('user-edit') ? ' active' : '' }}">
-                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/users.svg') }}" alt="Users-icon" />
-                Users
-            </a>
-        </li>
-        <li class="">
-            <a href="{{ route('order') }}"
-                class=" {{ route::is('order') || route::is('running-order-view') || route::is('running-order-edit') || route::is('complete-order-view') || route::is('complete-order-edit') ? ' active' : '' }}">
-                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/Orders.svg') }}" alt="Orders-icon" />
-                Orders
-            </a>
-        </li>
-        <li class="">
-            <a href="{{ route('coupon-code') }}"
-                class="{{ route::is('coupon-code') || route::is('coupon-add') || route::is('coupon-edit') || route::is('coupon-used-list') ? 'active' : '' }}">
-                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/coupon.svg') }}" alt="Orders-icon" />
-                Coupon Code
-            </a>
-        </li>
-        <li class="">
-            <a href="{{ route('credit-coupon') }}"
-                class="{{ route::is('credit-coupon') || route::is('credit-coupon-add') || route::is('credit-coupon-edit') ? 'active' : '' }}">
-                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/coupon.svg') }}" alt="Orders-icon" />
-                Credit Coupon
-            </a>
-        </li>
-        <li class="">
-            <a href="{{ route('fabric-selling') }}"
-                class="{{ route::is('fabric-selling') || route::is('fabric-selling-view') || route::is('fabric-selling-bill-history') ? 'active' : '' }} ">
-                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/fabric.png') }}"
-                    alt="Fabric Selling" />
-                Fabric Selling
-            </a>
-        </li>
+            <li class="">
+                <a href="{{ route('vendor') }}" class=" {{ route::is('vendor') ? ' active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/vendor.svg') }}"
+                        alt="Vendor-icon" />
+                    Vendor
+                </a>
+            </li>
+            <li class="">
+                <a href="{{ route('inventory') }}"
+                    class=" {{ route::is('inventory') || route::is('inventory-view') || route::is('inventory-edit') ? ' active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/inventory.svg') }}"
+                        alt="Inventory-icon" />
+                    Inventory
+                </a>
+            </li>
+            <li class="">
+                <a href="{{ route('customer') }}"
+                    class=" {{ route::is('customer') || route::is('customer-all-order') || route::is('customer-profile') || Route::is('customer-view-order-detail') || Route::is('customer-edit-order-detail') ? ' active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/customers.svg') }}"
+                        alt="Customers-icon" />
+                    Customers
+                </a>
+            </li>
+            <li class="">
+                <a href="{{ route('user') }}"
+                    class=" {{ route::is('user') || route::is('user-add') || route::is('user-edit') ? ' active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/users.svg') }}" alt="Users-icon" />
+                    Users
+                </a>
+            </li>
+            <li class="">
+                <a href="{{ route('order') }}"
+                    class=" {{ route::is('order') || route::is('running-order-view') || route::is('running-order-edit') || route::is('complete-order-view') || route::is('complete-order-edit') ? ' active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/Orders.svg') }}"
+                        alt="Orders-icon" />
+                    Orders
+                </a>
+            </li>
+            <li class="">
+                <a href="{{ route('coupon-code') }}"
+                    class="{{ route::is('coupon-code') || route::is('coupon-add') || route::is('coupon-edit') || route::is('coupon-used-list') ? 'active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/coupon.svg') }}"
+                        alt="Orders-icon" />
+                    Coupon Code
+                </a>
+            </li>
+            <li class="">
+                <a href="{{ route('credit-coupon') }}"
+                    class="{{ route::is('credit-coupon') || route::is('credit-coupon-add') || route::is('credit-coupon-edit') ? 'active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/coupon.svg') }}"
+                        alt="Orders-icon" />
+                    Credit Coupon
+                </a>
+            </li>
+            <li class="">
+                <a href="{{ route('fabric-selling') }}"
+                    class="{{ route::is('fabric-selling') || route::is('fabric-selling-view') || route::is('fabric-selling-bill-history') ? 'active' : '' }} ">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/fabric.png') }}"
+                        alt="Fabric Selling" />
+                    Fabric Selling
+                </a>
+            </li>
 
-        <div id="main">
-            <div class="accordion" id="faq">
-                <div class="car">
-                    <li class="card_drop" id="ReportTab">
-                        <a class="btn btn-header-link" data-toggle="collapse" data-target="#Reports"
-                            aria-expanded="true" aria-controls="Reports">
-                            <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/Orders.svg') }}"
-                                alt="Reports-icon" />
-                            Reports
-                        </a>
-                    </li>
-                    <div id="Reports" class="collapse" aria-labelledby="ReportTab" data-parent="#faq">
-                        <div class="card-body sidebar_drop_body">
-                            <li class="">
-                                <a href="{{ route('inventory-report') }}"
-                                    class=" {{ route::is('inventory-report') || route::is('inventory-report-list') || route::is('inventory-report-fabric-list') ? ' active' : '' }}">
-                                    Inventory
-                                </a>
-                            </li>
-                            <li class="">
-                                <a href="{{ route('salesman-report') }}"
-                                    class="{{ route::is('salesman-report') || route::is('salesman-report-list') ? 'active' : '' }}">
-                                    Salesman
-                                </a>
-                            </li>
-                            <li class="">
-                                <a href="{{ route('salesman-incentive') }}"
-                                    class="{{ route::is('salesman-incentive') || route::is('salesman-incentive-list') ? 'active' : '' }}">
-                                    Salesman Incentive
-                                </a>
-                            </li>
-                            <li class="">
-                                <a href="{{ route('report-garment') }}"
-                                    class="{{ route::is('report-garment') ? 'active' : '' }}">
-                                    Garment
-                                </a>
-                            </li>
-                            <li class="">
-                                <a href="{{ route('pattern-cutter') }}"
-                                    class="{{ route::is('pattern-cutter') || route::is('pattern-cutter-complete-list') || route::is('pattern-cutter-panding-list') ? 'active' : '' }}">
-                                    Pattern Cutter
-                                </a>
-                            </li>
-                            <li class="">
-                                <a href="{{ route('factory-head') }}"
-                                    class="{{ route::is('factory-head') || route::is('factory-head-tailor-report') || route::is('factory-head-alteration-report') ? 'active' : '' }}">
-                                    Factory Head
-                                </a>
-                            </li>
-                            <li class="">
-                                <a href="{{ route('inhouse') }}"
-                                    class="{{ route::is('inhouse') || route::is('inhouse-non-expiry-view') || route::is('inhouse-expiry-view') ? 'active' : '' }}">
-                                    Inhouse
-                                </a>
-                            </li>
-                            <li class="">
-                                <a href="{{ route('delayed-order') }}"
-                                    class="{{ route::is('delayed-order') || route::is('delayed-order-view') ? 'active' : '' }} ">
-                                    Delayed Order
-                                </a>
-                            </li>
-                            <li class="">
-                                <a href="#">Alteration</a>
-                            </li>
-                            <li class="">
-                                <a href="{{ route('item-track-report') }}"
-                                    class="{{ route::is('item-track-report') || route::is('item-track-report-order-details') || route::is('item-track-report-history') ? 'active' : '' }}">
-                                    Item Track Report
-                                </a>
-                            </li>
-                            <li class="">
-                                <a href="{{ route('alteration-delayed') }}"
-                                    class="{{ route::is('alteration-delayed') ? 'active' : '' }}">
-                                    Alteration Delayed
-                                </a>
-                            </li>
-                            <li class="">
-                                <a href="{{ route('billing-report') }}"
-                                    class="{{ route::is('billing-report') || route::is('billing-report-cash-listing') ? 'active' : '' }}">
-                                    Billing Report
-                                </a>
-                            </li>
+            <div id="main">
+                <div class="accordion" id="faq">
+                    <div class="car">
+                        <li class="card_drop" id="ReportTab">
+                            <a class="btn btn-header-link" data-toggle="collapse" data-target="#Reports"
+                                aria-expanded="true" aria-controls="Reports">
+                                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/Orders.svg') }}"
+                                    alt="Reports-icon" />
+                                Reports
+                            </a>
+                        </li>
+                        <div id="Reports" class="collapse" aria-labelledby="ReportTab" data-parent="#faq">
+                            <div class="card-body sidebar_drop_body">
+                                <li class="">
+                                    <a href="{{ route('inventory-report') }}"
+                                        class=" {{ route::is('inventory-report') || route::is('inventory-report-list') || route::is('inventory-report-fabric-list') ? ' active' : '' }}">
+                                        Inventory
+                                    </a>
+                                </li>
+                                <li class="">
+                                    <a href="{{ route('salesman-report') }}"
+                                        class="{{ route::is('salesman-report') || route::is('salesman-report-list') ? 'active' : '' }}">
+                                        Salesman
+                                    </a>
+                                </li>
+                                <li class="">
+                                    <a href="{{ route('salesman-incentive') }}"
+                                        class="{{ route::is('salesman-incentive') || route::is('salesman-incentive-list') ? 'active' : '' }}">
+                                        Salesman Incentive
+                                    </a>
+                                </li>
+                                <li class="">
+                                    <a href="{{ route('report-garment') }}"
+                                        class="{{ route::is('report-garment') ? 'active' : '' }}">
+                                        Garment
+                                    </a>
+                                </li>
+                                <li class="">
+                                    <a href="{{ route('pattern-cutter') }}"
+                                        class="{{ route::is('pattern-cutter') || route::is('pattern-cutter-complete-list') || route::is('pattern-cutter-panding-list') ? 'active' : '' }}">
+                                        Pattern Cutter
+                                    </a>
+                                </li>
+                                <li class="">
+                                    <a href="{{ route('factory-head') }}"
+                                        class="{{ route::is('factory-head') || route::is('factory-head-tailor-report') || route::is('factory-head-alteration-report') ? 'active' : '' }}">
+                                        Factory Head
+                                    </a>
+                                </li>
+                                <li class="">
+                                    <a href="{{ route('inhouse') }}"
+                                        class="{{ route::is('inhouse') || route::is('inhouse-non-expiry-view') || route::is('inhouse-expiry-view') ? 'active' : '' }}">
+                                        Inhouse
+                                    </a>
+                                </li>
+                                <li class="">
+                                    <a href="{{ route('delayed-order') }}"
+                                        class="{{ route::is('delayed-order') || route::is('delayed-order-view') ? 'active' : '' }} ">
+                                        Delayed Order
+                                    </a>
+                                </li>
+                                <li class="">
+                                    <a href="#">Alteration</a>
+                                </li>
+                                <li class="">
+                                    <a href="{{ route('item-track-report') }}"
+                                        class="{{ route::is('item-track-report') || route::is('item-track-report-order-details') || route::is('item-track-report-history') ? 'active' : '' }}">
+                                        Item Track Report
+                                    </a>
+                                </li>
+                                <li class="">
+                                    <a href="{{ route('alteration-delayed') }}"
+                                        class="{{ route::is('alteration-delayed') ? 'active' : '' }}">
+                                        Alteration Delayed
+                                    </a>
+                                </li>
+                                <li class="">
+                                    <a href="{{ route('billing-report') }}"
+                                        class="{{ route::is('billing-report') || route::is('billing-report-cash-listing') ? 'active' : '' }}">
+                                        Billing Report
+                                    </a>
+                                </li>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="car">
-                    <li class="card_drop" id="Settings">
-                        <a href="#" class="btn btn-header-link" data-toggle="collapse"
-                            data-target="#settingsDrop" aria-expanded="true" aria-controls="settingsDrop">
-                            <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/settings.svg') }}"
-                                alt="settings-icon" />
-                            Settings
-                        </a>
-                    </li>
+                    <div class="car">
+                        <li class="card_drop" id="Settings">
+                            <a href="#" class="btn btn-header-link" data-toggle="collapse"
+                                data-target="#settingsDrop" aria-expanded="true" aria-controls="settingsDrop">
+                                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/settings.svg') }}"
+                                    alt="settings-icon" />
+                                Settings
+                            </a>
+                        </li>
 
-                    <div id="settingsDrop" class="collapse" aria-labelledby="Settings" data-parent="#faq">
-                        <div class="card-body sidebar_drop_body">
-                            <li class="">
-                                <a href="{{ route('garment') }}"
-                                    class=" {{ route::is('garment') || route::is('garment-add') || route::is('garment-edit') ? ' active' : '' }}">
-                                    Garment
-                                </a>
-                            </li>
-                            <li class="">
-                                <a href="{{ route('garment-prep-details') }}"
-                                    class="{{ route::is('garment-prep-details') || route::is('add-garment-prep') || route::is('edit-garment-prep') ? 'active' : '' }}">
-                                    Garment Prep. Time
-                                </a>
-                            </li>
-                            <li class="">
-                                <a href="{{ route('measurement') }}"
-                                    class="{{ route::is('measurement') || route::is('add-measurement') || route::is('edit-measurement') ? 'active' : '' }}">
-                                    Measurement Time
-                                </a>
-                            </li>
-                            <li class="">
-                                <a href="{{ route('tailor-list') }}"
-                                    class="{{ route::is('tailor-list') ? 'active' : '' }}">
-                                    Tailor list
-                                </a>
-                            </li>
+                        <div id="settingsDrop" class="collapse" aria-labelledby="Settings" data-parent="#faq">
+                            <div class="card-body sidebar_drop_body">
+                                <li class="">
+                                    <a href="{{ route('garment') }}"
+                                        class=" {{ route::is('garment') || route::is('garment-add') || route::is('garment-edit') ? ' active' : '' }}">
+                                        Garment
+                                    </a>
+                                </li>
+                                <li class="">
+                                    <a href="{{ route('garment-prep-details') }}"
+                                        class="{{ route::is('garment-prep-details') || route::is('add-garment-prep') || route::is('edit-garment-prep') ? 'active' : '' }}">
+                                        Garment Prep. Time
+                                    </a>
+                                </li>
+                                <li class="">
+                                    <a href="{{ route('measurement') }}"
+                                        class="{{ route::is('measurement') || route::is('add-measurement') || route::is('edit-measurement') ? 'active' : '' }}">
+                                        Measurement Time
+                                    </a>
+                                </li>
+                                <li class="">
+                                    <a href="{{ route('tailor-list') }}"
+                                        class="{{ route::is('tailor-list') ? 'active' : '' }}">
+                                        Tailor list
+                                    </a>
+                                </li>
 
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-        <li class="">
-            <a href="{{ route('enquiry') }}" class="{{ route::is('enquiry') ? 'active' : '' }} ">
-                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/search-file.png') }}"
-                    alt="search icon" />
-                Enquiry
-            </a>
-        </li>
-    </ul>
+            <li class="">
+                <a href="{{ route('enquiry') }}" class="{{ route::is('enquiry') ? 'active' : '' }} ">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/search-file.png') }}"
+                        alt="search icon" />
+                    Enquiry
+                </a>
+            </li>
+            <li class="">
+                <a href="{{ route('logout') }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/logout.svg') }}"
+                        alt="logout-icon" />
+                    Logout
+                </a>
+            </li>
+        </ul>
     @endif
     {{-- end --}}
 
-    <ul class="sidebar_menu">
-        <li class="">
-            <a href="{{ route('dashboard') }}"
-                class=" {{ Route::is('dashboard') || Route::is('profile') ? ' active' : '' }}">
-                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/dashboard.svg') }}"
-                    alt="Dashboard-icon" />
-                Dashboard
-            </a>
-        </li>
-        <li class="">
-            <a href="{{ route('logout') }}">
-                <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/logout.svg') }}"
-                    alt="logout-icon" />
-                Logout
-            </a>
-        </li>
-    </ul>
+    {{-- Billing Routes --}}
+    @if (strtolower(Auth::user()->getRoleName()->name) == 'billing')
+        <ul class="sidebar_menu">
+            <div class="header_left_box">
+                <img class="logo" src="{{ url('/assets/images/logo.png') }}" alt="Website Logo" />
+            </div>
+            <li class="">
+                <a href="{{ route('dashboard') }}"
+                    class=" {{ Route::is('dashboard') || Route::is('cash-listing') ? ' active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/dashboard.svg') }}"
+                        alt="Dashboard-icon" />
+                    Dashboard
+                </a>
+            </li>
+            <li class="">
+                <a href="{{ route('advance-customer') }}"
+                    class=" {{ Route::is('advance-customer') ? ' active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/advance-customer.png') }}"
+                        alt="Dashboard-icon" />
+                        Advance customer
+                </a>
+            </li>
+            <li class="">
+                <a href="{{ route('logout') }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/logout.svg') }}"
+                        alt="logout-icon" />
+                    Logout
+                </a>
+            </li>
+        </ul>
+    @endif
+    {{-- end --}}
 </section>
 
 @php

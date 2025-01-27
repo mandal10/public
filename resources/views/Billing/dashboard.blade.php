@@ -30,11 +30,11 @@
                         </div>
                         <div class="row mb-4">
                             <div class="col-md-4 col-lg-4">
-                                <a href="#" class="billing_cash_box">
+                                <a href="{{route('cash-listing')}}" class="billing_cash_box">
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Cash</p>
-                                        <h4>₹15000</h4>
+                                        <h4>₹ 15000</h4>
                                     </div>
                                 </a>
                             </div>
@@ -43,7 +43,7 @@
                                     <img src="{{ url('/assets/images/card.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Card</p>
-                                        <h4>₹15000</h4>
+                                        <h4>₹ 15000</h4>
                                     </div>
                                 </a>
                             </div>
@@ -52,7 +52,7 @@
                                     <img src="{{ url('/assets/images/upi.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>UPI</p>
-                                        <h4>₹15000</h4>
+                                        <h4>₹ 15000</h4>
                                     </div>
                                 </a>
                             </div>
