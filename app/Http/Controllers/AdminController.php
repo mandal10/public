@@ -5,12 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Customer;
 use App\Models\Inventory;
 use App\Models\Item;
+use App\Models\Order;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Services\AuthInfo;
 use App\Services\LogServices;
 use App\Services\UploadImage;
+use App\Trait\StatusTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -20,6 +22,8 @@ use Yajra\DataTables\Facades\DataTables;
 
 class AdminController extends Controller
 {
+    use StatusTrait;
+
     # Bind Inventory Model
     protected $inventory;
 
@@ -35,22 +39,25 @@ class AdminController extends Controller
     # Bind User Model
     protected $role;
 
-     # Bind User AuthInfo service
-     protected $authinfo;
+    # Bind User AuthInfo service
+    protected $authinfo;
 
     # Bind LogServices
     protected $logServices;
 
-     # Bind Item Model
+    # Bind Item Model
      protected $item;
 
-     # Bind UploadImage service
+    # Bind UploadImage service
     protected $upload;
+
+    # Bind Order model
+    protected $order;
 
     # Bind Controller Name
     protected $controller = "AdminController";
 
-    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user,Role $role,AuthInfo $authInfo,LogServices $logServices,Item $item,UploadImage $upload)
+    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user,Role $role,AuthInfo $authInfo,LogServices $logServices,Item $item,UploadImage $upload,Order $order)
     {
         $this->inventory   = $inventory;
         $this->vendor      = $vendor;
@@ -61,6 +68,7 @@ class AdminController extends Controller
         $this->logServices = $logServices;
         $this->item        = $item;
         $this->upload      = $upload;
+        $this->order       = $order;
     }
     public function login()
     {
@@ -210,15 +218,18 @@ class AdminController extends Controller
             $customer = $this->customer->select('id','slug','avtar','name','customer_id','contact','created_at')->orderBy('id','DESC');
             if ($request->ajax()) {
                 $customers = DataTables::of($customer)
-                // ->editColumn('avtar', function($row) {
-                //     $avatarUrl = $this->upload->getExistsSignedUrl($row->avtar);
-                //     return '<div class="td_Customer_image">
-                //                 <img src="' . $avatarUrl . '" alt="Customer Image">
-                //             </div>';
-                // })
+                ->editColumn('avtar', function($row) {
+                    if(!empty($row->avtar))
+                    {
+                        $avatarUrl = $this->imageBaseurl.$row->avtar;
+                        return $avatarUrl;
+                    }else{
+                        return false;
+                    }
+                })
                 ->addColumn ('action',function($row){
                     return '<div class="table_view_icon">
-                                <a class="view_icon_table" href="' . route('customer-all-order') . '">
+                                <a class="view_icon_table" href="' . route('customer-all-order', ['id' => $row->slug]) . '">
                                     <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
                                 </a>
                                 <a href="' . route('customer-profile', ['id' => $row->slug]) . '">
@@ -242,9 +253,18 @@ class AdminController extends Controller
         }
    
     }
-    public function customerAllOrder()
+    public function customerAllOrder($slug)
     {
-        return view('Admin.Customers.customer-all-order');
+        try{
+            return view('Admin.Customers.customer-all-order');
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
     public function customerProfileEdit(Request $request,$slug)
     {

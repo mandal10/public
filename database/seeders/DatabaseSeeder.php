@@ -15,13 +15,14 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-        	UsersSeeder::class,
-        	RoleSeeder::class,
-            VendorSeeder::class,
-            InventorySeeder::class,
-            CustomerSeeder::class,
-            InventoryStocks::class,
-            ItemSeeder::class,
+                UsersSeeder::class,
+                RoleSeeder::class,
+                VendorSeeder::class,
+                InventorySeeder::class,
+                CustomerSeeder::class,
+                InventoryStocks::class,
+                ItemSeeder::class,
+                OrderSeeder::class,
     	]);
     }
 }
