@@ -79,6 +79,7 @@ class OrderController extends Controller
             $userData= [];
             foreach($users as $user){
                 $orderCount = $this->order->where('added_by',$user->id)->count(); 
+                $latestOrder = $this->order->where('added_by',$user->id)->latest()->first();
                 $newOrderCount = $this->order->where([
                                                         'added_by'=>$user->id,
                                                         'advance_payment_status'=>1,
@@ -87,10 +88,13 @@ class OrderController extends Controller
                 $userData[] = [
                                 'id'            => $user->id ??'',
                                 'name'          => $user->name ??'',
+                                'avtar'         => $user->avtar ??'',
                                 'orders'        => $orderCount ??'',
                                 'newOrderCount' => $newOrderCount ??'',
-                             ];
+                                'order_time'    => Carbon::parse($latestOrder->created_at ??"")->format('H:i'),
+                            ];
             }  
+            
            
             return response()->json([
                                         'status_code'        => $this->success_code,
@@ -160,12 +164,13 @@ class OrderController extends Controller
             $getOrderDetails = $this->orderDetail->where('order_id',$orderId)->get();
             if(!empty($getOrderDetails)){
                 $getOrders = $this->order->whereId($orderId)->first();
+                
                 $customerData =[
                                 'name'         => $getOrders->getCustomer->name??'',
                                 'customer_id'  => $getOrders->getCustomer->customer_id??'',
                                 'avtar'        => $getOrders->getCustomer->avtar??'',
                                ];
-                //getVendor
+                #getVendor
                 $orderDetails = [];
                 foreach($getOrderDetails as $getOrderDetail){
                 $orderDetails[] = [
@@ -186,7 +191,7 @@ class OrderController extends Controller
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
                                             'message'            => 'Order Fetched successfully !!', 
-                                            'order_no'           => $getOrders->order_no,
+                                            'order_no'           => $getOrders->order_no ??"",
                                             'data'               => $orderDetails,
                                             'customerData'       => $customerData
                                         ],$this->success_code); 
@@ -217,9 +222,9 @@ class OrderController extends Controller
     public function generateOrderItmeQr($orderItemId)
     {
         try{
-            $getOrderDetails = $this->orderDetail->where('order_id',$orderId)->get();
+            $getOrderDetails = $this->orderDetail->where('order_id',$orderItemId)->get();
             if(!empty($getOrderDetails)){
-                $getOrders = $this->order->whereId($orderId)->first();
+                $getOrders = $this->order->whereId($orderItemId)->first();
                 $qrCodeDetails = [
                                   'item_qr'    => $this->slugServices->smallSlug() ??'',
                                   'updated_by' => $this->apiMaskedServices->userId() ??'',
