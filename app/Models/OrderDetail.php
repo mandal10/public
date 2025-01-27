@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class OrderDetail extends Model
 {
@@ -47,19 +48,9 @@ class OrderDetail extends Model
      * @param
      * @return detail
      */
-    public function getInventory():HasOne
+    public function getInventory():BelongsTo
     {
-        return $this->hasOne(Inventory::class,'id','inventory_id');
-    } 
-
-    /**                    
-     * @method Get Inventory details
-     * @param
-     * @return detail
-     */
-    public function getCustomer():HasOne
-    {
-        return $this->hasOne(Customer::class,'id','inventory_id');
+        return $this->belongsTo(Inventory::class,'inventory_id');
     } 
 
     /**                    
