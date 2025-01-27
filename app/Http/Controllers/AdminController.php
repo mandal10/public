@@ -624,4 +624,12 @@ class AdminController extends Controller
     {
         return view('Admin.Settings.garment-prep-details');
     }
+    public function AddGarmentPrep ()
+    {
+        return view('Admin.Settings.add-garment-prep');
+    }
+    public function EditGarmentPrep ()
+    {
+        return view('Admin.Settings.edit-garment-prep');
+    }
 }

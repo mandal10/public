@@ -22,20 +22,8 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Garment Name</label>
-                                        <select name=''>
-                                            <option value='option-1'
-                                                data-src="https://thecentaurusconsulting.com/wp-content/themes/persist-pro/images/digitai-icon04.png">
-                                                Shirt</option>
-                                            <option value='option-2'
-                                                data-src="https://gomilestone.com/wp-content/uploads/2023/12/whatsapp.png">
-                                                Pent</option>
-                                            <option value='option-3'
-                                                data-src="	https://themejunction.net/html/pipex/demo/assets/images/testimonial/test-1.png">
-                                                Coat</option>
-                                            <option value='option-3'
-                                                data-src="	https://themejunction.net/html/pipex/demo/assets/images/testimonial/test-1.png">
-                                                Suit</option>
-                                        </select>
+                                        <input type="text" name="name" id="name"
+                                        placeholder="Garment Name">
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -80,23 +68,5 @@
         </div>
     </section>
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.1-rc.1/css/select2.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.1-rc.1/js/select2.min.js"></script>
-    <script>
-        function formatState(state) {
-            if (!state.id) {
-                return state.text;
-            }
-            var $state = $(
-                '<span><img src="' + $(state.element).attr('data-src') + '" class="img-flag" /> ' + state.text +
-                '</span>'
-            );
-            return $state;
-        };
-        $('select').select2({
-            minimumResultsForSearch: Infinity,
-            templateResult: formatState,
-            templateSelection: formatState
-        });
-    </script>
+   
 @endsection

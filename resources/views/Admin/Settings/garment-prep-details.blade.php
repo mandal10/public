@@ -9,7 +9,7 @@
                     <div class="content-area">
                         <div class="heading_box">
                             <h1>Garment Prep. Time</h1>
-                            <a href="#" class="add_btn">
+                            <a href="{{route('add-garment-prep')}}" class="add_btn">
                                 +  Add Garment Prep.
                             </a>
                         </div>
@@ -35,7 +35,7 @@
                                                     <td>08-01-2025</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="#">
+                                                            <a class="view_icon_table" href="{{route('edit-garment-prep')}}">
                                                                 <img src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                     alt="edit-icon">
                                                             </a>
@@ -49,7 +49,7 @@
                                                     <td>08-01-2025</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="#">
+                                                            <a class="view_icon_table" href="{{route('edit-garment-prep')}}">
                                                                 <img src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                     alt="edit-icon">
                                                             </a>
@@ -63,7 +63,7 @@
                                                     <td>08-01-2025</td>
                                                     <td>
                                                         <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="#">
+                                                            <a class="view_icon_table" href="{{route('edit-garment-prep')}}">
                                                                 <img src="{{ url('/assets/images/edit-icon.svg') }}"
                                                                     alt="edit-icon">
                                                             </a>

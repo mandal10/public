@@ -86,6 +86,8 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/garment-add', [AdminController::class, 'GarmentAdd'])->name('garment-add');
     Route::get('/garment-edit', [AdminController::class, 'GarmentEdit'])->name('garment-edit');
     Route::get('/garment-prep-details', [AdminController::class, 'GarmentPrepDetails'])->name('garment-prep-details');
+    Route::get('/add-garment-prep', [AdminController::class, 'AddGarmentPrep'])->name('add-garment-prep');
+    Route::get('/edit-garment-prep', [AdminController::class, 'EditGarmentPrep'])->name('edit-garment-prep');
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(function () {
