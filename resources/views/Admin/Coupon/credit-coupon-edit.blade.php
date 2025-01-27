@@ -16,7 +16,7 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Coupon Code*</label>
-                                        <input class="disabled" disabled  type="text" name="coupon" id="coupon" placeholder="MFD20242">
+                                        <input class="disabled_input" disabled  type="text" name="coupon" id="coupon" placeholder="MFD20242">
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">

@@ -28,14 +28,14 @@ class UserAddRequest extends FormRequest
                 'password'                           => 'required|min:6|max:20',
                 'role'                               => 'required',
                 'name'                               => 'required|max:100',
-                'email'                              => 'required|regex:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/|email',
+                'email'                              => 'nullable|regex:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/|email',
         ];
         return $rules;
     }
     public function messages(){
         return [
                 'name.required'                       => "The name field is required",
-                'email.required'                      => "The email field is required",
+                // 'email.required'                      => "The email field is required",
                 'contact.required'                    => "The contact field is required.",
                 'contact.digits'                      => "The contact field must be 10 digits.",
                 'contact.starts_with'                 => "The contact field can't start with zero",
