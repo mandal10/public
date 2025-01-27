@@ -596,31 +596,31 @@ class AdminController extends Controller
     {
         return view('Admin.Coupon.coupon-used-list');
     }
-    public function CreditCoupon ()
+    public function CreditCoupon()
     {
         return view('Admin.Coupon.credit-coupon');
     }
-    public function CreditCouponAdd ()
+    public function CreditCouponAdd()
     {
         return view('Admin.Coupon.credit-coupon-add');
     }
-    public function CreditCouponEdit ()
+    public function CreditCouponEdit()
     {
         return view('Admin.Coupon.credit-coupon-edit');
     }
-    public function Garment ()
+    public function Garment()
     {
         return view('Admin.Settings.garment');
     }
-    public function GarmentAdd ()
+    public function GarmentAdd()
     {
         return view('Admin.Settings.garment-add');
     }
-    public function GarmentEdit ()
+    public function GarmentEdit()
     {
         return view('Admin.Settings.garment-edit');
     }
-    public function GarmentPrepDetails ()
+    public function GarmentPrepDetails()
     {
         return view('Admin.Settings.garment-prep-details');
     }
