@@ -17,6 +17,7 @@ class Measurment extends Model
                             'value',
                             'photos',
                             'audio',
+                            'added_by',
                             'updated_by',
                             'deleted_by'
                          ];
