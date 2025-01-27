@@ -85,7 +85,7 @@ class Inventory extends Model
     } 
 
 
-      /**
+    /**
      * @method made it for has many relation ship
      * @param
      * @return detail

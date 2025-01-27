@@ -1,5 +1,5 @@
 @extends('layouts.main')
-@section('title', 'Garment')
+@section('title', 'Garment Reports')
 
 @section('main-content')
     <section class="main_container_section">
@@ -8,7 +8,7 @@
                 <div class="col-md-12">
                     <div class="content-area">
                         <div class="heading_box">
-                            <h1>Garment</h1>
+                            <h1>Garment Reports</h1>
                             <div class="date_filter_box">
                                 <h3>Filter</h3>
                                 <div class="filter_date">

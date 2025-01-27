@@ -25,9 +25,9 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('delete-inventory-image',[WebInventoryController::class,'deleteInventoryImage'])->name('delete-inventory-image');
     Route::post('/inventory-update/{id}', [WebInventoryController::class, 'inventoryUpdate'])->name('inventory-update');
     Route::get('/order', [AdminController::class, 'orders'])->name('order');
-    Route::get('/garment', [AdminController::class, 'Garment'])->name('garment');
+    Route::get('/report-garment', [AdminController::class, 'ReportGarment'])->name('report-garment');
     Route::get('/customer', [AdminController::class, 'customer'])->name('customer');
-    Route::get('/customer-all-order', [AdminController::class, 'customerAllOrder'])->name('customer-all-order');
+    Route::get('/customer-all-order/{id}', [AdminController::class, 'customerAllOrder'])->name('customer-all-order');
     Route::get('/customer-profile/{id}', [AdminController::class, 'customerProfileEdit'])->name('customer-profile');
     Route::post('/update-customer-profile/{id}',[CustomerController::class,'updateCustomerController'])->name('updateCustomer');
     Route::get('/customer-view-order-detail', [AdminController::class, 'customerViewOrderDetail'])->name('customer-view-order-detail');
@@ -82,7 +82,12 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/credit-coupon', [AdminController::class, 'CreditCoupon'])->name('credit-coupon');
     Route::get('/credit-coupon-add', [AdminController::class, 'CreditCouponAdd'])->name('credit-coupon-add');
     Route::get('/credit-coupon-edit', [AdminController::class, 'CreditCouponEdit'])->name('credit-coupon-edit');
-
+    Route::get('/garment', [AdminController::class, 'Garment'])->name('garment');
+    Route::get('/garment-add', [AdminController::class, 'GarmentAdd'])->name('garment-add');
+    Route::get('/garment-edit', [AdminController::class, 'GarmentEdit'])->name('garment-edit');
+    Route::get('/garment-prep-details', [AdminController::class, 'GarmentPrepDetails'])->name('garment-prep-details');
+    Route::get('/add-garment-prep', [AdminController::class, 'AddGarmentPrep'])->name('add-garment-prep');
+    Route::get('/edit-garment-prep', [AdminController::class, 'EditGarmentPrep'])->name('edit-garment-prep');
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(function () {

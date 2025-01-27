@@ -103,7 +103,7 @@
                                 </a>
                             </li>
                             <li class="">
-                                <a href="{{route('garment')}}" class="{{route::is('garment') ? 'active' : ''}}">
+                                <a href="{{route('report-garment')}}" class="{{route::is('report-garment') ? 'active' : ''}}">
                                     Garment
                                 </a>
                             </li>
@@ -162,12 +162,15 @@
                         <div class="card-body sidebar_drop_body">
                             <li class="">
                                 <a href="{{ route('garment') }}"
-                                    class=" {{ route::is('garment') ? ' active' : '' }}">
+                                    class=" {{ route::is('garment') || route::is('garment-add') || route::is('garment-edit') ? ' active' : '' }}">
                                     Garment
                                 </a>
                             </li>
                             <li class="">
-                                <a href="#">Garment Prep. Time</a>
+                                <a href="{{route('garment-prep-details')}}" 
+                                class="{{route::is('garment-prep-details') || route::is('add-garment-prep') || route::is('edit-garment-prep') ? 'active' : ''}}">
+                                    Garment Prep. Time
+                                </a>
                             </li>
                             <li class="">
                                 <a href="#">Measurement Time</a>
