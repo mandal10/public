@@ -34,7 +34,7 @@ class UserUpdateRequest extends FormRequest
             'email'       => 'required|regex:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/|email',
             'profile'     => $getUser->avtar ? 'file|image|mimes:jpeg,jpg,png|max:1000' : 'required|file|image|mimes:jpeg,jpg,png|max:1000',
         ];
-        if ($getUser && $getUser->username != $request->username && $getUser->avtar) {
+        if ($getUser && $getUser->username != $request->username && ($getUser->avtar || !$getUser->avtar)) {
             $rules['username'] = 'required|unique:users,username|max:20|regex:/^[\S]+$/';
         }
         return $rules;

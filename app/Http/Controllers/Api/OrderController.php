@@ -83,7 +83,8 @@ class OrderController extends Controller
                 $newOrderCount = $this->order->where([
                                                         'added_by'=>$user->id,
                                                         'advance_payment_status'=>1,
-                                                        'measurment_status'=>0
+                                                        'measurment_status'=>0,
+                                                        'status'=>0
                                                       ])->count(); 
                 $userData[] = [
                                 'id'            => $user->id ??'',
@@ -219,29 +220,35 @@ class OrderController extends Controller
      * @param order item id
      * @return qrcode
      */
+    
     public function generateOrderItmeQr($orderItemId)
     {
         try{
-            $getOrderDetails = $this->orderDetail->where('order_id',$orderItemId)->get();
+            $getOrderDetails = $this->orderDetail->with(['getInventory'])->whereId($orderItemId)->first();
+            
             if(!empty($getOrderDetails)){
-                $getOrders = $this->order->whereId($orderItemId)->first();
+                
+                $getOrders = $this->order->whereId($getOrderDetails->order_id)->first();
                 $qrCodeDetails = [
                                   'item_qr'    => $this->slugServices->smallSlug() ??'',
                                   'updated_by' => $this->apiMaskedServices->userId() ??'',
                                  ];
+                #Update order details
                 $this->orderDetail->where('order_id',$orderItemId)->update($qrCodeDetails);
+                
                 return response()->json([
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
                                             'message'            => 'QR Generated Successfully !!', 
-                                            'name'               => $getOrderDetails->item_name ??" ",
-                                            'article_no'         => $getOrderDetail->getInventory->article_no ??'',
-                                            'mfid'               => $getOrderDetail->getInventory->mfid ??'',
+                                            'name'               => $getOrderDetails->item_name ??"",
+                                            'article_no'         => $getOrderDetails->getInventory->article_no ??'',
+                                            'mfid'               => $getOrderDetails->getInventory->mfid ??'',
                                             'customer_id'        => $getOrders->getCustomer->customer_id ??'',
                                             'embroidery'         => ($getOrderDetails->embroidery_amount > 0) ? 1 : 0,
                                             'delivery_date'      => $getOrderDetails->delivery_date ??'',
                                         ],$this->success_code); 
             }else{
+                
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,

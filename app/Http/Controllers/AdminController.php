@@ -256,6 +256,8 @@ class AdminController extends Controller
     public function customerAllOrder($slug)
     {
         try{
+            // $customerWithAllOrders = $this->customer->with('orders','orders.orderDetail')->whereSlug($slug)->first();
+            // dd($customerWithAllOrders,'here we are');
             return view('Admin.Customers.customer-all-order');
         }catch(\Throwable $e){
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
@@ -299,7 +301,6 @@ class AdminController extends Controller
     public function users(Request $request)
     {
         try{
-
             $user = $this->user->with('role')->where('role_id','!=',$this->authinfo->getUserRoleId())->select('id','slug', 'username','contact','role_id','status')->orderBy('id','DESC');
             if ($request->ajax()) {
                 $users = DataTables::of($user)
@@ -596,31 +597,80 @@ class AdminController extends Controller
     {
         return view('Admin.Coupon.coupon-used-list');
     }
-    public function CreditCoupon ()
+    public function CreditCoupon()
     {
         return view('Admin.Coupon.credit-coupon');
     }
-    public function CreditCouponAdd ()
+    public function CreditCouponAdd()
     {
         return view('Admin.Coupon.credit-coupon-add');
     }
-    public function CreditCouponEdit ()
+    public function CreditCouponEdit()
     {
         return view('Admin.Coupon.credit-coupon-edit');
     }
-    public function Garment ()
+    public function Garment(Request $request)
     {
-        return view('Admin.Settings.garment');
+        try{
+            $garments = $this->item->orderBy('id','DESC');
+            if ($request->ajax()) {
+                $garments = DataTables::of($garments)
+                    ->addColumn('status', function($row) {
+                     return '<label class="switch_togal">
+                                        <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
+                                        <span class="slider_togal round"></span>
+                                    </label>';
+                    })
+                    ->addColumn ('action',function($row){
+                        return '<div class="table_view_icon">
+                                    <a href="' . route('garment-edit', ['id' => $row->slug]) . '">
+                                        <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                    </a>
+                                </div>';
+                    })
+                    ->rawColumns(['status','action'])
+                    ->make(true);
+                return $garments;
+            }
+            return view('Admin.Settings.garment')->with(['garments' => $garments]);
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
-    public function GarmentAdd ()
+    public function GarmentAdd()
     {
         return view('Admin.Settings.garment-add');
     }
-    public function GarmentEdit ()
+    public function GarmentEdit($slug)
     {
-        return view('Admin.Settings.garment-edit');
+        try{
+        $item = $this->item->firstWhere(['slug'=> $slug]);
+        if(!$item)
+        {
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+        }
+           return view('Admin.Settings.garment-edit')->with(['item' => $item]);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+  
     }
-    public function GarmentPrepDetails ()
+    public function GarmentPrepDetails()
     {
         return view('Admin.Settings.garment-prep-details');
     }
