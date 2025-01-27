@@ -30,29 +30,29 @@
                         </div>
                         <div class="row mb-4">
                             <div class="col-md-4 col-lg-4">
-                                <a href="{{ route('billing-report-cash-listing') }}" class="billing_cash_box">
+                                <a href="#" class="billing_cash_box">
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Cash</p>
-                                        <h4>₹6000.00</h4>
+                                        <h4>₹15000</h4>
                                     </div>
                                 </a>
                             </div>
                             <div class="col-md-4 col-lg-4">
-                                <a href="" class="billing_cash_box billing_card_box">
+                                <a href="#" class="billing_cash_box billing_card_box">
                                     <img src="{{ url('/assets/images/card.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Card</p>
-                                        <h4>₹6000.00</h4>
+                                        <h4>₹15000</h4>
                                     </div>
                                 </a>
                             </div>
                             <div class="col-md-4 col-lg-4">
-                                <a href="" class="billing_cash_box billing_upi_box">
+                                <a href="#" class="billing_cash_box billing_upi_box">
                                     <img src="{{ url('/assets/images/upi.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>UPI</p>
-                                        <h4>₹6000.00</h4>
+                                        <h4>₹15000</h4>
                                     </div>
                                 </a>
                             </div>
@@ -65,7 +65,7 @@
                                     <img src="{{ url('/assets/images/total-expense.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Total Expense</p>
-                                        <h4>₹6000.00</h4>
+                                        <h4>₹15000</h4>
                                     </div>
                                 </div>
                             </div>
@@ -74,7 +74,7 @@
                                     <img src="{{ url('/assets/images/total-closing.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Total Closing Balance</p>
-                                        <h4>₹6000.00</h4>
+                                        <h4>₹15000</h4>
                                     </div>
                                 </div>
                             </div>
@@ -83,14 +83,14 @@
                                     <img src="{{ url('/assets/images/total-credit.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Total Credit</p>
-                                        <h4>₹6000.00</h4>
+                                        <h4>₹15000</h4>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div class="heading_box">
                             <h1>Petty Cash</h1>
-                            <a href="{{ route('credit-outstanding') }}" class="add_btn">Credit Outstanding Details View</a>
+                            <a data-toggle="modal" data-target="#AddPettyCash" class="add_btn">+ Add</a>
                         </div>
                         <div class="table_main_section">
                             <div class="row">
@@ -125,6 +125,31 @@
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal" id="AddPettyCash">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header deleteModalHeader">
+                            <h4 class="modal-title">Add Petty Cash</h4>
+                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        </div>
+                        <div class="modal-body delete_modal_body">
+                            <div class="input_box">
+                                <label for="">Amount</label>
+                                <input type="text" name="amount" id="amount" placeholder="Amount">
+                            </div>
+                            <div class="input_box mb-0">
+                                <label for="">Remarks</label>
+                                <textarea name="remarks" id="remarks" cols="30" placeholder="Transportation"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer delete_modal_footer" style="justify-content: end !important;">
+                            <button type="button" class="Confirm_btn">Submit</button>
+                            <button type="button" class="Cancel_btn" data-dismiss="modal">Cancel</button>
                         </div>
                     </div>
                 </div>
