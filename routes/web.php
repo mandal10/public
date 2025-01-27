@@ -27,7 +27,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/order', [AdminController::class, 'orders'])->name('order');
     Route::get('/garment', [AdminController::class, 'Garment'])->name('garment');
     Route::get('/customer', [AdminController::class, 'customer'])->name('customer');
-    Route::get('/customer-all-order', [AdminController::class, 'customerAllOrder'])->name('customer-all-order');
+    Route::get('/customer-all-order/{id}', [AdminController::class, 'customerAllOrder'])->name('customer-all-order');
     Route::get('/customer-profile/{id}', [AdminController::class, 'customerProfileEdit'])->name('customer-profile');
     Route::post('/update-customer-profile/{id}',[CustomerController::class,'updateCustomerController'])->name('updateCustomer');
     Route::get('/customer-view-order-detail', [AdminController::class, 'customerViewOrderDetail'])->name('customer-view-order-detail');

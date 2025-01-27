@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Customer extends Model
@@ -27,8 +28,22 @@ class Customer extends Model
                             'updated_by',
                             'deleted_by'
                           ];
-     public function getCreatedAtAttribute($date)
+    
+    /**
+     * @method helps to format created at 
+     */
+    public function getCreatedAtAttribute($date)
     {
         return Carbon::parse($date)->format('d/m/Y');
+    }
+
+    /**
+     * @method helps to define rekation between customer and order
+     * @param nothing
+     * @return relation
+     */
+    public function orders():HasMany
+    {
+        return $this->hasMany(Order::class,'customer_id','id');
     }
 }
