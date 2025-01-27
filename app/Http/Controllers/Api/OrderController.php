@@ -229,7 +229,7 @@ class OrderController extends Controller
                                   'item_qr'    => $this->slugServices->smallSlug() ??'',
                                   'updated_by' => $this->apiMaskedServices->userId() ??'',
                                  ];
-                $getOrderDetails->update($qrCodeDetails);
+                $this->orderDetail->where('order_id',$orderItemId)->update($qrCodeDetails);
                 return response()->json([
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
