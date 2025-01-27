@@ -15,6 +15,9 @@ class Item extends Model
                             'slug',
                             'image',
                             'name',
+                            'customer_stiching_price',
+                            'tailor_stiching_price',
+                            'status',
                             'added_by',
                             'updated_by',
                             'deleted_by'
@@ -41,3 +44,5 @@ class Item extends Model
     }
 
 }
+
+
