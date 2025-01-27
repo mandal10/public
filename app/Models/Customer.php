@@ -32,6 +32,7 @@ class Customer extends Model
     /**
      * @method helps to format created at 
      */
+
     public function getCreatedAtAttribute($date)
     {
         return Carbon::parse($date)->format('d/m/Y');

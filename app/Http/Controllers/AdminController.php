@@ -484,9 +484,9 @@ class AdminController extends Controller
     {
         return view('Admin.Reports.salesman-incentive-report-list');
     }
-    public function Garment()
+    public function ReportGarment()
     {
-        return view('Admin.Reports.garment');
+        return view('Admin.Reports.report-garment');
     }
     public function PatternCutter()
     {
@@ -607,5 +607,21 @@ class AdminController extends Controller
     public function CreditCouponEdit ()
     {
         return view('Admin.Coupon.credit-coupon-edit');
+    }
+    public function Garment ()
+    {
+        return view('Admin.Settings.garment');
+    }
+    public function GarmentAdd ()
+    {
+        return view('Admin.Settings.garment-add');
+    }
+    public function GarmentEdit ()
+    {
+        return view('Admin.Settings.garment-edit');
+    }
+    public function GarmentPrepDetails ()
+    {
+        return view('Admin.Settings.garment-prep-details');
     }
 }

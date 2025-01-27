@@ -102,7 +102,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-lg-4 col-md-6 col-sm-6 right_btn_box">
+                                <div class="col-lg-8 col-md-6 col-sm-6 right_btn_box">
                                     <button class="save_btn FormSubmitBtn" type="submit">Save
                                         <div class="spinner-border" id="loader" style="display: none;" role="status">
                                             <span class="sr-only">Loading...</span>
