@@ -15,6 +15,7 @@ class MeasurmentDetail extends Model
                             'customer_id',
                             'key',
                             'value',
+                            'added_by',
                             'updated_by',
                             'deleted_by'
                         ];
