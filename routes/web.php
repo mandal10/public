@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Api\InventoryController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\Web\CustomerController;
 use App\Http\Controllers\Web\InventoryController as WebInventoryController;
 use App\Http\Controllers\Web\LoginController;
@@ -95,9 +96,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(function () {
-    Route::get('/dashboard',function(){
-        return "hii";
-    });
+    Route::get('/dashboard', [BillingController::class, 'Dashboard'])->name('dashboard');
 });
 
 
