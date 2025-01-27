@@ -1678,7 +1678,7 @@ div#loader {
 
 .swal2-styled.swal2-cancel {
     background-color: #ffffff !important;
-    padding: 10px 20px;
+    padding: 9px 20px;
     width: 120px;
     border: 1px solid #202B47 !important;
     color: #202B47 !important;
@@ -1717,6 +1717,10 @@ div#swal2-content{
 }
 .swal2-icon .swal2-icon-content {
     font-size: 3em !important;
+}
+
+.dataTables_empty{
+    text-align: center !important;
 }
 
 @media (max-width: 1360px) {
