@@ -133,71 +133,122 @@
                                         <div class="item_name_box">
                                             <div class="upper_size_box">
                                                 <p class="size_name">BL</p>
-                                                <p class="size_no">40</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="40">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">SL</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">S. SL</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">SH</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">N</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">C</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">LC</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">W</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">H</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">AC</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">B</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">BC</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">RB</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">SB</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">RS</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">LS</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">E</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -206,39 +257,66 @@
                                         <div class="item_name_box">
                                             <div class="upper_size_box">
                                                 <p class="size_name">L</p>
-                                                <p class="size_no">40</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="40">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">IL</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">W</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">H</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">C</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">B</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">S</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">TH</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">K</p>
-                                                <p class="size_no">00</p>
+                                                <div class="input_measurement">
+                                                    <input type="text" name="" id=""
+                                                        placeholder="00">
+                                                </div>
                                             </div>
 
                                         </div>
@@ -266,7 +344,8 @@
                                                     <div class="item_name_box">
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Item name</p>
-                                                            <p class="item_Shirt">Shirt</p>
+                                                            {{-- <p class="item_Shirt">Shirt</p> --}}
+                                                            <input class="item_Shirt" type="text" name="" id="" placeholder="Shirt">
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Fabric ID</p>
@@ -274,7 +353,7 @@
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Delivery Date</p>
-                                                            <p class="item_Shirt">05/11/2024</p>
+                                                            <input class="item_Shirt" type="date" name="" id="" placeholder="date">
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Fabric Amount X Quantity</p>
@@ -332,7 +411,7 @@
                                                             <p class="item_Shirt" style="color: #44A53B">₹5000</p>
                                                         </div>
                                                     </div>
-                                                   
+
                                                 </div>
                                             </div>
                                         </div>
@@ -353,7 +432,7 @@
                                                     <div class="item_name_box">
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Item name</p>
-                                                            <p class="item_Shirt">Shirt</p>
+                                                            <input class="item_Shirt" type="text" name="" id="" placeholder="Shirt">
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Fabric ID</p>
@@ -361,7 +440,7 @@
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Delivery Date</p>
-                                                            <p class="item_Shirt">05/11/2024</p>
+                                                            <input class="item_Shirt" type="date" name="" id="" placeholder="date">
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Fabric Amount X Quantity</p>
@@ -419,7 +498,7 @@
                                                             <p class="item_Shirt" style="color: #44A53B">₹5000</p>
                                                         </div>
                                                     </div>
-                                                   
+
                                                 </div>
                                             </div>
                                         </div>
