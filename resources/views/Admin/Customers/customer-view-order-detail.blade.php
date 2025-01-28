@@ -223,6 +223,12 @@
                                                             <p class="item_name">Delivery Date</p>
                                                             <p class="item_Shirt">{{isset($item) ? $item->delivery_date : ''}}</p>
                                                         </div>
+                                                        <div class="item_name_box1">
+                                                            <div class="scanner_qr">
+                                                                {{-- <img src="{{ url('/assets/images/scanner.png') }}" alt="Scanner"> --}}
+                                                                <img src="{{ isset($item) ? $item->qr_code : '' }}" alt="Scanner">
+                                                            </div>
+                                                        </div>
                                                     </div>
 
                                                        <div class="item_name_box  pb-3">

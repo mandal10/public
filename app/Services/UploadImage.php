@@ -100,13 +100,14 @@ class UploadImage{
     public function qrShow($data)
     {
       try{
-           $arrayData = [
-              "Order_id" => base64_encode($data) ?? '',
-           ];
-          $jsonData = json_encode($arrayData);
-          $qrCode = new QrCode($jsonData);
-          $writer = new PngWriter();
-          $result = $writer->write($qrCode);
+            $jsonData = [
+                "item_qr" => isset($data) ? $data : ''
+            ];
+            $jsonString = '{ "item_qr": "' . $jsonData['item_qr'] . '" }';
+        //   $jsonData      = json_encode($jsonString);
+          $qrCode        = new QrCode($jsonString);
+          $writer        = new PngWriter();
+          $result        = $writer->write($qrCode);
           $qrCodeDataUri = $result->getDataUri();
           return $qrCodeDataUri;
       }

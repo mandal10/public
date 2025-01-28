@@ -327,6 +327,11 @@ class AdminController extends Controller
                                         ->firstWhere(['slug'=> $slug]);     
             $salesman     = $this->user->where(['id'=> $order->added_by])->first();
             $orderDetails = $this->orderDetail->where(['order_id' => $order->id])->get();
+            collect($orderDetails)->map(function ($q) {
+                                              $qrCode       =  $this->upload->qrShow($q->item_qr);
+                                              $q['qr_code'] =  $qrCode;
+                return $q;
+            });
             $customer     = $this->customer->where(['id' => $order->customer_id])->first();
             // dd($orderDetails);
             // $qrCode       =  $this->upload->qrShow($order->slug);
