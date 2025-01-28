@@ -13,6 +13,7 @@ class OrderDetail extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable= [
+                           'slug',
                            'order_id',
                            'vendor_id',
                            'item_name',
