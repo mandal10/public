@@ -120,7 +120,7 @@ class GoodReturnController extends Controller
                                         'qty' => $getInventory->qty - $request->qty ??'',
                                       ]);
 
-                #Add history
+                #Add History
 
                 return response()->json([
                                             'status_code'        => $this->success_code,
@@ -204,11 +204,51 @@ class GoodReturnController extends Controller
     public function update(CreateGoodReturnRequest $request)
     {
         try{
-            $getInventory = $this->inventory->where([
-                                                        'article_no' => $request->article_no,
-                                                        'vendor_id'  => $request->vendor_id,
-                                                        'id'         => $request->id
-                                                    ])->first();
+            $getGoodReturn = $this->goodReturn->whereId($request->id)->first();
+            if(!empty($getGoodReturn)){
+                
+                $goodReturnData = [
+                                    'hsn_code'             => $request->hsn_code ??'',
+                                    'qty'                  => $request->qty ??'',
+                                    'rate'                 => $request->rate ??'',
+                                    'total_amount'         => $request->total_amount ??'',
+                                    'discount'             => $request->discount ??'',
+                                    'gst'                  => $request->gst ??'',
+                                    'sub_total_after_gst'  => $request->sub_total_after_gst ??'',
+                                    'freight_amt'          => $request->freight_amt ??'',
+                                    'other_charges'        => $request->other_charges ??'',
+                                    'packing'              => $request->packing ??'',
+                                    'sub_total_before_gst' => $request->sub_total_before_gst ??'',
+                                  ];
+
+                #Get inventory details
+                $getInventory = $this->inventory->whereId($getGoodReturn->inventory_id)->first();
+
+                $totalInventory = $getInventory->qty + $getGoodReturn->qty ??'';
+
+                #Update inventory qty
+                $getInventory->update([
+                                        'qty' => $totalInventory - $request->qty ??'',
+                                      ]);
+                #Update Good Return
+                $this->goodReturn->whereId($request->id)->update($goodReturnData);
+                
+                #Update History 
+
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Good Return Updated Successfully !!', 
+                                        ],$this->success_code);
+                                        
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Good Return Not Found !!', 
+                                        ],$this->error_code);
+            }      
+            
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Update Good Return Function".$e->getMessage()); 
             return response()->json([
