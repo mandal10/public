@@ -13,7 +13,19 @@ return new class extends Migration
     {
         Schema::create('inventory_histories', function (Blueprint $table) {
             $table->id();
-            
+            $table->string('slug')->nullable()->index();
+            $table->integer('inventory_id')->nullable()->index();
+            $table->integer('type')->comment('1 For Add inventory, 2 For Restock inventory, 3 for out inventory, 4 for Good Return')->nullable()->index();
+            $table->integer('good_return_id')->comment('if type is 4 then pass good return id')->nullable()->index();
+            $table->date('in_date')->comment('inventory added/restock date')->nullable()->index();
+            $table->date('out_date')->comment('inventory outdate')->nullable()->index();
+            $table->bigInteger('qty')->nullable()->index();
+            $table->bigInteger('total_qty')->nullable()->index();
+            $table->bigInteger('amount')->nullable()->index();
+            $table->integer('added_by')->nullable()->index();
+            $table->integer('updated_by')->nullable()->index();
+            $table->integer('deleted_by')->nullable()->index();
+            $table->softDeletes();
             $table->timestamps();
         });
     }
