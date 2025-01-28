@@ -101,6 +101,8 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
 
 Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(function () {
     Route::get('/dashboard', [BillingController::class, 'Dashboard'])->name('dashboard');
+    Route::get('/cash-listing', [BillingController::class, 'CashListing'])->name('cash-listing');
+    Route::get('/advance-customer', [BillingController::class, 'AdvanceCustomer'])->name('advance-customer');
 });
 
 

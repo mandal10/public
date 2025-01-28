@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\BillingController;
 use App\Http\Controllers\Api\ItemController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\GoodReturnController;
 
 /*
 |--------------------------------------------------------------------------
@@ -61,6 +62,11 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-customer-order/{orderId}',[OrderController::class,'getCustomerOrder']);
     Route::get('generate-order-item_qr/{orderItemId}',[OrderController::class,'generateOrderItmeQr']);
     
+    /*-----------------------------------Good Return  Routes-----------------------------------*/
+    Route::get('good-return-list',[GoodReturnController::class,'index']);
+    Route::post('create-good-return',[GoodReturnController::class,'Store']);
+    Route::get('edit-good-return/{goodReturnId}',[GoodReturnController::class,'edit']);
+
     /*-----------------------------------Profile Routes-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);
     Route::post('update-profile',[LoginController::class,'updateProfile']);
