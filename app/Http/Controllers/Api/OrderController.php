@@ -81,10 +81,10 @@ class OrderController extends Controller
                 $orderCount = $this->order->where('added_by',$user->id)->count(); 
                 $latestOrder = $this->order->where('added_by',$user->id)->latest()->first();
                 $newOrderCount = $this->order->where([
-                                                        'added_by'=>$user->id,
+                                                        'added_by'              =>$user->id,
                                                         'advance_payment_status'=>1,
-                                                        'measurment_status'=>0,
-                                                        'status'=>0
+                                                        'measurment_status'     =>0,
+                                                        'status'                =>0
                                                       ])->count(); 
                 if(!empty($latestOrder)){
 
@@ -94,7 +94,7 @@ class OrderController extends Controller
                                     'avtar'         => $user->avtar ??'',
                                     'orders'        => $orderCount ??'',
                                     'newOrderCount' => $newOrderCount ??'',
-                                    'order_time'    => Carbon::createFromFormat('Y-m-d H:i:s', $latestOrder->created_at)->diffForHumans(),
+                                    'order_time'    => Carbon::createFromFormat('Y-m-d H:i:s', $latestOrder->created_at ??'')->diffForHumans(),
                                 ];
                 }
             }  
