@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class GoodReturn extends Model
 {
@@ -31,6 +32,26 @@ class GoodReturn extends Model
                             'updated_by',
                             'deleted_by'
                           ];
+
+    /**
+     * @method Get inventory Details
+     * @param
+     * @return detail
+     */
+    public function getInventory():BelongsTo
+    {
+        return $this->belongsTo(Inventory::class, 'inventory_id');
+    }
+
+    /**
+     * @method Get vendor Details
+     * @param
+     * @return detail
+     */
+    public function getVendor():BelongsTo
+    {
+        return $this->belongsTo(Vendor::class, 'vendor_id');
+    }
 }
 
 
