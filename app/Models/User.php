@@ -90,7 +90,7 @@ class User extends Authenticatable
      * @param
      * @return relation
      */
-        public function getRoleName(){
-            return $this->role()->first();
-        }
+    public function getRoleName(){
+        return $this->role()->first();
+    }
 }
