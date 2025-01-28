@@ -94,7 +94,7 @@ class OrderController extends Controller
                                     'avtar'         => $user->avtar ??'',
                                     'orders'        => $orderCount ??'',
                                     'newOrderCount' => $newOrderCount ??'',
-                                    #'order_time'    => Carbon::createFromFormat('Y-m-d H:i:s', $latestOrder->created_at)->diffForHumans(),
+                                    'order_time'    => Carbon::createFromFormat('Y-m-d H:i:s', $latestOrder->created_at)->diffForHumans(),
                                 ];
                 }
             }  
