@@ -10,4 +10,12 @@ class BillingController extends Controller
     {
         return view('Billing.dashboard');
     }
+    public function CashListing ()
+    {
+        return view('Billing.cash-listing');
+    }
+    public function AdvanceCustomer ()
+    {
+        return view('Billing.advance-customer');
+    }
 }
