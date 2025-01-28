@@ -11,12 +11,12 @@ class Measurment extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable= [
+                            'order_id',
                             'customer_id',
                             'user_id',
                             'measurment_type',
                             'value',
-                            'photos',
-                            'audio',
+                            'file',
                             'added_by',
                             'updated_by',
                             'deleted_by'

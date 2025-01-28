@@ -195,4 +195,27 @@ class GoodReturnController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method Update good return
+     * @param Good return data
+     * @return response
+     */
+    public function update(CreateGoodReturnRequest $request)
+    {
+        try{
+            $getInventory = $this->inventory->where([
+                                                        'article_no' => $request->article_no,
+                                                        'vendor_id'  => $request->vendor_id,
+                                                        'id'         => $request->id
+                                                    ])->first();
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Update Good Return Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }
