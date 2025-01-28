@@ -66,6 +66,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('good-return-list',[GoodReturnController::class,'index']);
     Route::post('create-good-return',[GoodReturnController::class,'Store']);
     Route::get('edit-good-return/{goodReturnId}',[GoodReturnController::class,'edit']);
+    Route::post('update-good-return',[GoodReturnController::class,'update']);
+
 
     /*-----------------------------------Profile Routes-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);
