@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\Order;
+use App\Models\OrderDetail;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Vendor;
@@ -54,10 +55,14 @@ class AdminController extends Controller
     # Bind Order model
     protected $order;
 
+    
+    # Bind Order Detail model
+    protected $orderDetail;
+
     # Bind Controller Name
     protected $controller = "AdminController";
 
-    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user,Role $role,AuthInfo $authInfo,LogServices $logServices,Item $item,UploadImage $upload,Order $order)
+    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user,Role $role,AuthInfo $authInfo,LogServices $logServices,Item $item,UploadImage $upload,Order $order,OrderDetail $orderDetail)
     {
         $this->inventory   = $inventory;
         $this->vendor      = $vendor;
@@ -69,6 +74,7 @@ class AdminController extends Controller
         $this->item        = $item;
         $this->upload      = $upload;
         $this->order       = $order;
+        $this->orderDetail = $orderDetail;
     }
     public function login()
     {
@@ -265,10 +271,10 @@ class AdminController extends Controller
                     })
                     ->addColumn ('action',function($row){
                         return '<div class="table_view_icon">
-                                    <a class="view_icon_table" href="' . route('customer-view-order-detail', ['id' => $row->id]) . '">
+                                    <a class="view_icon_table" href="' . route('customer-view-order-detail', ['id' => $row->slug]) . '">
                                         <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
                                     </a>
-                                    <a href="' . route('customer-edit-order-detail', ['id' => $row->id]) . '">
+                                    <a href="' . route('customer-edit-order-detail', ['id' => $row->slug]) . '">
                                         <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
                                     </a>
                                 </div>
@@ -313,9 +319,34 @@ class AdminController extends Controller
              return redirect()->back()->with($notification);
          }
     }
-    public function customerViewOrderDetail()
+    public function customerViewOrderDetail(Request $request,$slug)
     {
-        return view('Admin.Customers.customer-view-order-detail');
+        try{
+            $order       = $this->order->withSum('orderDetail as t_stiching_price','stitching_amount')
+                                        ->withSum('orderDetail as t_extra_amount','extra_amount')
+                                        ->firstWhere(['slug'=> $slug]);     
+            $salesman     = $this->user->where(['id'=> $order->added_by])->first();
+            $orderDetails = $this->orderDetail->where(['order_id' => $order->id])->get();
+            $customer     = $this->customer->where(['id' => $order->customer_id])->first();
+            // dd($orderDetails);
+            // $qrCode       =  $this->upload->qrShow($order->slug);
+            if(!$order && !$salesman)
+            {
+                $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
+            return view('Admin.Customers.customer-view-order-detail')->with(['order' => $order,'salesman' => $salesman ,'orderItems' => $orderDetails,'customer' => $customer]);
+         }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+             $notification = [
+             'message'    => 'An error occurred. Please try again later.',
+             'alert-type' => 'error'
+             ];
+             return redirect()->back()->with($notification);
+         }
     }
     public function customerEditOrderDetail()
     {

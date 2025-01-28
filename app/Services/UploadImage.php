@@ -7,6 +7,8 @@ use File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Aws\S3\S3Client;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\PngWriter;
 
 class UploadImage{
     // use this s3 variable to initiaze 
@@ -88,6 +90,34 @@ class UploadImage{
         } catch (\Exception $e) {
             Log::channel('MFD_Api')->error('Upload Inventory images Request By '.$e->getMessage());
         }
+    }
+
+    /**
+     * @method generate qr with data
+     * @param 
+     * @return 
+     */
+    public function qrShow($data)
+    {
+      try{
+           $arrayData = [
+              "Order_id" => base64_encode($data) ?? '',
+           ];
+          $jsonData = json_encode($arrayData);
+          $qrCode = new QrCode($jsonData);
+          $writer = new PngWriter();
+          $result = $writer->write($qrCode);
+          $qrCodeDataUri = $result->getDataUri();
+          return $qrCodeDataUri;
+      }
+      catch(\Throwable $e)
+      {
+        Log::channel('MFD_Web')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine()."In UploadImage");
+        return redirect()->back()->with([
+            'message' => 'An error occurred: ' . $e->getMessage(),
+            'alert-type' => 'error'
+        ], 400);
+      }
     }
 
     
