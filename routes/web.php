@@ -32,8 +32,9 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/customer-all-order/{id}', [AdminController::class, 'customerAllOrder'])->name('customer-all-order');
     Route::get('/customer-profile/{id}', [AdminController::class, 'customerProfileEdit'])->name('customer-profile');
     Route::post('/update-customer-profile/{id}',[CustomerController::class,'updateCustomerController'])->name('updateCustomer');
-    Route::get('/customer-view-order-detail', [AdminController::class, 'customerViewOrderDetail'])->name('customer-view-order-detail');
-    Route::get('/customer-edit-order-detail', [AdminController::class, 'customerEditOrderDetail'])->name('customer-edit-order-detail');
+    Route::get('/customer-view-order-detail/{id}', [AdminController::class, 'customerViewOrderDetail'])->name('customer-view-order-detail');
+    Route::get('/customer-edit-order-detail/{id}', [AdminController::class, 'customerEditOrderDetail'])->name('customer-edit-order-detail');
+    
     Route::get('/user', [AdminController::class, 'users'])->name('user');
     Route::get('/user-add', [AdminController::class, 'userAdd'])->name('user-add');
     Route::post('user-create',[UserProfileController::class,'storeUser'])->name('user-create');

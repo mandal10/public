@@ -10,6 +10,7 @@ use App\Services\SlugServices;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Inventory;
 use App\Models\InventoryStock;
+use App\Models\InventoryHistory;
 use App\Services\ApiMaskedServices;
 use App\Services\UploadImage;
 use App\Http\Requests\Api\InventoryCreateRequest;
@@ -38,20 +39,24 @@ class InventoryController extends Controller
     
     #Bind upload file services
     protected $uploadImage;
+    
+    #Bind model InventoryHistory
+    protected $inventoryHistory;
 
     /**
      * @method
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices,Inventory $inventory,SlugServices $slugServices,InventoryStock $inventoryStock,ApiMaskedServices $apiMaskedServices,UploadImage $uploadImage)
+    public function __construct(LogServices $logServices,Inventory $inventory,SlugServices $slugServices,InventoryStock $inventoryStock,ApiMaskedServices $apiMaskedServices,UploadImage $uploadImage,InventoryHistory $inventoryHistory)
     {
-        $this->inventory          = $inventory;
-        $this->uploadImage        = $uploadImage;
-        $this->slugServices       = $slugServices;
-        $this->logServices        = $logServices;
-        $this->inventoryStock     = $inventoryStock;
-        $this->apiMaskedServices  = $apiMaskedServices;
+        $this->inventory            = $inventory;
+        $this->uploadImage          = $uploadImage;
+        $this->slugServices         = $slugServices;
+        $this->logServices          = $logServices;
+        $this->inventoryStock       = $inventoryStock;
+        $this->inventoryHistory     = $inventoryHistory;
+        $this->apiMaskedServices    = $apiMaskedServices;
     }
 
     /**
@@ -153,6 +158,20 @@ class InventoryController extends Controller
                                         'mfid'         => $getInventory->mfid ??'',
                                         'selling_price'=> $getInventory->selling_price ??'',
                                    ];
+                
+                #Create Inventory History
+                $inventoryDataHistory = [
+                                          'slug'            => $this->slugServices->smallSlug() ??'',
+                                          'inventory_id'    => $getInventory->id ??'',
+                                          'type'            => 1 ??'',
+                                          'in_date'         => $this->slugServices->getCurrentDate()??'',
+                                          'qty'             => $request->qty ??'',
+                                          'total_qty'       => 0 ??'',
+                                          'amount'          => $request->total_amount??'',
+                                          'added_by'        => $this->apiMaskedServices->userId() ??'',
+                                        ];
+                $this->inventoryHistory->create($inventoryDataHistory);
+
                 return response()->json([
                                             'status_code'  => $this->success_code,
                                             'status'       => $this->success,
@@ -201,6 +220,19 @@ class InventoryController extends Controller
                                             'mfid'         => $getInventoryDetails->mfid ??'',
                                             'selling_price'=> $request->selling_price ??'',
                                     ];
+                
+                #Create Inventory History
+                $inventoryDataHistory = [
+                                            'slug'            => $this->slugServices->smallSlug() ??'',
+                                            'inventory_id'    => $getInventoryDetails->id ??'',
+                                            'type'            => 2 ??'',
+                                            'in_date'         => $this->slugServices->getCurrentDate()??'',
+                                            'qty'             => $request->qty ??'',
+                                            'total_qty'       => 0 ??'',
+                                            'amount'          => $request->total_amount??'',
+                                            'added_by'        => $this->apiMaskedServices->userId() ??'',
+                                        ];
+                                    $this->inventoryHistory->create($inventoryDataHistory);
 
                 return response()->json([
                                             'status_code'  => $this->success_code,
@@ -395,6 +427,7 @@ class InventoryController extends Controller
                                         'updated_by'        => $this->apiMaskedServices->userId() ??'',
                                     ];
             $this->inventoryStock->whereId($request->id)->update($inventoryStockDetails);
+            
 
             return response()->json([
                                         'status_code'  => $this->success_code,
@@ -473,47 +506,69 @@ class InventoryController extends Controller
     {
         try{
             $getInventoryDetails = $this->inventory->where('qr_code',$request->qr_code)->first();
-            $restockData =  [
-                                'vendor_id'         => $getInventoryDetails->vendor_id ??'',
-                                'item_id'           => $request->item_id ??'',
-                                #'article_no'       => $request->article_no ??'',
-                                #'mfid'             => $request->mfid ??'',
-                                'qty'               => $getInventoryDetails->qty + $request->qty ??'',
-                                'alert_level'       => $request->alert_level ??'',
-                                'buying_price'      => $request->buying_price ??'',
-                                'selling_price'     => $request->selling_price ??'',
-                                'margin_by_time'    => $request->margin_by_time ??'',
-                                'margin_by_amount'  => $request->margin_by_amount ??'',
-                                'block_no'          => $request->block_no ??'',
-                                'images'            => $request->article_image ??'',
-                                'updated_by'        => $this->apiMaskedServices->userId() ??'',
-                            ];
-            $this->inventory->whereId($getInventoryDetails->id)->update($restockData);
+            if(!empty($getInventoryDetails)){
 
-            $inventoryStockDetails = [
-                                        'slug'              => $this->slugServices->smallSlug() ??'',
-                                        'inventory_id'      => $getInventoryDetails->id ??'',
-                                        'vendor_id'         => $getInventoryDetails->vendor_id ??'',
-                                        'bill_no'           => $request->bill_no ??'',
-                                        'article_no'        => $getInventoryDetails->article_no ??'',
-                                        'qty'               => $request->qty ??'',
-                                        'alert_level'       => $request->alert_level ??'',
-                                        'buying_price'      => $request->buying_price ??'',
-                                        'selling_price'     => $request->selling_price ??'',
-                                        'margin_by_time'    => $request->margin_by_time ??'',
-                                        'margin_by_amount'  => $request->margin_by_amount ??'',
-                                        'block_no'          => $request->block_no ??'',
-                                        'total_amount'      => $request->total_amount ??'',
-                                        'stock_type'        => 2 ??'',
-                                        'added_by'          => $this->apiMaskedServices->userId() ??'',
-                                     ];
-            $this->inventoryStock->create($inventoryStockDetails);
+                $restockData =  [
+                                    'vendor_id'         => $getInventoryDetails->vendor_id ??'',
+                                    'item_id'           => $request->item_id ??'',
+                                    #'article_no'       => $request->article_no ??'',
+                                    #'mfid'             => $request->mfid ??'',
+                                    'qty'               => $getInventoryDetails->qty + $request->qty ??'',
+                                    'alert_level'       => $request->alert_level ??'',
+                                    'buying_price'      => $request->buying_price ??'',
+                                    'selling_price'     => $request->selling_price ??'',
+                                    'margin_by_time'    => $request->margin_by_time ??'',
+                                    'margin_by_amount'  => $request->margin_by_amount ??'',
+                                    'block_no'          => $request->block_no ??'',
+                                    'images'            => $request->article_image ??'',
+                                    'updated_by'        => $this->apiMaskedServices->userId() ??'',
+                                ];
+                $this->inventory->whereId($getInventoryDetails->id)->update($restockData);
 
-            return response()->json([
-                                        'status_code'  => $this->success_code,
-                                        'status'       => $this->success,
-                                        'message'      => 'Inventory Restock Successfully !!', 
-                                    ],$this->success_code);
+                $inventoryStockDetails = [
+                                            'slug'              => $this->slugServices->smallSlug() ??'',
+                                            'inventory_id'      => $getInventoryDetails->id ??'',
+                                            'vendor_id'         => $getInventoryDetails->vendor_id ??'',
+                                            'bill_no'           => $request->bill_no ??'',
+                                            'article_no'        => $getInventoryDetails->article_no ??'',
+                                            'qty'               => $request->qty ??'',
+                                            'alert_level'       => $request->alert_level ??'',
+                                            'buying_price'      => $request->buying_price ??'',
+                                            'selling_price'     => $request->selling_price ??'',
+                                            'margin_by_time'    => $request->margin_by_time ??'',
+                                            'margin_by_amount'  => $request->margin_by_amount ??'',
+                                            'block_no'          => $request->block_no ??'',
+                                            'total_amount'      => $request->total_amount ??'',
+                                            'stock_type'        => 2 ??'',
+                                            'added_by'          => $this->apiMaskedServices->userId() ??'',
+                                        ];
+                $this->inventoryStock->create($inventoryStockDetails);
+                
+                #Create Inventory Restock History
+                $inventoryDataHistory = [
+                                            'slug'            => $this->slugServices->smallSlug() ??'',
+                                            'inventory_id'    => $getInventoryDetails->id ??'',
+                                            'type'            => 2 ??'',
+                                            'in_date'         => $this->slugServices->getCurrentDate()??'',
+                                            'qty'             => $request->qty ??'',
+                                            'total_qty'       => 0 ??'',
+                                            'amount'          => $request->total_amount??'',
+                                            'added_by'        => $this->apiMaskedServices->userId() ??'',
+                                        ];
+                $this->inventoryHistory->create($inventoryDataHistory);
+
+                return response()->json([
+                                            'status_code'  => $this->success_code,
+                                            'status'       => $this->success,
+                                            'message'      => 'Inventory Restock Successfully !!', 
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Inventory Not Found!!', 
+                                        ],$this->error_code);
+            }
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Restock Inventory Function".$e->getMessage()); 
             return response()->json([
