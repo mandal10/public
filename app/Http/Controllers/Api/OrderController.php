@@ -86,14 +86,17 @@ class OrderController extends Controller
                                                         'measurment_status'=>0,
                                                         'status'=>0
                                                       ])->count(); 
-                $userData[] = [
-                                'id'            => $user->id ??'',
-                                'name'          => $user->name ??'',
-                                'avtar'         => $user->avtar ??'',
-                                'orders'        => $orderCount ??'',
-                                'newOrderCount' => $newOrderCount ??'',
-                                'order_time'    => Carbon::parse($latestOrder->created_at ??"")->format('H:i'),
-                            ];
+                if(!empty($latestOrder)){
+
+                    $userData[] = [
+                                    'id'            => $user->id ??'',
+                                    'name'          => $user->name ??'',
+                                    'avtar'         => $user->avtar ??'',
+                                    'orders'        => $orderCount ??'',
+                                    'newOrderCount' => $newOrderCount ??'',
+                                    'order_time'    => Carbon::createFromFormat('Y-m-d H:i:s', $latestOrder->created_at)->diffForHumans(),
+                                ];
+                }
             }  
             
            
@@ -135,7 +138,7 @@ class OrderController extends Controller
                                             'id'            =>$getOrder->id ??'',
                                             'name'          =>$getOrder->getCustomer->name ??'',
                                             'customer_id'   =>$getOrder->getCustomer->customer_id ??'',
-                                            'created_at'    =>Carbon::parse($getOrder->created_at)->format('H:i') ??'',
+                                            'created_at'    =>Carbon::createFromFormat('Y-m-d H:i:s', $getOrder->created_at)->diffForHumans() ??'',
                                         ];
             }
             return response()->json([

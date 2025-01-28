@@ -701,7 +701,7 @@ select {
     padding: 0px 15px;
 }
 
-.input_box textarea{
+.input_box textarea {
     border: 1px solid #202B4726;
     color: #202B47B2;
     border-radius: 5px;
@@ -1013,7 +1013,7 @@ select {
 .item_name_box {
     display: flex;
     align-items: center;
-    column-gap: 30px;
+    column-gap: 25px;
     flex-wrap: wrap;
     margin-bottom: 30px;
     padding: 10px 20px;
@@ -1045,6 +1045,7 @@ select {
     color: #202B47B2;
     font-weight: normal;
     line-height: 20px;
+    border: none;
 }
 
 .upload_Garment_image {
@@ -1098,7 +1099,7 @@ select {
 .upper_size_box {
     display: flex;
     align-items: center;
-    width: 70px;
+    width: 85px;
     justify-content: space-between;
 }
 
@@ -1257,7 +1258,7 @@ span a.paginate_button.current {
 .delete_modal_footer {
     border: none !important;
     justify-content: center !important;
-    padding:0px 20px 20px 20px !important;
+    padding: 0px 20px 20px 20px !important;
 }
 
 .Confirm_btn {
@@ -1303,6 +1304,7 @@ span a.paginate_button.current {
     border: none !important;
     border-radius: 10px !important;
 }
+
 #AddPettyCash .modal-content {
     border: none !important;
     border-radius: 10px !important;
@@ -1714,24 +1716,44 @@ div#loader {
     margin-top: 0px !important;
 }
 
-.swal2-title{
+.swal2-title {
     color: #202B47 !important;
     font-size: 20px !important;
     line-height: 24px;
 }
-div#swal2-content{
+
+div#swal2-content {
     color: #202B47 !important;
     font-size: 14px !important;
     line-height: 20px !important;
     text-align: center;
     margin: 0;
 }
+
 .swal2-icon .swal2-icon-content {
     font-size: 3em !important;
 }
 
-.dataTables_empty{
+.dataTables_empty {
     text-align: center !important;
+}
+
+.input_measurement{
+    margin-left: 0px;
+    width: 45px;
+    min-width: 45px;
+}
+
+.input_measurement input {
+    border: 1px solid #202B4726;
+    color: #202B47B2;
+    border-radius: 5px;
+    width: 100%;
+    font-weight: normal;
+    font-size: 14px;
+    padding: 3px 5px;
+    text-align: center;
+    line-height: 20px;
 }
 
 @media (max-width: 1360px) {

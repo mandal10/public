@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('measurments', function (Blueprint $table) {
-            $table->integer('added_by')->nullable()->index()->after('audio');;
+            $table->integer('added_by')->nullable()->index()->after('audio');
         });
     }
 

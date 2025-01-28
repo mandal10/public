@@ -59,6 +59,7 @@ class GoodReturnController extends Controller
             $getGoodReturnsList = [];
             foreach($getGoodReturns as $getGoodReturn){
                 $getGoodReturnsList[] = [
+                                         'id'              => $getGoodReturn->id ??"",
                                          'images'          => $getGoodReturn->getInventory->images ??"",
                                          'article_no'      => $getGoodReturn->article_no ??"",
                                          'qty'             => $getGoodReturn->qty ??"",
@@ -90,7 +91,10 @@ class GoodReturnController extends Controller
     public function Store(CreateGoodReturnRequest $request)
     {
         try{
-            $getInventory = $this->inventory->where('article_no',$request->article_no)->first();
+            $getInventory = $this->inventory->where([
+                                                      'article_no'=>$request->article_no,
+                                                      'vendor_id'=>$request->vendor_id
+                                                    ])->first();
             if(!empty($getInventory)){
 
                 $this->goodReturn->create([
@@ -111,12 +115,12 @@ class GoodReturnController extends Controller
                                             'sub_total_before_gst' => $request->sub_total_before_gst ??'',
                                             'added_by'             => $this->apiMaskedServices->userId() ??'',
                                          ]);
-                
+                #Update inventory qty
                 $getInventory->update([
                                         'qty' => $getInventory->qty - $request->qty ??'',
                                       ]);
 
-
+                #Add History
 
                 return response()->json([
                                             'status_code'        => $this->success_code,
@@ -134,6 +138,119 @@ class GoodReturnController extends Controller
             }
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Store Good Return Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Edit good return
+     * @param Good return id
+     * @return Good return details
+     */
+    public function edit($goodReturnId)
+    {
+        try{
+            $getGoodReturns = $this->goodReturn->whereId($goodReturnId)->first();
+            if(!empty($getGoodReturns)){
+
+                $goodReturnData = [
+                                    'vendor_id'            => $getGoodReturns->vendor_id ??'',
+                                    'vendor_name'          => $getGoodReturns->getVendor->company_name ??'',
+                                    'hsn_code'             => $getGoodReturns->hsn_code ??'',
+                                    'article_no'           => $getGoodReturns->article_no ??'',
+                                    'qty'                  => $getGoodReturns->qty ??'',
+                                    'rate'                 => $getGoodReturns->rate ??'',
+                                    'total_amount'         => $getGoodReturns->total_amount ??'',
+                                    'discount'             => $getGoodReturns->discount ??'',
+                                    'gst'                  => $getGoodReturns->gst ??'',
+                                    'sub_total_after_gst'  => $getGoodReturns->sub_total_after_gst ??'',
+                                    'freight_amt'          => $getGoodReturns->freight_amt ??'',
+                                    'other_charges'        => $getGoodReturns->other_charges ??'',
+                                    'packing'              => $getGoodReturns->packing ??'',
+                                    'sub_total_before_gst' => $getGoodReturns->sub_total_before_gst ??'',
+                                  ];
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Good Return Created Successfully !!', 
+                                            'data'               => $goodReturnData,
+                                        ],$this->success_code);   
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Good Return Not Found !!', 
+                                        ],$this->error_code);
+            }
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Edit Good Return Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Update good return
+     * @param Good return data
+     * @return response
+     */
+    public function update(CreateGoodReturnRequest $request)
+    {
+        try{
+            $getGoodReturn = $this->goodReturn->whereId($request->id)->first();
+            if(!empty($getGoodReturn)){
+                
+                $goodReturnData = [
+                                    'hsn_code'             => $request->hsn_code ??'',
+                                    'qty'                  => $request->qty ??'',
+                                    'rate'                 => $request->rate ??'',
+                                    'total_amount'         => $request->total_amount ??'',
+                                    'discount'             => $request->discount ??'',
+                                    'gst'                  => $request->gst ??'',
+                                    'sub_total_after_gst'  => $request->sub_total_after_gst ??'',
+                                    'freight_amt'          => $request->freight_amt ??'',
+                                    'other_charges'        => $request->other_charges ??'',
+                                    'packing'              => $request->packing ??'',
+                                    'sub_total_before_gst' => $request->sub_total_before_gst ??'',
+                                  ];
+
+                #Get inventory details
+                $getInventory = $this->inventory->whereId($getGoodReturn->inventory_id)->first();
+
+                $totalInventory = $getInventory->qty + $getGoodReturn->qty ??'';
+
+                #Update inventory qty
+                $getInventory->update([
+                                        'qty' => $totalInventory - $request->qty ??'',
+                                      ]);
+                #Update Good Return
+                $this->goodReturn->whereId($request->id)->update($goodReturnData);
+                
+                #Update History 
+
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Good Return Updated Successfully !!', 
+                                        ],$this->success_code);
+                                        
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Good Return Not Found !!', 
+                                        ],$this->error_code);
+            }      
+            
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Update Good Return Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
