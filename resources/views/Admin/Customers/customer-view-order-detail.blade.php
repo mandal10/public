@@ -2,6 +2,21 @@
 @section('title', 'Customer View Order Detail')
 
 @section('main-content')
+<style>
+    @media print {
+  body {
+    visibility: hidden;
+  }
+  .print_qr {
+    visibility: visible;
+    position: absolute;
+    display: flex;
+    top: 50%;
+    left: 50%;
+  }
+}
+    </style>
+
     <section class="main_container_section">
         <div class="container-fluid">
             <div class="row">
@@ -224,9 +239,9 @@
                                                             <p class="item_Shirt">{{isset($item) ? $item->delivery_date : ''}}</p>
                                                         </div>
                                                         <div class="item_name_box1">
-                                                            <div class="scanner_qr">
-                                                                {{-- <img src="{{ url('/assets/images/scanner.png') }}" alt="Scanner"> --}}
-                                                                <img src="{{ isset($item) ? $item->qr_code : '' }}" alt="Scanner">
+                                                            {{-- <img src="{{ url('/assets/images/scanner.png') }}" alt="Scanner"> --}}
+                                                            <div class="scanner_qr " id="printSection_{{$loop->iteration}}">
+                                                                <img src="{{ isset($item) ? $item->qr_code : '' }}" onclick="printQr(this,'printSection_{{$loop->iteration}}')" style="cursor: pointer" alt="Scanner">
                                                             </div>
                                                         </div>
                                                     </div>
@@ -322,4 +337,24 @@
             </div>
         </div>
     </section>
+    <script>
+        function printQr(imageElement,printSection) {
+            printElement(imageElement,printSection)
+        }
+        function printElement(elem,sectionId) {
+            $('.scanner_qr').removeClass('print_qr');
+            var domClone = elem.cloneNode(true);
+            var printSection = document.getElementById(sectionId);
+            $('#'+sectionId).toggleClass('print_qr');
+            if (!printSection) {
+                var $printSection = document.createElement("div");
+                $printSection.id = "printSection";
+                document.body.appendChild(printSection);
+            }
+            printSection.innerHTML = "";
+            printSection.appendChild(domClone);
+            window.print();
+        }
+    </script>
+    
 @endsection
