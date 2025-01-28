@@ -10,13 +10,13 @@
                         <a href="{{ route('customer') }}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
-                        <h1>Piyush Singh - All Order</h1>
+                        <h1><span id="customerName"></span>- All Order</h1>
 
                         <div class="table_main_section">
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
@@ -31,71 +31,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td>#0002</td>
-                                                    <td>01/10/2024</td>
-                                                    <td>01/10/2024</td>
-                                                    <td>₹2000</td>
-                                                    <td>₹800</td>
-                                                    <td>₹1200</td>
-                                                    <td>Piyush Singh</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table"
-                                                                href="{{ route('customer-view-order-detail') }}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                            <a href="{{ route('customer-edit-order-detail') }}"> <img
-                                                                    src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>#0003</td>
-                                                    <td>01/10/2024</td>
-                                                    <td>01/10/2024</td>
-                                                    <td>₹2000</td>
-                                                    <td>₹800</td>
-                                                    <td>₹1200</td>
-                                                    <td>Piyush Singh</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table"
-                                                                href="{{ route('customer-view-order-detail') }}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                            <a href="{{ route('customer-edit-order-detail') }}"> <img
-                                                                    src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>#0004</td>
-                                                    <td>01/10/2024</td>
-                                                    <td>01/10/2024</td>
-                                                    <td>₹2000</td>
-                                                    <td>₹800</td>
-                                                    <td>₹1200</td>
-                                                    <td>Piyush Singh</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table"
-                                                                href="{{ route('customer-view-order-detail') }}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                            <a href="{{ route('customer-edit-order-detail') }}"> <img
-                                                                    src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
                                             </tbody>
-                                        </table>
                                     </div>
                                 </div>
                             </div>
@@ -105,4 +41,62 @@
             </div>
         </div>
     </section>
+    <script>
+        var table;
+       $(document).ready(function() {
+            let currentUrl = window.location.href;
+            let slug       = currentUrl.split("/").pop();
+            let url        = `{{ url('admin/customer-all-order') }}/${slug}`;    
+           table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "bLengthChange": true,
+               "searching": false, 
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url:   url,
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                       {
+                        return meta.settings._iDisplayStart + meta.row + 1;
+                       }
+                   },
+                   {
+                        "data": "order_no",
+                    },
+                   {
+                       "data": "created_at"
+                   },
+                   {
+                       "data": "delivery_date",
+                   },
+                   {
+                       "data": "total_payment"
+                   },
+                   {
+                       "data": "advance_payment"
+                   },
+                   {
+                       "data": "due_amount",
+                   },
+                   {
+                       "data": "salesman.name"
+                   },
+                   {
+                       "data": "action"
+                   },
+               ],
+                drawCallback: function(settings) {
+                    document.querySelector('#customerName').innerHTML = settings.json
+                        .customerName;
+                }
+           });
+       });
+   </script>
 @endsection

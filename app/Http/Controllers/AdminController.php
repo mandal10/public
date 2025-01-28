@@ -253,12 +253,35 @@ class AdminController extends Controller
         }
    
     }
-    public function customerAllOrder($slug)
+    public function customerAllOrder($slug,Request $request)
     {
         try{
-            // $customerWithAllOrders = $this->customer->with('orders','orders.orderDetail')->whereSlug($slug)->first();
-            // dd($customerWithAllOrders,'here we are');
-            return view('Admin.Customers.customer-all-order');
+            $customer              = $this->customer->whereSlug($slug)->first(); 
+            $customerWithAllOrders = $this->order->with('salesman')->where(['customer_id' => $customer->id]);
+            if ($request->ajax()) {
+                $customerWithAllOrders = DataTables::of($customerWithAllOrders)
+                    ->addColumn ('due_amount',function($row){
+                        return $row->total_payment - $row->advance_payment;
+                    })
+                    ->addColumn ('action',function($row){
+                        return '<div class="table_view_icon">
+                                    <a class="view_icon_table" href="' . route('customer-view-order-detail', ['id' => $row->id]) . '">
+                                        <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
+                                    </a>
+                                    <a href="' . route('customer-edit-order-detail', ['id' => $row->id]) . '">
+                                        <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                    </a>
+                                </div>
+                            ';
+                    })
+                    ->with([
+                        'customerName'  => $customer->name,
+                    ])
+                    ->rawColumns(['action','due_amount'])
+                        ->make(true);
+                    return $customerWithAllOrders;
+            }        
+            return view('Admin.Customers.customer-all-order')->with(['customerAllOrders' => $customerWithAllOrders->get()]);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
             $notification = [

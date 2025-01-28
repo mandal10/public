@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -48,4 +50,24 @@ class Order extends Model
     {
        return $this->hasMany(OrderDetail::class,'order_id','id');
     }  
+
+      /**
+     * @method helps to modify the created at date
+     * @param
+     * @return date
+     */
+    public function getCreatedAtAttribute($date)
+    {
+        return Carbon::parse($date)->format('d/m/Y');
+    }
+
+       /**
+     * @method helps to define relation between added_by with user
+     * @param
+     * @return relation
+     */
+    public function salesman():BelongsTo
+    {
+        return $this->belongsTo(User::class,'added_by','id');
+    }
 }
