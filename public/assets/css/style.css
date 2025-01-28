@@ -701,6 +701,16 @@ select {
     padding: 0px 15px;
 }
 
+.input_box textarea{
+    border: 1px solid #202B4726;
+    color: #202B47B2;
+    border-radius: 5px;
+    width: 100%;
+    font-weight: normal;
+    font-size: 14px;
+    padding: 10px 15px;
+}
+
 .input_box select {
     -webkit-appearance: none;
     -moz-appearance: none;
@@ -743,6 +753,7 @@ select {
     border-radius: 6px;
     display: flex;
     align-items: center;
+    cursor: pointer;
 }
 
 .add_btn:hover {
@@ -1246,8 +1257,7 @@ span a.paginate_button.current {
 .delete_modal_footer {
     border: none !important;
     justify-content: center !important;
-    padding-top: 0px !important;
-    padding-bottom: 20px !important;
+    padding:0px 20px 20px 20px !important;
 }
 
 .Confirm_btn {
@@ -1290,6 +1300,10 @@ span a.paginate_button.current {
 }
 
 #orderDeleteModal .modal-content {
+    border: none !important;
+    border-radius: 10px !important;
+}
+#AddPettyCash .modal-content {
     border: none !important;
     border-radius: 10px !important;
 }

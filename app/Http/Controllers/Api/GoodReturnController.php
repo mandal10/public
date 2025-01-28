@@ -1,0 +1,144 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Trait\StatusTrait;
+use App\Services\LogServices;
+use App\Services\SlugServices;
+use App\Services\ApiMaskedServices;
+use App\Models\GoodReturn;
+use App\Models\Inventory;
+use Carbon\Carbon;
+use App\Http\Requests\Api\CreateGoodReturnRequest;
+
+class GoodReturnController extends Controller
+{
+    use StatusTrait;
+    
+    #Bind the log services
+    protected $logServices;
+    
+    #Bind the Model GoodReturn
+    protected $goodReturn;
+    
+    #Bind the Model Inventory
+    protected $inventory;
+
+    #Bind the Model SlugServices
+    protected $slugServices;
+    
+    #Bind the ApiMaskedServices 
+    protected $apiMaskedServices;
+    
+    /**
+     * @method
+     * @param
+     * @return
+     */
+    public function __construct(LogServices $logServices,Inventory $inventory,SlugServices $slugServices,ApiMaskedServices $apiMaskedServices,GoodReturn $goodReturn)
+    {
+        $this->inventory          = $inventory;
+        $this->goodReturn         = $goodReturn;
+        $this->logServices        = $logServices;
+        $this->slugServices       = $slugServices;
+        $this->apiMaskedServices  = $apiMaskedServices;
+    }
+    
+    /**
+     * @method
+     * @param
+     * @return
+     */
+    public function index()
+    {
+        try{
+            $getGoodReturns = $this->goodReturn->get();
+
+            $getGoodReturnsList = [];
+            foreach($getGoodReturns as $getGoodReturn){
+                $getGoodReturnsList[] = [
+                                         'images'          => $getGoodReturn->getInventory->images ??"",
+                                         'article_no'      => $getGoodReturn->article_no ??"",
+                                         'qty'             => $getGoodReturn->qty ??"",
+                                         'total_amount'    => $getGoodReturn->total_amount ??"",
+                                         'created_at'      => Carbon::parse($getGoodReturn->created_at ??"")->format('d-m-y') ??"",
+                                        ];
+            }
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Good Return List Fetched Successfully !!', 
+                                        'data'               => $getGoodReturnsList,
+                                    ],$this->success_code);
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Good Return List Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method 
+     * @param
+     * @return 
+     */
+    public function Store(CreateGoodReturnRequest $request)
+    {
+        try{
+            $getInventory = $this->inventory->where('article_no',$request->article_no)->first();
+            if(!empty($getInventory)){
+
+                $this->goodReturn->create([
+                                            'slug'                 => $this->slugServices->smallSlug()??'',
+                                            'inventory_id'         => $getInventory->id ??'',
+                                            'vendor_id'            => $request->vendor_id ??'',
+                                            'hsn_code'             => $request->hsn_code ??'',
+                                            'article_no'           => $request->article_no ??'',
+                                            'qty'                  => $request->qty ??'',
+                                            'rate'                 => $request->rate ??'',
+                                            'total_amount'         => $request->total_amount ??'',
+                                            'discount'             => $request->discount ??'',
+                                            'gst'                  => $request->gst ??'',
+                                            'sub_total_after_gst'  => $request->sub_total_after_gst ??'',
+                                            'freight_amt'          => $request->freight_amt ??'',
+                                            'other_charges'        => $request->other_charges ??'',
+                                            'packing'              => $request->packing ??'',
+                                            'sub_total_before_gst' => $request->sub_total_before_gst ??'',
+                                            'added_by'             => $this->apiMaskedServices->userId() ??'',
+                                         ]);
+                
+                $getInventory->update([
+                                        'qty' => $getInventory->qty - $request->qty ??'',
+                                      ]);
+
+
+
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Good Return Created Successfully !!', 
+                                            //'data'               => $getGoodReturnsList,
+                                        ],$this->success_code);   
+
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Inavlid Article No.', 
+                                        ],$this->error_code);
+            }
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Store Good Return Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+}
