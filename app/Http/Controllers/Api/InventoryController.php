@@ -126,8 +126,8 @@ class InventoryController extends Controller
                                         'alert_level'       => $request->alert_level ??'',
                                         'buying_price'      => $request->buying_price ??'',
                                         'selling_price'     => $request->selling_price ??'',
-                                        'margin_by_time'    => $request->margin_by_time ??'',
-                                        'margin_by_amount'  => $request->margin_by_amount ??'',
+                                        'margin_by_time'    => round($request->margin_by_time,2) ??'',
+                                        'margin_by_amount'  => round($request->margin_by_amount,2) ??'',
                                         'block_no'          => $request->block_no ??'',
                                         'images'            => $request->article_image ??'',
                                         'added_by'          => $this->apiMaskedServices->userId() ??'',
@@ -167,7 +167,7 @@ class InventoryController extends Controller
                                           'type'            => 1 ??'',
                                           'in_date'         => $this->slugServices->getCurrentDate()??'',
                                           'qty'             => $request->qty ??'',
-                                          'total_qty'       => 0 ??'',
+                                          'total_qty'       => $request->qty ??'',
                                           'amount'          => $request->total_amount??'',
                                           'added_by'        => $this->apiMaskedServices->userId() ??'',
                                         ];
@@ -181,15 +181,16 @@ class InventoryController extends Controller
                                         ],$this->success_code);
             }else{
                 
+                $totalQty = $getInventoryDetails->qty + $request->qty ??'';
                 $restockData =  [
                                     'item_id'           => $request->item_id ??'',
-                                    'qty'               => $getInventoryDetails->qty + $request->qty ??'',
+                                    'qty'               => $totalQty ??'',
                                     #'mfid'              => $request->mfid ??'',
                                     'alert_level'       => $request->alert_level ??'',
                                     'buying_price'      => $request->buying_price ??'',
                                     'selling_price'     => $request->selling_price ??'',
-                                    'margin_by_time'    => $request->margin_by_time ??'',
-                                    'margin_by_amount'  => $request->margin_by_amount ??'',
+                                    'margin_by_time'    => round($request->margin_by_time,2) ??'',
+                                    'margin_by_amount'  => round($request->margin_by_amount,2) ??'',
                                     'block_no'          => $request->block_no ??'',
                                     'images'            => $request->article_image ??'',
                                     'updated_by'        => $this->apiMaskedServices->userId() ??'',
@@ -206,8 +207,8 @@ class InventoryController extends Controller
                                             'alert_level'       => $request->alert_level ??'',
                                             'buying_price'      => $request->buying_price ??'',
                                             'selling_price'     => $request->selling_price ??'',
-                                            'margin_by_time'    => $request->margin_by_time ??'',
-                                            'margin_by_amount'  => $request->margin_by_amount ??'',
+                                            'margin_by_time'    => round($request->margin_by_time,2) ??'',
+                                            'margin_by_amount'  => round($request->margin_by_amount,2) ??'',
                                             'block_no'          => $request->block_no ??'',
                                             'total_amount'      => $request->total_amount ??'',
                                             'stock_type'        => 2 ??'',
@@ -229,11 +230,11 @@ class InventoryController extends Controller
                                             'type'            => 2 ??'',
                                             'in_date'         => $this->slugServices->getCurrentDate()??'',
                                             'qty'             => $request->qty ??'',
-                                            'total_qty'       => 0 ??'',
-                                            'amount'          => $request->total_amount??'',
+                                            'total_qty'       => $totalQty ??'',
+                                            'amount'          => round($request->selling_price * $totalQty, 2) ??'',
                                             'added_by'        => $this->apiMaskedServices->userId() ??'',
                                         ];
-                                    $this->inventoryHistory->create($inventoryDataHistory);
+                $this->inventoryHistory->create($inventoryDataHistory);
 
                 return response()->json([
                                             'status_code'  => $this->success_code,
@@ -405,8 +406,8 @@ class InventoryController extends Controller
                                 'alert_level'       => $request->alert_level ??'',
                                 'buying_price'      => $request->buying_price ??'',
                                 'selling_price'     => $request->selling_price ??'',
-                                'margin_by_time'    => $request->margin_by_time ??'',
-                                'margin_by_amount'  => $request->margin_by_amount ??'',
+                                'margin_by_time'    => round($request->margin_by_time,2) ??'',
+                                'margin_by_amount'  => round($request->margin_by_amount,2) ??'',
                                 'block_no'          => $request->block_no ??'',
                                 'images'            => $request->article_image ??'',
                                 'updated_by'        => $this->apiMaskedServices->userId() ??'',
@@ -421,8 +422,8 @@ class InventoryController extends Controller
                                         'alert_level'       => $request->alert_level ??'',
                                         'buying_price'      => $request->buying_price ??'',
                                         'selling_price'     => $request->selling_price ??'',
-                                        'margin_by_time'    => $request->margin_by_time ??'',
-                                        'margin_by_amount'  => $request->margin_by_amount ??'',
+                                        'margin_by_time'    => round($request->margin_by_time,2) ??'',
+                                        'margin_by_amount'  => round($request->margin_by_amount,2) ??'',
                                         'block_no'          => $request->block_no ??'',
                                         'total_amount'      => $request->total_amount ??'',
                                         'updated_by'        => $this->apiMaskedServices->userId() ??'',
@@ -508,13 +509,13 @@ class InventoryController extends Controller
         try{
             $getInventoryDetails = $this->inventory->where('qr_code',$request->qr_code)->first();
             if(!empty($getInventoryDetails)){
-
+                $totalQty = $getInventoryDetails->qty + $request->qty ??'';
                 $restockData =  [
                                     'vendor_id'         => $getInventoryDetails->vendor_id ??'',
                                     'item_id'           => $request->item_id ??'',
                                     #'article_no'       => $request->article_no ??'',
                                     #'mfid'             => $request->mfid ??'',
-                                    'qty'               => $getInventoryDetails->qty + $request->qty ??'',
+                                    'qty'               => $totalQty ??'',
                                     'alert_level'       => $request->alert_level ??'',
                                     'buying_price'      => $request->buying_price ??'',
                                     'selling_price'     => $request->selling_price ??'',
@@ -536,8 +537,8 @@ class InventoryController extends Controller
                                             'alert_level'       => $request->alert_level ??'',
                                             'buying_price'      => $request->buying_price ??'',
                                             'selling_price'     => $request->selling_price ??'',
-                                            'margin_by_time'    => $request->margin_by_time ??'',
-                                            'margin_by_amount'  => $request->margin_by_amount ??'',
+                                            'margin_by_time'    => round($request->margin_by_time,2) ??'',
+                                            'margin_by_amount'  => round($request->margin_by_amount,2) ??'',
                                             'block_no'          => $request->block_no ??'',
                                             'total_amount'      => $request->total_amount ??'',
                                             'stock_type'        => 2 ??'',
@@ -552,8 +553,8 @@ class InventoryController extends Controller
                                             'type'            => 2 ??'',
                                             'in_date'         => $this->slugServices->getCurrentDate()??'',
                                             'qty'             => $request->qty ??'',
-                                            'total_qty'       => 0 ??'',
-                                            'amount'          => $request->total_amount??'',
+                                            'total_qty'       => $totalQty ??'',
+                                            'amount'          => round($totalQty * $request->selling_price, 2)??'',
                                             'added_by'        => $this->apiMaskedServices->userId() ??'',
                                         ];
                 $this->inventoryHistory->create($inventoryDataHistory);
