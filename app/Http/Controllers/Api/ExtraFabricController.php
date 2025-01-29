@@ -150,4 +150,82 @@ class ExtraFabricController extends Controller
                                     ],$this->error_code);
         }
     }
+
+    /**
+     * @method Edit Extra Fabric
+     * @param Extra Fabric Details
+     * @return response
+     */
+    public function edit($extraFabricId)
+    {
+        try{
+            $getExtraFabricDetails = $this->extraFabric->whereId($extraFabricId)->first();
+            if(!empty($getExtraFabricDetails)){
+
+                $extraFaric = [
+                                'id'           => $getExtraFabricDetails->id  ??"",
+                                'inventory_id' => $getExtraFabricDetails->inventory_id ??"",
+                                'article_no'   => $getExtraFabricDetails->article_no ??"",
+                                'mfid'         => $getExtraFabricDetails->mfid ??"",
+                                'qty'          => $getExtraFabricDetails->qty??"",
+                                'note'         => $getExtraFabricDetails->note ??"",
+                              ];
+                return response()->json([
+                                            'status_code'  => $this->success_code,
+                                            'status'       => $this->success,
+                                            'message'      => 'Extra Fabric Fetched Successfully !!', 
+                                            'data'         => $extraFaric
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Extra Fabric Details Not Found !!', 
+                                        ],$this->error_code);
+            }
+                
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Extra Fabric Details Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    /**
+     * @method Edit Extra Fabric
+     * @param Extra Fabric Details
+     * @return response
+     */
+    public function update(CreateExtraFabricRequest $request)
+    {
+        try{
+            $extraFabricDetails  = $this->extraFabric->whereId($request->id)->first();
+            if(!empty($extraFabricDetails)){
+                $extraFabricData = [
+                                        'qty'          => $request->qty??"",
+                                        'note'         => $request->note ??"",
+                                        'updated_by'   => $this->apiMaskedServices->userId() ??'', 
+                                    ];
+                $this->extraFabric->whereId($request->id)->update($extraFabricData);
+
+                
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Extra Fabric Details Not Found !!', 
+                                        ],$this->error_code);
+            }
+
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Update Extra Fabric Details Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }
