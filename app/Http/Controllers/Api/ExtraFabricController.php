@@ -209,8 +209,31 @@ class ExtraFabricController extends Controller
                                         'note'         => $request->note ??"",
                                         'updated_by'   => $this->apiMaskedServices->userId() ??'', 
                                     ];
+
+                $getInventoryDetails = $this->inventory->whereId($extraFabricDetails->inventory_id)->first();
+
+                #Update Inventory History
+                $inventoryDataHistory = [
+                                            'qty'             =>  $request->qty ??"",
+                                            'total_qty'       => 0 ??'',
+                                            'amount'          =>  round($request->qty * $getInventoryDetails->selling_price,2) ??'',
+                                            'updated_by'      => $this->apiMaskedServices->userId() ??'',
+                                        ];
+                $this->inventoryHistory->where('extra_fabric_id',$request->id)->update($inventoryDataHistory);
+                
+                #Update Inventory qty
+                $getInventoryDetails->update([
+                                                'qty' => $getInventoryDetails->qty + $extraFabricDetails->qty  - $request->qty??'',
+                                             ]);
+
+                #Update Extra Fabric
                 $this->extraFabric->whereId($request->id)->update($extraFabricData);
 
+                return response()->json([
+                                            'status_code'  => $this->success_code,
+                                            'status'       => $this->success,
+                                            'message'      => 'Extra Fabric Updated Successfully !!', 
+                                        ],$this->success_code);
                 
             }else{
                 return response()->json([
