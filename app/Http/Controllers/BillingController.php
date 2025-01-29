@@ -18,4 +18,24 @@ class BillingController extends Controller
     {
         return view('Billing.advance-customer');
     }
+    public function AdvanceCustomerDetails ()
+    {
+        return view('Billing.advance-customer-details');
+    }
+    public function DeliveryCustomer ()
+    {
+        return view('Billing.delivery-customer');
+    }
+    public function DeliveryCustomerDetails ()
+    {
+        return view('Billing.delivery-customer-details');
+    }
+    public function AllCustomer ()
+    {
+        return view('Billing.all-customer');
+    }
+    public function CustomerOrderList ()
+    {
+        return view('Billing.customer-order-list');
+    }
 }

@@ -766,6 +766,29 @@ select {
     margin-right: 8px;
 }
 
+.view_btn {
+    background-color: #202B47;
+    border: none;
+    color: #fff;
+    font-weight: bold;
+    line-height: 19px;
+    font-size: 12px;
+    padding: 8px 15px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.view_btn:hover {
+    color: #fff;
+    text-decoration: none;
+}
+
+.btn_right {
+    justify-content: space-between;
+}
+
 .right_btn_box {
     display: flex;
     align-items: center;
@@ -1310,6 +1333,11 @@ span a.paginate_button.current {
     border-radius: 10px !important;
 }
 
+#PayAdvance .modal-content {
+    border: none !important;
+    border-radius: 10px !important;
+}
+
 .MF_id_td input {
     border: 1px solid #202b471a;
     border-radius: 6px;
@@ -1429,6 +1457,15 @@ p.delivery {
     position: relative;
 }
 
+.user_link{
+    color: #202B47;
+}
+
+.user_link:hover{
+    color: #202B47;
+    text-decoration: none;
+}
+
 .history_time::after {
     position: absolute;
     content: '';
@@ -1509,6 +1546,7 @@ p.delivery {
     border-radius: 6px;
     background-color: #EAF0FF;
     border-bottom: 2px solid #C9D8FF;
+    margin-bottom: 20px;
 }
 
 .billing_cash_box:hover {
@@ -1561,7 +1599,7 @@ div#loader {
     background-color: #DCA03A26;
     color: #DCA03A;
     border: 1px solid #DCA03A;
-    padding: 6px 10px;
+    padding: 6px 10px !important;
     border-radius: 30px;
     margin: 0;
     display: inline-block;
@@ -1573,7 +1611,7 @@ div#loader {
     background-color: #44A53B26;
     color: #44A53B;
     border: 1px solid #44A53B;
-    padding: 6px 10px;
+    padding: 6px 10px !important;
     border-radius: 30px;
     margin: 0;
     display: inline-block;
@@ -1581,6 +1619,28 @@ div#loader {
     text-align: center;
 }
 
+.Delivered_status{
+    background-color: #44A53B26;
+    color: #44A53B;
+    border: 1px solid #44A53B;
+    padding: 6px 10px !important;
+    border-radius: 30px;
+    margin: 0;
+    display: inline-block;
+    text-align: center;
+}
+
+.Progress_status{
+    
+    background-color: #DCA03A26;
+    color: #DCA03A;
+    border: 1px solid #DCA03A;
+    padding: 6px 10px !important;
+    border-radius: 30px;
+    margin: 0;
+    display: inline-block;
+    text-align: center;
+}
 .call_text {
     margin: 0;
     font-size: 16px;
@@ -1738,7 +1798,7 @@ div#swal2-content {
     text-align: center !important;
 }
 
-.input_measurement{
+.input_measurement {
     margin-left: 0px;
     width: 45px;
     min-width: 45px;
@@ -1754,6 +1814,94 @@ div#swal2-content {
     padding: 3px 5px;
     text-align: center;
     line-height: 20px;
+}
+
+.PayAdvance {
+    width: 800px;
+    min-width: 800px;
+}
+
+.payment_box {
+    text-align: center;
+    background-color: #EAF0FF;
+    border-radius: 10px;
+    padding: 7px 0px;
+}
+
+.payment_box img {
+    height: 50px;
+    margin-bottom: 6px;
+}
+
+.payment_box p {
+    color: #202B47;
+    margin: 0;
+    font-size: 16px;
+    font-weight: normal;
+    line-height: 20px;
+}
+
+.pay_tab_content {
+    padding: 0px 80px;
+}
+
+.payment_tab {
+    margin-bottom: 20px !important;
+    width: 345px;
+}
+.pay_heading{
+    color: #202B47;
+    font-weight: bold;
+    font-size: 20px;
+    line-height: 24px;
+    position: relative;
+    margin-bottom: 40px;
+}
+
+.pay_heading::after{
+    position: absolute;
+    left: 0;
+    top: 35px;
+    content: "";
+    height: 3px;
+    width: 70px;
+    background-color: #D6B882;
+    border-radius: 5px;
+}
+.activePayment{
+    border: 1px solid #44A53B;
+}
+
+.make_payment_box{
+    padding: 8px 20px;
+    background-color: #202B47;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 30px;
+}
+
+.make_payment_box h3{
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0;
+    color: #fff;
+}
+
+.make_payment_btn{
+    background-color: #fff;
+    color: #202B47;
+    font-size: 15px;
+    font-weight: normal;
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.make_payment_btn:hover{
+    color: #202B47;
+    text-decoration: none;
 }
 
 @media (max-width: 1360px) {
@@ -1781,6 +1929,10 @@ div#swal2-content {
     .running_Order_tab_box .nav-link {
         padding: 6px 12px !important;
         font-size: 14px;
+    }
+
+    .payment_tab {
+        width: 297px;
     }
 }
 

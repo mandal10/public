@@ -240,11 +240,27 @@
                 </a>
             </li>
             <li class="">
+                <a href="{{route('all-customer')}}"
+                    class="{{route::is('all-customer') || Route::is('customer-order-list') ? 'active' : ''}}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/vendor.svg') }}"
+                        alt="Dashboard-icon" />
+                        All Customer
+                </a>
+            </li>
+            <li class="">
                 <a href="{{ route('advance-customer') }}"
-                    class=" {{ Route::is('advance-customer') ? ' active' : '' }}">
+                    class=" {{ Route::is('advance-customer') || Route::is('advance-customer-details') ? ' active' : '' }}">
                     <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/advance-customer.png') }}"
                         alt="Dashboard-icon" />
-                        Advance customer
+                        Advance Customer
+                </a>
+            </li>
+            <li class="">
+                <a href="{{ route('delivery-customer') }}"
+                    class=" {{ Route::is('delivery-customer') || Route::is('delivery-customer-details') ? ' active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/customers.svg') }}"
+                        alt="Dashboard-icon" />
+                        Delivery Customer
                 </a>
             </li>
             <li class="">
