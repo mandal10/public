@@ -39,6 +39,15 @@ class GarmentPrepController extends Controller
     public function storeGarmentPrep(AddGarmentPrepRequest $request)
     {
         try{
+            $checkExistence = $this->garmentPrep->firstWhere(['item_id'=> $request->item_id]);
+            if($checkExistence)
+            {
+                $notification = [
+                    'message'    =>  'Already created',
+                    'alert-type' =>   'error',
+                ];
+                return redirect()->back()->with($notification,400);
+            }
             $data = [
                 'slug'                 => str()->random(10),
                 'item_id'              => $request->item_id ?? '',
