@@ -69,6 +69,7 @@ class ExtraFabricController extends Controller
                                         'images'     =>$getExtraFabric->getInventory->images ??"",
                                         'article_no' =>$getExtraFabric->article_no ??"",
                                         'mfid'       =>$getExtraFabric->mfid ??"",
+                                        'qty'        =>$getExtraFabric->qty ??"",
                                         'created_at' => Carbon::parse($getExtraFabric->created_at)->format('Y-m-d') ??'', 
                                      ];
             }
@@ -193,6 +194,7 @@ class ExtraFabricController extends Controller
                                     ],$this->error_code);
         }
     }
+    
     /**
      * @method Edit Extra Fabric
      * @param Extra Fabric Details
@@ -208,8 +210,31 @@ class ExtraFabricController extends Controller
                                         'note'         => $request->note ??"",
                                         'updated_by'   => $this->apiMaskedServices->userId() ??'', 
                                     ];
+
+                $getInventoryDetails = $this->inventory->whereId($extraFabricDetails->inventory_id)->first();
+
+                #Update Inventory History
+                $inventoryDataHistory = [
+                                            'qty'             =>  $request->qty ??"",
+                                            'total_qty'       => 0 ??'',
+                                            'amount'          =>  round($request->qty * $getInventoryDetails->selling_price,2) ??'',
+                                            'updated_by'      => $this->apiMaskedServices->userId() ??'',
+                                        ];
+                $this->inventoryHistory->where('extra_fabric_id',$request->id)->update($inventoryDataHistory);
+                
+                #Update Inventory qty
+                $getInventoryDetails->update([
+                                                'qty' => $getInventoryDetails->qty + $extraFabricDetails->qty  - $request->qty??'',
+                                             ]);
+
+                #Update Extra Fabric
                 $this->extraFabric->whereId($request->id)->update($extraFabricData);
 
+                return response()->json([
+                                            'status_code'  => $this->success_code,
+                                            'status'       => $this->success,
+                                            'message'      => 'Extra Fabric Updated Successfully !!', 
+                                        ],$this->success_code);
                 
             }else{
                 return response()->json([
