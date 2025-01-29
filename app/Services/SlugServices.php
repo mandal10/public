@@ -71,7 +71,7 @@ class SlugServices{
     
 
     /**
-     * @method Get current year
+     * @method Get current date
      * @param 
      * @return
      */
