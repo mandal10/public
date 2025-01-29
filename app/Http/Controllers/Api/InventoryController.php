@@ -659,7 +659,7 @@ class InventoryController extends Controller
                 foreach($getInventoryHistoryDetails as $getInventoryHistoryDetail){
                     $historyDetails[] = [
                                           'id'         => $getInventoryHistoryDetail->id ??'',
-                                          'type'       =>($getInventoryHistoryDetail->type == 1) ? "ADDED" : ($getInventoryHistoryDetail->type == 2 ? "Restock" : ($getInventoryHistoryDetail->type == 3 ? "Dispatched" : "Good Return")),
+                                          'type'       =>($getInventoryHistoryDetail->type == 1) ? "ADDED" : ($getInventoryHistoryDetail->type == 2 ? "Restock" : ($getInventoryHistoryDetail->type == 3 ? "Dispatched" : ($getInventoryHistoryDetail->type == 4 ? "Good Return" : "Extra Fabric"))),
                                           'in_date'    => $getInventoryHistoryDetail->in_date ??'',
                                           'out_date'   => $getInventoryHistoryDetail->out_date ??'',
                                           'qty'        => $getInventoryHistoryDetail->qty ??'',
