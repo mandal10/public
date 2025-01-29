@@ -132,7 +132,7 @@ class GoodReturnController extends Controller
                                             'inventory_id'    => $getInventory->id ??'',
                                             'good_return_id'  => $goodReturnDetails->id ??'',
                                             'type'            => 4 ??'',
-                                            'in_date'         => $this->slugServices->getCurrentDate()??'',
+                                            'out_date'        => $this->slugServices->getCurrentDate()??'',
                                             'qty'             => $request->qty ??'',
                                             'total_qty'       => 0 ??'',
                                             'amount'          => $request->total_amount??'',

@@ -46,6 +46,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('edit-inventory/{inventoryId}',[InventoryController::class,'edit']);
     Route::post('update-inventory',[InventoryController::class,'update']);
     Route::post('update-inventory-status',[InventoryController::class,'updateStatus']);
+    Route::get('get-inventory-history/{inventoryId}',[InventoryController::class,'history']);
 
     /*-----------------------------------Items Routes-----------------------------------*/
     Route::get('get-items',[ItemController::class,'index']);
