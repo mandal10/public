@@ -111,9 +111,11 @@ class ExtraFabricController extends Controller
                                     ];
                 $extraFabricResponse = $this->extraFabric->create($extraFabricData);
                 
+                $totalQty = $getInventoryDetails->qty - $request->qty ?? 0;
+
                 #Update Inventory
                 $getInventoryDetails->update([
-                                               'qty' => $getInventoryDetails->qty - $request->qty ??'',
+                                               'qty' => $totalQty ??'',
                                              ]);
                 #Create Inventory History
                 $inventoryDataHistory = [
@@ -123,8 +125,8 @@ class ExtraFabricController extends Controller
                                             'type'            => 5 ??'',
                                             'out_date'        => $this->slugServices->getCurrentDate()??'',
                                             'qty'             =>  $request->qty ??"",
-                                            'total_qty'       => 0 ??'',
-                                            'amount'          =>  round($request->qty * $getInventoryDetails->selling_price,2) ??'',
+                                            'total_qty'       => $totalQty ??'',
+                                            'amount'          =>  round($totalQty * $getInventoryDetails->selling_price,2) ??'',
                                             'added_by'        => $this->apiMaskedServices->userId() ??'',
                                         ];
                 $this->inventoryHistory->create($inventoryDataHistory);
@@ -170,6 +172,7 @@ class ExtraFabricController extends Controller
                                 'mfid'         => $getExtraFabricDetails->mfid ??"",
                                 'qty'          => $getExtraFabricDetails->qty??"",
                                 'note'         => $getExtraFabricDetails->note ??"",
+                                'images'       => $getExtraFabricDetails->getInventory->images ??"",
                               ];
                 return response()->json([
                                             'status_code'  => $this->success_code,
@@ -212,19 +215,21 @@ class ExtraFabricController extends Controller
                                     ];
 
                 $getInventoryDetails = $this->inventory->whereId($extraFabricDetails->inventory_id)->first();
+                
+                $totalQty = $getInventoryDetails->qty + $extraFabricDetails->qty  - $request->qty;
 
                 #Update Inventory History
                 $inventoryDataHistory = [
                                             'qty'             =>  $request->qty ??"",
-                                            'total_qty'       => 0 ??'',
-                                            'amount'          =>  round($request->qty * $getInventoryDetails->selling_price,2) ??'',
+                                            'total_qty'       => $totalQty ??'',
+                                            'amount'          =>  round($totalQty * $getInventoryDetails->selling_price,2) ??'',
                                             'updated_by'      => $this->apiMaskedServices->userId() ??'',
                                         ];
                 $this->inventoryHistory->where('extra_fabric_id',$request->id)->update($inventoryDataHistory);
                 
                 #Update Inventory qty
                 $getInventoryDetails->update([
-                                                'qty' => $getInventoryDetails->qty + $extraFabricDetails->qty  - $request->qty??'',
+                                                'qty' => $totalQty??'',
                                              ]);
 
                 #Update Extra Fabric

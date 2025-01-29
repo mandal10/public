@@ -22,7 +22,7 @@ return new class extends Migration
             $table->date('out_date')->comment('inventory outdate')->nullable()->index();
             $table->bigInteger('qty')->nullable()->index();
             $table->bigInteger('total_qty')->nullable()->index();
-            $table->bigInteger('amount')->nullable()->index();
+            $table->decimal('amount', 15, 2)->nullable()->index();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
             $table->integer('deleted_by')->nullable()->index();
