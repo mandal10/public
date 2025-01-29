@@ -272,16 +272,26 @@ class VendorController extends Controller
     public function updateStatus(Request $request)
     {
         try{
-            $vendorDetail = [
-                                'status'      => $request->status ??'',
-                                'updated_by'  => $this->apiMaskedServices->userId() ??'',
-                            ]; 
-            $this->vendor->whereId($request->id)->update($vendorDetail);
-            return response()->json([
-                                        'status_code'  => $this->success_code,
-                                        'status'       => $this->success,
-                                        'message'      => 'Vendor Status Updated Successfully !!', 
-                                    ],$this->success_code);  
+            $getVendorDetails = $this->vendor->whereId($request->id)->first();
+            if(!empty($getVendorDetails)){
+                $vendorDetail = [
+                                    'status'      => $request->status ?? 0,
+                                    'updated_by'  => $this->apiMaskedServices->userId() ??'',
+                                ]; 
+                $getVendorDetails->update($vendorDetail);
+                return response()->json([
+                                            'status_code'  => $this->success_code,
+                                            'status'       => $this->success,
+                                            'message'      => 'Vendor Status Updated Successfully !!', 
+                                        ],$this->success_code); 
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Vendor Not Found !!', 
+                                        ],$this->error_code);
+            }
+             
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Update Vendor Status Function".$e->getMessage()); 
             return response()->json([

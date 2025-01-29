@@ -67,7 +67,7 @@ class InventoryController extends Controller
     public function index()
     {
         try{
-            $inventoryDetails = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images')->get();
+            $inventoryDetails = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images','status')->get();
             
             $inventoryItemDetail = [];
             foreach($inventoryDetails as $inventoryDetail)
@@ -80,6 +80,7 @@ class InventoryController extends Controller
                                             'qty'              => $inventoryDetail->qty ??'',
                                             'selling_price'    => $inventoryDetail->selling_price ??'',
                                             'images'           => json_decode($inventoryDetail->images) ??'',
+                                            'status'           => $inventoryDetail->status ??'',
                                         ];
             }
             return response()->json([
@@ -598,6 +599,44 @@ class InventoryController extends Controller
                                     ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Upload Inventory Image Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Update the Inventory status
+     * @param status, inventory id
+     * @return response
+     */
+    public function updateStatus(Request $request)
+    {
+        try{
+            $getInventoryDetails  = $this->inventory->whereId($request->id)->first();
+            if(!empty($getInventoryDetails)){
+                $inventoryDetail = [
+                                            'status'      => $request->status ?? 0,
+                                            'updated_by'  => $this->apiMaskedServices->userId() ??'',
+                                    ]; 
+                $getInventoryDetails->update($inventoryDetail);
+                return response()->json([
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message'      => 'Inventory Status Updated Successfully !!', 
+                                    ],$this->success_code);  
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Inventory Not Found !!', 
+                                        ],$this->error_code);
+            }
+            
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Update Inventory Status Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,

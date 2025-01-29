@@ -45,7 +45,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-restock-article/{qrcode}',[InventoryController::class,'getRestockArticle']);
     Route::get('edit-inventory/{inventoryId}',[InventoryController::class,'edit']);
     Route::post('update-inventory',[InventoryController::class,'update']);
-    
+    Route::post('update-inventory-status',[InventoryController::class,'updateStatus']);
+
     /*-----------------------------------Items Routes-----------------------------------*/
     Route::get('get-items',[ItemController::class,'index']);
 
