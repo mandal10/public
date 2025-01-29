@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\BillingController;
 use App\Http\Controllers\Api\ItemController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\GoodReturnController;
+use App\Http\Controllers\Api\ExtraFabricController;
 
 /*
 |--------------------------------------------------------------------------
@@ -69,7 +70,10 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::post('create-good-return',[GoodReturnController::class,'Store']);
     Route::get('edit-good-return/{goodReturnId}',[GoodReturnController::class,'edit']);
     Route::post('update-good-return',[GoodReturnController::class,'update']);
-
+    
+    /*-----------------------------------Extra Fabric  Routes-----------------------------------*/
+    Route::get('get-extra-fabric-list',[ExtraFabricController::class,'index']);
+    Route::post('create-extra-fabric',[ExtraFabricController::class,'Store']);
 
     /*-----------------------------------Profile Routes-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);

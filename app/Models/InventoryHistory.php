@@ -15,6 +15,7 @@ class InventoryHistory extends Model
                            'inventory_id',
                            'type',
                            'good_return_id',
+                           'extra_fabric_id',
                            'in_date',
                            'out_date',
                            'qty',
