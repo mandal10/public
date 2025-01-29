@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\GarmentPreparationTime;
 use App\Models\Inventory;
 use App\Models\Item;
+use App\Models\MeasurmentTime;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\Role;
@@ -66,6 +67,9 @@ class AdminController extends Controller
     # Bind Order Detail model
     protected $garmentPrepTime;
 
+    # Bind Order Detail model
+    protected $measurementTime;
+
     # Bind Controller Name
     protected $controller = "AdminController";
 
@@ -73,6 +77,7 @@ class AdminController extends Controller
                                         Role $role,AuthInfo $authInfo,LogServices $logServices,Item $item,
                                         UploadImage $upload,Order $order,OrderDetail $orderDetail,Tailor $tailor,
                                         GarmentPreparationTime $garmentPrepTime,
+                                        MeasurmentTime $measurementTime
                                         )
     {
         $this->inventory       = $inventory;
@@ -88,6 +93,7 @@ class AdminController extends Controller
         $this->orderDetail     = $orderDetail;
         $this->tailor          = $tailor;
         $this->garmentPrepTime = $garmentPrepTime;
+        $this->measurementTime = $measurementTime;
     }
     public function login()
     {
@@ -814,17 +820,63 @@ class AdminController extends Controller
             return redirect()->back()->with($notification);
         }
     }
-    public function Measurement ()
+    public function Measurement(Request $request)
     {
-        return view('Admin.Settings.measurement');
+        try{
+            $measurementTime = $this->measurementTime->orderBy('id','DESC');
+            if ($request->ajax()) {
+                $measurementTime = DataTables::of($measurementTime) 
+                    ->editColumn('body_type',function($row){
+                        return ($row->body_type == "UB") ? "Upper Body" : (($row->body_type == "LB") ? "Lower Body" : "Length");
+                    })
+                    ->addColumn ('action',function($row){
+                        return '<div class="table_view_icon">
+                                    <a href="' . route('edit-measurement', ['id' => $row->slug]) . '">
+                                        <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                    </a>
+                                </div>';
+                    })
+                    ->rawColumns(['status','action'])
+                    ->make(true);
+                return $measurementTime;
+            }
+            return view('Admin.Settings.measurement');
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
-    public function AddMeasurement ()
+    public function AddMeasurement()
     {
         return view('Admin.Settings.add-measurement');
     }
-    public function EditMeasurement ()
+    public function EditMeasurement($slug)
     {
-        return view('Admin.Settings.edit-measurement');
+        try{
+             $measurementTimeData =  $this->measurementTime->firstWhere(['slug' => $slug]);
+             if(!$measurementTimeData)
+             {
+                 $notification = [
+                     'message'    => 'An error occurred. Please try again later.',
+                     'alert-type' => 'error'
+                     ];
+                     return redirect()->back()->with($notification);
+             }
+            return view('Admin.Settings.edit-measurement')->with(['measurementTimeData' => $measurementTimeData]);
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
     public function TailorList(Request $request)
     {
