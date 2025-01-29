@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class GarmentPreparationTime extends Model
@@ -19,4 +20,14 @@ class GarmentPreparationTime extends Model
                             'updated_by',
                             'deleted_by'
                           ];
+
+      /**
+     * @method Get Item details
+     * @param
+     * @return details
+     */
+    public function getItem():HasOne
+    {
+        return $this->hasOne(Item::class,'id','item_id');
+    } 
 }
