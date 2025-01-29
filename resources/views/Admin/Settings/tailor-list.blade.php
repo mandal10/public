@@ -13,19 +13,19 @@
                                 <h3>Filter</h3>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="date"
-                                            id="date" placeholder="Form Date">
+                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="fromDate"
+                                        id="fromDate" placeholder="Form Date">
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="date"
-                                            id="date" placeholder="To Date">
+                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="toDate"
+                                          id="toDate" placeholder="To Date">
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
-                                <button type="button" class="add_btn">Submit</button>
+                                <button type="button" id="sendDate" class="add_btn">Submit</button>
                             </div>
                         </div>
                         <div class="table_main_section">
@@ -45,77 +45,8 @@
                                                     <th scope="col">Action</th>
                                                 </tr>
                                             </thead>
-                                            <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td>Praveen</td>
-                                                    <td>9501736242</td>
-                                                    <td>1414 15242 5252</td>
-                                                    <td>AAAPA1234A</td>
-                                                    <td>₹100</td>
-                                                    <td>
-                                                        <label class="switch_togal">
-                                                            <input class="switch_togal_input" type="checkbox" checked>
-                                                            <span class="slider_togal round"></span>
-                                                        </label>
-                                                    </td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" data-toggle="modal"
-                                                                data-target="#orderDeleteModal">
-                                                                <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>Amit</td>
-                                                    <td>9501736242</td>
-                                                    <td>1414 15242 5252</td>
-                                                    <td>AAAPA1234A</td>
-                                                    <td>₹100</td>
-                                                    <td>
-                                                        <label class="switch_togal">
-                                                            <input class="switch_togal_input" type="checkbox" checked>
-                                                            <span class="slider_togal round"></span>
-                                                        </label>
-                                                    </td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" data-toggle="modal"
-                                                                data-target="#orderDeleteModal">
-                                                                <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>Manjit</td>
-                                                    <td>9501736242</td>
-                                                    <td>1414 15242 5252</td>
-                                                    <td>AAAPA1234A</td>
-                                                    <td>₹100</td>
-                                                    <td>
-                                                        <label class="switch_togal">
-                                                            <input class="switch_togal_input" type="checkbox" checked>
-                                                            <span class="slider_togal round"></span>
-                                                        </label>
-                                                    </td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" data-toggle="modal"
-                                                                data-target="#orderDeleteModal">
-                                                                <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
+                                            <table class="table_tbody">
+                                            </table>
                                         </table>
                                     </div>
                                 </div>
@@ -124,27 +55,129 @@
                     </div>
                 </div>
             </div>
-
+            <button data-toggle="modal" data-target="#orderDeleteModal" id="callModal" style="display:none;"></button>
             <div class="modal" id="orderDeleteModal">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header deleteModalHeader">
-                            <h4 class="modal-title">Add Extra Amount</h4>
+                            <h4 class="modal-title">Edit Extra Amount</h4>
                             <button type="button" class="close" data-dismiss="modal">&times;</button>
                         </div>
+                        <form action="{{route('edit-extra-amount')}}" method="POST" enctype="multipart/form-data">
+                            @csrf
+                            <input type="hidden" name="slugg" id="slugg" value="">
                         <div class="modal-body delete_modal_body">
                             <div class="input_box mb-0">
-                                <label for="">Timing</label>
-                                <input type="text" name="timing" id="timing" placeholder="Timing">
+                                <label for=""></label>
+                                <input type="number" min="0" oninput="validity.valid||(value='');" name="extra_amount" id="extra_amount" value="" placeholder="Extra Amount">
                             </div>
                         </div>
                         <div class="modal-footer delete_modal_footer">
-                            <button type="button" class="Confirm_btn">Confirm</button>
+                            <button type="submit" class="Confirm_btn">Confirm</button>
                             <button type="button" class="Cancel_btn" data-dismiss="modal">Cancel</button>
                         </div>
+                    </form>
                     </div>
                 </div>
             </div>
         </div>
     </section>
+    
+    <script>
+        var table;
+       $(document).ready(function() {
+            var fromDate;
+            var toDate;
+            $('#sendDate').on('click', function(e) {
+                e.preventDefault();
+                fromDate = $("#fromDate").val();
+                toDate   = $("#toDate").val();
+                table.draw();
+            });
+           table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "bLengthChange": true,
+               "searching": false, 
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: "{{ route('tailor-list') }}",
+                   data: function(d) {
+                        d.fromDate = fromDate;
+                        d.toDate   = toDate;
+                    },
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                       {
+                        return meta.settings._iDisplayStart + meta.row + 1;
+                       }
+                   },
+                   {
+                       "data": "name"
+                   },
+                   {
+                       "data": "contact"
+                   },
+                   {
+                       "data": "adhaar"
+                   },
+                   {
+                       "data": "pan"
+                   },
+                   {
+                       "data": "extra_amount"
+                   },
+                   {
+                       "data": "status"
+                   },
+                   {
+                       "data": "action"
+                   },
+               ],
+           });
+       });
+    </script>
+     <script>
+        function changeStatus(slug)
+           {
+                    toastr.options = {
+                                        "timeOut": "1000" 
+                                    };
+                        $.ajax({
+                            url: "{{ route('change-tailor-status') }}",
+                            method: "get",
+                            dataType: "json",
+                            data: {
+                                "_token":  "{{ csrf_token() }}",
+                                "tailorSlug": slug,
+                            },
+                            success: function(response) {
+                                if(response.status)
+                                {
+                                    table.draw();
+                                    toastr.success(response.success);
+                                }else{
+                                    toastr.error(response.error || "Something went wrong");
+                                }
+                            },
+                            error: function(xhr, request, status, errorsponse) {
+                                toastr.error(xhr.responseText);
+                            }
+                        });
+            }
+        </script>
+        <script>
+           function addExtraAmount(slug,amount)
+           {
+                $("#slugg").val(slug);
+                $("#extra_amount").val(amount);
+                $("#callModal").click();
+           }
+        </script>
 @endsection

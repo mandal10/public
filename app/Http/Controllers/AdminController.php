@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\GarmentPreparationTime;
 use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\Role;
+use App\Models\Tailor;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Services\AuthInfo;
@@ -54,27 +56,38 @@ class AdminController extends Controller
 
     # Bind Order model
     protected $order;
-
+ 
+    # Bind Order Detail model
+    protected $tailor;
     
     # Bind Order Detail model
     protected $orderDetail;
 
+    # Bind Order Detail model
+    protected $garmentPrepTime;
+
     # Bind Controller Name
     protected $controller = "AdminController";
 
-    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user,Role $role,AuthInfo $authInfo,LogServices $logServices,Item $item,UploadImage $upload,Order $order,OrderDetail $orderDetail)
+    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user,
+                                        Role $role,AuthInfo $authInfo,LogServices $logServices,Item $item,
+                                        UploadImage $upload,Order $order,OrderDetail $orderDetail,Tailor $tailor,
+                                        GarmentPreparationTime $garmentPrepTime,
+                                        )
     {
-        $this->inventory   = $inventory;
-        $this->vendor      = $vendor;
-        $this->customer    = $customer;
-        $this->user        = $user;
-        $this->role        = $role;
-        $this->authinfo    = $authInfo;
-        $this->logServices = $logServices;
-        $this->item        = $item;
-        $this->upload      = $upload;
-        $this->order       = $order;
-        $this->orderDetail = $orderDetail;
+        $this->inventory       = $inventory;
+        $this->vendor          = $vendor;
+        $this->customer        = $customer;
+        $this->user            = $user;
+        $this->role            = $role;
+        $this->authinfo        = $authInfo;
+        $this->logServices     = $logServices;
+        $this->item            = $item;
+        $this->upload          = $upload;
+        $this->order           = $order;
+        $this->orderDetail     = $orderDetail;
+        $this->tailor          = $tailor;
+        $this->garmentPrepTime = $garmentPrepTime;
     }
     public function login()
     {
@@ -94,7 +107,7 @@ class AdminController extends Controller
          'message'    => 'An error occurred. Please try again later.',
          'alert-type' => 'error'
         ];
-         return redirect()->back()->withErrors($notification);
+         return redirect()->back()->with($notification);
      }
     }
     public function AdminProfile()
@@ -709,15 +722,15 @@ class AdminController extends Controller
     public function GarmentEdit($slug)
     {
         try{
-        $item = $this->item->firstWhere(['slug'=> $slug]);
-        if(!$item)
-        {
-            $notification = [
-                'message'    => 'An error occurred. Please try again later.',
-                'alert-type' => 'error'
-                ];
-                return redirect()->back()->with($notification);
-        }
+            $item = $this->item->firstWhere(['slug'=> $slug]);
+            if(!$item)
+            {
+                $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
            return view('Admin.Settings.garment-edit')->with(['item' => $item]);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
@@ -727,19 +740,79 @@ class AdminController extends Controller
             ];
             return redirect()->back()->with($notification);
         }
-  
     }
-    public function GarmentPrepDetails()
+    public function GarmentPrepDetails(Request $request)
     {
-        return view('Admin.Settings.garment-prep-details');
+        try{
+            $garmentPrepTimeData = $this->garmentPrepTime->with('getItem')->orderBy('id','DESC');
+            if ($request->ajax()) {
+                $garmentPrepTimeData = DataTables::of($garmentPrepTimeData) 
+                    ->addColumn ('action',function($row){
+                        return '<div class="table_view_icon">
+                                    <a href="' . route('edit-garment-prep', ['id' => $row->slug]) . '">
+                                        <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                    </a>
+                                </div>';
+                    })
+                    ->rawColumns(['action'])
+                    ->make(true);
+                return $garmentPrepTimeData;
+            }
+            return view('Admin.Settings.garment-prep-details')->with(['garmentPrepTimeData' => $garmentPrepTimeData]);
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
-    public function AddGarmentPrep ()
+    public function AddGarmentPrep()
     {
-        return view('Admin.Settings.add-garment-prep');
+        try{
+            $item = $this->item->get();
+            if(!$item)
+            {
+                $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
+            return view('Admin.Settings.add-garment-prep')->with(['items' => $item]);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
-    public function EditGarmentPrep ()
+    public function EditGarmentPrep($slug)
     {
-        return view('Admin.Settings.edit-garment-prep');
+        try{
+            $garmentPrep = $this->garmentPrepTime->firstWhere(['slug'=> $slug]);
+            $items       = $this->item->get();
+            if(!$garmentPrep)
+            {
+                $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
+            return view('Admin.Settings.edit-garment-prep')->with(['garmentPrep' => $garmentPrep,'items' => $items]);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
     public function Measurement ()
     {
@@ -753,8 +826,42 @@ class AdminController extends Controller
     {
         return view('Admin.Settings.edit-measurement');
     }
-    public function TailorList ()
+    public function TailorList(Request $request)
     {
-        return view('Admin.Settings.tailor-list');
+        try{
+            $tailorData = $this->tailor->orderBy('id','DESC');
+            if(isset($request->fromDate) && isset($request->toDate))
+            {   
+                $tailorData = $tailorData->whereBetween('created_at', [$request->fromDate, $request->toDate]);
+            }
+            if ($request->ajax()) {
+                $garments = DataTables::of($tailorData) 
+                    ->addColumn('status', function($row) {
+                     return '<label class="switch_togal">
+                                        <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
+                                        <span class="slider_togal round"></span>
+                                    </label>';
+                    })
+                    ->addColumn ('action',function($row){
+                        return '<div class="table_view_icon">
+                                    <a class="view_icon_table" onclick="addExtraAmount(\''.$row->slug.'\',\''.$row->extra_amount.'\')">
+                                        <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                    </a>
+                                </div>';
+                    })
+                    ->rawColumns(['status','action'])
+                    ->make(true);
+                return $garments;
+            }
+            return view('Admin.Settings.tailor-list');
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
 }
