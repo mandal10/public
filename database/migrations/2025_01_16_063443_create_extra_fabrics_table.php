@@ -13,6 +13,17 @@ return new class extends Migration
     {
         Schema::create('extra_fabrics', function (Blueprint $table) {
             $table->id();
+            $table->string('slug')->nullable()->index();
+            $table->integer('inventory_id')->nullable()->index();
+            $table->string('article_no')->nullable()->index();
+            $table->string('mfid')->nullable()->index();
+            $table->bigInteger('qty')->default(0)->index();
+            $table->longText('note')->nullable();
+            $table->boolean('status')->default(1)->comment('1 for active and 0 for deactive')->nullable()->index();
+            $table->integer('added_by')->nullable()->index();
+            $table->integer('updated_by')->nullable()->index();
+            $table->integer('deleted_by')->nullable()->index();
+            $table->softDeletes();
             $table->timestamps();
         });
     }

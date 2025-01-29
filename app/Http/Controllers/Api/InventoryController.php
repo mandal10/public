@@ -67,7 +67,7 @@ class InventoryController extends Controller
     public function index()
     {
         try{
-            $inventoryDetails = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images')->get();
+            $inventoryDetails = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images','status')->get();
             
             $inventoryItemDetail = [];
             foreach($inventoryDetails as $inventoryDetail)
@@ -80,6 +80,7 @@ class InventoryController extends Controller
                                             'qty'              => $inventoryDetail->qty ??'',
                                             'selling_price'    => $inventoryDetail->selling_price ??'',
                                             'images'           => json_decode($inventoryDetail->images) ??'',
+                                            'status'           => $inventoryDetail->status ??'',
                                         ];
             }
             return response()->json([
@@ -606,4 +607,87 @@ class InventoryController extends Controller
         }
     }
 
+    /**
+     * @method Update the Inventory status
+     * @param status, inventory id
+     * @return response
+     */
+    public function updateStatus(Request $request)
+    {
+        try{
+            $getInventoryDetails  = $this->inventory->whereId($request->id)->first();
+            if(!empty($getInventoryDetails)){
+                $inventoryDetail = [
+                                            'status'      => $request->status ?? 0,
+                                            'updated_by'  => $this->apiMaskedServices->userId() ??'',
+                                    ]; 
+                $getInventoryDetails->update($inventoryDetail);
+                return response()->json([
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message'      => 'Inventory Status Updated Successfully !!', 
+                                    ],$this->success_code);  
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Inventory Not Found !!', 
+                                        ],$this->error_code);
+            }
+            
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Update Inventory Status Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Get Inventory History
+     * @param inventory id
+     * @return response
+     */
+    public function history($inventoryId)
+    {
+        try{
+            $getInventoryHistoryDetails  = $this->inventoryHistory->where('inventory_id',$inventoryId)->get();
+            if(count($getInventoryHistoryDetails)){
+                $historyDetails = [];
+                foreach($getInventoryHistoryDetails as $getInventoryHistoryDetail){
+                    $historyDetails[] = [
+                                          'id'         => $getInventoryHistoryDetail->id ??'',
+                                          'type'       =>($getInventoryHistoryDetail->type == 1) ? "ADDED" : ($getInventoryHistoryDetail->type == 2 ? "Restock" : ($getInventoryHistoryDetail->type == 3 ? "Dispatched" : ($getInventoryHistoryDetail->type == 4 ? "Good Return" : "Extra Fabric"))),
+                                          'in_date'    => $getInventoryHistoryDetail->in_date ??'',
+                                          'out_date'   => $getInventoryHistoryDetail->out_date ??'',
+                                          'qty'        => $getInventoryHistoryDetail->qty ??'',
+                                          'total_qty'  => $getInventoryHistoryDetail->total_qty ??'',
+                                          'amount'     => $getInventoryHistoryDetail->amount ??'',
+                                        ];
+                }
+    
+                return response()->json([
+                                            'status_code'  => $this->success_code,
+                                            'status'       => $this->success,
+                                            'message'      => 'Inventory History Fetched Successfully !!', 
+                                            'data'         => $historyDetails
+                                        ],$this->success_code);  
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Inventory History Not Found !!', 
+                                        ],$this->error_code);
+            }
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Inventory History Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }
