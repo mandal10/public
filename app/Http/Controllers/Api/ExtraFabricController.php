@@ -69,6 +69,7 @@ class ExtraFabricController extends Controller
                                         'images'     =>$getExtraFabric->getInventory->images ??"",
                                         'article_no' =>$getExtraFabric->article_no ??"",
                                         'mfid'       =>$getExtraFabric->mfid ??"",
+                                        'qty'        =>$getExtraFabric->qty ??"",
                                         'created_at' => Carbon::parse($getExtraFabric->created_at)->format('Y-m-d') ??'', 
                                      ];
             }
