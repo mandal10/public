@@ -62,6 +62,7 @@ class EnquiryController extends Controller
                                    'enq_photo'       => json_decode($getEnquiry->enq_photo) ??"",
                                    'enq_audio'       => json_decode($getEnquiry->enq_audio) ??"",
                                    #'enq_description' => $getEnquiry->enq_description ??"",
+                                   'status'          => ($getEnquiry->status == 1)? "Resolved": "Pending" ??"",
                                  ];
             }
             return response()->json([
