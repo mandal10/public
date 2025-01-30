@@ -220,6 +220,7 @@ class LoginController extends Controller
             foreach($getNotifications as $getNotification){
                 $notificationLists[] = [
                                          'notification'=>$getNotification->description ??"",
+                                         'is_read'     =>$getNotification->is_read ??"",
                                          'created_at'  =>Carbon::parse($getNotification->created_at ??"")->format('Y-m-d H:i') ??"",
                                        ];
             }
@@ -239,7 +240,8 @@ class LoginController extends Controller
                                     ],$this->error_code);
         }
     }
-
+    
+    
     /**
      * @method Logout authenticate user
      * @param 
