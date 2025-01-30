@@ -12,10 +12,7 @@
                         </a>
                         <div class="heading_box">
                             <h1>Shubham - Shub_001</h1>
-                            <a href="#" class="add_btn">
-                                <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
-                                Bill History
-                            </a>
+                            
                         </div>
 
                         <div class="table_main_section">
@@ -37,7 +34,10 @@
                                             </thead>
                                             <tbody class="table_tbody">
                                                 <tr>
-                                                    <td>#0002</td>
+                                                    <td>
+                                                        <a class="user_link" href="{{route('customer-order-details')}}">  #0002</a>
+                                                       
+                                                    </td>
                                                     <td>01/10/2024</td>
                                                     <td>15/10/2024</td>
                                                     <td>2000</td>

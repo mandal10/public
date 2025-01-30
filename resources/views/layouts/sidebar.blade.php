@@ -241,7 +241,7 @@
             </li>
             <li class="">
                 <a href="{{route('all-customer')}}"
-                    class="{{route::is('all-customer') || Route::is('customer-order-list') ? 'active' : ''}}">
+                    class="{{route::is('all-customer') || Route::is('customer-order-list') || Route::is('customer-order-details') ? 'active' : ''}}">
                     <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/vendor.svg') }}"
                         alt="Dashboard-icon" />
                         All Customer
@@ -257,7 +257,7 @@
             </li>
             <li class="">
                 <a href="{{ route('delivery-customer') }}"
-                    class=" {{ Route::is('delivery-customer') || Route::is('delivery-customer-details') ? ' active' : '' }}">
+                    class=" {{ Route::is('delivery-customer') || Route::is('delivery-customer-details') || Route::is('billing-history') ? ' active' : '' }}">
                     <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/customers.svg') }}"
                         alt="Dashboard-icon" />
                         Delivery Customer

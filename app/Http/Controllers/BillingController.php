@@ -38,4 +38,28 @@ class BillingController extends Controller
     {
         return view('Billing.customer-order-list');
     }
+    public function CustomerOrderDetails ()
+    {
+        return view('Billing.customer-order-details');
+    }
+    public function BillingHistory ()
+    {
+        return view('Billing.billing-history');
+    }
+    public function OrderHistory ()
+    {
+        return view('Billing.order-history');
+    }
+    public function OrderHistoryDetails ()
+    {
+        return view('Billing.order-history-details');
+    }
+    public function CreditBill ()
+    {
+        return view('Billing.credit-bill');
+    }
+    public function CreditBillHistoryList ()
+    {
+        return view('Billing.credit-bill-history-list');
+    }
 }

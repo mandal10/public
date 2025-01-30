@@ -13,11 +13,25 @@
                         <div class="heading_box">
                             <h1>Shubham - Shub_001</h1>
                             <div class="date_filter_box">
-
-                                <a href="{{ route('fabric-selling-bill-history') }}" class="add_btn">
+                                <a href="{{ route('billing-history') }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                     Bill History
                                 </a>
+
+                                <div class="dropdown billing_history">
+                                    <button class=" dropdown-toggle" type="button" data-toggle="dropdown">
+                                        <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
+                                    </button>
+                                    <div class="dropdown-menu order_history_drop">
+                                        <a href="{{ route('order-history') }}">
+                                            <img src="{{ url('assets/images/history.svg') }}" alt="history">
+                                            Order History</a>
+                                        <a href="{{ route('credit-bill') }}">
+                                            <img src="{{ url('assets/images/creadit.svg') }}" alt="creadit">
+                                            Credit Bill</a>
+                                    </div>
+                                </div>
+
                             </div>
                         </div>
                         <div class="row mb-3">
@@ -42,12 +56,13 @@
                                             <h4>₹6000.00</h4>
                                         </div>
                                     </div>
-                                    <a class="view_btn" data-toggle="modal" data-target="#PayAdvance" style="background-color: #44A53B">Pay advance</a>
+                                    <a class="view_btn" data-toggle="modal" data-target="#PayAdvance"
+                                        style="background-color: #44A53B">Pay advance</a>
                                 </div>
                             </div>
 
                             <div class="col-md-4 col-lg-4">
-                                <div class="billing_cash_box billing_outstanding_box">
+                                <div class="billing_cash_box billing_outstanding_box" data-toggle="modal" data-target="#Outstanding">
                                     <img src="{{ url('/assets/images/outstanding.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Outstanding Bal.</p>
@@ -253,29 +268,30 @@
                                         Cash Payment</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" data-toggle="tab" href="#PendingTab" role="tab">Add partial payment</a>
+                                    <a class="nav-link" data-toggle="tab" href="#PendingTab" role="tab">Add partial
+                                        payment</a>
                                 </li>
                             </ul>
                             <div class="tab-content pay_tab_content">
                                 <div class="tab-pane active table_main_section mb-0" id="CompleteTab" role="tabpanel">
                                     <div class="row">
                                         <div class="col-md-4">
-                                           <div class="payment_box activePayment">
-                                                <img src="{{url('assets/images/rupee.png')}}" alt="Cash">
+                                            <div class="payment_box activePayment">
+                                                <img src="{{ url('assets/images/rupee.png') }}" alt="Cash">
                                                 <p>Cash</p>
-                                           </div>
+                                            </div>
                                         </div>
                                         <div class="col-md-4">
-                                           <div class="payment_box">
-                                                <img src="{{url('assets/images/atm-card.png')}}" alt="Card">
+                                            <div class="payment_box">
+                                                <img src="{{ url('assets/images/atm-card.png') }}" alt="Card">
                                                 <p>Card</p>
-                                           </div>
+                                            </div>
                                         </div>
                                         <div class="col-md-4">
-                                           <div class="payment_box">
-                                                <img src="{{url('assets/images/upi.png')}}" alt="UPI">
+                                            <div class="payment_box">
+                                                <img src="{{ url('assets/images/upi.png') }}" alt="UPI">
                                                 <p>UPI</p>
-                                           </div>
+                                            </div>
                                         </div>
                                         <div class="col-lg-8 col-md-8 col-sm-12 mt-4">
                                             <div class="input_box">
@@ -289,22 +305,22 @@
                                 <div class="tab-pane table_main_section mb-0" id="PendingTab" role="tabpanel">
                                     <div class="row">
                                         <div class="col-md-4">
-                                           <div class="payment_box">
-                                                <img src="{{url('assets/images/rupee.png')}}" alt="Cash">
+                                            <div class="payment_box">
+                                                <img src="{{ url('assets/images/rupee.png') }}" alt="Cash">
                                                 <p>Cash</p>
-                                           </div>
+                                            </div>
                                         </div>
                                         <div class="col-md-4">
-                                           <div class="payment_box">
-                                                <img src="{{url('assets/images/atm-card.png')}}" alt="Card">
+                                            <div class="payment_box">
+                                                <img src="{{ url('assets/images/atm-card.png') }}" alt="Card">
                                                 <p>Card</p>
-                                           </div>
+                                            </div>
                                         </div>
                                         <div class="col-md-4">
-                                           <div class="payment_box activePayment">
-                                                <img src="{{url('assets/images/upi.png')}}" alt="UPI">
+                                            <div class="payment_box activePayment">
+                                                <img src="{{ url('assets/images/upi.png') }}" alt="UPI">
                                                 <p>UPI</p>
-                                           </div>
+                                            </div>
                                         </div>
                                         <div class="col-lg-6 col-md-6 col-sm-12 mt-4">
                                             <div class="input_box">
@@ -326,6 +342,50 @@
                         </div>
                         <div class="modal-footer delete_modal_footer" style="justify-content: right !important">
                             <button type="button" class="Confirm_btn mr-0">Received</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Outstanding Balance --}}
+            <div class="modal" id="Outstanding">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header deleteModalHeader">
+                            <h4 class="modal-title">Outstanding Balance</h4>
+                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        </div>
+                        <div class="modal-body delete_modal_body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="Outstanding_heading">
+                                        <h3>Outstanding Balance</h3>
+                                        <p>1,00,000</p>
+                                    </div>
+                                   
+                                </div>
+                                <div class="col-md-6 col-lg-6">
+                                    <div class="billing_cash_box btn_right">
+                                        <div style="display: flex;align-aitems:center;">
+                                            <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
+                                            <div>
+                                                <p>Current Amount</p>
+                                                <h4>₹15000</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            
+                                <div class="col-md-6 col-lg-6">
+                                    <div class="billing_cash_box billing_outstanding_box">
+                                        <img src="{{ url('/assets/images/outstanding.svg') }}" alt="Cash Icon">
+                                        <div>
+                                            <p>Credit Amount</p>
+                                            <h4>₹85000</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

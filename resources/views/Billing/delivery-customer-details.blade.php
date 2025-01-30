@@ -14,10 +14,24 @@
                             <h1>Shubham - Shub_001</h1>
                             <div class="date_filter_box">
 
-                                <a href="#" class="add_btn">
+                                <a href="{{route('billing-history')}}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                     Bill History
                                 </a>
+
+                                <div class="dropdown billing_history">
+                                    <button class=" dropdown-toggle" type="button" data-toggle="dropdown">
+                                        <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
+                                    </button>
+                                    <div class="dropdown-menu order_history_drop">
+                                        <a href="{{ route('order-history') }}">
+                                            <img src="{{ url('assets/images/history.svg') }}" alt="history">
+                                            Order History</a>
+                                        <a href="{{route('credit-bill')}}">
+                                            <img src="{{ url('assets/images/creadit.svg') }}" alt="creadit">
+                                            Credit Bill</a>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="row mb-3">
@@ -57,7 +71,7 @@
                             </div>
 
                             <div class="col-md-4 col-lg-3">
-                                <div class="billing_cash_box billing_outstanding_box">
+                                <div class="billing_cash_box billing_outstanding_box" data-toggle="modal" data-target="#Outstanding">
                                     <img src="{{ url('/assets/images/outstanding.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Outstanding Bal.</p>
@@ -319,6 +333,50 @@
                         </div>
                         <div class="modal-footer delete_modal_footer" style="justify-content: right !important">
                             <button type="button" class="Confirm_btn mr-0">Delivered</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Outstanding Balance --}}
+            <div class="modal" id="Outstanding">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header deleteModalHeader">
+                            <h4 class="modal-title">Outstanding Balance</h4>
+                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        </div>
+                        <div class="modal-body delete_modal_body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="Outstanding_heading">
+                                        <h3>Outstanding Balance</h3>
+                                        <p>1,00,000</p>
+                                    </div>
+                                   
+                                </div>
+                                <div class="col-md-6 col-lg-6">
+                                    <div class="billing_cash_box btn_right">
+                                        <div style="display: flex;align-aitems:center;">
+                                            <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
+                                            <div>
+                                                <p>Current Amount</p>
+                                                <h4>₹15000</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            
+                                <div class="col-md-6 col-lg-6">
+                                    <div class="billing_cash_box billing_outstanding_box">
+                                        <img src="{{ url('/assets/images/outstanding.svg') }}" alt="Cash Icon">
+                                        <div>
+                                            <p>Credit Amount</p>
+                                            <h4>₹85000</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
