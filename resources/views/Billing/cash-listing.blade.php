@@ -31,7 +31,7 @@
                                 <button type="button" class="add_btn">Submit</button>
                             </div>
                         </div>
-                        <div class="row mb-4">
+                        <div class="row mb-3">
                             <div class="col-md-4 col-lg-3">
                                 <div class="billing_cash_box">
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">

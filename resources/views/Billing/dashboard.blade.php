@@ -28,7 +28,7 @@
                                 <button type="button" class="add_btn">Submit</button>
                             </div>
                         </div>
-                        <div class="row mb-4">
+                        <div class="row mb-3">
                             <div class="col-md-4 col-lg-4">
                                 <a href="{{route('cash-listing')}}" class="billing_cash_box">
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
@@ -59,7 +59,7 @@
                         </div>
 
                         <h1>Payment Summary</h1>
-                        <div class="row mb-5">
+                        <div class="row mb-3">
                             <div class="col-md-4 col-lg-4">
                                 <div class="billing_cash_box">
                                     <img src="{{ url('/assets/images/total-expense.svg') }}" alt="Cash Icon">

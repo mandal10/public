@@ -112,6 +112,17 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/dashboard', [BillingController::class, 'Dashboard'])->name('dashboard');
     Route::get('/cash-listing', [BillingController::class, 'CashListing'])->name('cash-listing');
     Route::get('/advance-customer', [BillingController::class, 'AdvanceCustomer'])->name('advance-customer');
+    Route::get('/advance-customer-details', [BillingController::class, 'AdvanceCustomerDetails'])->name('advance-customer-details');
+    Route::get('/delivery-customer', [BillingController::class, 'DeliveryCustomer'])->name('delivery-customer');
+    Route::get('/delivery-customer-details', [BillingController::class, 'DeliveryCustomerDetails'])->name('delivery-customer-details');
+    Route::get('/all-customer', [BillingController::class, 'AllCustomer'])->name('all-customer');
+    Route::get('/customer-order-list', [BillingController::class, 'CustomerOrderList'])->name('customer-order-list');
+    Route::get('/customer-order-details', [BillingController::class, 'CustomerOrderDetails'])->name('customer-order-details');
+    Route::get('/billing-history', [BillingController::class, 'BillingHistory'])->name('billing-history');
+    Route::get('/order-history', [BillingController::class, 'OrderHistory'])->name('order-history');
+    Route::get('/order-history-details', [BillingController::class, 'OrderHistoryDetails'])->name('order-history-details');
+    Route::get('/credit-bill', [BillingController::class, 'CreditBill'])->name('credit-bill');
+    Route::get('/credit-bill-history-list', [BillingController::class, 'CreditBillHistoryList'])->name('credit-bill-history-list');
 });
 
 
