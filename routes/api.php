@@ -65,28 +65,32 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-customer-order/{orderId}',[OrderController::class,'getCustomerOrder']);
     Route::get('generate-order-item_qr/{orderItemId}',[OrderController::class,'generateOrderItmeQr']);
     
-    /*-----------------------------------Good Return  Routes-----------------------------------*/
+    /*-----------------------------------Good Return Routes-----------------------------------*/
     Route::get('good-return-list',[GoodReturnController::class,'index']);
     Route::post('create-good-return',[GoodReturnController::class,'Store']);
     Route::get('edit-good-return/{goodReturnId}',[GoodReturnController::class,'edit']);
     Route::post('update-good-return',[GoodReturnController::class,'update']);
     
-    /*-----------------------------------Extra Fabric  Routes-----------------------------------*/
+    /*-----------------------------------Extra Fabric Routes-----------------------------------*/
     Route::get('get-extra-fabric-list',[ExtraFabricController::class,'index']);
     Route::post('create-extra-fabric',[ExtraFabricController::class,'Store']);
     Route::get('get-extra-fabric-detail/{extraFabric}',[ExtraFabricController::class,'edit']);
     Route::post('update-extra-fabric-detail',[ExtraFabricController::class,'update']);
     
-    /*-----------------------------------Notification  Routes-----------------------------------*/
+    /*-----------------------------------Notification Routes-----------------------------------*/
     Route::get('get-notification',[LoginController::class,'notification']);
     Route::get('update-notification',[LoginController::class,'updateNotification']);
     
-    /*-----------------------------------Enquiry  Routes-----------------------------------*/
+    /*--------------------------------------Enquiry Routes-----------------------------------*/
     Route::get('enquiry',[EnquiryController::class,'index']);
+    Route::post('create-enquiry',[EnquiryController::class,'store']);
 
-    /**------------------------------------Upload Image--------------------------------- */
+    /**--------------------------------------Upload Image--------------------------------- */
     Route::post('upload-image',[InventoryController::class,'uploadImage']);
-    
+
+    /**--------------------------------------Upload audio--------------------------------- */
+    Route::post('upload-audio',[EnquiryController::class,'uploadAudio']);
+
     /*-----------------------------------Profile Routes-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);
     Route::post('update-profile',[LoginController::class,'updateProfile']);
