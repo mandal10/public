@@ -412,7 +412,7 @@ class InventoryController extends Controller
                                 'images'            => $request->article_image ??'',
                                 'updated_by'        => $this->apiMaskedServices->userId() ??'',
                             ];
-            $this->inventory->whereId($request->inventory_id)->update($updateData);
+            $getInventoryDetail->update($updateData);
 
             $inventoryStockDetails = [
                                         'vendor_id'         => $request->vendor_id ??'',
