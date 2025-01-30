@@ -125,6 +125,8 @@ class GoodReturnController extends Controller
                 $getInventory->update([
                                         'qty' => $getInventory->qty - $request->qty ??'',
                                       ]);
+                
+                $totalQty = $getInventory->qty - $request->qty ??'';
 
                 #Create Inventory History
                 $inventoryDataHistory = [
@@ -132,10 +134,10 @@ class GoodReturnController extends Controller
                                             'inventory_id'    => $getInventory->id ??'',
                                             'good_return_id'  => $goodReturnDetails->id ??'',
                                             'type'            => 4 ??'',
-                                            'in_date'         => $this->slugServices->getCurrentDate()??'',
+                                            'out_date'        => $this->slugServices->getCurrentDate()??'',
                                             'qty'             => $request->qty ??'',
-                                            'total_qty'       => 0 ??'',
-                                            'amount'          => $request->total_amount??'',
+                                            'total_qty'       => $totalQty ??'',
+                                            'amount'          => round($totalQty * $getInventory->selling_price,2) ??'',
                                             'added_by'        => $this->apiMaskedServices->userId() ??'',
                                         ];
                 $this->inventoryHistory->create($inventoryDataHistory);
@@ -242,20 +244,21 @@ class GoodReturnController extends Controller
                 #Get inventory details
                 $getInventory = $this->inventory->whereId($getGoodReturn->inventory_id)->first();
 
-                $totalInventory = $getInventory->qty + $getGoodReturn->qty ??'';
+                $totalInventory = $getInventory->qty + $getGoodReturn->qty - $request->qty ??'';
 
                 #Update inventory qty
                 $getInventory->update([
-                                        'qty' => $totalInventory - $request->qty ??'',
+                                        'qty' => $totalInventory  ??'',
                                       ]);
                 #Update Good Return
                 $this->goodReturn->whereId($request->id)->update($goodReturnData);
                 
+
                 #Update Inventory History
                 $inventoryDataHistory = [
                                             'qty'             => $request->qty ??'',
-                                            'total_qty'       => 0 ??'',
-                                            'amount'          => $request->total_amount??'',
+                                            'total_qty'       => $totalInventory ??'',
+                                            'amount'          => round($totalInventory * $getInventory->selling_price, 2) ??'',
                                             'updated_by'      => $this->apiMaskedServices->userId() ??'',
                                         ];
                 $this->inventoryHistory->where('good_return_id',$request->id)->update($inventoryDataHistory);

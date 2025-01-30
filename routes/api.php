@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\BillingController;
 use App\Http\Controllers\Api\ItemController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\GoodReturnController;
+use App\Http\Controllers\Api\ExtraFabricController;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,7 +46,9 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-restock-article/{qrcode}',[InventoryController::class,'getRestockArticle']);
     Route::get('edit-inventory/{inventoryId}',[InventoryController::class,'edit']);
     Route::post('update-inventory',[InventoryController::class,'update']);
-    
+    Route::post('update-inventory-status',[InventoryController::class,'updateStatus']);
+    Route::get('get-inventory-history/{inventoryId}',[InventoryController::class,'history']);
+
     /*-----------------------------------Items Routes-----------------------------------*/
     Route::get('get-items',[ItemController::class,'index']);
 
@@ -67,7 +70,12 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::post('create-good-return',[GoodReturnController::class,'Store']);
     Route::get('edit-good-return/{goodReturnId}',[GoodReturnController::class,'edit']);
     Route::post('update-good-return',[GoodReturnController::class,'update']);
-
+    
+    /*-----------------------------------Extra Fabric  Routes-----------------------------------*/
+    Route::get('get-extra-fabric-list',[ExtraFabricController::class,'index']);
+    Route::post('create-extra-fabric',[ExtraFabricController::class,'Store']);
+    Route::get('get-extra-fabric-detail/{extraFabric}',[ExtraFabricController::class,'edit']);
+    Route::post('update-extra-fabric-detail',[ExtraFabricController::class,'update']);
 
     /*-----------------------------------Profile Routes-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);

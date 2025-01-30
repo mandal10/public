@@ -15,13 +15,14 @@ return new class extends Migration
             $table->id();
             $table->string('slug')->nullable()->index();
             $table->integer('inventory_id')->nullable()->index();
-            $table->integer('type')->comment('1 For Add inventory, 2 For Restock inventory, 3 for out inventory, 4 for Good Return')->nullable()->index();
+            $table->integer('type')->comment('1 For Add Inventory, 2 For Restock Inventory, 3 for out Inventory, 4 for Good Return, 5 Extra Fabric')->nullable()->index();
             $table->integer('good_return_id')->comment('if type is 4 then pass good return id')->nullable()->index();
+            $table->integer('extra_fabric_id')->comment('if type is 5 then pass extra fabric id')->nullable()->index();
             $table->date('in_date')->comment('inventory added/restock date')->nullable()->index();
             $table->date('out_date')->comment('inventory outdate')->nullable()->index();
             $table->bigInteger('qty')->nullable()->index();
             $table->bigInteger('total_qty')->nullable()->index();
-            $table->bigInteger('amount')->nullable()->index();
+            $table->decimal('amount', 15, 2)->nullable()->index();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
             $table->integer('deleted_by')->nullable()->index();

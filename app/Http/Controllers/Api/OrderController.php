@@ -94,13 +94,12 @@ class OrderController extends Controller
                                     'avtar'         => $user->avtar ??'',
                                     'orders'        => $orderCount ??'',
                                     'newOrderCount' => $newOrderCount ??'',
-                                    #'order_time'    => Carbon::createFromFormat('Y-m-d H:i:s', $latestOrder->created_at)->diffForHumans(),
-                                    'order_time'    => $latestOrder->created_at,
-                                ];
+                                    'order_time'   => Carbon::parse($latestOrder->getRawOriginal('created_at'))->diffForHumans(['options'=>Carbon::ONE_DAY_WORDS]),
+                                    #'order_time'    => $latestOrder->created_at,
+                                  ];
                 }
             }  
             
-           
             return response()->json([
                                         'status_code'        => $this->success_code,
                                         'status'             => $this->success,
@@ -139,7 +138,7 @@ class OrderController extends Controller
                                             'id'            =>$getOrder->id ??'',
                                             'name'          =>$getOrder->getCustomer->name ??'',
                                             'customer_id'   =>$getOrder->getCustomer->customer_id ??'',
-                                            'created_at'    =>Carbon::createFromFormat('Y-m-d H:i:s', $getOrder->created_at)->diffForHumans() ??'',
+                                            'created_at'    =>Carbon::parse($getOrder->getRawOriginal('created_at'))->diffForHumans(['options'=>Carbon::ONE_DAY_WORDS]),
                                         ];
             }
             return response()->json([

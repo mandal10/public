@@ -144,7 +144,7 @@ class OrderSeeder extends Seeder
                 'status'                  => 1,
                 'total_item'              => 8,
                 'advance_payment_status'  => 0,
-                'added_by'                => 15,
+                'added_by'                => 14,
                 'created_at'              => Carbon::now()->toDateTimeString(),
                 'updated_at'              => Carbon::now()->toDateTimeString(),
             ],

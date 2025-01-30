@@ -21,51 +21,12 @@
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
-                                                    <th scope="col">Body</th>
-                                                    <th scope="col">Timing</th>
+                                                    <th scope="col">Measurement Type</th>
+                                                    <th scope="col">Time in minutes</th>
                                                     <th scope="col">Action</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td>Upper Body</td>
-                                                    <td>00-00-00</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="{{route('edit-measurement')}}">
-                                                                <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>Lower Body</td>
-                                                    <td>00-00-00</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="{{route('edit-measurement')}}">
-                                                                <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>Upper Body</td>
-                                                    <td>00-00-00</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="{{route('edit-measurement')}}">
-                                                                <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
                                             </tbody>
                                         </table>
                                     </div>
@@ -77,4 +38,40 @@
             </div>
         </div>
     </section>
+    <script>
+        var table;
+       $(document).ready(function() {
+           table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "bLengthChange": true,
+               "searching": false, 
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: "{{ route('measurement') }}",
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                       {
+                        return meta.settings._iDisplayStart + meta.row + 1;
+                       }
+                   },
+                   {
+                       "data": "body_type",
+                   },
+                   {
+                       "data": "time"
+                   },
+                   {
+                       "data": "action"
+                   },
+               ],
+           });
+       });
+   </script>
 @endsection

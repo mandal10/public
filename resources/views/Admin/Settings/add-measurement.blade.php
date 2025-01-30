@@ -11,7 +11,8 @@
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <h1>Add Measurement Time</h1>
-                        <form action="" method="">
+                        <form action="{{route('store-measurement-time')}}" method="POST" enctype="multipart/form-data" id="measurement_time">
+                            @csrf
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="profile_image_box">
@@ -21,26 +22,38 @@
 
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
-                                        <label for="">Garment Name</label>
-                                        <input type="text" name="name" id="name" placeholder="Garment Name">
+                                        <label for="">Measurement Type<sup>*<sup></label>
+                                            <select name="body_type" id="body_type" >
+                                                <option value="">Please select item</option>
+                                                <option value="UB">Upper Body</option>
+                                                <option value="LB">Lower Body</option>
+                                                <option value="L">Length</option>
+                                            </select>
+                                            @if ($errors->has('body_type'))
+                                            <p class="arror_text">{{ $errors->first('body_type') }}</p>
+                                        @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
-                                        <label for="">Timing</label>
+                                        <label for="">Time in minutes (Ex.20,50,80) minutes<sup>*<sup></label>
                                         <div class="filter_date mr-0">
                                             <div class="btnCal-wrp add_coupon_input">
-                                                <input class="btnCal-click" type="time" name="time" id="time"
-                                                    placeholder="Timing">
+                                                <input type="number" min="0" oninput="validity.valid||(value='');" name="time" id="time" value="" placeholder="Time in Minutes">
+                                                @if ($errors->has('time'))
+                                                <p class="arror_text">{{ $errors->first('time') }}</p>
+                                            @endif
                                             </div>
-                                            <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}"
-                                                alt="date icon">
                                         </div>
                                     </div>
                                 </div>
                                
                                 <div class="col-lg-12 col-md-12 col-sm-12 right_btn_box">
-                                    <button class="save_btn" type="submit">Save</button>
+                                    <button class="save_btn FormSubmitBtn" type="submit">Save
+                                        <div class="spinner-border" id="loader" style="display: none;" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                          </div>
+                                    </button>
                                 </div>
                             </div>
                         </form>
@@ -49,5 +62,14 @@
             </div>
         </div>
     </section>
-
+    <script>
+        $(function() {
+            $('#measurement_time').submit(function(event) {
+                 event.preventDefault();
+                 $(this).find('.FormSubmitBtn').prop('disabled', true);
+                 $(this).find('#loader').css('display', 'block');
+               this.submit();
+    });
+        });
+    </script>
 @endsection
