@@ -79,6 +79,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     
     /*-----------------------------------Notification  Routes-----------------------------------*/
     Route::get('get-notification',[LoginController::class,'notification']);
+    Route::get('update-notification',[LoginController::class,'updateNotification']);
 
     /*-----------------------------------Profile Routes-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);

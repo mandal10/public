@@ -228,7 +228,8 @@ class LoginController extends Controller
                                         'status_code'  => $this->success_code,
                                         'status'       => $this->success,
                                         'message'      => 'Notifications !!',
-                                        'data'         => $notificationLists
+                                        'data'         => $notificationLists,
+                                        'unread'       => $this->notification->where('is_read', 0)->count(),
                                     ],$this->success_code);
 
         }catch(\Exception $e){
@@ -241,7 +242,29 @@ class LoginController extends Controller
         }
     }
     
-    
+    /**
+     * @method Update notification is_read to 1
+     * @param 
+     * @return response
+     */
+    public function updateNotification()
+    {
+        try{
+            $this->notification->where(['is_read'=>0])->update(['is_read'=>1]);
+            return response()->json([
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message'      => 'Notifications Updated!!',
+                                    ],$this->success_code);
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Update notification is_read to 1 Function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
     /**
      * @method Logout authenticate user
      * @param 
