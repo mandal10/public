@@ -12,6 +12,7 @@ use App\Models\Enquiry;
 use App\Services\UploadImage;
 use App\Http\Requests\Api\CreateEnquiryRequest;
 use App\Http\Requests\Api\UploadAudioRequest;
+use Carbon\Carbon;
 
 class EnquiryController extends Controller
 {
@@ -63,6 +64,7 @@ class EnquiryController extends Controller
                                    'enq_audio'       => json_decode($getEnquiry->enq_audio) ??"",
                                    #'enq_description' => $getEnquiry->enq_description ??"",
                                    'status'          => ($getEnquiry->status == 1)? "Resolved": "Pending" ??"",
+                                   'created_at'      => Carbon::parse($getEnquiry->created_at)->format('Y-m-d H:i') ??'', 
                                  ];
             }
             return response()->json([
@@ -89,7 +91,7 @@ class EnquiryController extends Controller
     public function store(CreateEnquiryRequest $request)
     {
         try{
-            $enquiryData =  [
+            $enquiryData =  [   
                                'slug'                => $this->slugServices->smallSlug() ??'',
                                'user_id'             => $this->apiMaskedServices->userId() ??'',
                                'enq_photo'           => $request->enq_photo ??'',
