@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\ItemController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\GoodReturnController;
 use App\Http\Controllers\Api\ExtraFabricController;
+use App\Http\Controllers\Api\EnquiryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -41,7 +42,6 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-inventory-stock',[InventoryController::class,'index']);
     Route::get('get-inventory-article/{inventoryId}',[InventoryController::class,'getArticle']);
     Route::post('create-inventory',[InventoryController::class,'store']);
-    Route::post('upload-inventory-image',[InventoryController::class,'uploadInventoryImage']);
     Route::post('restock-inventory',[InventoryController::class,'restock']);
     Route::get('get-restock-article/{qrcode}',[InventoryController::class,'getRestockArticle']);
     Route::get('edit-inventory/{inventoryId}',[InventoryController::class,'edit']);
@@ -80,7 +80,13 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*-----------------------------------Notification  Routes-----------------------------------*/
     Route::get('get-notification',[LoginController::class,'notification']);
     Route::get('update-notification',[LoginController::class,'updateNotification']);
+    
+    /*-----------------------------------Enquiry  Routes-----------------------------------*/
+    Route::get('enquiry',[EnquiryController::class,'index']);
 
+    /**------------------------------------Upload Image--------------------------------- */
+    Route::post('upload-image',[InventoryController::class,'uploadImage']);
+    
     /*-----------------------------------Profile Routes-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);
     Route::post('update-profile',[LoginController::class,'updateProfile']);

@@ -265,6 +265,7 @@ class LoginController extends Controller
                                     ],$this->error_code);
         }
     }
+    
     /**
      * @method Logout authenticate user
      * @param 

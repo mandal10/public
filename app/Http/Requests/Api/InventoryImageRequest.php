@@ -27,7 +27,8 @@ class InventoryImageRequest extends FormRequest
     public function rules(): array
     {
         return [
-                 'article_image'  =>'required|file|mimes:jpeg,jpg,png|max:2000'
+                 'article_image'  =>'required|file|mimes:jpeg,jpg,png|max:2000',
+                 'type'           =>'required|max:50'
                ];
     }
 
@@ -37,6 +38,8 @@ class InventoryImageRequest extends FormRequest
                   'article_image.required'  => "Article image is required",
                   'article_image.max'       => "Article image allowed upto 2 MB",
                   'article_image.mimes'     => "Article image must be .jpeg,.jpg,.png formate",
+                  'type.required'           => "Image type is required",
+                  'type.max'                => "Image type cant't exceed 50 characters",
                ];
     }
     
