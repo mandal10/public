@@ -60,6 +60,8 @@ class EnquiryController extends Controller
             foreach($getEnquiries as $getEnquiry){
                 $enquiryList[] = [
                                    'id'              => $getEnquiry->id ??"",
+                                   'name'            => $getEnquiry->getUser->name ??"",
+                                   'avtar'           => $getEnquiry->getUser->avtar ??"",
                                    'enq_photo'       => json_decode($getEnquiry->enq_photo) ??"",
                                    'enq_audio'       => json_decode($getEnquiry->enq_audio) ??"",
                                    #'enq_description' => $getEnquiry->enq_description ??"",
@@ -72,6 +74,7 @@ class EnquiryController extends Controller
                                         'status'             => $this->success,
                                         'message'            => 'Enquiry List Fetched Successfully !!', 
                                         'data'               => $enquiryList,
+                                        'basepath'           => $this->imageBaseurl,
                                     ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Enquiry List  Function".$e->getMessage()); 
