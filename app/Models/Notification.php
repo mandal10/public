@@ -10,14 +10,7 @@ class Notification extends Model
     use HasFactory;
 
     protected $fillable = [
-                            'slug',
-                            'artical_no',
-                            'left_qty',
+                            'inventory_id',
                             'description',
-                            'mfid',
                           ];
 }
-
-
-
-

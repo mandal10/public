@@ -13,11 +13,8 @@ return new class extends Migration
     {
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
-            $table->string('slug')->nullable()->index();
-            $table->string('artical_no')->nullable()->index();
-            $table->bigInteger('left_qty')->nullable()->index();
+            $table->string('inventory_id')->nullable()->index();
             $table->longText('description')->nullable();
-            $table->string('mfid')->nullable()->index();
             $table->timestamps();
         });
     }
