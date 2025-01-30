@@ -76,6 +76,9 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::post('create-extra-fabric',[ExtraFabricController::class,'Store']);
     Route::get('get-extra-fabric-detail/{extraFabric}',[ExtraFabricController::class,'edit']);
     Route::post('update-extra-fabric-detail',[ExtraFabricController::class,'update']);
+    
+    /*-----------------------------------Notification  Routes-----------------------------------*/
+    Route::get('get-notification',[LoginController::class,'notification']);
 
     /*-----------------------------------Profile Routes-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);

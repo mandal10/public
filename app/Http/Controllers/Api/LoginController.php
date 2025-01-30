@@ -10,8 +10,10 @@ use App\Trait\StatusTrait;
 use App\Services\LogServices;
 use App\Services\ApiMaskedServices;
 use App\Models\User;
+use Carbon\Carbon;
 use App\Models\Inventory;
 use App\Services\UploadImage;
+use App\Models\Notification;
 use App\Http\Requests\Api\UpdateProfileRequest;
 
 class LoginController extends Controller
@@ -26,21 +28,25 @@ class LoginController extends Controller
     
     #Bind the Model Inventory
     protected $inventory;
+    
+    #Bind the Model Notification
+    protected $notification;
 
     #Bind the ApiMaskedServices 
     protected $apiMaskedServices;
-
+    
     /**
      * @method
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices,ApiMaskedServices $apiMaskedServices,User $user,UploadImage $uploadImage, Inventory $inventory)
+    public function __construct(LogServices $logServices,ApiMaskedServices $apiMaskedServices,User $user,UploadImage $uploadImage, Inventory $inventory,Notification $notification)
     {
         $this->user               = $user;
         $this->inventory          = $inventory;
         $this->logServices        = $logServices;
         $this->uploadImage        = $uploadImage;
+        $this->notification       = $notification;
         $this->apiMaskedServices  = $apiMaskedServices;
     }
 
@@ -201,7 +207,39 @@ class LoginController extends Controller
         }
     }
 
-   
+    /**
+     * @method Get notification
+     * @param 
+     * @return response
+     */
+    public function notification()
+    {
+        try{
+            $getNotifications = $this->notification->latest()->get();
+            $notificationLists=[];
+            foreach($getNotifications as $getNotification){
+                $notificationLists[] = [
+                                         'notification'=>$getNotification->description ??"",
+                                         'created_at'  =>Carbon::parse($getNotification->created_at ??"")->format('Y-m-d H:i') ??"",
+                                       ];
+            }
+            return response()->json([
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message'      => 'Notifications !!',
+                                        'data'         => $notificationLists
+                                    ],$this->success_code);
+
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Notification list Function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
     /**
      * @method Logout authenticate user
      * @param 
