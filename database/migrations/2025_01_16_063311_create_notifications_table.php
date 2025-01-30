@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('inventory_id')->nullable()->index();
             $table->longText('description')->nullable();
+            $table->boolean('is_read')->default(0)->comment('1 for read, 0 for pending')->index();
             $table->timestamps();
         });
     }

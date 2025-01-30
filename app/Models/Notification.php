@@ -12,5 +12,6 @@ class Notification extends Model
     protected $fillable = [
                             'inventory_id',
                             'description',
+                            'is_read',
                           ];
 }
