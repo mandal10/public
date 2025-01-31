@@ -37,7 +37,9 @@
                                                             Piyush Singh
                                                         </div>
                                                     </td>
-                                                    <td>piyu_0001</td>
+                                                    <td>
+                                                       <a class="user_link" href="{{route('advance-customer-details')}}"> piyu_0001</a>
+                                                    </td>
                                                     <td>+91-9858585896</td>
                                                     <td>Praveen</td>
                                                     <td>15/10/2024</td>

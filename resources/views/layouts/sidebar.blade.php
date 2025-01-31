@@ -240,11 +240,43 @@
                 </a>
             </li>
             <li class="">
+                <a href="{{route('all-customer')}}"
+                    class="{{route::is('all-customer') || Route::is('customer-order-list') || Route::is('customer-order-details') ? 'active' : ''}}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/vendor.svg') }}"
+                        alt="Dashboard-icon" />
+                        All Customer
+                </a>
+            </li>
+            <li class="">
                 <a href="{{ route('advance-customer') }}"
-                    class=" {{ Route::is('advance-customer') ? ' active' : '' }}">
+                    class=" {{ Route::is('advance-customer') || Route::is('advance-customer-details') ? ' active' : '' }}">
                     <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/advance-customer.png') }}"
                         alt="Dashboard-icon" />
-                        Advance customer
+                        Advance Customer
+                </a>
+            </li>
+            <li class="">
+                <a href="{{ route('delivery-customer') }}"
+                    class=" {{ Route::is('delivery-customer') || Route::is('delivery-customer-details') || Route::is('billing-history') ? ' active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/customers.svg') }}"
+                        alt="Dashboard-icon" />
+                        Delivery Customer
+                </a>
+            </li>
+            <li class="">
+                <a href="{{ route('fabric-selling') }}"
+                    class=" {{ Route::is('fabric-selling') || Route::is('fabric-selling-details') ? ' active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/shopping.png') }}"
+                        alt="Dashboard-icon" />
+                        Fabric Selling
+                </a>
+            </li>
+            <li class="">
+                <a href="{{ route('credit-list') }}"
+                    class=" {{ Route::is('credit-list') ? ' active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/debit.png') }}"
+                        alt="Dashboard-icon" />
+                        Credit List
                 </a>
             </li>
             <li class="">
