@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\ItemController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\GoodReturnController;
 use App\Http\Controllers\Api\ExtraFabricController;
+use App\Http\Controllers\Api\EnquiryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -41,7 +42,6 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-inventory-stock',[InventoryController::class,'index']);
     Route::get('get-inventory-article/{inventoryId}',[InventoryController::class,'getArticle']);
     Route::post('create-inventory',[InventoryController::class,'store']);
-    Route::post('upload-inventory-image',[InventoryController::class,'uploadInventoryImage']);
     Route::post('restock-inventory',[InventoryController::class,'restock']);
     Route::get('get-restock-article/{qrcode}',[InventoryController::class,'getRestockArticle']);
     Route::get('edit-inventory/{inventoryId}',[InventoryController::class,'edit']);
@@ -65,17 +65,31 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-customer-order/{orderId}',[OrderController::class,'getCustomerOrder']);
     Route::get('generate-order-item_qr/{orderItemId}',[OrderController::class,'generateOrderItmeQr']);
     
-    /*-----------------------------------Good Return  Routes-----------------------------------*/
+    /*-----------------------------------Good Return Routes-----------------------------------*/
     Route::get('good-return-list',[GoodReturnController::class,'index']);
     Route::post('create-good-return',[GoodReturnController::class,'Store']);
     Route::get('edit-good-return/{goodReturnId}',[GoodReturnController::class,'edit']);
     Route::post('update-good-return',[GoodReturnController::class,'update']);
     
-    /*-----------------------------------Extra Fabric  Routes-----------------------------------*/
+    /*-----------------------------------Extra Fabric Routes-----------------------------------*/
     Route::get('get-extra-fabric-list',[ExtraFabricController::class,'index']);
     Route::post('create-extra-fabric',[ExtraFabricController::class,'Store']);
     Route::get('get-extra-fabric-detail/{extraFabric}',[ExtraFabricController::class,'edit']);
     Route::post('update-extra-fabric-detail',[ExtraFabricController::class,'update']);
+    
+    /*-----------------------------------Notification Routes-----------------------------------*/
+    Route::get('get-notification',[LoginController::class,'notification']);
+    Route::get('update-notification',[LoginController::class,'updateNotification']);
+    
+    /*--------------------------------------Enquiry Routes-----------------------------------*/
+    Route::get('enquiry',[EnquiryController::class,'index']);
+    Route::post('create-enquiry',[EnquiryController::class,'store']);
+
+    /**--------------------------------------Upload Image--------------------------------- */
+    Route::post('upload-image',[InventoryController::class,'uploadImage']);
+
+    /**--------------------------------------Upload audio--------------------------------- */
+    Route::post('upload-audio',[EnquiryController::class,'uploadAudio']);
 
     /*-----------------------------------Profile Routes-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);

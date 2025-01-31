@@ -412,7 +412,7 @@ class InventoryController extends Controller
                                 'images'            => $request->article_image ??'',
                                 'updated_by'        => $this->apiMaskedServices->userId() ??'',
                             ];
-            $this->inventory->whereId($request->inventory_id)->update($updateData);
+            $getInventoryDetail->update($updateData);
 
             $inventoryStockDetails = [
                                         'vendor_id'         => $request->vendor_id ??'',
@@ -582,15 +582,16 @@ class InventoryController extends Controller
     }
 
     /**
-     * @method Upload Inventory Images  
+     * @method Upload Images  
      * @param images
      * @return image url
      */
-    public function uploadInventoryImage(InventoryImageRequest $request)
+    public function uploadImage(InventoryImageRequest $request)
     {
         try{
             
-            $imagePath = $this->uploadImage->uploadToS3('Inventory',$request->article_image);
+            $imagePath = $this->uploadImage->uploadToS3($request->type,$request->article_image);
+
             return response()->json([
                                         'status_code'  => $this->success_code,
                                         'status'       => $this->success,
@@ -599,7 +600,7 @@ class InventoryController extends Controller
                                         'basePath'     => $this->imageBaseurl ??'',
                                     ],$this->success_code);
         }catch(\Exception $e){
-            $this->logServices->createErrorLog("Upload Inventory Image Function".$e->getMessage()); 
+            $this->logServices->createErrorLog("Upload Image Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
