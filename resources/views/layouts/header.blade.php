@@ -79,8 +79,10 @@
                         </div>
                     </div>
                     <div class="col-md-6 col-sm-6 col-6 text-right">
-                        <img id="mob-menu" class="menu-icon" src="{{ url('/assets/images/menu-burger.svg') }}"
-                            alt="Menu" />
+                        <div class="menu-icon">
+                            <img id="mob-menu"  src="{{ url('/assets/images/menu.png') }}"
+                                alt="Menu" />
+                        </div>
 
                         <div class="header_right_box">
                             <div class="dropdown">

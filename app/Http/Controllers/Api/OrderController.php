@@ -15,6 +15,7 @@ use App\Models\OrderDetail;
 use App\Models\OrderHistory;
 use Carbon\Carbon;
 use App\Services\SlugServices;
+use App\Http\Requests\Api\CreateOrderRequest;
 
 class OrderController extends Controller
 {
@@ -129,7 +130,7 @@ class OrderController extends Controller
                                                  'added_by'               => $salesmanId,
                                                  'advance_payment_status' => 1,
                                                  'measurment_status'      => 0
-                                                ])->get();
+                                                ])->latest()->get();
            
             $customerOrderData = [];
             foreach($getOrders as $getOrder){
@@ -139,7 +140,7 @@ class OrderController extends Controller
                                             'name'          =>$getOrder->getCustomer->name ??'',
                                             'customer_id'   =>$getOrder->getCustomer->customer_id ??'',
                                             'created_at'    =>Carbon::parse($getOrder->getRawOriginal('created_at'))->diffForHumans(['options'=>Carbon::ONE_DAY_WORDS]),
-                                        ];
+                                       ];
             }
             return response()->json([
                                         'status_code'        => $this->success_code,
@@ -223,7 +224,6 @@ class OrderController extends Controller
      * @param order item id
      * @return qrcode
      */
-    
     public function generateOrderItmeQr($orderItemId)
     {
         try{
@@ -267,4 +267,25 @@ class OrderController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method Create Order
+     * @param Order Detail
+     * @return response
+     */
+    public function store(CreateOrderRequest $request)
+    {
+        try{
+            
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Create Order Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    
 }
