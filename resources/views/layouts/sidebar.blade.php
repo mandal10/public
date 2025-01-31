@@ -264,6 +264,22 @@
                 </a>
             </li>
             <li class="">
+                <a href="{{ route('fabric-selling') }}"
+                    class=" {{ Route::is('fabric-selling') || Route::is('fabric-selling-details') ? ' active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/shopping.png') }}"
+                        alt="Dashboard-icon" />
+                        Fabric Selling
+                </a>
+            </li>
+            <li class="">
+                <a href="{{ route('credit-list') }}"
+                    class=" {{ Route::is('credit-list') ? ' active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/debit.png') }}"
+                        alt="Dashboard-icon" />
+                        Credit List
+                </a>
+            </li>
+            <li class="">
                 <a href="{{ route('logout') }}">
                     <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/logout.svg') }}"
                         alt="logout-icon" />

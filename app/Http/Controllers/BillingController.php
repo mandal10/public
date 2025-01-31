@@ -62,4 +62,16 @@ class BillingController extends Controller
     {
         return view('Billing.credit-bill-history-list');
     }
+    public function FabricSelling ()
+    {
+        return view('Billing.fabric-selling');
+    }
+    public function FabricSellingDetails ()
+    {
+        return view('Billing.fabric-selling-details');
+    }
+    public function CreditList ()
+    {
+        return view('Billing.credit-list');
+    }
 }

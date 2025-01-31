@@ -7,11 +7,12 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
-
+                        <a href="{{ route('credit-bill') }}" class="back_arrow">
+                            <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
+                        </a>
                         <div class="heading_box">
                             <h1>Credit Bill History - <span>Shubham - ( Shub_001 )</span></h1>
                         </div>
-
                         <div class="table_main_section">
                             <div class="row">
                                 <div class="col-md-12">

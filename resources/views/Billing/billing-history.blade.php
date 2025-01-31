@@ -48,12 +48,12 @@
                                                         <div class="table_view_icon">
 
                                                             <a class="view_icon_table"
-                                                                href="{{ route('inhouse-non-expiry-view') }}">
+                                                                href="#">
                                                                 <img src="{{ url('/assets/images/printer.svg') }}"
                                                                     alt="view-icon">
                                                             </a>
                                                             <a class="view_icon_table"
-                                                                href="{{ route('inhouse-non-expiry-view') }}">
+                                                                href="#">
                                                                 <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon">
                                                             </a>
@@ -74,12 +74,12 @@
                                                         <div class="table_view_icon">
 
                                                             <a class="view_icon_table"
-                                                                href="{{ route('inhouse-non-expiry-view') }}">
+                                                                href="#">
                                                                 <img src="{{ url('/assets/images/printer.svg') }}"
                                                                     alt="view-icon">
                                                             </a>
                                                             <a class="view_icon_table"
-                                                                href="{{ route('inhouse-non-expiry-view') }}">
+                                                                href="#">
                                                                 <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon">
                                                             </a>
@@ -100,12 +100,12 @@
                                                         <div class="table_view_icon">
 
                                                             <a class="view_icon_table"
-                                                                href="{{ route('inhouse-non-expiry-view') }}">
+                                                                href="#">
                                                                 <img src="{{ url('/assets/images/printer.svg') }}"
                                                                     alt="view-icon">
                                                             </a>
                                                             <a class="view_icon_table"
-                                                                href="{{ route('inhouse-non-expiry-view') }}">
+                                                                href="#">
                                                                 <img src="{{ url('/assets/images/view-icon.svg') }}"
                                                                     alt="view-icon">
                                                             </a>
