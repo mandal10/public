@@ -25,7 +25,7 @@
                             </div>
                         </div>
                         <div class="row mb-4">
-                            <div class="col-md-4 col-lg-3">
+                            <div class="col-md-6 col-lg-3 col-sm-6 col-12">
                                 <a href="{{ route('billing-report-cash-listing') }}" class="billing_cash_box">
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                     <div>
@@ -35,7 +35,7 @@
                                 </a>
                             </div>
                             
-                            <div class="col-md-4 col-lg-3">
+                            <div class="col-md-6 col-lg-3 col-sm-6 col-12">
                                 <div class="billing_cash_box billing_outstanding_box">
                                     <img src="{{ url('/assets/images/outstanding.svg') }}" alt="Cash Icon">
                                     <div>
