@@ -34,7 +34,7 @@
                             </div>
                         </div>
                         <div class="row mb-3">
-                            <div class="col-md-6 col-lg-3 col-sm-6 col-12">
+                            <div class="col-md-6 col-lg-4 col-sm-6 col-12 col-xl-3">
                                 <div class="billing_cash_box">
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                     <div>
@@ -43,7 +43,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-6 col-lg-3 col-sm-6 col-12">
+                            <div class="col-md-6 col-lg-4 col-sm-6 col-12 col-xl-3">
                                 <div class="billing_cash_box">
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                     <div>
@@ -52,7 +52,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-6 col-lg-3 col-sm-6 col-12">
+                            <div class="col-md-6 col-lg-4 col-sm-6 col-12 col-xl-3">
                                 <div class="billing_cash_box billing_card_box">
                                     <img src="{{ url('/assets/images/card.svg') }}" alt="Cash Icon">
                                     <div>
@@ -61,7 +61,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-6 col-lg-3 col-sm-6 col-12">
+                            <div class="col-md-6 col-lg-4 col-sm-6 col-12 col-xl-3">
                                 <div class="billing_cash_box billing_outstanding_box">
                                     <img src="{{ url('/assets/images/outstanding.svg') }}" alt="Cash Icon">
                                     <div>

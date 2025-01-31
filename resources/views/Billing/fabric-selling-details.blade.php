@@ -35,7 +35,7 @@
                             </div>
                         </div>
                         <div class="row mb-3">
-                            <div class="col-md-6 col-lg-3 col-sm-6 col-12">
+                            <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-3">
                                 <div class="billing_cash_box btn_right">
                                     <div style="display: flex;align-aitems:center;">
                                         <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
@@ -47,7 +47,7 @@
                                     {{-- <a class="view_btn" href="#">View Breakup</a> --}}
                                 </div>
                             </div>
-                            <div class="col-md-6 col-lg-3 col-sm-6 col-12">
+                            <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-3">
                                 <div class="billing_cash_box billing_outstanding_box" data-toggle="modal"
                                     data-target="#Outstanding">
                                     <img src="{{ url('/assets/images/outstanding.svg') }}" alt="Cash Icon">
