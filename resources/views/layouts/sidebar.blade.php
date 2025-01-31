@@ -9,7 +9,7 @@
                 <img class="logo" src="{{ url('/assets/images/logo.png') }}" alt="Website Logo" />
             </div>
             <li class="">
-                <a href="{{ route('dashboard') }}"
+                <a href="{{ url('admin/dashboard') }}"
                     class=" {{ Route::is('dashboard') || Route::is('profile') ? ' active' : '' }}">
                     <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/dashboard.svg') }}"
                         alt="Dashboard-icon" />
@@ -261,6 +261,22 @@
                     <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/customers.svg') }}"
                         alt="Dashboard-icon" />
                         Delivery Customer
+                </a>
+            </li>
+            <li class="">
+                <a href="{{ route('fabric-selling') }}"
+                    class=" {{ Route::is('fabric-selling') || Route::is('fabric-selling-details') ? ' active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/shopping.png') }}"
+                        alt="Dashboard-icon" />
+                        Fabric Selling
+                </a>
+            </li>
+            <li class="">
+                <a href="{{ route('credit-list') }}"
+                    class=" {{ Route::is('credit-list') ? ' active' : '' }}">
+                    <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/debit.png') }}"
+                        alt="Dashboard-icon" />
+                        Credit List
                 </a>
             </li>
             <li class="">

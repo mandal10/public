@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class OrderDetail extends Model
 {
@@ -62,9 +63,12 @@ class OrderDetail extends Model
     public function getOrder():BelongsTo
     {
         return $this->belongsTo(Order::class, 'order_id');
-    
     } 
 
+    public function lengthMeasurement():HasOne
+    {
+        return $this->hasOne(MeasurmentDetail::class, 'key', 'item_name');
+    }
 
 }
 

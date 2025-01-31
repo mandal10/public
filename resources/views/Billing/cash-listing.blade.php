@@ -14,25 +14,27 @@
                             <h1>Cash Listing</h1>
                             <div class="date_filter_box">
                                 <h3>Filter</h3>
-                                <div class="filter_date">
-                                    <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="date"
-                                            id="date" placeholder="Form Date">
+                                <div class="top_filter_box">
+                                    <div class="filter_date">
+                                        <div class="btnCal-wrp">
+                                            <input onfocus="(type='date')" class="btnCal-click" type="text"
+                                                name="date" id="date" placeholder="Form Date">
+                                        </div>
+                                        <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                     </div>
-                                    <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
-                                </div>
-                                <div class="filter_date">
-                                    <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="date"
-                                            id="date" placeholder="To Date">
+                                    <div class="filter_date">
+                                        <div class="btnCal-wrp">
+                                            <input onfocus="(type='date')" class="btnCal-click" type="text"
+                                                name="date" id="date" placeholder="To Date">
+                                        </div>
+                                        <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                     </div>
-                                    <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
+                                    <button type="button" class="add_btn">Submit</button>
                                 </div>
-                                <button type="button" class="add_btn">Submit</button>
                             </div>
                         </div>
                         <div class="row mb-3">
-                            <div class="col-md-4 col-lg-3">
+                            <div class="col-md-6 col-lg-3 col-sm-6 col-12">
                                 <div class="billing_cash_box">
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                     <div>
@@ -41,7 +43,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-4 col-lg-3">
+                            <div class="col-md-6 col-lg-3 col-sm-6 col-12">
                                 <div class="billing_cash_box">
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                     <div>
@@ -50,7 +52,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-4 col-lg-3">
+                            <div class="col-md-6 col-lg-3 col-sm-6 col-12">
                                 <div class="billing_cash_box billing_card_box">
                                     <img src="{{ url('/assets/images/card.svg') }}" alt="Cash Icon">
                                     <div>
@@ -59,7 +61,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-4 col-lg-3">
+                            <div class="col-md-6 col-lg-3 col-sm-6 col-12">
                                 <div class="billing_cash_box billing_outstanding_box">
                                     <img src="{{ url('/assets/images/outstanding.svg') }}" alt="Cash Icon">
                                     <div>

@@ -13,7 +13,7 @@
     <script>
         var base_url = '{{ url('/') }}';
         var csrf_token = "{{ csrf_token() }}";
-     </script>
+    </script>
 </head>
 
 <body>
@@ -34,29 +34,32 @@
                                 <button class="header_drop_btn dropdown-toggle" type="button" data-toggle="dropdown">
                                     {{-- <img src="{{ url('/assets/images/profile.jpg') }}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
                                      --}}
-                                     @if(Auth::user()->avtar == null || Auth::user()->avtar == '')
-                                     <img src="{{asset('assets\images\user-img.png')}}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
-                                     @else
-                                    <img src="{{App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avtar)}}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
+                                    @if (Auth::user()->avtar == null || Auth::user()->avtar == '')
+                                        <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" /> Hi
+                                        {{ Auth::user()->name ?? 'User' }}
+                                    @else
+                                        <img src="{{ App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avtar) }}"
+                                            alt="user-icon" /> Hi {{ Auth::user()->name ?? 'User' }}
                                     @endif
                                 </button>
                                 <div class="dropdown-menu header_admin_drop">
                                     <div class="admin_profile_box">
                                         {{-- <img src="{{ url('/assets/images/profile.jpg') }}" alt="user-icon" />
                                          --}}
-                                         @if(Auth::user()->avtar == null || Auth::user()->avtar == '')
-                                        <img src="{{asset('assets\images\user-img.png')}}" alt="user-icon" /> 
+                                        @if (Auth::user()->avtar == null || Auth::user()->avtar == '')
+                                            <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
                                         @else
-                                        <img src="{{App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avtar)}}" alt="user-icon" /> 
+                                            <img src="{{ App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avtar) }}"
+                                                alt="user-icon" />
                                         @endif
                                         <div>
-                                            <h3>{{Auth::user()->name ?? "Admin"}}</h3>
-                                            <a href="#">{{Auth::user()->email ?? "admin@gmail.com"}}</a>
+                                            <h3>{{ Auth::user()->name ?? 'Admin' }}</h3>
+                                            <a href="#">{{ Auth::user()->email ?? 'admin@gmail.com' }}</a>
                                         </div>
                                     </div>
                                     <div class="profile_logout_btn">
-                                        <a class="dropdown-item Profile_bor" href="{{route('profile')}}">Profile</a>
-                                        <a class="dropdown-item" href="{{route('logout')}}">Logout</a>
+                                        <a class="dropdown-item Profile_bor" href="{{ route('profile') }}">Profile</a>
+                                        <a class="dropdown-item" href="{{ route('logout') }}">Logout</a>
                                     </div>
                                 </div>
                             </div>
@@ -78,6 +81,42 @@
                     <div class="col-md-6 col-sm-6 col-6 text-right">
                         <img id="mob-menu" class="menu-icon" src="{{ url('/assets/images/menu-burger.svg') }}"
                             alt="Menu" />
+
+                        <div class="header_right_box">
+                            <div class="dropdown">
+                                <button class="header_drop_btn dropdown-toggle" type="button" data-toggle="dropdown">
+                                    {{-- <img src="{{ url('/assets/images/profile.jpg') }}" alt="user-icon" /> Hi {{Auth::user()->name ?? "User"}}
+                                         --}}
+                                    @if (Auth::user()->avtar == null || Auth::user()->avtar == '')
+                                        <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" /> Hi
+                                        {{ Auth::user()->name ?? 'User' }}
+                                    @else
+                                        <img src="{{ App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avtar) }}"
+                                            alt="user-icon" /> Hi {{ Auth::user()->name ?? 'User' }}
+                                    @endif
+                                </button>
+                                <div class="dropdown-menu header_admin_drop">
+                                    <div class="admin_profile_box">
+                                        {{-- <img src="{{ url('/assets/images/profile.jpg') }}" alt="user-icon" />
+                                             --}}
+                                        @if (Auth::user()->avtar == null || Auth::user()->avtar == '')
+                                            <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
+                                        @else
+                                            <img src="{{ App\Services\UploadImage::getExistsSignedUrl(Auth::user()->avtar) }}"
+                                                alt="user-icon" />
+                                        @endif
+                                        <div>
+                                            <h3>{{ Auth::user()->name ?? 'Admin' }}</h3>
+                                            <a href="#">{{ Auth::user()->email ?? 'admin@gmail.com' }}</a>
+                                        </div>
+                                    </div>
+                                    <div class="profile_logout_btn">
+                                        <a class="dropdown-item Profile_bor" href="{{ route('profile') }}">Profile</a>
+                                        <a class="dropdown-item" href="{{ route('logout') }}">Logout</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
