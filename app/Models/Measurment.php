@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Measurment extends Model
@@ -21,6 +22,16 @@ class Measurment extends Model
                             'updated_by',
                             'deleted_by'
                          ];
+
+     /**                    
+     * @method Get measurement relation with measurement details
+     * @param
+     * @return detail
+     */
+    public function measurementDetail():HasMany
+    {
+        return $this->hasMany(MeasurmentDetail::class,'measurment_id','id');
+    }
 }
 
 

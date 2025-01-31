@@ -9,7 +9,7 @@
                 <img class="logo" src="{{ url('/assets/images/logo.png') }}" alt="Website Logo" />
             </div>
             <li class="">
-                <a href="{{ route('dashboard') }}"
+                <a href="{{ url('admin/dashboard') }}"
                     class=" {{ Route::is('dashboard') || Route::is('profile') ? ' active' : '' }}">
                     <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/dashboard.svg') }}"
                         alt="Dashboard-icon" />
