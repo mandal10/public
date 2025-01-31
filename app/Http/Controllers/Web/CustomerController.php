@@ -87,6 +87,16 @@ class CustomerController extends Controller
     {
         try{
             dd($request->all(),$slug);
+            if(isset($request->orderItems) && sizeof($request->orderItems))
+            {
+                foreach($request->orderItems as $item)
+                {
+                    $data = [
+                        'delivery_date' => $item->delivery_date,
+                        
+                    ];
+                }
+            }
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller .'inside updateCustomerOrderItems()','MFD_Web');

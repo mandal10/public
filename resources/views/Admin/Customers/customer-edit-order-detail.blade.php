@@ -67,6 +67,8 @@
                                         <input type="text" class="disabled_input" value="{{ isset($salesman) ? $salesman->name : '' }}" name="salesmen" id="salesmen" placeholder="Salesmen Name" readonly>
                                     </div>
                                 </div>
+                                <input type="hidden" name="order_id" value="{{isset($order) ? $order->id : ''}}">
+                                <input type="hidden" name="order_slug" value="{{isset($order) ? $order->slug : ''}}">
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Delivery Date</label>
@@ -112,119 +114,119 @@
                                             <div class="upper_size_box">
                                                 <p class="size_name">BL</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" value="{{isset($upperBodymeasurement) ? $upperBodymeasurement['BL'] : ''}}" id=""
+                                                    <input type="text" name="BL" value="{{isset($upperBodymeasurement['BL']) ? $upperBodymeasurement['BL'] : ''}}" id="BL"
                                                         placeholder="40">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">SL</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id="" value="{{isset($upperBodymeasurement) ? $upperBodymeasurement['SL'] : ''}}"
+                                                    <input type="text" name="SL" id="SL" value="{{isset($upperBodymeasurement['SL']) ? $upperBodymeasurement['SL'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">S. SL</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id="" value="{{isset($upperBodymeasurement) ? $upperBodymeasurement['S.SL'] : ''}}"
+                                                    <input type="text" name="S.SL" id="S.SL" value="{{isset( $upperBodymeasurement['S.SL'] ) ? $upperBodymeasurement['S.SL'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">SH</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id="" value="{{isset($upperBodymeasurement) ? $upperBodymeasurement['SH'] : ''}}"
+                                                    <input type="text" name="SH" id="SH" value="{{isset($upperBodymeasurement['SH']) ? $upperBodymeasurement['SH'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">N</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id="" value="{{isset($upperBodymeasurement) ? $upperBodymeasurement['N'] : ''}}"
+                                                    <input type="text" name="N" id="N" value="{{isset($upperBodymeasurement['N']) ? $upperBodymeasurement['N'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">C</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id="" value="{{isset($upperBodymeasurement) ? $upperBodymeasurement['C'] : ''}}"
+                                                    <input type="text" name="C" id="C" value="{{isset($upperBodymeasurement['C']) ? $upperBodymeasurement['C'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">LC</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id="" value="{{isset($upperBodymeasurement) ? $upperBodymeasurement['LC'] : ''}}"
+                                                    <input type="text" name="LC" id="LC" value="{{isset($upperBodymeasurement['LC']) ? $upperBodymeasurement['LC'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">W</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id="" value="{{isset($upperBodymeasurement) ? $upperBodymeasurement['W'] : ''}}"
+                                                    <input type="text" name="W" id="W" value="{{isset($upperBodymeasurement['W']) ? $upperBodymeasurement['W'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">H</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id="" value="{{isset($upperBodymeasurement) ? $upperBodymeasurement['AC'] : ''}}"
+                                                    <input type="text" name="AC" id="AC" value="{{isset($upperBodymeasurement['AC']) ? $upperBodymeasurement['AC'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">AC</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id="" value="{{isset($upperBodymeasurement) ? $upperBodymeasurement['B'] : ''}}"
+                                                    <input type="text" name="B" id="B" value="{{isset($upperBodymeasurement['B'] ) ? $upperBodymeasurement['B'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">B</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id="" value="{{isset($upperBodymeasurement) ? $upperBodymeasurement['BC'] : ''}}"
+                                                    <input type="text" name="BC" id="BC" value="{{isset($upperBodymeasurement['BC']) ? $upperBodymeasurement['BC'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">BC</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id="" value="{{isset($upperBodymeasurement) ? $upperBodymeasurement['RB'] : ''}}"
+                                                    <input type="text" name="RB" id="RB" value="{{isset($upperBodymeasurement['RB']) ? $upperBodymeasurement['RB'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">RB</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id="" value="{{isset($upperBodymeasurement) ? $upperBodymeasurement['SB'] : ''}}"
+                                                    <input type="text" name="SB" id="SB" value="{{isset($upperBodymeasurement['SB']) ? $upperBodymeasurement['SB'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">SB</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id="" value="{{isset($upperBodymeasurement) ? $upperBodymeasurement['RS'] : ''}}"
+                                                    <input type="text" name="RS" id="RS" value="{{isset($upperBodymeasurement['RS']) ? $upperBodymeasurement['RS'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">RS</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id="" value="{{isset($upperBodymeasurement) ? $upperBodymeasurement['LS'] : ''}}"
+                                                    <input type="text" name="LS" id="LS" value="{{isset($upperBodymeasurement['LS']) ? $upperBodymeasurement['LS'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">LS</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id="" value="{{isset($upperBodymeasurement) ? $upperBodymeasurement['BL'] : ''}}"
+                                                    <input type="text" name="BL" id="BL" value="{{isset($upperBodymeasurement['BL']) ? $upperBodymeasurement['BL'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">E</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id="" value="{{isset($upperBodymeasurement) ? $upperBodymeasurement['E'] : ''}}"
+                                                    <input type="text" name="E" id="E" value="{{isset($upperBodymeasurement['E']) ? $upperBodymeasurement['E'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
@@ -237,63 +239,63 @@
                                             <div class="upper_size_box">
                                                 <p class="size_name">L</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id="" value="{{isset($lowerBodymeasurement) ? $lowerBodymeasurement['L'] : ''}}"
+                                                    <input type="text" name="lower_body_L" id="lower_body_L" value="{{isset($lowerBodymeasurement['L']) ? $lowerBodymeasurement['L'] : ''}}"
                                                         placeholder="40">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">IL</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id=""  value="{{isset($lowerBodymeasurement) ? $lowerBodymeasurement['IL'] : ''}}"
+                                                    <input type="text" name="lower_body_IL" id="lower_body_IL"  value="{{isset($lowerBodymeasurement['IL']) ? $lowerBodymeasurement['IL'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">W</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id=""  value="{{isset($lowerBodymeasurement) ? $lowerBodymeasurement['W'] : ''}}"
+                                                    <input type="text" name="lower_body_W" id="lower_body_W"  value="{{isset( $lowerBodymeasurement['W']) ? $lowerBodymeasurement['W'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">H</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id=""  value="{{isset($lowerBodymeasurement) ? $lowerBodymeasurement['H'] : ''}}"
+                                                    <input type="text" name="lower_body_H" id="lower_body_H"  value="{{isset( $lowerBodymeasurement['H']) ? $lowerBodymeasurement['H'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">C</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id=""  value="{{isset($lowerBodymeasurement) ? $lowerBodymeasurement['C'] : ''}}"
+                                                    <input type="text" name="lower_body_C" id="lower_body_C"  value="{{isset($lowerBodymeasurement['C'] ) ? $lowerBodymeasurement['C'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">B</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id=""  value="{{isset($lowerBodymeasurement) ? $lowerBodymeasurement['B'] : ''}}"
+                                                    <input type="text" name="lower_body_B" id="lower_body_B"  value="{{isset($lowerBodymeasurement['B']) ? $lowerBodymeasurement['B'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">S</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id=""  value="{{isset($lowerBodymeasurement) ? $lowerBodymeasurement['S'] : ''}}"
+                                                    <input type="text" name="lower_body_S" id="lower_body_S"  value="{{isset($lowerBodymeasurement['S']) ? $lowerBodymeasurement['S'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">TH</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id=""  value="{{isset($lowerBodymeasurement) ? $lowerBodymeasurement['TH'] : ''}}"
+                                                    <input type="text" name="lower_body_TH" id="lower_body_TH"  value="{{isset($lowerBodymeasurement['TH'] ) ? $lowerBodymeasurement['TH'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">K</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="" id=""  value="{{isset($lowerBodymeasurement) ? $lowerBodymeasurement['K'] : ''}}"
+                                                    <input type="text" name="lower_body_K" id="lower_body_K"  value="{{isset($lowerBodymeasurement['K']) ? $lowerBodymeasurement['K'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
