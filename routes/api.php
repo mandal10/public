@@ -85,10 +85,10 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('enquiry',[EnquiryController::class,'index']);
     Route::post('create-enquiry',[EnquiryController::class,'store']);
 
-    /**--------------------------------------Upload Image--------------------------------- */
+    /*--------------------------------------Upload Image--------------------------------- */
     Route::post('upload-image',[InventoryController::class,'uploadImage']);
 
-    /**--------------------------------------Upload audio--------------------------------- */
+    /*--------------------------------------Upload audio--------------------------------- */
     Route::post('upload-audio',[EnquiryController::class,'uploadAudio']);
 
     /*-----------------------------------Profile Routes-----------------------------------*/
