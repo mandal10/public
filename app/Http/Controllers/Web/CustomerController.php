@@ -76,6 +76,26 @@ class CustomerController extends Controller
             ];
             return redirect()->back()->with($notification);
         }
+    }
+
+    /**
+     * @method helps to update customer order items(POST)
+     * @param slug or requests data
+     * @return message
+     */
+    public function updateCustomerOrderItems(Request $request,$slug)
+    {
+        try{
+            dd($request->all(),$slug);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller .'inside updateCustomerOrderItems()','MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
 
     }
 }

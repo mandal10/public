@@ -37,6 +37,8 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::post('/update-customer-profile/{id}',[CustomerController::class,'updateCustomerController'])->name('updateCustomer');
     Route::get('/customer-view-order-detail/{id}', [AdminController::class, 'customerViewOrderDetail'])->name('customer-view-order-detail');
     Route::get('/customer-edit-order-detail/{id}', [AdminController::class, 'customerEditOrderDetail'])->name('customer-edit-order-detail');
+    Route::post('update-customer-order-items/{id}',[CustomerController::class,'updateCustomerOrderItems'])->name('update-customer-order-items');
+
     Route::get('/user', [AdminController::class, 'users'])->name('user');
     Route::get('/user-add', [AdminController::class, 'userAdd'])->name('user-add');
     Route::post('user-create',[UserProfileController::class,'storeUser'])->name('user-create');
@@ -123,6 +125,9 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/order-history-details', [BillingController::class, 'OrderHistoryDetails'])->name('order-history-details');
     Route::get('/credit-bill', [BillingController::class, 'CreditBill'])->name('credit-bill');
     Route::get('/credit-bill-history-list', [BillingController::class, 'CreditBillHistoryList'])->name('credit-bill-history-list');
+    Route::get('/fabric-selling', [BillingController::class, 'FabricSelling'])->name('fabric-selling');
+    Route::get('/fabric-selling-details', [BillingController::class, 'FabricSellingDetails'])->name('fabric-selling-details');
+    Route::get('/credit-list', [BillingController::class, 'CreditList'])->name('credit-list');
 });
 
 

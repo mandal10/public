@@ -24,14 +24,19 @@ class Order extends Model
                             'measurment_status',
                             'total_item',
                             'advance_payment_status',
-                            'total_payment',
                             'advance_payment',
+                            'fabric_amount',
+                            'stitching_amount',
+                            'discount_coupan',
+                            'discount_amount',
                             'delivery_date',
+                            'total_payment',
                             'added_by',
                             'updated_by',
                             'deleted_by'
                         ];
 
+                        
     /**
      * @method get Customer detail
      * @param
