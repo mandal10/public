@@ -27,7 +27,7 @@ class Order extends Model
                             'advance_payment',
                             'fabric_amount',
                             'stitching_amount',
-                            'discount_coupan',
+                            'discount_coupon',
                             'discount_amount',
                             'delivery_date',
                             'total_payment',
