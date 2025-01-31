@@ -2221,7 +2221,8 @@ div#swal2-content {
         background-color: #202B47;
         padding: 8px;
         border-radius: 50%;
-        padding-top: 5px;
+        padding-top: 3px;
+        min-width: 35px;
     }
 
     img#mob-menu {
@@ -2246,6 +2247,9 @@ div#swal2-content {
     }
     .billing_cash_box img {
         height: 40px;
+    }
+    .menu-icon {
+        padding-top: 5px;
     }
 }
 
