@@ -17,6 +17,8 @@ class BillDetail extends Model
                             'buying_price',
                             'sub_total_amount',
                             'discount',
+                            'sgst',
+                            'cgst',
                             'total_amount',
                             'hsn_code',
                             'added_by',
