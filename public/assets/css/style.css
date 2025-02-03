@@ -1080,6 +1080,16 @@ select {
     border: none;
 }
 
+.item_name_box1 .item_Shirt input[type=number]{
+    width: 90px;
+}
+
+i.fas.fa-pencil-alt {
+    font-size: 14px;
+    margin-left: 8px;
+    color: #222347;
+}
+
 .upload_Garment_image {
     display: flex;
     column-gap: 30px;

@@ -60,6 +60,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-bill-details/{billId}',[BillingController::class,'getBillDetail']);
     Route::post('update-bills-article',[BillingController::class,'updateBillArticle']);
     Route::post('update-bills',[BillingController::class,'update']);
+    Route::get('get-vendor-bill-list/{vendorId}',[BillingController::class,'getBillDetailOfVendors']);
+
 
     /*-----------------------------------Order Routes-----------------------------------*/
     Route::get('get-salesman-list',[OrderController::class,'index']);
