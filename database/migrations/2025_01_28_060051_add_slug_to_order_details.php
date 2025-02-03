@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::table('order_details', function (Blueprint $table) {
             $table->string('slug')->nullable()->index()->after('id');
+            $table->string('item_receive_status')->default(0)->comment("1 order item article receive and qr generated else 0")->index()->after('item_qr');
         });
     }
 
@@ -23,6 +24,7 @@ return new class extends Migration
     {
         Schema::table('order_details', function (Blueprint $table) {
             $table->dropColumn('slug');
+            $table->dropColumn('item_receive_status');
         });
     }
 };
