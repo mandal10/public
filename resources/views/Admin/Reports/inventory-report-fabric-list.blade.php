@@ -7,17 +7,17 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
-                        <a href="" class="back_arrow">
+                        <a href="" class="back_arrow" id="back_url">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
-                            <h1>Inventory Report - Shirt Fabric List > 01MF29478 </h1>
+                            <h1>Inventory Report - <span id="item_name"></span> Fabric List > <span id="fabric_id"></span> </h1>
                         </div>
                         <div class="table_main_section">
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
@@ -29,30 +29,6 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>01/12/2024</td>
-                                                    <td>-------</td>
-                                                    <td>35</td>
-                                                    <td>35</td>
-                                                    <td>35,000</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td>-------</td>
-                                                    <td>02/12/2024</td>
-                                                    <td>35</td>
-                                                    <td>35</td>
-                                                    <td>40,000</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>01/12/2024</td>
-                                                    <td>-------</td>
-                                                    <td>35</td>
-                                                    <td>35</td>
-                                                    <td>45,000</td>
-                                                </tr>
                                             </tbody>
                                         </table>
                                     </div>
@@ -64,4 +40,61 @@
             </div>
         </div>
     </section>
+    <script>
+        var table;
+       $(document).ready(function() {
+            let currentUrl = window.location.href;
+            let slug       = currentUrl.split("/").pop();
+            let url        = `{{ url('admin/inventory-report-fabric-list') }}/${slug}`;    
+           table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "bLengthChange": true,
+               "searching": false, 
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: url,
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                      {
+                       return meta.settings._iDisplayStart + meta.row + 1;
+                      }
+                   },
+                   {
+                       "data": "in_date"
+                   },
+                   {
+                       "data": "out_date"
+                   },
+                   {
+                       "data": "qty"
+                   },
+                   {
+                       "data": "total_qty"
+                   },
+                   {
+                       "data": "amount"
+                   },
+               ] ,
+                 drawCallback: function(settings) {
+                    let span = document.getElementById("item_name");
+                    span.textContent  = settings.json.item_name;    
+
+                    let f_id = document.getElementById("fabric_id");
+                    f_id.textContent  = settings.json.fabric_id; 
+                    
+                    let slug  = settings.json.back_slug;
+                    let back_url   = `{{url('admin/inventory-report-list')}}/${slug}`;
+                    $("#back_url").attr('href',back_url);
+
+                }
+           });
+       });
+   </script>
 @endsection
