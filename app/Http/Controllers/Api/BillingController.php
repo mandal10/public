@@ -311,13 +311,13 @@ class BillingController extends Controller
             if(count($billVendorDetails)){
                 $billList = [];
                 foreach($billVendorDetails as $billVendorDetail){
-                    $billList[] = [
-                                   'id'         => $billVendorDetail->id ??"",
-                                   'vendor_id'  => $billVendorDetail->vendor_id ??"",
-                                   'bill_no'    => $billVendorDetail->bill_no ??"",
-                                   'gst'        => $billVendorDetail->gst ??"",
-                                   'discount'   => $billVendorDetail->discount ??"",
-                                  ];
+                    $billList[] =   [
+                                     'id'         => $billVendorDetail->id ??"",
+                                     'vendor_id'  => $billVendorDetail->vendor_id ??"",
+                                     'bill_no'    => $billVendorDetail->bill_no ??"",
+                                     'gst'        => $billVendorDetail->gst ??"",
+                                     'discount'   => $billVendorDetail->discount ??"",
+                                    ];
                 }
                 return response()->json([
                                             'status_code'        => $this->success_code,

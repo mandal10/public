@@ -201,7 +201,7 @@
                        "data": "status"
                    },
                    {
-                       "data": "enq_photo"
+                       "data": "enq_photo",
                    },
                    {
                        "data": "enq_audio"

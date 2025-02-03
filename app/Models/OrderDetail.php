@@ -32,6 +32,7 @@ class OrderDetail extends Model
                            'booking_date',
                            'delivery_date',
                            'item_qr',
+                           'item_receive_status',
                            'tailor_amount',
                            'assign_to',
                            'assign_by',
