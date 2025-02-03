@@ -249,6 +249,7 @@ class OrderController extends Controller
                                             'mfid'               => $getOrderDetails->getInventory->mfid ??'',
                                             'customer_id'        => $getOrders->getCustomer->customer_id ??'',
                                             'embroidery'         => ($getOrderDetails->embroidery_amount > 0) ? 1 : 0,
+                                            'item_qr'            => $qrCodeDetails['item_qr'] ??'',
                                             'delivery_date'      => $getOrderDetails->delivery_date ??'',
                                         ],$this->success_code); 
             }else{

@@ -13,7 +13,7 @@ class MeasurmentDetail extends Model
     protected $fillable= [
                             'measurment_id',
                             'customer_id',
-                            'measurment_type',
+                            'measurement_type',
                             'order_id',
                             'key',
                             'value',
