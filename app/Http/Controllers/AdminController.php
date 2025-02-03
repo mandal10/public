@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\Enquiry;
 use App\Models\GarmentPreparationTime;
 use App\Models\Inventory;
 use App\Models\Item;
@@ -24,6 +25,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Yajra\DataTables\Contracts\DataTable;
 use Yajra\DataTables\Facades\DataTables;
+
+use function PHPUnit\Framework\isEmpty;
 
 class AdminController extends Controller
 {
@@ -74,6 +77,9 @@ class AdminController extends Controller
     # Bind Order measurement model
     protected $measure;
 
+    # Bind Enquiry model
+    protected $enquiry;
+
     # Bind Controller Name
     protected $controller = "AdminController";
 
@@ -81,7 +87,8 @@ class AdminController extends Controller
                                         Role $role,AuthInfo $authInfo,LogServices $logServices,Item $item,
                                         UploadImage $upload,Order $order,OrderDetail $orderDetail,Tailor $tailor,
                                         GarmentPreparationTime $garmentPrepTime,Measurment $measure,
-                                        MeasurmentTime $measurementTime
+                                        MeasurmentTime $measurementTime,
+                                        Enquiry $enquiry
                                         )
     {
         $this->inventory       = $inventory;
@@ -99,6 +106,7 @@ class AdminController extends Controller
         $this->garmentPrepTime = $garmentPrepTime;
         $this->measurementTime = $measurementTime;
         $this->measure         = $measure;
+        $this->enquiry         = $enquiry;
     }
     public function login()
     {
@@ -343,31 +351,11 @@ class AdminController extends Controller
              return redirect()->back()->with($notification);
          }
     }
-    public function customerViewOrderDetail(Request $request,$slug)
+    public function customerViewOrderDetail($slug)
     {
         try{
-            $order       = $this->order->withSum('orderDetail as t_stiching_price','stitching_amount')
-                                        ->withSum('orderDetail as t_extra_amount','extra_amount')
-                                        ->firstWhere(['slug'=> $slug]);     
-            $salesman     = $this->user->where(['id'=> $order->added_by])->first();
-            $orderDetails = $this->orderDetail->where(['order_id' => $order->id])->get();
-            collect($orderDetails)->map(function ($q) {
-                                              $qrCode       =  $this->upload->qrShow($q->item_qr);
-                                              $q['qr_code'] =  $qrCode;
-                return $q;
-            });
-            $customer     = $this->customer->where(['id' => $order->customer_id])->first();
-            // dd($orderDetails);
-            // $qrCode       =  $this->upload->qrShow($order->slug);
-            if(!$order && !$salesman)
-            {
-                $notification = [
-                    'message'    => 'An error occurred. Please try again later.',
-                    'alert-type' => 'error'
-                    ];
-                    return redirect()->back()->with($notification);
-            }
-            return view('Admin.Customers.customer-view-order-detail')->with(['order' => $order,'salesman' => $salesman ,'orderItems' => $orderDetails,'customer' => $customer]);
+            $data = $this->getCustomerOrderData($slug);
+            return view('Admin.Customers.customer-view-order-detail')->with($data);
          }catch(\Throwable $e){
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
              $notification = [
@@ -380,53 +368,9 @@ class AdminController extends Controller
     public function customerEditOrderDetail(Request $request,$slug)
     {
         try{
-            $order                   = $this->order->withSum('orderDetail as t_stiching_price','stitching_amount')
-                                                    ->withSum('orderDetail as t_extra_amount','extra_amount')
-                                                    ->firstWhere(['slug'=> $slug]);     
-            $salesman                = $this->user->where(['id'=> $order->added_by])->first();
-            $orderDetails            = $this->orderDetail->with('lengthMeasurement')->where(['order_id' => $order->id])->get();
-            $measurements            = $this->measure->with('measurementDetail')
-                                                     ->where('order_id', $order->id)
-                                                     ->whereIn('measurment_type', [1, 2, 3])
-                                                     ->get()
-                                                     ->groupBy('measurment_type'); 
-            $allUpperBodyMeasurements = $measurements->get(2); 
-            $allLowerBodyMeasurements = $measurements->get(3); 
-
-            $allUpperBodyMeasurements = $allUpperBodyMeasurements->first();
-            $upperBodyArray           = $allUpperBodyMeasurements->measurementDetail;
-            $upperBodymeasurement     = $upperBodyArray->pluck('value', 'key')->toArray();
-
-            $allLowerBodyMeasurements = $allLowerBodyMeasurements->first();
-            $lowerBodyArray           = $allLowerBodyMeasurements->measurementDetail;
-            $lowerBodymeasurement     = $lowerBodyArray->pluck('value', 'key')->toArray();
-
-            collect($orderDetails)->map(function ($q) {
-                                              $qrCode       =  $this->upload->qrShow($q->item_qr);
-                                              $q['qr_code'] =  $qrCode;
-                return $q;
-            });
-            $customer     = $this->customer->where(['id' => $order->customer_id])->first();
-            // dd($orderDetails);
-            // $qrCode       =  $this->upload->qrShow($order->slug);
-            if(!$order && !$salesman)
-            {
-                $notification = [
-                    'message'    => 'An error occurred. Please try again later.',
-                    'alert-type' => 'error'
-                    ];
-                    return redirect()->back()->with($notification);
-            }
+             $data = $this->getCustomerOrderData($slug);
             return view('Admin.Customers.customer-edit-order-detail')
-                          ->with([
-                            'upperBodymeasurement'     => isset($upperBodymeasurement) ? $upperBodymeasurement : [],
-                            'measurementWithDetails'   => isset($measurements) ? $measurements : '',
-                            'lowerBodymeasurement'     => isset($lowerBodymeasurement) ? $lowerBodymeasurement : [],
-                            'orderItems'               => isset($orderDetails) ? $orderDetails : [],
-                            'salesman'                 => $salesman ,
-                            'customer'                 => $customer,
-                            'order'                    => $order,
-                        ]);
+                          ->with($data);
          }catch(\Throwable $e){
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
              $notification = [
@@ -715,9 +659,69 @@ class AdminController extends Controller
     {
         return view('Admin.fabric-selling-bill-history');
     }
-    public function Enquiry()
+    public function Enquiry(Request $request)
     {
-        return view('Admin.enquiry');
+        try{
+               $enquiries             = $this->enquiry->with('getUser');
+                if ($request->ajax()) {
+                    $enquiryData = DataTables::of($enquiries)
+                    ->addColumn ('user_name',function($row){
+                    return $row->getUser->name;
+                })
+                ->addColumn ('user_role',function($row){
+                   $roleData = $this->role->where(['id'=> $row->getUser->role_id])->first();
+                   return $roleData->name;
+                  })
+                  ->editColumn('status', function($row) {
+                    if ($row->status == 0) {
+                        return '<p class="panding_status">Pending</p>';
+                    } else {
+                        return '<p class="paid_status">Paid</p>';
+                    }
+                })
+                ->editColumn('enq_photo', function($row) {
+                    if (isset($row->enq_photo) && !empty($row->enq_photo)) {
+                        $images = json_decode($row->enq_photo, true);
+                        $imageHtml = '<div class="Trial_Image">';
+                        foreach ($images as $item) {
+                            $imageHtml .= '<img class="Design_Image_td" src="' . $this->imageBaseurl . $item . '" alt="Design Image">';
+                        }
+                        $imageHtml .= '</div>';
+                        return $imageHtml;
+                    } else {
+                        return "No Images";
+                    }                    
+                })
+                ->editColumn('enq_audio',function($row){
+                    if (isset($row->enq_audio) && !empty($row->enq_audio)) {
+                        $audios = json_decode($row->enq_audio, true);
+                        $audioHtml = '<div>';
+                        foreach ($audios as $item) {
+                            $audioHtml .= '<audio id="track"><source src="' . $this->imageBaseurl . $item . '" type="audio/mpeg" /></audio>';
+                            $audioHtml .=  '<div id="player-container">
+                                                                 <div id="play-pause" class="play">Play</div>
+                                                             </div>';
+                        }
+                        $audioHtml .= '</div>';
+                        return $audioHtml;
+                    } else {
+                        return "No Voice Notes";
+                    }   
+                })
+                ->rawColumns(['user_name','user_role','status','enq_photo','enq_audio'])
+                    ->make(true);
+                    return $enquiryData;
+                }
+             return view('Admin.enquiry');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
     public function CouponCode()
     {
@@ -968,6 +972,78 @@ class AdminController extends Controller
             return view('Admin.Settings.tailor-list');
         }catch(\Throwable $e)
             {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
+    }
+
+    public function getCustomerOrderData($slug)
+    {
+        try{
+                $order                   = $this->order->withSum('orderDetail as t_stiching_price','stitching_amount')
+                                                                                    ->withSum('orderDetail as t_extra_amount','extra_amount')
+                                                                                    ->firstWhere(['slug'=> $slug]);     
+                $salesman                = $this->user->where(['id'=> $order->added_by])->first();
+                $orderDetails            = $this->orderDetail->with('lengthMeasurement')->where(['order_id' => $order->id])->get();
+                $measurements            = $this->measure->with('measurementDetail')
+                                                                                    ->where('order_id', $order->id)
+                                                                                    ->whereIn('measurment_type', [1, 2, 3])
+                                                                                    ->get()
+                                                                                    ->groupBy('measurment_type'); 
+                $allUpperBodyMeasurements = $measurements->get(2); 
+                $allLowerBodyMeasurements = $measurements->get(3); 
+         
+
+                $allUpperBodyMeasurements = isset($allUpperBodyMeasurements) ? $allUpperBodyMeasurements->first() : null; 
+
+                $upperBodyArray           = isset($allUpperBodyMeasurements) && is_object($allUpperBodyMeasurements) && isset($allUpperBodyMeasurements->measurementDetail) && !empty($allUpperBodyMeasurements->measurementDetail) 
+                                                                                        ? $allUpperBodyMeasurements->measurementDetail 
+                                                                                        : null;
+
+                $upperBodymeasurement     = isset($upperBodyArray) && !empty($upperBodyArray) 
+                                                        ? collect($upperBodyArray)->pluck('value', 'key')->toArray() 
+                                                        : [];
+
+
+                $allLowerBodyMeasurements = isset($allLowerBodyMeasurements) ? $allLowerBodyMeasurements->first() : null;
+                $lowerBodyArray           = isset($allLowerBodyMeasurements) && is_object($allLowerBodyMeasurements) && isset($allLowerBodyMeasurements->measurementDetail) && !empty($allLowerBodyMeasurements->measurementDetail) 
+                                                                                ? $allLowerBodyMeasurements->measurementDetail 
+                                                                                : null;
+                $lowerBodymeasurement     = isset($lowerBodyArray) && !empty($lowerBodyArray) 
+                                                                            ? collect($lowerBodyArray)->pluck('value', 'key')->toArray() 
+                                                                            : [];
+
+                collect($orderDetails)->map(function ($q) {
+                                $qrCode       =  $this->upload->qrShow($q->item_qr);
+                                $q['qr_code'] =  $qrCode;
+                                return $q;
+                });
+                $customer     = $this->customer->where(['id' => $order->customer_id])->first();
+                // dd($orderDetails);
+                // $qrCode       =  $this->upload->qrShow($order->slug);
+                if(!$order && !$salesman)
+                {
+                $notification = [
+                                'message'    => 'An error occurred. Please try again later.',
+                                'alert-type' => 'error'
+                                ];
+                                return redirect()->back()->with($notification);
+                }
+                $data = [
+                            'upperBodymeasurement'     => isset($upperBodymeasurement) ? $upperBodymeasurement : [],
+                            'measurementWithDetails'   => isset($measurements) ? $measurements : '',
+                            'lowerBodymeasurement'     => isset($lowerBodymeasurement) ? $lowerBodymeasurement : [],
+                            'orderItems'               => isset($orderDetails) ? $orderDetails : [],
+                            'salesman'                 => $salesman ,
+                            'customer'                 => $customer,
+                            'order'                    => $order,
+                ];
+                return $data;
+            }catch(\Throwable $e){
                 $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
                 $notification = [
                 'message'    => 'An error occurred. Please try again later.',

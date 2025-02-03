@@ -15,20 +15,22 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
-                                                    <th scope="col">User Image</th>
+                                                    <th scope="col">User Id</th>
                                                     <th scope="col">User Name</th>
-                                                    <th scope="col">Total Enquiry</th>
+                                                    <th scope="col">User Role</th>
                                                     <th scope="col">Created Date</th>
                                                     <th scope="col">Enquiry Status</th>
-                                                    <th scope="col">Trial Image</th>
+                                                    <th scope="col">Enquiry Image</th>
                                                     <th scope="col">Voice Note</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
+                                            </tbody>
+                                            {{-- <tbody class="table_tbody">
                                                 <tr>
                                                     <td>01</td>
                                                     <td>
@@ -149,7 +151,7 @@
                                                         </div>
                                                     </td>
                                                 </tr>
-                                            </tbody>
+                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -160,6 +162,54 @@
             </div>
         </div>
     </section>
+    <script>
+        var table;
+       $(document).ready(function() {
+           table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "bLengthChange": true,
+               "searching": false, 
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: "{{ route('enquiry') }}",
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                      {
+                       return meta.settings._iDisplayStart + meta.row + 1;
+                      }
+                   },
+                   {
+                       "data": "user_id"
+                   },
+                   {
+                       "data": "user_name"
+                   },
+                   {
+                       "data": "user_role"
+                   },
+                   {
+                       "data": "created_at"
+                   },
+                   {
+                       "data": "status"
+                   },
+                   {
+                       "data": "enq_photo"
+                   },
+                   {
+                       "data": "enq_audio"
+                   }
+               ]
+           });
+       });
+   </script>
 
     <script>
         var track = document.getElementById('track');
