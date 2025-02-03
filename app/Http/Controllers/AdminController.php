@@ -25,6 +25,8 @@ use Illuminate\Support\Facades\Session;
 use Yajra\DataTables\Contracts\DataTable;
 use Yajra\DataTables\Facades\DataTables;
 
+use function PHPUnit\Framework\isEmpty;
+
 class AdminController extends Controller
 {
     use StatusTrait;
@@ -653,6 +655,7 @@ class AdminController extends Controller
     }
     public function Enquiry()
     {
+        
         return view('Admin.enquiry');
     }
     public function CouponCode()
@@ -928,26 +931,26 @@ class AdminController extends Controller
                                                                                     ->groupBy('measurment_type'); 
                 $allUpperBodyMeasurements = $measurements->get(2); 
                 $allLowerBodyMeasurements = $measurements->get(3); 
+         
 
                 $allUpperBodyMeasurements = isset($allUpperBodyMeasurements) ? $allUpperBodyMeasurements->first() : null; 
 
-                $upperBodyArray           = isset($allUpperBodyMeasurements) && is_object($allUpperBodyMeasurements) && isset($allUpperBodyMeasurements->measurementDetail) && is_array($allUpperBodyMeasurements->measurementDetail) 
+                $upperBodyArray           = isset($allUpperBodyMeasurements) && is_object($allUpperBodyMeasurements) && isset($allUpperBodyMeasurements->measurementDetail) && !empty($allUpperBodyMeasurements->measurementDetail) 
                                                                                         ? $allUpperBodyMeasurements->measurementDetail 
                                                                                         : null;
 
-                $upperBodymeasurement     = isset($upperBodyArray) && is_array($upperBodyArray) 
+                $upperBodymeasurement     = isset($upperBodyArray) && !empty($upperBodyArray) 
                                                         ? collect($upperBodyArray)->pluck('value', 'key')->toArray() 
                                                         : [];
 
 
                 $allLowerBodyMeasurements = isset($allLowerBodyMeasurements) ? $allLowerBodyMeasurements->first() : null;
-                $lowerBodyArray           = isset($allLowerBodyMeasurements) && is_object($allLowerBodyMeasurements) && isset($allLowerBodyMeasurements->measurementDetail) && is_array($allLowerBodyMeasurements->measurementDetail) 
-                                                                                ? $allUpperBodyMeasurements->measurementDetail 
+                $lowerBodyArray           = isset($allLowerBodyMeasurements) && is_object($allLowerBodyMeasurements) && isset($allLowerBodyMeasurements->measurementDetail) && !empty($allLowerBodyMeasurements->measurementDetail) 
+                                                                                ? $allLowerBodyMeasurements->measurementDetail 
                                                                                 : null;
-                $lowerBodymeasurement     = isset($lowerBodyArray) && is_array($lowerBodyArray) 
+                $lowerBodymeasurement     = isset($lowerBodyArray) && !empty($lowerBodyArray) 
                                                                             ? collect($lowerBodyArray)->pluck('value', 'key')->toArray() 
                                                                             : [];
-
 
                 collect($orderDetails)->map(function ($q) {
                                 $qrCode       =  $this->upload->qrShow($q->item_qr);

@@ -324,9 +324,10 @@
                                                                         {{ isset($item) ? $item->qty : '' }}m</p>
                                                                 </div>
                                                                 <div class="item_name_box1">
-                                                                    <p class="item_name">Grand Total</p>
-                                                                    <p class="item_Shirt" style="color: #44A53B">
-                                                                        ₹{{ isset($item) ? $item->total_amount + $item->stitching_amount + $item->embroidery_amount : 0 }}
+                                                                    <p class="item_name">Extra Amount</p>
+                                                                    <p class="item_Shirt" >
+                                                                        {{ isset($item) ? $item->extra_amount  : '' }}
+                                                                        {{-- ₹{{ isset($item) ? $item->total_amount + $item->stitching_amount + $item->embroidery_amount : 0 }} --}}
                                                                     </p>
                                                                 </div>
                                                             </div>
