@@ -60,7 +60,7 @@ class GoodReturnController extends Controller
     public function index()
     {
         try{
-            $getGoodReturns = $this->goodReturn->get();
+            $getGoodReturns = $this->goodReturn->latest()->get();
 
             $getGoodReturnsList = [];
             foreach($getGoodReturns as $getGoodReturn){

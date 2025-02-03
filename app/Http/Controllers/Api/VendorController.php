@@ -49,7 +49,7 @@ class VendorController extends Controller
     public function index()
     {
         try{
-            $vendors = $this->vendor->select('id','company_name','gstin','status')->get();
+            $vendors = $this->vendor->select('id','company_name','gstin','status')->latest()->get();
             $vendorDetails = [];
             foreach($vendors as $vendor)
             {
