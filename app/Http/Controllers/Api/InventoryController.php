@@ -68,7 +68,7 @@ class InventoryController extends Controller
     public function index()
     {
         try{
-            $inventoryDetails = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images','status')->get();
+            $inventoryDetails = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images','status')->latest()->get();
             
             $inventoryItemDetail = [];
             foreach($inventoryDetails as $inventoryDetail)

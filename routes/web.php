@@ -54,7 +54,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/inventory-report', [AdminController::class, 'ReportInventory'])->name('inventory-report');
     Route::get('/inventory-report-list/{id}', [AdminController::class, 'ReportInventoryList'])->name('inventory-report-list');
     Route::post('/inventory-report-list/{id}', [AdminController::class, 'ReportInventoryList'])->name('inventory-report-list');
-    Route::get('/inventory-report-fabric-list', [AdminController::class, 'ReportInventoryFabricList'])->name('inventory-report-fabric-list');
+    Route::get('/inventory-report-fabric-list/{id}', [AdminController::class, 'ReportInventoryFabricList'])->name('inventory-report-fabric-list');
     Route::get('/salesman-report', [AdminController::class, 'SalesmanReport'])->name('salesman-report');
     Route::get('/salesman-report-list', [AdminController::class, 'SalesmanReportList'])->name('salesman-report-list');
     Route::get('/salesman-incentive', [AdminController::class, 'SalesmanIncentiveReport'])->name('salesman-incentive');

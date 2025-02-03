@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Enquiry;
 use App\Models\GarmentPreparationTime;
 use App\Models\Inventory;
+use App\Models\InventoryHistory;
 use App\Models\Item;
 use App\Models\Measurment;
 use App\Models\MeasurmentTime;
@@ -80,6 +81,9 @@ class AdminController extends Controller
     # Bind Enquiry model
     protected $enquiry;
 
+    # Bind Inventory History model
+    protected $inventoryHistory;
+
     # Bind Controller Name
     protected $controller = "AdminController";
 
@@ -87,26 +91,27 @@ class AdminController extends Controller
                                         Role $role,AuthInfo $authInfo,LogServices $logServices,Item $item,
                                         UploadImage $upload,Order $order,OrderDetail $orderDetail,Tailor $tailor,
                                         GarmentPreparationTime $garmentPrepTime,Measurment $measure,
-                                        MeasurmentTime $measurementTime,
+                                        MeasurmentTime $measurementTime,InventoryHistory $inventoryHistory,
                                         Enquiry $enquiry
                                         )
     {
-        $this->inventory       = $inventory;
-        $this->vendor          = $vendor;
-        $this->customer        = $customer;
-        $this->user            = $user;
-        $this->role            = $role;
-        $this->authinfo        = $authInfo;
-        $this->logServices     = $logServices;
-        $this->item            = $item;
-        $this->upload          = $upload;
-        $this->order           = $order;
-        $this->orderDetail     = $orderDetail;
-        $this->tailor          = $tailor;
-        $this->garmentPrepTime = $garmentPrepTime;
-        $this->measurementTime = $measurementTime;
-        $this->measure         = $measure;
-        $this->enquiry         = $enquiry;
+        $this->inventory        = $inventory;
+        $this->vendor           = $vendor;
+        $this->customer         = $customer;
+        $this->user             = $user;
+        $this->role             = $role;
+        $this->authinfo         = $authInfo;
+        $this->logServices      = $logServices;
+        $this->item             = $item;
+        $this->upload           = $upload;
+        $this->order            = $order;
+        $this->orderDetail      = $orderDetail;
+        $this->tailor           = $tailor;
+        $this->garmentPrepTime  = $garmentPrepTime;
+        $this->measurementTime  = $measurementTime;
+        $this->measure          = $measure;
+        $this->enquiry          = $enquiry;
+        $this->inventoryHistory = $inventoryHistory;
     }
     public function login()
     {
@@ -499,7 +504,8 @@ class AdminController extends Controller
                             </a>
                         </div>
                     ';
-                })->rawColumns(['action'])
+                })
+                ->rawColumns(['action'])
                     ->make(true);
                     return $inventoryReport;
                 }
@@ -517,7 +523,7 @@ class AdminController extends Controller
     public function ReportInventoryList(Request $request,$slug)
     {
         try{
-            $getItem               = $this->item->whereSlug($slug)->select('id')->first();
+            $getItem               = $this->item->whereSlug($slug)->select('id','name')->first();
             $getAllInventoryRecord = $this->inventory->with('vendor')->withSum('inventoryStocks as total_qty', 'qty')->where('item_id', $getItem->id);
                 if(isset($request->fromDate) && isset($request->toDate))
                 {   
@@ -527,11 +533,12 @@ class AdminController extends Controller
                 $inventoryReport = DataTables::of($getAllInventoryRecord)
                 ->addColumn ('action',function($row){
                 return '<div class="table_view_icon">
-                            <a class="view_icon_table" href="' . route('inventory-report-fabric-list') . '">
+                            <a class="view_icon_table" href="' . route('inventory-report-fabric-list', ['id' => $row->slug]) . '">
                                 <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
                             </a>
                         </div>';
                 })
+                ->with(['item_name' => isset($getItem) ? $getItem->name : 'Item'])
                 ->rawColumns(['action'])
                     ->make(true);
                     return $inventoryReport;
@@ -547,9 +554,44 @@ class AdminController extends Controller
                 return redirect()->back()->with($notification);
             }
     }
-    public function ReportInventoryFabricList()
+    public function ReportInventoryFabricList($slug,Request $request)
     {
-        return view('Admin.Reports.inventory-report-fabric-list');
+        try{
+            $inventory          = $this->inventory->with('item')->firstWhere(['slug' => $slug]);
+            $inventoryHistories = $this->inventoryHistory->where(['inventory_id' => $inventory->id])->get();
+                if ($request->ajax()) {
+                $inventoryReport = DataTables::of($inventoryHistories)
+                ->editColumn('in_date',function($row){
+                    if(isset($row->in_date) && $row->in_date != '')
+                    {
+                        return $row->in_date;
+                    }else{
+                        return "-----";
+                    }
+                })->editColumn('out_date',function($row){
+                    if(isset($row->out_date) && $row->out_date != '')
+                    {
+                        return $row->out_date;
+                    }else{
+                        return "-----";
+                    }
+                })
+                ->with(['back_slug' => $inventory->item->slug,'fabric_id' => $inventory->article_no,'item_name' => $inventory->item->name])
+                ->rawColumns(['action','out_date','in_date'])
+                    ->make(true);
+                    return $inventoryReport;
+                }
+                return view('Admin.Reports.inventory-report-fabric-list');
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
+   
     }
     public function SalesmanReport()
     {

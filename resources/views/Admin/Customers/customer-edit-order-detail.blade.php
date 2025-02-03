@@ -69,6 +69,8 @@
                                 </div>
                                 <input type="hidden" name="order_id" value="{{isset($order) ? $order->id : ''}}">
                                 <input type="hidden" name="order_slug" value="{{isset($order) ? $order->slug : ''}}">
+
+                                    @if(isset($order) && $order->status != 1)
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Delivery Date <i class="fas fa-pencil-alt"></i></label>
@@ -76,6 +78,16 @@
                                             placeholder="Delivery Date"  value="{{ isset($order) ? $order->delivery_date : '' }}" required>
                                     </div>
                                 </div>
+                                @else
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
+                                        <label for="">Delivery Date </label>
+                                        <input type="date" name="deliveryDate" id="deliveryDate"
+                                            placeholder="Delivery Date"  value="{{ isset($order) ? $order->delivery_date : '' }}" readonly>
+                                    </div>
+                                </div>
+                                @endif
+
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Booking Date</label>
@@ -346,8 +358,13 @@
                                                                 ₹{{ isset($item) ? $item->total_amount : '' }}</p>
                                                         </div>
                                                         <div class="item_name_box1">
+                                                            @if(isset($item) && $item->status != 0)
                                                             <p class="item_name">Delivery Date <i class="fas fa-pencil-alt"></i></p>
                                                             <input required class="item_Shirt" value="{{ isset($item) ? $item->delivery_date : '' }}" type="date" name="orderItems[{{ $index }}][delivery_date]" id="delivery_date_{{ $index }}" placeholder="date">
+                                                            @else
+                                                            <p class="item_name">Delivery Date</p>
+                                                            <input required class="item_Shirt" value="{{ isset($item) ? $item->delivery_date : '' }}" type="date" name="orderItems[{{ $index }}][delivery_date]" id="delivery_date_{{ $index }}" placeholder="date" readonly>
+                                                            @endif
                                                         </div>
                                                         <div class="item_name_box1">
                                                             {{-- <img src="{{ url('/assets/images/scanner.png') }}" alt="Scanner"> --}}
@@ -363,12 +380,22 @@
 
                                                     <div class="item_name_box  pb-3">
                                                         <div class="item_name_box1">
+                                                            @if(isset($item) && $item->status != 0)
                                                             <p class="item_name">Stitching Amount <i class="fas fa-pencil-alt"></i></p>
                                                             ₹<input class="item_Shirt" type="number" value="{{ isset($item) ? $item->stitching_amount : '' }}" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][stitching_amount]" id="stitching_amount_{{$index}}" placeholder="Stiching Amount">
+                                                            @else
+                                                            <p class="item_name">Stitching Amount</p>
+                                                            ₹<input class="item_Shirt" type="number" value="{{ isset($item) ? $item->stitching_amount : '' }}" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][stitching_amount]" id="stitching_amount_{{$index}}" placeholder="Stiching Amount" readonly>
+                                                            @endif
                                                         </div>
                                                         <div class="item_name_box1">
+                                                            @if(isset($item) && $item->status != 0)
                                                             <p class="item_name">Embroidery Amount <i class="fas fa-pencil-alt"></i></p>
                                                             ₹<input class="item_Shirt" value="{{ isset($item) ? $item->embroidery_amount : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][embroidery_amount]" id="embroidery_amount_{{$index}}" placeholder="Embroidery Amount">
+                                                            @else
+                                                            <p class="item_name">Embroidery Amount</p>
+                                                            ₹<input class="item_Shirt" value="{{ isset($item) ? $item->embroidery_amount : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][embroidery_amount]" id="embroidery_amount_{{$index}}" placeholder="Embroidery Amount" readonly>
+                                                            @endif
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Fabric Amount</p>
@@ -376,23 +403,40 @@
                                                                 ₹{{ isset($item) ? $item->fabric_amount : '' }}</p>
                                                         </div>
                                                         <div class="item_name_box1">
+                                                            @if(isset($item) && $item->status != 0)
                                                             <p class="item_name">Fabric Quantity <i class="fas fa-pencil-alt"></i></p>
                                                                 <input class="item_Shirt" value="{{ isset($item) ? $item->qty : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][qty]" id="qty_{{$index}}" placeholder="Fabric Quantity">
+                                                            @else
+                                                            <p class="item_name">Fabric Quantity</p>
+                                                            <input class="item_Shirt" value="{{ isset($item) ? $item->qty : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][qty]" id="qty_{{$index}}" placeholder="Fabric Quantity" readonly>
+                                                            @endif
                                                         </div>
                                                         <div class="item_name_box1">
+                                                            @if(isset($item) && $item->status != 0)
                                                             <p class="item_name">Extra Amount <i class="fas fa-pencil-alt"></i></p>
                                                             <p class="item_Shirt" >
                                                                 {{-- ₹{{ isset($item) ? $item->total_amount + $item->stitching_amount + $item->embroidery_amount : 0 }} --}}
-                                                                <input class="item_Shirt" value="{{ isset($item) ? $item->extra_amount  : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][extra_amount]" id="extra_amount_{{$index}}" placeholder="Extra Amount">
+                                                                ₹<input class="item_Shirt" value="{{ isset($item) ? $item->extra_amount  : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][extra_amount]" id="extra_amount_{{$index}}" placeholder="Extra Amount">
                                                             </p>
+                                                            @else
+                                                            <p class="item_name">Extra Amount </p>
+                                                            ₹<input class="item_Shirt" value="{{ isset($item) ? $item->extra_amount  : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][extra_amount]" id="extra_amount_{{$index}}" placeholder="Extra Amount" readonly>
+                                                            @endif
                                                         </div>
                                                     </div>
 
                                                     <div class="item_name_box  pb-3">
                                                         <div class="item_name_box1">
+                                                            @if(isset($item) && $item->status != 0)
                                                             <p class="item_name">Button Number <i class="fas fa-pencil-alt"></i></p>
                                                                 <input class="item_Shirt" value="{{ isset($item) ? $item->buttons : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][buttons]" id="buttons_{{$index}}" placeholder="Enter Button Number">
+                                                            @else
+                                                            <p class="item_name">Button Number</p>
+                                                            <input class="item_Shirt" value="{{ isset($item) ? $item->buttons : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][buttons]" id="buttons_{{$index}}" placeholder="Enter Button Number" readonly>
+                                                            @endif
                                                         </div>
+
+                                                        @if(isset($item) && $item->status != 0)
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Good Quality</p>
                                                             <label class="switch_togal">
@@ -402,6 +446,19 @@
                                                                 <span class="slider_togal round"></span>
                                                             </label>
                                                         </div>
+                                                        @else
+                                                        <div class="item_name_box1">
+                                                            <p class="item_name">Good Quality</p>
+                                                            <label class="switch_togal">
+                                                                <input class="switch_togal_input" disabled id="good_quality-{{$index}}" onchange="checkBoxGood(this)" type="checkbox" name="orderItems[{{ $index }}][good_quality]"
+                                                                    @if (isset($item) && $item->quality == 1) checked @endif
+                                                                    >
+                                                                <span class="slider_togal round"></span>
+                                                            </label>
+                                                        </div>
+                                                        @endif
+
+                                                        @if(isset($item) && $item->status != 0)
                                                         <div class="item_name_box1 ">
                                                             <p class="item_name">Kacha Try</p>
                                                             <label class="switch_togal">
@@ -411,10 +468,26 @@
                                                                 <span class="slider_togal round"></span>
                                                             </label>
                                                         </div>
+                                                        @else
+                                                        <div class="item_name_box1 ">
+                                                            <p class="item_name">Kacha Try</p>
+                                                            <label class="switch_togal">
+                                                                <input class="switch_togal_input" disabled id="kacha_quality-{{$index}}" type="checkbox" onchange="checkBoxKacha(this)" name="orderItems[{{ $index }}][kacha_quality]"
+                                                                    @if (isset($item) && $item->quality == 0) checked @endif
+                                                                    >
+                                                                <span class="slider_togal round"></span>
+                                                            </label>
+                                                        </div>
+                                                        @endif
 
                                                         <div class="item_name_box1">
+                                                            @if(isset($item) && $item->status != 0)
                                                             <p class="item_name">Item Length <i class="fas fa-pencil-alt"></i></p>
                                                                 <input class="item_Shirt" value="{{ isset($item->lengthMeasurement) ? $item->lengthMeasurement->value : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][length_value]" id="length_value_{{$index}}" placeholder="Enter Item Length">
+                                                            @else
+                                                            <p class="item_name">Item Length</p>
+                                                            <input class="item_Shirt" value="{{ isset($item->lengthMeasurement) ? $item->lengthMeasurement->value : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][length_value]" id="length_value_{{$index}}" placeholder="Enter Item Length" readonly>
+                                                            @endif
                                                                 <input type="hidden"  value="{{ isset($item->lengthMeasurement) ? $item->lengthMeasurement->id : '' }}" name="orderItems[{{ $index }}][measurement_detail_id]">
                                                         </div>
                                                        
