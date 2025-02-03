@@ -72,7 +72,7 @@
                 </a>
             </li>
             <li class="">
-                <a href="{{ route('fabric-selling') }}"
+                <a href="{{ url('admin/fabric-selling') }}"
                     class="{{ route::is('fabric-selling') || route::is('fabric-selling-view') || route::is('fabric-selling-bill-history') ? 'active' : '' }} ">
                     <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/fabric.png') }}"
                         alt="Fabric Selling" />

@@ -19,17 +19,16 @@
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
-                                                    <th scope="col">User Image</th>
+                                                    <th scope="col">User Id</th>
                                                     <th scope="col">User Name</th>
-                                                    <th scope="col">Total Enquiry</th>
+                                                    <th scope="col">User Role</th>
                                                     <th scope="col">Created Date</th>
                                                     <th scope="col">Enquiry Status</th>
-                                                    <th scope="col">Trial Image</th>
+                                                    <th scope="col">Enquiry Image</th>
                                                     <th scope="col">Voice Note</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
-
                                             </tbody>
                                             {{-- <tbody class="table_tbody">
                                                 <tr>
@@ -187,13 +186,13 @@
                       }
                    },
                    {
-                       "data": "user_image"
+                       "data": "user_id"
                    },
                    {
                        "data": "user_name"
                    },
                    {
-                       "data": "total_enquiry"
+                       "data": "user_role"
                    },
                    {
                        "data": "created_at"

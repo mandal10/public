@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\Enquiry;
 use App\Models\GarmentPreparationTime;
 use App\Models\Inventory;
 use App\Models\Item;
@@ -76,6 +77,9 @@ class AdminController extends Controller
     # Bind Order measurement model
     protected $measure;
 
+    # Bind Enquiry model
+    protected $enquiry;
+
     # Bind Controller Name
     protected $controller = "AdminController";
 
@@ -83,7 +87,8 @@ class AdminController extends Controller
                                         Role $role,AuthInfo $authInfo,LogServices $logServices,Item $item,
                                         UploadImage $upload,Order $order,OrderDetail $orderDetail,Tailor $tailor,
                                         GarmentPreparationTime $garmentPrepTime,Measurment $measure,
-                                        MeasurmentTime $measurementTime
+                                        MeasurmentTime $measurementTime,
+                                        Enquiry $enquiry
                                         )
     {
         $this->inventory       = $inventory;
@@ -101,6 +106,7 @@ class AdminController extends Controller
         $this->garmentPrepTime = $garmentPrepTime;
         $this->measurementTime = $measurementTime;
         $this->measure         = $measure;
+        $this->enquiry         = $enquiry;
     }
     public function login()
     {
@@ -653,10 +659,69 @@ class AdminController extends Controller
     {
         return view('Admin.fabric-selling-bill-history');
     }
-    public function Enquiry()
+    public function Enquiry(Request $request)
     {
-        
-        return view('Admin.enquiry');
+        try{
+               $enquiries             = $this->enquiry->with('getUser');
+                if ($request->ajax()) {
+                    $enquiryData = DataTables::of($enquiries)
+                    ->addColumn ('user_name',function($row){
+                    return $row->getUser->name;
+                })
+                ->addColumn ('user_role',function($row){
+                   $roleData = $this->role->where(['id'=> $row->getUser->role_id])->first();
+                   return $roleData->name;
+                  })
+                  ->editColumn('status', function($row) {
+                    if ($row->status == 0) {
+                        return '<p class="panding_status">Pending</p>';
+                    } else {
+                        return '<p class="paid_status">Paid</p>';
+                    }
+                })
+                ->editColumn('enq_photo', function($row) {
+                    if (isset($row->enq_photo) && !empty($row->enq_photo)) {
+                        $images = json_decode($row->enq_photo, true);
+                        $imageHtml = '<div class="Trial_Image">';
+                        foreach ($images as $item) {
+                            $imageHtml .= '<img class="Design_Image_td" src="' . $this->imageBaseurl . $item . '" alt="Design Image">';
+                        }
+                        $imageHtml .= '</div>';
+                        return $imageHtml;
+                    } else {
+                        return "No Images";
+                    }                    
+                })
+                ->editColumn('enq_audio',function($row){
+                    if (isset($row->enq_audio) && !empty($row->enq_audio)) {
+                        $audios = json_decode($row->enq_audio, true);
+                        $audioHtml = '<div>';
+                        foreach ($audios as $item) {
+                            $audioHtml .= '<audio id="track"><source src="' . $this->imageBaseurl . $item . '" type="audio/mpeg" /></audio>';
+                            $audioHtml .=  '<div id="player-container">
+                                                                 <div id="play-pause" class="play">Play</div>
+                                                             </div>';
+                        }
+                        $audioHtml .= '</div>';
+                        return $audioHtml;
+                    } else {
+                        return "No Voice Notes";
+                    }   
+                })
+                ->rawColumns(['user_name','user_role','status','enq_photo','enq_audio'])
+                    ->make(true);
+                    return $enquiryData;
+                }
+             return view('Admin.enquiry');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
     public function CouponCode()
     {
