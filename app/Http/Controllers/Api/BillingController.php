@@ -180,18 +180,18 @@ class BillingController extends Controller
                 foreach($billItemDetails as $billItemDetail)
                 {
                 $billItemData[] = [
-                                            'id'                     => $billItemDetail->id ??'',
-                                            'artical_no'             => $billItemDetail->artical_no ??'',
-                                            'qty'                    => $billItemDetail->qty ??'',
-                                            'buying_price'           => $billItemDetail->buying_price ??'',
-                                            'sub_total_amount'       => $billItemDetail->sub_total_amount ??'',
-                                            'discount'               => $billItemDetail->discount ??'',
-                                            'amount_after_discount'  => $billItemDetail->amount_after_discount ??'',
-                                            'sgst'                   => $billItemDetail->sgst ??'',
-                                            'cgst'                   => $billItemDetail->cgst ??'',
-                                            'total_amount'           => $billItemDetail->total_amount ??'',
-                                            'hsn_code'               => $billItemDetail->hsn_code ??'',
-                                        ];
+                                    'id'                     => $billItemDetail->id ??'',
+                                    'artical_no'             => $billItemDetail->artical_no ??'',
+                                    'qty'                    => $billItemDetail->qty ??'',
+                                    'buying_price'           => $billItemDetail->buying_price ??'',
+                                    'sub_total_amount'       => $billItemDetail->sub_total_amount ??'',
+                                    'discount'               => $billItemDetail->discount ??'',
+                                    'amount_after_discount'  => $billItemDetail->amount_after_discount ??'',
+                                    'sgst'                   => $billItemDetail->sgst ??'',
+                                    'cgst'                   => $billItemDetail->cgst ??'',
+                                    'total_amount'           => $billItemDetail->total_amount ??'',
+                                    'hsn_code'               => $billItemDetail->hsn_code ??'',
+                                  ];
                 }
                 
                 return response()->json([
@@ -272,8 +272,8 @@ class BillingController extends Controller
                             'bill_date'      => $request->bill_date ??'',
                             'receiving_date' => $request->receiving_date ??'',
                             'gst'            => $request->gst ??'',
-                            //'sgst'           => $request->sgst ??'',
-                            //'cgst'           => $request->cgst ??'',
+                            //'sgst'         => $request->sgst ??'',
+                            //'cgst'         => $request->cgst ??'',
                             'sub_total'      => $request->sub_total ??'',
                             'discount'       => $request->discount ??'',
                             'tax_amount'     => $request->tax_amount ??'',
