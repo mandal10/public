@@ -102,4 +102,14 @@ Route::group(['middleware'=>'authenticateApi'],function(){
 
 /* ------------------------------------------------mesurements routes---------------------------------*/ 
 Route::get('mesurement-list',[MeasurementController::class,'mesurementCustomerList']);
+Route::post('customer-picture',[MeasurementController::class,'customerPicture']);
+Route::post('add-length',[MeasurementController::class,'lengthMesurement']);
+Route::post('add-uperbody',[MeasurementController::class,'uperbodyMesurement']);
+Route::post('add-lowerbody',[MeasurementController::class,'lowerBodyMesurement']);
+Route::post('add-body-solder-type',[MeasurementController::class,'addBodyTypeSolderType']);
+Route::post('add-img',[MeasurementController::class,'addImage']);
+Route::post('add-audio',[MeasurementController::class,'saveAudioNotes']);
+Route::post('all-measurement-data',[MeasurementController::class,'getAllMeasurementData']);
+Route::post('delete-img',[MeasurementController::class,'deleteMeasurementImg']);
+Route::post('delete-audio',[MeasurementController::class,'deleteAudio']);
 });
