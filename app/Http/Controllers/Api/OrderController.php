@@ -14,6 +14,7 @@ use App\Models\Customer;
 use App\Models\OrderDetail;
 use App\Models\OrderHistory;
 use Carbon\Carbon;
+use App\Models\Inventory;
 use App\Services\SlugServices;
 use App\Http\Requests\Api\CreateOrderRequest;
 
@@ -36,6 +37,9 @@ class OrderController extends Controller
     #Bind Model Order
     protected $order;
     
+    #Bind the Model Inventory
+    protected $inventory;
+
     #Bind Model OrderDetail
     protected $orderDetail;
 
@@ -53,11 +57,12 @@ class OrderController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order, OrderDetail $orderDetail, OrderHistory $orderHistory)
+    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order, OrderDetail $orderDetail, OrderHistory $orderHistory)
     {
         $this->user               = $user;
         $this->role               = $role;
         $this->order              = $order;
+        $this->inventory          = $inventory;
         $this->customer           = $customer;
         $this->orderDetail        = $orderDetail;
         $this->orderHistory       = $orderHistory;
@@ -179,18 +184,19 @@ class OrderController extends Controller
                 $orderDetails = [];
                 foreach($getOrderDetails as $getOrderDetail){
                 $orderDetails[] = [
-                                    'order_item_id' => $getOrderDetail->id ??'',
-                                    'article_image' => json_decode($getOrderDetail->getInventory->images) ??'',
-                                    'item_name'     => $getOrderDetail->item_name ??'',
-                                    'article_no'    => $getOrderDetail->getInventory->article_no ??'',
-                                    'mfid'          => $getOrderDetail->getInventory->mfid ??'',
-                                    'qty'           => $getOrderDetail->getInventory->qty ??'',
-                                    'vendor_name'   => $getOrderDetail->getInventory->vendor->company_name ??'',
-                                    'garment_photo' => json_decode($getOrderDetail->garment_photo) ??'',
-                                    'selling_price' => $getOrderDetail->getInventory->selling_price ??'',
-                                    'order_qty'     => $getOrderDetail->qty ??'',
-                                    'block_no'      => $getOrderDetail->getInventory->block_no ??'',
-                                    'item_qr'       => $getOrderDetail->item_qr ??'',
+                                    'order_item_id'        => $getOrderDetail->id ??'',
+                                    'article_image'        => json_decode($getOrderDetail->getInventory->images) ??'',
+                                    'item_name'            => $getOrderDetail->item_name ??'',
+                                    'article_no'           => $getOrderDetail->getInventory->article_no ??'',
+                                    'mfid'                 => $getOrderDetail->getInventory->mfid ??'',
+                                    'qty'                  => $getOrderDetail->getInventory->qty ??'',
+                                    'vendor_name'          => $getOrderDetail->getInventory->vendor->company_name ??'',
+                                    'garment_photo'        => json_decode($getOrderDetail->garment_photo) ??'',
+                                    'selling_price'        => $getOrderDetail->getInventory->selling_price ??'',
+                                    'order_qty'            => $getOrderDetail->qty ??'',
+                                    'block_no'             => $getOrderDetail->getInventory->block_no ??'',
+                                    'item_qr'              => $getOrderDetail->item_qr ??'',
+                                    'item_receive_status'  => $getOrderDetail->item_receive_status ??'',
                                   ];
                 }
                 return response()->json([
@@ -314,6 +320,57 @@ class OrderController extends Controller
                                     ],$this->error_code);
         }
     }
-
     
+
+    /**
+     * @method update Order Receive Status before generating qr
+     * @param update Order item Receive Status to 1
+     * @return response
+     */
+    public function updateOrderReceiveStatus($orderItemId,$inventoryQrCode)
+    {
+        try{
+            $getInventoryDetails = $this->inventory->where('qr_code',$inventoryQrCode)->first();
+            if(!empty($getInventoryDetails)){
+                $getOrderItemDetails = $this->orderDetail->whereId($orderItemId)->first();
+                if(!empty($getInventoryDetails)){
+                    if($getOrderItemDetails->article_no == $getInventoryDetails->artical_no){
+                         $getOrderItemDetails->update(['item_receive_status'=>1]);
+                         return response()->json([
+                                                    'status_code'           => $this->success_code,
+                                                    'status'                => $this->success,
+                                                    'message'               => 'Fabric Details Processed Successfully !!', 
+                                                    'item_receive_status'   => 1 ??"",
+                                                 ],$this->success_code); 
+                    }else{
+                        return response()->json([
+                                                    'status_code'  => $this->error_code,
+                                                    'status'       => $this->error,
+                                                    'message'      => 'Fabric Details Not Valid for Processing !!', 
+                                                ],$this->error_code); 
+                    }
+                }else{
+                    return response()->json([
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
+                                                'message'      => 'Order Item Detail Not Found !!', 
+                                            ],$this->error_code); 
+                }
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Fabric Detail Not Found !!', 
+                                        ],$this->error_code); 
+            }
+
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Create Order Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }
