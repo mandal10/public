@@ -17,6 +17,7 @@ use App\Http\Requests\Api\InventoryCreateRequest;
 use App\Http\Requests\Api\InventoryImageRequest;
 use App\Http\Requests\Api\InventoryRestockRequest;
 use App\Http\Requests\Api\InventoryUpdateRequest;
+use Carbon\Carbon;
 
 class InventoryController extends Controller
 {
@@ -685,6 +686,82 @@ class InventoryController extends Controller
             }
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Inventory History Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Low Stock Inventory
+     * @param
+     * @return Low Stock Inventory List
+     */ 
+    public function lowStock()
+    {
+        try{
+            $getInventoryLowStocks  = $this->inventory->whereColumn('qty', '<=', 'alert_level')->get();
+            $lowStock =[];
+            foreach($getInventoryLowStocks as $getInventoryLowStock){
+                $lowStock[] =[
+                                'id'          => $getInventoryLowStock->id ??'',
+                                'qty'         => $getInventoryLowStock->qty ??'',
+                                'alert_level' => $getInventoryLowStock->alert_level ??'',
+                                'updated_at'  => Carbon::parse($getInventoryLowStock->updated_at ??"")->format('d-m-y') ??"",
+                                'images'      => json_decode($getInventoryLowStock->images) ??'',
+                             ];
+            }
+            return response()->json([
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message'      => 'Low Stock Inventory List !!', 
+                                        'data'         => $lowStock
+                                    ],$this->success_code);  
+        
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Low Inventory Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method In Out Inventory Transaction
+     * @param
+     * @return In Out Inventory Transaction List
+     */ 
+    public function inOutTransaction()
+    {
+        try{
+            $getTodayInventoryHistories = $this->inventoryHistory->get();
+            // Now group the result by 'inventory_id'
+            //$getTodayInventoryHistories = $groupedHistories->groupBy('inventory_id');
+           // dd($getTodayInventoryHistories);
+            $inventoryHistory = [];
+            foreach($getTodayInventoryHistories as $getTodayInventoryHistory){
+                $inventoryHistory[] = [
+                                       'id'           => $getTodayInventoryHistory->id ??'',
+                                       'inventory_id' => $getTodayInventoryHistory->inventory_id ??'',
+                                       'mfid'         => $getTodayInventoryHistory->getInventory->mfid ??'',
+                                       'article_no'   => $getTodayInventoryHistory->getInventory->article_no ??'',
+                                       'image'        => json_decode($getTodayInventoryHistory->getInventory->images) ??'',
+                                      ];
+            }
+
+            return response()->json([
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message'      => 'Today Inventory History List !!', 
+                                        'data'         => $inventoryHistory
+                                    ],$this->success_code);  
+
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("In Out Inventory Transaction  Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,

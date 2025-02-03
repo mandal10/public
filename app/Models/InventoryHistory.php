@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class InventoryHistory extends Model
 {
@@ -26,5 +27,14 @@ class InventoryHistory extends Model
                            'deleted_by'
                         ];
 
+    /**                    
+     * @method Get Inventory details
+     * @param
+     * @return detail
+     */
+    public function getInventory():BelongsTo
+    {
+        return $this->belongsTo(Inventory::class,'inventory_id');
+    } 
 
 }

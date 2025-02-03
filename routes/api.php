@@ -48,6 +48,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::post('update-inventory',[InventoryController::class,'update']);
     Route::post('update-inventory-status',[InventoryController::class,'updateStatus']);
     Route::get('get-inventory-history/{inventoryId}',[InventoryController::class,'history']);
+    Route::get('low-stock-inventory',[InventoryController::class,'lowStock']);
+    Route::get('get-inout-inventory-transaction',[InventoryController::class,'inOutTransaction']);
 
     /*-----------------------------------Items Routes-----------------------------------*/
     Route::get('get-items',[ItemController::class,'index']);
