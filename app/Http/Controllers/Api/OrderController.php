@@ -189,6 +189,7 @@ class OrderController extends Controller
                                     'garment_photo' => json_decode($getOrderDetail->garment_photo) ??'',
                                     'selling_price' => $getOrderDetail->getInventory->selling_price ??'',
                                     'order_qty'     => $getOrderDetail->qty ??'',
+                                    'block_no'      => $getOrderDetail->getInventory->block_no ??'',
                                     'item_qr'       => $getOrderDetail->item_qr ??'',
                                   ];
                 }
@@ -276,7 +277,33 @@ class OrderController extends Controller
     public function store(CreateOrderRequest $request)
     {
         try{
-            
+
+            // $orderDetail= [
+            //                 'slug'                   => $this->slugServices->mediumSlug() ??'',
+            //                 'customer_id'            => ??'',
+            //                 'order_no'               => ??'',
+            //                 'order_type'             => ??'',
+            //                 'status'                 => ??'',
+            //                 'measurment_assign_to'   => ??'',
+            //                 'measurment_status'      => ??'',
+            //                 'total_item'             => ??'',
+            //                 'advance_payment_status' => ??'',
+            //                 'advance_payment'        => ??'',
+            //                 'fabric_amount'          => ??'',
+            //                 'stitching_amount'       => ??'',
+            //                 'discount_coupon'        => ??'',
+            //                 'discount_amount'        => ??'',
+            //                 'delivery_date'          => ??'',
+            //                 'total_payment'          => ??'',
+            //                 'added_by'               => ??'',
+            //               ];
+            // $createOrder = $this->order->create($orderDetails);
+
+            // $orderItemDetail= [
+                                
+            //                   ];
+            // $createOrder = $this->order->create($orderDetails);
+
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Create Order Function".$e->getMessage()); 
             return response()->json([

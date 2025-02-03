@@ -19,6 +19,9 @@ return new class extends Migration
             $table->decimal('buying_price', 15, 2)->default(0)->index();
             $table->decimal('sub_total_amount', 15, 2)->default(0)->index();
             $table->bigInteger('discount')->default(0)->index();
+            $table->decimal('amount_after_discount', 15, 2)->default(0)->index();
+            $table->bigInteger('sgst')->nullable()->index();
+            $table->bigInteger('cgst')->nullable()->index();
             $table->decimal('total_amount', 15, 2)->default(0)->index();
             $table->bigInteger('hsn_code')->nullable()->index();
             $table->integer('added_by')->nullable()->index();
@@ -28,7 +31,7 @@ return new class extends Migration
             $table->timestamps();
         });
     }
-
+    
     /**
      * Reverse the migrations.
      */
