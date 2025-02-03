@@ -708,6 +708,7 @@ class InventoryController extends Controller
                 $lowStock[] =[
                                 'id'          => $getInventoryLowStock->id ??'',
                                 'qty'         => $getInventoryLowStock->qty ??'',
+                                'article_no'  => $getInventoryLowStock->article_no ??'',
                                 'alert_level' => $getInventoryLowStock->alert_level ??'',
                                 'updated_at'  => Carbon::parse($getInventoryLowStock->updated_at ??"")->format('d-m-y') ??"",
                                 'images'      => json_decode($getInventoryLowStock->images) ??'',
