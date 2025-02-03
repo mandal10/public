@@ -233,9 +233,9 @@ class BillingController extends Controller
                                 'buying_price'          => $request->buying_price ??'',
                                 'sub_total_amount'      => $request->sub_total_amount ??'',
                                 'discount'              => $request->discount ??'',
-                                'amount_after_discount' => $getArticle['amount_after_discount'] ??'',
-                                'sgst'                  => $getArticle['sgst'] ??'',
-                                'cgst'                  => $getArticle['cgst'] ??'',
+                                'amount_after_discount' => $request->amount_after_discount ??'',
+                                'sgst'                  => $request->sgst ??'',
+                                'cgst'                  => $request->cgst ??'',
                                 'total_amount'          => $request->total_amount ??'',
                                 'hsn_code'              => $request->hsn_code ??'',
                                 'updated_by'            => $this->apiMaskedServices->userId() ??'',
@@ -306,10 +306,26 @@ class BillingController extends Controller
     public function getBillDetailOfVendors($vendorId)
     {
         try{
-            $billVendorDetails = $this->bill->where('vendor_id',$vendorId)->first();
+            $billVendorDetails = $this->bill->where('vendor_id',$vendorId)->get();
+           
+            if(count($billVendorDetails)){
+                $billList = [];
+                foreach($billVendorDetails as $billVendorDetail){
+                    $billList[] = [
+                                   'id'         => $billVendorDetail->id ??"",
+                                   'vendor_id'  => $billVendorDetail->vendor_id ??"",
+                                   'bill_no'    => $billVendorDetail->bill_no ??"",
+                                   'gst'        => $billVendorDetail->gst ??"",
+                                   'discount'   => $billVendorDetail->discount ??"",
+                                  ];
+                }
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Bill List Fetched Successfully !!', 
+                                            'data'               => $billList
+                                        ],$this->error_code);
 
-            if(!empty($billVendorDetails)){
-                
             }else{
                 return response()->json([
                                             'status_code'  => $this->error_code,
