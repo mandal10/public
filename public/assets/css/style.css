@@ -2222,6 +2222,7 @@ div#swal2-content {
         padding: 8px;
         border-radius: 50%;
         padding-top: 3px;
+        min-width: 35px;
     }
 
     img#mob-menu {
@@ -2246,6 +2247,9 @@ div#swal2-content {
     }
     .billing_cash_box img {
         height: 40px;
+    }
+    .menu-icon {
+        padding-top: 5px;
     }
 }
 
@@ -2482,7 +2486,7 @@ div#swal2-content {
     }
 }
 
-@media (max-width:1250px) and (min-width:992px) {
+@media (max-width:1250px) and (min-width:900px) {
     .billing_cash_box p {
         font-size: 14px;
         line-height: 15px;
