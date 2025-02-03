@@ -68,7 +68,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-salesman-customer-order/{salesmanId}',[OrderController::class,'getSalesmanCustomerOrder']);
     Route::get('get-customer-order/{orderId}',[OrderController::class,'getCustomerOrder']);
     Route::get('generate-order-item_qr/{orderItemId}',[OrderController::class,'generateOrderItmeQr']);
-    
+    Route::get('update-order-item-receive-status/{orderItemId}/{inventoryQrCode}',[OrderController::class,'updateOrderReceiveStatus']);
+
     /*-----------------------------------Good Return Routes-----------------------------------*/
     Route::get('good-return-list',[GoodReturnController::class,'index']);
     Route::post('create-good-return',[GoodReturnController::class,'Store']);
