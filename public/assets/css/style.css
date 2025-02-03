@@ -1250,19 +1250,25 @@ audio::-webkit-media-controls-panel {
 
 span a.paginate_button {
     background-color: #ffffff;
+    background: linear-gradient(to bottom, white 0%, white 100%) !important;
     color: #202B47 !important;
     height: 35px !important;
     width: 35px;
-    border-radius: 50%;
+    border-radius: 50% !important; 
     box-shadow: 0px 0px 6px #d7d7d7;
-    display: inline-block;
+    display: inline-block !important; 
     text-align: center;
-    padding-top: 5px;
-    padding-right: 3px;
+    padding-top: 5px !important;
+    padding-right: 3px !important;
+    border: none !important;
 }
 
 span a.paginate_button.current {
     background-color: #202B47 !important;
+    background: linear-gradient(to bottom, #202B47 0%,  #202B47 100%) !important;
+    color: #ffffff !important;
+}
+.dataTables_wrapper .dataTables_paginate .paginate_button.current, .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover{
     color: #ffffff !important;
 }
 
@@ -1327,6 +1333,29 @@ span a.paginate_button.current {
     text-align: center;
     border-radius: 10px;
     margin: 0px !important;
+}
+
+button.dt-button, div.dt-button, a.dt-button{
+    background-color: #202B47;
+    padding: 8px 30px !important;
+    border: none !important; 
+    color: #fff !important;
+   
+    border-radius: 10px;
+    text-align: center;
+    margin: 0px !important;
+    margin-right: 10px !important;
+    background-image: -webkit-linear-gradient(top, #202B47 0%, #202B47 100%) !important;
+}
+button.dt-button, div.dt-button, a.dt-button span{
+    color: #ffffff !important;
+    font-size: 16px !important;
+    font-weight: normal;
+}
+
+
+#DataTables_Table_0_paginate span .paginate_button [aria-controls="DataTables_Table_0"]{
+    color: #ffffff !important;
 }
 
 .modal-body.delete_modal_body {
@@ -2057,6 +2086,20 @@ div#swal2-content {
 
 .billing_history .dropdown-toggle img {
     height: 30px;
+}
+
+.dataTables_wrapper div.dt-buttons {
+    float: right;
+}
+.dataTables_wrapper{
+    position: initial !important;
+}
+
+table.dataTable.no-footer{
+    border-bottom: none !important;
+}
+table.dataTable thead th, table.dataTable thead td{
+    padding: 10px !important;
 }
 
 @media (max-width: 1360px) {

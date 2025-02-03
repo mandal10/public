@@ -683,11 +683,16 @@ class AdminController extends Controller
                     if (isset($row->enq_photo) && !empty($row->enq_photo)) {
                         $images = json_decode($row->enq_photo, true);
                         $imageHtml = '<div class="Trial_Image">';
-                        foreach ($images as $item) {
-                            $imageHtml .= '<img class="Design_Image_td" src="' . $this->imageBaseurl . $item . '" alt="Design Image">';
+                        if(sizeof($images) > 0)
+                        {
+                            foreach ($images as $item) {
+                                $imageHtml .= '<img class="Design_Image_td" src="' . $this->imageBaseurl . $item . '" alt="Design Image">';
+                            }
+                            $imageHtml .= '</div>';
+                            return $imageHtml;
+                        }else{
+                            return "No Images";
                         }
-                        $imageHtml .= '</div>';
-                        return $imageHtml;
                     } else {
                         return "No Images";
                     }                    
@@ -696,14 +701,18 @@ class AdminController extends Controller
                     if (isset($row->enq_audio) && !empty($row->enq_audio)) {
                         $audios = json_decode($row->enq_audio, true);
                         $audioHtml = '<div>';
-                        foreach ($audios as $item) {
-                            $audioHtml .= '<audio id="track"><source src="' . $this->imageBaseurl . $item . '" type="audio/mpeg" /></audio>';
-                            $audioHtml .=  '<div id="player-container">
-                                                                 <div id="play-pause" class="play">Play</div>
-                                                             </div>';
-                        }
-                        $audioHtml .= '</div>';
-                        return $audioHtml;
+                        if(sizeof($audios) > 0)
+                        {
+                            foreach ($audios as $item) {
+                                $audioHtml .= '<audio id="track"><source src="' . $this->imageBaseurl . $item . '" type="audio/mpeg" /></audio>';
+                                $audioHtml .=  '<div id="player-container">
+                                                                     <div id="play-pause" class="play">Play</div>
+                                                                 </div>';
+                            }
+                            $audioHtml .= '</div>';
+                            return $audioHtml;
+                        }else{
+                            return "No Voice Notes";                        }
                     } else {
                         return "No Voice Notes";
                     }   
