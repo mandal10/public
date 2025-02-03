@@ -186,6 +186,7 @@ button.header_drop_btn.dropdown-toggle img {
 .login_left_box img {
     width: 100%;
     height: 100vh;
+    object-fit: cover;
 }
 
 .login_right_box .logo {
@@ -288,7 +289,7 @@ button.header_drop_btn.dropdown-toggle img {
 
 @media (max-width: 600px) {
     .login_left_box img {
-        height: 400px;
+        height: 400px !important;
         object-fit: cover;
     }
 
@@ -1409,6 +1410,7 @@ span a.paginate_button.current {
     width: 170px !important;
     background-color: transparent;
     cursor: pointer;
+    -webkit-appearance: none !important;
 }
 
 .filter_date {
@@ -2053,6 +2055,10 @@ div#swal2-content {
     display: none;
 }
 
+.billing_history .dropdown-toggle img {
+    height: 30px;
+}
+
 @media (max-width: 1360px) {
     .table_main_section .table th {
         min-width: 170px;
@@ -2150,11 +2156,11 @@ div#swal2-content {
         left: 240px;
         background-color: #ffffff;
         padding: 6px;
-        top: 5px;
+        top: 10px;
         border-top-right-radius: 10px;
         border-bottom-right-radius: 10px;
         display: block;
-        height: 31px;
+        height: 40px;
         z-index: 99;
     }
 
@@ -2209,6 +2215,51 @@ div#swal2-content {
 
     .mob_header_logo{
         display: block !important;
+    }
+
+    .content-area h1 {
+        margin-left: 10px;
+    }
+    .back_arrow img {
+        top: 15px;
+        left: -12px;
+    }
+
+    .menu-icon {
+        height: 35px;
+        width: 35px;
+        background-color: #202B47;
+        padding: 8px;
+        border-radius: 50%;
+        padding-top: 3px;
+        min-width: 35px;
+    }
+
+    img#mob-menu {
+        width: 100%;
+    }
+}
+
+@media (max-width:780px) {
+    .login_left_box img {
+        height: 500px;
+        object-fit: cover;
+    }
+    .login_right_box {
+        padding: 30px 0px;
+    }
+    .login_logo_img {
+        margin-bottom: 20px;
+    }
+
+    .billing_cash_box {
+        padding: 10px;
+    }
+    .billing_cash_box img {
+        height: 40px;
+    }
+    .menu-icon {
+        padding-top: 5px;
     }
 }
 
@@ -2325,6 +2376,11 @@ div#swal2-content {
     .billing_cash_box h4 {
         font-size: 14px;
     }
+
+    .view_btn {
+        padding: 8px 10px;
+    }
+   
 }
 
 @media (max-width:550px) {
@@ -2427,6 +2483,10 @@ div#swal2-content {
         padding: 7px 10px;
     }
 
+    .login_left_box img {
+        height: 340px !important;
+    }
+
 }
 
 @media (max-width:370px) {
@@ -2436,7 +2496,7 @@ div#swal2-content {
     }
 }
 
-@media (max-width:1200px) and (min-width:992px) {
+@media (max-width:1250px) and (min-width:900px) {
     .billing_cash_box p {
         font-size: 14px;
         line-height: 15px;
@@ -2448,7 +2508,7 @@ div#swal2-content {
     }
 
     .billing_cash_box img {
-        height: 41px;
+        height: 35px;
         margin-right: 8px;
     }
 
@@ -2459,6 +2519,20 @@ div#swal2-content {
     .view_btn {
         line-height: 15px;
         font-size: 11px;
-        padding: 8px 10px;
+        padding: 8px 6px;
+    }
+}
+
+@media (max-width:860px) and (min-width:780px) {
+    .login_left_box img {
+        height: 550px;
+        object-fit: cover;
+    }
+    .login_right_box {
+        padding: 30px 0px;
+    }
+    .login_logo_img {
+        text-align: center;
+        margin-bottom: 30px;
     }
 }
