@@ -2,15 +2,20 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
     use HasFactory, SoftDeletes;
 
     protected $fillable= [
+                            'slug',
                             'customer_id',
                             'order_no',
                             'order_type',
@@ -18,8 +23,57 @@ class Order extends Model
                             'measurment_assign_to',
                             'measurment_status',
                             'total_item',
+                            'advance_payment_status',
+                            'advance_payment',
+                            'fabric_amount',
+                            'stitching_amount',
+                            'discount_coupon',
+                            'discount_amount',
+                            'delivery_date',
+                            'total_payment',
                             'added_by',
                             'updated_by',
                             'deleted_by'
                         ];
+
+                        
+    /**
+     * @method get Customer detail
+     * @param
+     * @return relation
+     */
+    public function getCustomer():HasOne
+    {
+        return $this->hasOne(Customer::class,'id','customer_id');
+    }  
+    
+     /**
+     * @method helps to define relation between order and order detail
+     * @param
+     * @return relation
+     */
+    public function orderDetail():HasMany
+    {
+       return $this->hasMany(OrderDetail::class,'order_id','id');
+    }  
+
+      /**
+     * @method helps to modify the created at date
+     * @param
+     * @return date
+     */
+    public function getCreatedAtAttribute($date)
+    {
+        return Carbon::parse($date)->format('d/m/Y');
+    }
+
+       /**
+     * @method helps to define relation between added_by with user
+     * @param
+     * @return relation
+     */
+    public function salesman():BelongsTo
+    {
+        return $this->belongsTo(User::class,'added_by','id');
+    }
 }

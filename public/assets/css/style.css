@@ -45,7 +45,7 @@ body {
 
 .header_left_box {
     text-align: center;
-    margin-bottom: 30px;
+    margin-bottom: 20px;
 }
 
 .logo {
@@ -186,6 +186,7 @@ button.header_drop_btn.dropdown-toggle img {
 .login_left_box img {
     width: 100%;
     height: 100vh;
+    object-fit: cover;
 }
 
 .login_right_box .logo {
@@ -288,7 +289,7 @@ button.header_drop_btn.dropdown-toggle img {
 
 @media (max-width: 600px) {
     .login_left_box img {
-        height: 400px;
+        height: 400px !important;
         object-fit: cover;
     }
 
@@ -482,10 +483,16 @@ a:-webkit-any-link:focus-visible {
     margin-bottom: 40px;
 }
 
+.content-area span {
+    color: #202B47;
+    font-weight: normal;
+    font-size: 20px;
+}
+
 .content-area h1::before {
     position: absolute;
     left: 0;
-    top: 35px;
+    bottom: -7px;
     content: "";
     height: 3px;
     width: 70px;
@@ -497,7 +504,7 @@ a:-webkit-any-link:focus-visible {
     text-decoration: none;
 }
 
-.back_arrow img{
+.back_arrow img {
     position: absolute;
     top: 24px;
     left: -15px;
@@ -701,6 +708,16 @@ select {
     padding: 0px 15px;
 }
 
+.input_box textarea {
+    border: 1px solid #202B4726;
+    color: #202B47B2;
+    border-radius: 5px;
+    width: 100%;
+    font-weight: normal;
+    font-size: 14px;
+    padding: 10px 15px;
+}
+
 .input_box select {
     -webkit-appearance: none;
     -moz-appearance: none;
@@ -717,6 +734,7 @@ select {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
+    flex-wrap: wrap;
 }
 
 .save_btn {
@@ -741,11 +759,42 @@ select {
     font-size: 16px;
     padding: 10px 20px;
     border-radius: 6px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
 }
 
 .add_btn:hover {
     color: #fff;
     text-decoration: none;
+}
+
+.add_btn img {
+    height: 17px;
+    margin-right: 8px;
+}
+
+.view_btn {
+    background-color: #202B47;
+    border: none;
+    color: #fff;
+    font-weight: bold;
+    line-height: 19px;
+    font-size: 12px;
+    padding: 8px 15px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.view_btn:hover {
+    color: #fff;
+    text-decoration: none;
+}
+
+.btn_right {
+    justify-content: space-between;
 }
 
 .right_btn_box {
@@ -995,11 +1044,12 @@ select {
 .item_name_box {
     display: flex;
     align-items: center;
-    column-gap: 30px;
+    column-gap: 25px;
     flex-wrap: wrap;
     margin-bottom: 30px;
     padding: 10px 20px;
     box-shadow: 0px 7px 8px 2px #00000008;
+    row-gap: 25px;
 }
 
 .item_name_box1 {
@@ -1027,6 +1077,7 @@ select {
     color: #202B47B2;
     font-weight: normal;
     line-height: 20px;
+    border: none;
 }
 
 .upload_Garment_image {
@@ -1041,7 +1092,7 @@ select {
 }
 
 .garment_img_box {
-    width: 34%;
+    width: 50%;
 }
 
 .voice_box {
@@ -1080,7 +1131,7 @@ select {
 .upper_size_box {
     display: flex;
     align-items: center;
-    width: 70px;
+    width: 85px;
     justify-content: space-between;
 }
 
@@ -1122,10 +1173,9 @@ audio::-webkit-media-controls-panel {
 }
 
 .scanner_qr img {
-    height: 70px;
-    width: 70px;
+    height: 85px;
+    width: 85px;
     border-radius: 5px;
-    cursor: pointer;
 }
 
 .running_Order_tab_box {
@@ -1150,6 +1200,7 @@ audio::-webkit-media-controls-panel {
     padding: 8px 15px !important;
     border: none !important;
     border-radius: 30px !important;
+    text-align: center;
 }
 
 .dataTables_processing {
@@ -1240,8 +1291,7 @@ span a.paginate_button.current {
 .delete_modal_footer {
     border: none !important;
     justify-content: center !important;
-    padding-top: 0px !important;
-    padding-bottom: 20px !important;
+    padding: 0px 20px 20px 20px !important;
 }
 
 .Confirm_btn {
@@ -1288,6 +1338,26 @@ span a.paginate_button.current {
     border-radius: 10px !important;
 }
 
+#AddPettyCash .modal-content {
+    border: none !important;
+    border-radius: 10px !important;
+}
+
+#PayAdvance .modal-content {
+    border: none !important;
+    border-radius: 10px !important;
+}
+
+#successfullyModal .modal-content {
+    border: none !important;
+    border-radius: 10px !important;
+}
+
+#Outstanding .modal-content {
+    border: none !important;
+    border-radius: 10px !important;
+}
+
 .MF_id_td input {
     border: 1px solid #202b471a;
     border-radius: 6px;
@@ -1298,6 +1368,12 @@ span a.paginate_button.current {
 }
 
 .date_filter_box {
+    display: flex;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.top_filter_box {
     display: flex;
     align-items: center;
 }
@@ -1313,7 +1389,7 @@ span a.paginate_button.current {
     border-right: 2px solid #D6B882;
 }
 
-.date_filter_box input {
+.btnCal-wrp input {
     border: 1px solid #202B4726;
     color: #91929E;
     font-size: 14px;
@@ -1324,6 +1400,7 @@ span a.paginate_button.current {
     width: 170px !important;
     background-color: transparent;
     cursor: pointer;
+    -webkit-appearance: none !important;
 }
 
 .filter_date {
@@ -1336,6 +1413,11 @@ span a.paginate_button.current {
     width: 100%;
     position: relative;
     z-index: 10;
+}
+
+.add_coupon_input input {
+    width: 100% !important;
+    height: 38px !important;
 }
 
 .btnCal-click::-webkit-calendar-picker-indicator {
@@ -1400,6 +1482,16 @@ p.delivery {
     align-items: center;
     margin-bottom: 25px;
     position: relative;
+}
+
+.user_link {
+    color: #202B47;
+    cursor: pointer;
+}
+
+.user_link:hover {
+    color: #202B47;
+    text-decoration: none;
 }
 
 .history_time::after {
@@ -1475,40 +1567,42 @@ p.delivery {
     column-gap: 7px;
 }
 
-.billing_cash_box{
+.billing_cash_box {
     display: flex;
     align-items: center;
     padding: 15px;
     border-radius: 6px;
     background-color: #EAF0FF;
     border-bottom: 2px solid #C9D8FF;
+    margin-bottom: 20px;
 }
 
-.billing_cash_box:hover{
+.billing_cash_box:hover {
     text-decoration: none;
 }
 
-.billing_card_box{
+.billing_card_box {
     background-color: #FFF3DD;
     border-bottom: 2px solid #D6B882;
 }
 
-.billing_upi_box{
+.billing_upi_box {
     background-color: #ECFFE5;
     border-bottom: 2px solid #34C201;
 }
 
-.billing_outstanding_box{
+.billing_outstanding_box {
     background-color: #DEFEFF;
     border-bottom: 2px solid #57D3D9;
+    cursor: pointer;
 }
 
-.billing_cash_box img{
+.billing_cash_box img {
     height: 45px;
     margin-right: 10px;
 }
 
-.billing_cash_box h4{
+.billing_cash_box h4 {
     color: #202B47;
     margin: 0;
     font-size: 16px;
@@ -1516,7 +1610,7 @@ p.delivery {
     line-height: 20px;
 }
 
-.billing_cash_box p{
+.billing_cash_box p {
     color: #202B47;
     margin-bottom: 5px;
     font-size: 16px;
@@ -1528,6 +1622,431 @@ div#loader {
     width: 20px !important;
     height: 20px !important;
     margin-left: 13px;
+}
+
+.panding_status {
+    background-color: #DCA03A26;
+    color: #DCA03A;
+    border: 1px solid #DCA03A;
+    padding: 6px 10px !important;
+    border-radius: 30px;
+    margin: 0;
+    display: inline-block;
+    width: 90px;
+    text-align: center;
+}
+
+.paid_status {
+    background-color: #44A53B26;
+    color: #44A53B;
+    border: 1px solid #44A53B;
+    padding: 6px 10px !important;
+    border-radius: 30px;
+    margin: 0;
+    display: inline-block;
+    width: 90px;
+    text-align: center;
+}
+
+.Delivered_status {
+    background-color: #44A53B26;
+    color: #44A53B;
+    border: 1px solid #44A53B;
+    padding: 6px 10px !important;
+    border-radius: 30px;
+    margin: 0;
+    display: inline-block;
+    text-align: center;
+}
+
+.Progress_status {
+    background-color: #DCA03A26;
+    color: #DCA03A;
+    border: 1px solid #DCA03A;
+    padding: 6px 10px !important;
+    border-radius: 30px;
+    margin: 0;
+    display: inline-block;
+    text-align: center;
+}
+
+.call_text {
+    margin: 0;
+    font-size: 16px;
+    color: #202B47B2;
+    font-weight: normal;
+    line-height: 20px;
+    margin-right: 30px;
+    display: flex;
+    align-items: center;
+}
+
+.call_text:hover {
+    text-decoration: none;
+    color: #202B47B2;
+}
+
+.call_text img {
+    height: 21px;
+    margin-right: 10px;
+}
+
+.code_no {
+    color: #D6B882 !important;
+    font-weight: bold !important;
+    font-size: 17px !important;
+}
+
+.discounts_no {
+    color: #202B47 !important;
+    font-weight: bold !important;
+}
+
+.disabled_input {
+    background-color: #E8E8E8;
+}
+
+.select2-container--default .select2-selection--single {
+    border: 1px solid #202B4726 !important;
+    height: 38px !important;
+    border-radius: 5px !important;
+    width: 100%;
+    padding: 0px 15px !important;
+}
+
+.select2-container--default .select2-selection--single {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background: transparent;
+    background-repeat: no-repeat;
+    background-position-x: 97%;
+    background-position-y: 14px;
+    background-size: 13px;
+    cursor: pointer;
+    background-image: url(../images/drop-icon.png);
+    display: flex !important;
+    align-items: center;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow b {
+    display: none;
+}
+
+.select2-dropdown {
+    border-radius: 6px !important;
+    box-shadow: #c5c5c5 0px 3px 5px;
+    border: 0;
+}
+
+.select2-results__option span img {
+    height: 22px;
+    margin-right: 5px !important;
+}
+
+.select2-selection__rendered span img {
+    height: 22px;
+    margin-right: 5px !important;
+}
+
+
+.select2-container .select2-selection--single .select2-selection__rendered {
+    padding: 0px !important;
+    color: #202B47B2 !important;
+    font-weight: normal;
+    font-size: 14px !important;
+    line-height: 0px !important;
+}
+
+.swal2-container.swal2-center.swal2-backdrop-show .swal2-popup {
+    width: 24rem;
+    border-radius: 8px !important;
+    border: none !important;
+}
+
+.swal2-styled.swal2-confirm {
+    background-color: #202B47 !important;
+    padding: 10px 20px;
+    width: 120px;
+    border: none;
+    color: #fff !important;
+    border: none !important;
+    font-size: 16px !important;
+    font-weight: normal;
+    border-radius: 10px !important;
+    text-align: center;
+    margin: 0px !important;
+    margin-right: 30px !important;
+}
+
+.swal2-styled.swal2-cancel {
+    background-color: #ffffff !important;
+    padding: 9px 20px;
+    width: 120px;
+    border: 1px solid #202B47 !important;
+    color: #202B47 !important;
+    font-size: 16px !important;
+    font-weight: normal;
+    text-align: center;
+    border-radius: 10px !important;
+    margin: 0px !important;
+}
+
+.swal2-styled.swal2-cancel:hover {
+    background-image: none !important;
+}
+
+.swal2-styled:focus {
+    box-shadow: none !important;
+}
+
+.swal2-header .swal2-icon {
+    width: 4em;
+    height: 4em;
+    margin-top: 0px !important;
+}
+
+.swal2-title {
+    color: #202B47 !important;
+    font-size: 20px !important;
+    line-height: 24px;
+}
+
+div#swal2-content {
+    color: #202B47 !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+    text-align: center;
+    margin: 0;
+}
+
+.swal2-icon .swal2-icon-content {
+    font-size: 3em !important;
+}
+
+.dataTables_empty {
+    text-align: center !important;
+}
+
+.input_measurement {
+    margin-left: 0px;
+    width: 45px;
+    min-width: 45px;
+}
+
+.input_measurement input {
+    border: 1px solid #202B4726;
+    color: #202B47B2;
+    border-radius: 5px;
+    width: 100%;
+    font-weight: normal;
+    font-size: 14px;
+    padding: 3px 5px;
+    text-align: center;
+    line-height: 20px;
+}
+
+.PayAdvance {
+    width: 800px;
+    min-width: 800px;
+}
+
+.payment_box {
+    text-align: center;
+    background-color: #EAF0FF;
+    border-radius: 10px;
+    padding: 7px 0px;
+}
+
+.payment_box img {
+    height: 50px;
+    margin-bottom: 6px;
+}
+
+.payment_box p {
+    color: #202B47;
+    margin: 0;
+    font-size: 16px;
+    font-weight: normal;
+    line-height: 20px;
+}
+
+.pay_tab_content {
+    padding: 0px 80px;
+}
+
+.payment_tab {
+    margin-bottom: 20px !important;
+    width: 345px;
+}
+
+.pay_heading {
+    color: #202B47;
+    font-weight: bold;
+    font-size: 20px;
+    line-height: 24px;
+    position: relative;
+    margin-bottom: 40px;
+}
+
+.pay_heading::after {
+    position: absolute;
+    left: 0;
+    top: 35px;
+    content: "";
+    height: 3px;
+    width: 70px;
+    background-color: #D6B882;
+    border-radius: 5px;
+}
+
+.activePayment {
+    border: 1px solid #44A53B;
+}
+
+.make_payment_box {
+    padding: 8px 20px;
+    background-color: #202B47;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 30px;
+}
+
+.make_payment_box h3 {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0;
+    color: #fff;
+}
+
+.make_payment_btn {
+    background-color: #fff;
+    color: #202B47;
+    font-size: 15px;
+    font-weight: normal;
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.make_payment_btn:hover {
+    color: #202B47;
+    text-decoration: none;
+}
+
+.successfully_img {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.successfully_img img {
+    height: 52px;
+    margin-bottom: 20px;
+}
+
+.successfully_img h3 {
+    font-size: 22px;
+    font-weight: bold;
+    color: #202B47;
+}
+
+.billing_history button {
+    border: none;
+    cursor: pointer;
+    user-select: none;
+    background-color: transparent;
+    border: none;
+}
+
+.billing_history button::after {
+    content: none;
+}
+
+.billing_history {
+    position: relative;
+    height: 36px;
+    width: 23px;
+    margin-left: 20px;
+}
+
+.order_history_drop {
+    border-radius: 10px;
+    /* transition: .3s ease-in-out; */
+    padding: 3px !important;
+    background-color: #ffffff;
+    z-index: 9999;
+    box-shadow: 0px 0px 7px 0px #00000040;
+    left: -30px !important;
+    border: none !important;
+    top: -52px !important;
+    left: -78px !important;
+}
+
+.order_history_drop a {
+    display: block;
+    color: #202B47;
+    font-size: 16px;
+    font-weight: normal;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    opacity: 1;
+
+}
+
+.order_history_drop a img {
+    height: 20px;
+    margin-right: 8px;
+}
+
+.order_history_drop a:hover {
+    color: #202B47;
+    text-decoration: none;
+}
+
+.redio_btn {
+    width: 120px;
+}
+
+.redio_btn {
+    color: #202B47;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.Outstanding_heading {
+    margin-bottom: 30px;
+    text-align: left;
+}
+
+.Outstanding_heading h3 {
+    color: #202B47;
+    font-size: 24px;
+    font-weight: bold;
+    margin: 0;
+    text-align: left;
+    margin-bottom: 10px;
+}
+
+.Outstanding_heading p {
+    color: #202B47B2;
+    font-size: 20px;
+    font-weight: bold;
+    margin: 0;
+    text-align: left;
+}
+
+.col-md-mt-4 {
+    margin-top: 24px;
+}
+
+.mob_header_logo{
+    display: none;
+}
+
+.billing_history .dropdown-toggle img {
+    height: 30px;
 }
 
 @media (max-width: 1360px) {
@@ -1556,9 +2075,13 @@ div#loader {
         padding: 6px 12px !important;
         font-size: 14px;
     }
+
+    .payment_tab {
+        width: 297px;
+    }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 900px) {
     .web-header {
         display: none;
     }
@@ -1603,7 +2126,7 @@ div#loader {
         width: 100%;
         background-color: #00000078;
         padding: 0px 0px;
-        transition: ease-in 2s;
+        transition: 0.3s;
     }
 
     .sidebar_menu {
@@ -1614,16 +2137,21 @@ div#loader {
         background-color: #202B47;
         position: relative;
         padding-top: 20px;
+        overflow: auto;
+        transition: 0.3s;
     }
 
     .close-icon {
         position: fixed;
-        right: 28px;
+        left: 240px;
         background-color: #ffffff;
-        padding: 8px;
-        top: 20px;
-        border-radius: 7px;
+        padding: 6px;
+        top: 10px;
+        border-top-right-radius: 10px;
+        border-bottom-right-radius: 10px;
         display: block;
+        height: 40px;
+        z-index: 99;
     }
 
     .field-col {
@@ -1645,6 +2173,261 @@ div#loader {
     .upload_Garment_image {
         flex-wrap: wrap;
     }
+
+    .upload_Garment_image {
+        flex-wrap: wrap !important;
+        row-gap: 20px;
+    }
+
+    .garment_img_box {
+        width: 100%;
+    }
+
+    .PayAdvance {
+        width: 600px;
+        min-width: 600px;
+    }
+
+    .pay_tab_content {
+        padding: 0px 50px;
+    }
+    .col-md-mt-4 {
+        margin-top: 0px;
+    }
+
+    .payment_tab .nav-item{
+        width: auto !important;
+    }
+
+    .order_history_drop {
+        left: -63px !important;
+    }
+
+    .mob_header_logo{
+        display: block !important;
+    }
+
+    .content-area h1 {
+        margin-left: 10px;
+    }
+    .back_arrow img {
+        top: 15px;
+        left: -12px;
+    }
+
+    .menu-icon {
+        height: 35px;
+        width: 35px;
+        background-color: #202B47;
+        padding: 8px;
+        border-radius: 50%;
+        padding-top: 3px;
+        min-width: 35px;
+    }
+
+    img#mob-menu {
+        width: 100%;
+    }
+}
+
+@media (max-width:780px) {
+    .login_left_box img {
+        height: 500px;
+        object-fit: cover;
+    }
+    .login_right_box {
+        padding: 30px 0px;
+    }
+    .login_logo_img {
+        margin-bottom: 20px;
+    }
+
+    .billing_cash_box {
+        padding: 10px;
+    }
+    .billing_cash_box img {
+        height: 40px;
+    }
+    .menu-icon {
+        padding-top: 5px;
+    }
+}
+
+@media (max-width:600px) {
+    .main_container_section {
+        padding: 15px 0px;
+    }
+
+    .content-area h1 {
+        font-size: 18px;
+        margin-left: 10px;
+    }
+
+    .content-area h1::before {
+        width: 58px;
+    }
+
+    .back_arrow img {
+        top: 15px;
+        left: -12px;
+    }
+
+    .item_name_box1 {
+        padding-right: 20px;
+    }
+
+    .item_name_box1 .item_name {
+        font-size: 14px;
+        line-height: 15px;
+        margin-bottom: 5px;
+    }
+
+    .item_name_box1 .item_Shirt {
+        font-size: 13px;
+    }
+
+    .item_name_box {
+        column-gap: 20px;
+    }
+
+    .pay_tab_content {
+        padding: 0px 0px;
+    }
+
+    .PayAdvance {
+        width: auto;
+        min-width: auto;
+    }
+    .deleteModalHeader .modal-title {
+        font-size: 18px;
+    }
+    .mob_date_filter{
+        width: auto !important;
+        flex-direction: initial !important;
+        align-items: center !important;
+    }
+    .billing_history button img{
+        height: 28px;
+    }
+    .billing_history {
+        position: relative;
+        height: 33px;
+        width: auto;
+        margin-left: 11px;
+    }
+    .order_history_drop {
+        left: -52px !important;
+    }
+
+    .make_payment_box h3 {
+        font-size: 16px;
+    }
+    .make_payment_btn {
+        font-size: 14px;
+        padding: 7px 10px;
+    }
+    .pay_heading {
+        margin-bottom: 30px;
+    }
+
+    .sidebar_menu li a {
+        padding: 14px 20px !important;
+    }
+
+    .Outstanding_heading p {
+        font-size: 18px;
+    }
+    .Outstanding_heading h3 {
+        font-size: 20px;
+    }
+
+    .header_search_box input {
+        width: 100%;
+    }
+    .admin_profile_box {
+        padding: 15px !important;
+    }
+    .profile_logout_btn .dropdown-item {
+        font-size: 15px;
+        padding: 6px 8px !important;
+    }
+    .header_admin_drop {
+        min-width: 220px !important;
+        left: -13px !important;
+        top: 10px !important;
+    }
+
+    .swal2-styled.swal2-confirm {
+        padding: 8px 20px;
+    }
+    .swal2-styled.swal2-cancel {
+        padding: 8px 20px;
+    }    
+    .billing_cash_box h4 {
+        font-size: 14px;
+    }
+
+    .view_btn {
+        padding: 8px 10px;
+    }
+   
+}
+
+@media (max-width:550px) {
+    .date_filter_box {
+        display: flex;
+        margin-bottom: 25px;
+        flex-direction: column;
+        align-items: baseline;
+        justify-content: left !important;
+        row-gap: 15px;
+    }
+
+    .date_filter_box h3 {
+        border-right: none;
+        font-size: 18px;
+    }
+
+    .date_filter_box {
+        width: 100%;
+    }
+
+    .date_filter_box input {
+        width: 100% !important;
+    }
+
+    .add_btn {
+        font-size: 15px;
+        padding: 9px 15px;
+    }
+
+    .top_filter_box {
+        flex-direction: column;
+        width: 100%;
+        row-gap: 15px;
+        align-items: end;
+    }
+
+    .filter_date {
+        width: 100%;
+        margin-right: 0;
+    }
+
+    .fabrick_mob {
+        justify-content: end !important;
+        width: 100% !important;
+    }
+
+    button.header_drop_btn.dropdown-toggle img {
+        height: 30px;
+        width: 30px;
+        margin-right: 9px;
+    }
+
+    button.header_drop_btn.dropdown-toggle {
+        padding: 0px 0px 0px 10px !important;
+        font-size: 14px;
+    }
 }
 
 @media (max-width: 450px) {
@@ -1659,4 +2442,87 @@ div#loader {
         display: block;
     }
 
+    .payment_box img {
+        height: 40px;
+    }
+
+    .payment_box p {
+        font-size: 15px;
+    }
+
+    .mob_date_filter .add_btn {
+        font-size: 13px;
+        padding: 9px 9px;
+    }
+
+    .add_btn img {
+        height: 13px;
+        margin-right: 5px;
+    }
+    .order_history_drop a {
+        font-size: 14px;
+    }
+    .order_history_drop a img {
+        height: 17px;
+    }
+    .billing_history button{
+        padding-right: 0px !important;
+    }
+
+    .make_payment_box {
+        padding: 7px 10px;
+    }
+
+    .login_left_box img {
+        height: 340px !important;
+    }
+
+}
+
+@media (max-width:370px) {
+    .mob_date_filter {
+        justify-content: end !important;
+        width: 100% !important;
+    }
+}
+
+@media (max-width:1250px) and (min-width:900px) {
+    .billing_cash_box p {
+        font-size: 14px;
+        line-height: 15px;
+    }
+
+    .billing_cash_box h4 {
+        font-size: 14px;
+        line-height: 20px;
+    }
+
+    .billing_cash_box img {
+        height: 35px;
+        margin-right: 8px;
+    }
+
+    .billing_cash_box {
+        padding: 15px 10px;
+    }
+
+    .view_btn {
+        line-height: 15px;
+        font-size: 11px;
+        padding: 8px 6px;
+    }
+}
+
+@media (max-width:860px) and (min-width:780px) {
+    .login_left_box img {
+        height: 550px;
+        object-fit: cover;
+    }
+    .login_right_box {
+        padding: 30px 0px;
+    }
+    .login_logo_img {
+        text-align: center;
+        margin-bottom: 30px;
+    }
 }

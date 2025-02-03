@@ -1,0 +1,183 @@
+@extends('layouts.main')
+@section('title', 'Tailor list')
+
+@section('main-content')
+    <section class="main_container_section">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="content-area">
+                        <div class="heading_box">
+                            <h1>Tailor list</h1>
+                            <div class="date_filter_box">
+                                <h3>Filter</h3>
+                                <div class="filter_date">
+                                    <div class="btnCal-wrp">
+                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="fromDate"
+                                        id="fromDate" placeholder="Form Date">
+                                    </div>
+                                    <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
+                                </div>
+                                <div class="filter_date">
+                                    <div class="btnCal-wrp">
+                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="toDate"
+                                          id="toDate" placeholder="To Date">
+                                    </div>
+                                    <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
+                                </div>
+                                <button type="button" id="sendDate" class="add_btn">Submit</button>
+                            </div>
+                        </div>
+                        <div class="table_main_section">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="table-responsive">
+                                        <table class="table data-table">
+                                            <thead class="table_thead">
+                                                <tr>
+                                                    <th class="SN_no" scope="col">S.No.</th>
+                                                    <th scope="col">Name</th>
+                                                    <th scope="col">Mobile No.</th>
+                                                    <th scope="col">Aadhar Number</th>
+                                                    <th scope="col">PAN Number</th>
+                                                    <th scope="col">Extra Amount </th>
+                                                    <th scope="col">Status</th>
+                                                    <th scope="col">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <table class="table_tbody">
+                                            </table>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button data-toggle="modal" data-target="#orderDeleteModal" id="callModal" style="display:none;"></button>
+            <div class="modal" id="orderDeleteModal">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header deleteModalHeader">
+                            <h4 class="modal-title">Edit Extra Amount</h4>
+                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        </div>
+                        <form action="{{route('edit-extra-amount')}}" method="POST" enctype="multipart/form-data">
+                            @csrf
+                            <input type="hidden" name="slugg" id="slugg" value="">
+                        <div class="modal-body delete_modal_body">
+                            <div class="input_box mb-0">
+                                <label for=""></label>
+                                <input type="number" min="0" oninput="validity.valid||(value='');" name="extra_amount" id="extra_amount" value="" placeholder="Extra Amount">
+                            </div>
+                        </div>
+                        <div class="modal-footer delete_modal_footer">
+                            <button type="submit" class="Confirm_btn">Confirm</button>
+                            <button type="button" class="Cancel_btn" data-dismiss="modal">Cancel</button>
+                        </div>
+                    </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <script>
+        var table;
+       $(document).ready(function() {
+            var fromDate;
+            var toDate;
+            $('#sendDate').on('click', function(e) {
+                e.preventDefault();
+                fromDate = $("#fromDate").val();
+                toDate   = $("#toDate").val();
+                table.draw();
+            });
+           table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "bLengthChange": true,
+               "searching": false, 
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: "{{ route('tailor-list') }}",
+                   data: function(d) {
+                        d.fromDate = fromDate;
+                        d.toDate   = toDate;
+                    },
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                       {
+                        return meta.settings._iDisplayStart + meta.row + 1;
+                       }
+                   },
+                   {
+                       "data": "name"
+                   },
+                   {
+                       "data": "contact"
+                   },
+                   {
+                       "data": "adhaar"
+                   },
+                   {
+                       "data": "pan"
+                   },
+                   {
+                       "data": "extra_amount"
+                   },
+                   {
+                       "data": "status"
+                   },
+                   {
+                       "data": "action"
+                   },
+               ],
+           });
+       });
+    </script>
+     <script>
+        function changeStatus(slug)
+           {
+                    toastr.options = {
+                                        "timeOut": "1000" 
+                                    };
+                        $.ajax({
+                            url: "{{ route('change-tailor-status') }}",
+                            method: "get",
+                            dataType: "json",
+                            data: {
+                                "_token":  "{{ csrf_token() }}",
+                                "tailorSlug": slug,
+                            },
+                            success: function(response) {
+                                if(response.status)
+                                {
+                                    table.draw();
+                                    toastr.success(response.success);
+                                }else{
+                                    toastr.error(response.error || "Something went wrong");
+                                }
+                            },
+                            error: function(xhr, request, status, errorsponse) {
+                                toastr.error(xhr.responseText);
+                            }
+                        });
+            }
+        </script>
+        <script>
+           function addExtraAmount(slug,amount)
+           {
+                $("#slugg").val(slug);
+                $("#extra_amount").val(amount);
+                $("#callModal").click();
+           }
+        </script>
+@endsection

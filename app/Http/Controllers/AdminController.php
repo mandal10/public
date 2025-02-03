@@ -3,13 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\GarmentPreparationTime;
 use App\Models\Inventory;
 use App\Models\Item;
+use App\Models\Measurment;
+use App\Models\MeasurmentTime;
+use App\Models\Order;
+use App\Models\OrderDetail;
 use App\Models\Role;
+use App\Models\Tailor;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Services\AuthInfo;
 use App\Services\LogServices;
+use App\Services\UploadImage;
+use App\Trait\StatusTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -19,43 +27,78 @@ use Yajra\DataTables\Facades\DataTables;
 
 class AdminController extends Controller
 {
-    //Bind Inventory Model
+    use StatusTrait;
+
+    # Bind Inventory Model
     protected $inventory;
 
-    // Bind Vendor Model
+    # Bind Vendor Model
     protected $vendor;
 
-    // Bind Customer Model
+    # Bind Customer Model
     protected $customer;
 
-    // Bind User Model
+    # Bind User Model
     protected $user;
 
-    // Bind User Model
+    # Bind User Model
     protected $role;
 
-     // Bind User AuthInfo service
-     protected $authinfo;
+    # Bind User AuthInfo service
+    protected $authinfo;
 
-    //Bind LogServices
+    # Bind LogServices
     protected $logServices;
 
-     //Bind Item Model
+    # Bind Item Model
      protected $item;
 
-    // Controller Name
+    # Bind UploadImage service
+    protected $upload;
+
+    # Bind Order model
+    protected $order;
+ 
+    # Bind Order Detail model
+    protected $tailor;
+    
+    # Bind Order Detail model
+    protected $orderDetail;
+
+    # Bind Order Detail model
+    protected $garmentPrepTime;
+
+    # Bind Order Detail model
+    protected $measurementTime;
+
+    # Bind Order measurement model
+    protected $measure;
+
+    # Bind Controller Name
     protected $controller = "AdminController";
 
-    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user,Role $role,AuthInfo $authInfo,LogServices $logServices,Item $item)
+    public function __construct(Inventory $inventory,Vendor $vendor,Customer $customer,User $user,
+                                        Role $role,AuthInfo $authInfo,LogServices $logServices,Item $item,
+                                        UploadImage $upload,Order $order,OrderDetail $orderDetail,Tailor $tailor,
+                                        GarmentPreparationTime $garmentPrepTime,Measurment $measure,
+                                        MeasurmentTime $measurementTime
+                                        )
     {
-        $this->inventory   = $inventory;
-        $this->vendor      = $vendor;
-        $this->customer    = $customer;
-        $this->user        = $user;
-        $this->role        = $role;
-        $this->authinfo    = $authInfo;
-        $this->logServices = $logServices;
-        $this->item        = $item;
+        $this->inventory       = $inventory;
+        $this->vendor          = $vendor;
+        $this->customer        = $customer;
+        $this->user            = $user;
+        $this->role            = $role;
+        $this->authinfo        = $authInfo;
+        $this->logServices     = $logServices;
+        $this->item            = $item;
+        $this->upload          = $upload;
+        $this->order           = $order;
+        $this->orderDetail     = $orderDetail;
+        $this->tailor          = $tailor;
+        $this->garmentPrepTime = $garmentPrepTime;
+        $this->measurementTime = $measurementTime;
+        $this->measure         = $measure;
     }
     public function login()
     {
@@ -75,7 +118,7 @@ class AdminController extends Controller
          'message'    => 'An error occurred. Please try again later.',
          'alert-type' => 'error'
         ];
-         return redirect()->back()->withErrors($notification);
+         return redirect()->back()->with($notification);
      }
     }
     public function AdminProfile()
@@ -158,16 +201,13 @@ class AdminController extends Controller
     {
         try{
            $inventorRecord =  $this->inventory->with('vendor','inventoryStocks','getItem')->where('slug',$slug)->first();
-           if($inventorRecord)
-           {
-             return view('Admin.inventory-view')->with(['inventory' => $inventorRecord]);
-           }else{
-            $notification = [
-                'message'    => 'An error occurred. Please try again later.',
-                'alert-type' => 'error'
-                ];
-                return redirect()->back()->with($notification);
-           } 
+           if (!$inventorRecord) {
+                return redirect()->back()->with([
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error',
+                ]);
+            }
+        return view('Admin.inventory-view')->with(['inventory' => $inventorRecord]);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
             $notification = [
@@ -208,9 +248,18 @@ class AdminController extends Controller
             $customer = $this->customer->select('id','slug','avtar','name','customer_id','contact','created_at')->orderBy('id','DESC');
             if ($request->ajax()) {
                 $customers = DataTables::of($customer)
+                ->editColumn('avtar', function($row) {
+                    if(!empty($row->avtar))
+                    {
+                        $avatarUrl = $this->imageBaseurl.$row->avtar;
+                        return $avatarUrl;
+                    }else{
+                        return false;
+                    }
+                })
                 ->addColumn ('action',function($row){
                     return '<div class="table_view_icon">
-                                <a class="view_icon_table" href="' . route('customer-all-order') . '">
+                                <a class="view_icon_table" href="' . route('customer-all-order', ['id' => $row->slug]) . '">
                                     <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
                                 </a>
                                 <a href="' . route('customer-profile', ['id' => $row->slug]) . '">
@@ -234,26 +283,162 @@ class AdminController extends Controller
         }
    
     }
-    public function customerAllOrder()
+    public function customerAllOrder($slug,Request $request)
     {
-        return view('Admin.Customers.customer-all-order');
+        try{
+            $customer              = $this->customer->whereSlug($slug)->first(); 
+            $customerWithAllOrders = $this->order->with('salesman')->where(['customer_id' => $customer->id]);
+            if ($request->ajax()) {
+                $customerWithAllOrders = DataTables::of($customerWithAllOrders)
+                    ->addColumn ('due_amount',function($row){
+                        return $row->total_payment - $row->advance_payment;
+                    })
+                    ->addColumn ('action',function($row){
+                        return '<div class="table_view_icon">
+                                    <a class="view_icon_table" href="' . route('customer-view-order-detail', ['id' => $row->slug]) . '">
+                                        <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
+                                    </a>
+                                    <a href="' . route('customer-edit-order-detail', ['id' => $row->slug]) . '">
+                                        <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                    </a>
+                                </div>
+                            ';
+                    })
+                    ->with([
+                        'customerName'  => $customer->name,
+                    ])
+                    ->rawColumns(['action','due_amount'])
+                        ->make(true);
+                    return $customerWithAllOrders;
+            }        
+            return view('Admin.Customers.customer-all-order')->with(['customerAllOrders' => $customerWithAllOrders->get()]);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
-    public function customerProfileEdit()
+    public function customerProfileEdit(Request $request,$slug)
     {
-        return view('Admin.Customers.customer-profile-edit');
+       try{
+            $customer = $this->customer->firstWhere(['slug'=> $slug]);
+            if(!$customer)
+            {
+                $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
+            return view('Admin.Customers.customer-profile-edit')->with(['customer' => $customer]);
+         }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+             $notification = [
+             'message'    => 'An error occurred. Please try again later.',
+             'alert-type' => 'error'
+             ];
+             return redirect()->back()->with($notification);
+         }
     }
-    public function customerViewOrderDetail()
+    public function customerViewOrderDetail(Request $request,$slug)
     {
-        return view('Admin.Customers.customer-view-order-detail');
+        try{
+            $order       = $this->order->withSum('orderDetail as t_stiching_price','stitching_amount')
+                                        ->withSum('orderDetail as t_extra_amount','extra_amount')
+                                        ->firstWhere(['slug'=> $slug]);     
+            $salesman     = $this->user->where(['id'=> $order->added_by])->first();
+            $orderDetails = $this->orderDetail->where(['order_id' => $order->id])->get();
+            collect($orderDetails)->map(function ($q) {
+                                              $qrCode       =  $this->upload->qrShow($q->item_qr);
+                                              $q['qr_code'] =  $qrCode;
+                return $q;
+            });
+            $customer     = $this->customer->where(['id' => $order->customer_id])->first();
+            // dd($orderDetails);
+            // $qrCode       =  $this->upload->qrShow($order->slug);
+            if(!$order && !$salesman)
+            {
+                $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
+            return view('Admin.Customers.customer-view-order-detail')->with(['order' => $order,'salesman' => $salesman ,'orderItems' => $orderDetails,'customer' => $customer]);
+         }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+             $notification = [
+             'message'    => 'An error occurred. Please try again later.',
+             'alert-type' => 'error'
+             ];
+             return redirect()->back()->with($notification);
+         }
     }
-    public function customerEditOrderDetail()
+    public function customerEditOrderDetail(Request $request,$slug)
     {
-        return view('Admin.Customers.customer-edit-order-detail');
+        try{
+            $order                   = $this->order->withSum('orderDetail as t_stiching_price','stitching_amount')
+                                                    ->withSum('orderDetail as t_extra_amount','extra_amount')
+                                                    ->firstWhere(['slug'=> $slug]);     
+            $salesman                = $this->user->where(['id'=> $order->added_by])->first();
+            $orderDetails            = $this->orderDetail->with('lengthMeasurement')->where(['order_id' => $order->id])->get();
+            $measurements            = $this->measure->with('measurementDetail')
+                                                     ->where('order_id', $order->id)
+                                                     ->whereIn('measurment_type', [1, 2, 3])
+                                                     ->get()
+                                                     ->groupBy('measurment_type'); 
+            $allUpperBodyMeasurements = $measurements->get(2); 
+            $allLowerBodyMeasurements = $measurements->get(3); 
+
+            $allUpperBodyMeasurements = $allUpperBodyMeasurements->first();
+            $upperBodyArray           = $allUpperBodyMeasurements->measurementDetail;
+            $upperBodymeasurement     = $upperBodyArray->pluck('value', 'key')->toArray();
+
+            $allLowerBodyMeasurements = $allLowerBodyMeasurements->first();
+            $lowerBodyArray           = $allLowerBodyMeasurements->measurementDetail;
+            $lowerBodymeasurement     = $lowerBodyArray->pluck('value', 'key')->toArray();
+
+            collect($orderDetails)->map(function ($q) {
+                                              $qrCode       =  $this->upload->qrShow($q->item_qr);
+                                              $q['qr_code'] =  $qrCode;
+                return $q;
+            });
+            $customer     = $this->customer->where(['id' => $order->customer_id])->first();
+            // dd($orderDetails);
+            // $qrCode       =  $this->upload->qrShow($order->slug);
+            if(!$order && !$salesman)
+            {
+                $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
+            return view('Admin.Customers.customer-edit-order-detail')
+                          ->with([
+                            'upperBodymeasurement'     => isset($upperBodymeasurement) ? $upperBodymeasurement : [],
+                            'measurementWithDetails'   => isset($measurements) ? $measurements : '',
+                            'lowerBodymeasurement'     => isset($lowerBodymeasurement) ? $lowerBodymeasurement : [],
+                            'orderItems'               => isset($orderDetails) ? $orderDetails : [],
+                            'salesman'                 => $salesman ,
+                            'customer'                 => $customer,
+                            'order'                    => $order,
+                        ]);
+         }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+             $notification = [
+             'message'    => 'An error occurred. Please try again later.',
+             'alert-type' => 'error'
+             ];
+             return redirect()->back()->with($notification);
+         }
     }
     public function users(Request $request)
     {
         try{
-
             $user = $this->user->with('role')->where('role_id','!=',$this->authinfo->getUserRoleId())->select('id','slug', 'username','contact','role_id','status')->orderBy('id','DESC');
             if ($request->ajax()) {
                 $users = DataTables::of($user)
@@ -355,13 +540,68 @@ class AdminController extends Controller
     {
         return view('Admin.Orders.complete-order-edit');
     }
-    public function ReportInventory()
+    public function ReportInventory(Request $request)
     {
-        return view('Admin.Reports.inventory-report');
+        try{
+            $items = $this->item->withSum('inventories as total_qty', 'qty')
+                                ->withSum('inventories as stock_amount_value','total_price')
+                                ->withCount('inventories as total_count');
+                if ($request->ajax()) {
+                $inventoryReport = DataTables::of($items)
+                ->addColumn ('action',function($row){
+                return '<div class="table_view_icon">
+                            <a class="view_icon_table" href="' . route('inventory-report-list', ['id' => $row->slug]) . '">
+                                <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
+                            </a>
+                        </div>
+                    ';
+                })->rawColumns(['action'])
+                    ->make(true);
+                    return $inventoryReport;
+                }
+            return view('Admin.Reports.inventory-report')->with(['items' => $items->get()]);
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
-    public function ReportInventoryList()
+    public function ReportInventoryList(Request $request,$slug)
     {
-        return view('Admin.Reports.inventory-report-list');
+        try{
+            $getItem               = $this->item->whereSlug($slug)->select('id')->first();
+            $getAllInventoryRecord = $this->inventory->with('vendor')->withSum('inventoryStocks as total_qty', 'qty')->where('item_id', $getItem->id);
+                if(isset($request->fromDate) && isset($request->toDate))
+                {   
+                    $getAllInventoryRecord = $getAllInventoryRecord->whereBetween('created_at', [$request->fromDate, $request->toDate]);
+                }
+                if ($request->ajax()) {
+                $inventoryReport = DataTables::of($getAllInventoryRecord)
+                ->addColumn ('action',function($row){
+                return '<div class="table_view_icon">
+                            <a class="view_icon_table" href="' . route('inventory-report-fabric-list') . '">
+                                <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
+                            </a>
+                        </div>';
+                })
+                ->rawColumns(['action'])
+                    ->make(true);
+                    return $inventoryReport;
+                }
+                return view('Admin.Reports.inventory-report-list')->with(['inventoryRecord' => $getAllInventoryRecord->get()]);
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
     public function ReportInventoryFabricList()
     {
@@ -383,9 +623,9 @@ class AdminController extends Controller
     {
         return view('Admin.Reports.salesman-incentive-report-list');
     }
-    public function Garment()
+    public function ReportGarment()
     {
-        return view('Admin.Reports.garment');
+        return view('Admin.Reports.report-garment');
     }
     public function PatternCutter()
     {
@@ -462,5 +702,278 @@ class AdminController extends Controller
     public function CreditOutstandingDetails()
     {
         return view('Admin.Reports.credit-outstanding-details');
+    }
+    public function FabricSelling()
+    {
+        return view('Admin.fabric-selling');
+    }
+    public function FabricSellingView()
+    {
+        return view('Admin.fabric-selling-view');
+    }
+    public function FabricSellingBillHistory()
+    {
+        return view('Admin.fabric-selling-bill-history');
+    }
+    public function Enquiry()
+    {
+        return view('Admin.enquiry');
+    }
+    public function CouponCode()
+    {
+        return view('Admin.Coupon.coupon-code');
+    }
+    public function CouponAdd()
+    {
+        return view('Admin.Coupon.coupon-add');
+    }
+    public function CouponEdit()
+    {
+        return view('Admin.Coupon.coupon-edit');
+    }
+    public function CouponUsedList()
+    {
+        return view('Admin.Coupon.coupon-used-list');
+    }
+    public function CreditCoupon()
+    {
+        return view('Admin.Coupon.credit-coupon');
+    }
+    public function CreditCouponAdd()
+    {
+        return view('Admin.Coupon.credit-coupon-add');
+    }
+    public function CreditCouponEdit()
+    {
+        return view('Admin.Coupon.credit-coupon-edit');
+    }
+    public function Garment(Request $request)
+    {
+        try{
+            $garments = $this->item->orderBy('id','DESC');
+            if ($request->ajax()) {
+                $garments = DataTables::of($garments)
+                    ->addColumn('status', function($row) {
+                     return '<label class="switch_togal">
+                                        <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
+                                        <span class="slider_togal round"></span>
+                                    </label>';
+                    })
+                    ->addColumn ('action',function($row){
+                        return '<div class="table_view_icon">
+                                    <a href="' . route('garment-edit', ['id' => $row->slug]) . '">
+                                        <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                    </a>
+                                </div>';
+                    })
+                    ->rawColumns(['status','action'])
+                    ->make(true);
+                return $garments;
+            }
+            return view('Admin.Settings.garment')->with(['garments' => $garments]);
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
+    }
+    public function GarmentAdd()
+    {
+        return view('Admin.Settings.garment-add');
+    }
+    public function GarmentEdit($slug)
+    {
+        try{
+            $item = $this->item->firstWhere(['slug'=> $slug]);
+            if(!$item)
+            {
+                $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
+           return view('Admin.Settings.garment-edit')->with(['item' => $item]);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    public function GarmentPrepDetails(Request $request)
+    {
+        try{
+            $garmentPrepTimeData = $this->garmentPrepTime->with('getItem')->orderBy('id','DESC');
+            if ($request->ajax()) {
+                $garmentPrepTimeData = DataTables::of($garmentPrepTimeData) 
+                    ->addColumn ('action',function($row){
+                        return '<div class="table_view_icon">
+                                    <a href="' . route('edit-garment-prep', ['id' => $row->slug]) . '">
+                                        <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                    </a>
+                                </div>';
+                    })
+                    ->rawColumns(['action'])
+                    ->make(true);
+                return $garmentPrepTimeData;
+            }
+            return view('Admin.Settings.garment-prep-details')->with(['garmentPrepTimeData' => $garmentPrepTimeData]);
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
+    }
+    public function AddGarmentPrep()
+    {
+        try{
+            $item = $this->item->get();
+            if(!$item)
+            {
+                $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
+            return view('Admin.Settings.add-garment-prep')->with(['items' => $item]);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    public function EditGarmentPrep($slug)
+    {
+        try{
+            $garmentPrep = $this->garmentPrepTime->firstWhere(['slug'=> $slug]);
+            $items       = $this->item->get();
+            if(!$garmentPrep)
+            {
+                $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
+            return view('Admin.Settings.edit-garment-prep')->with(['garmentPrep' => $garmentPrep,'items' => $items]);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    public function Measurement(Request $request)
+    {
+        try{
+            $measurementTime = $this->measurementTime->orderBy('id','DESC');
+            if ($request->ajax()) {
+                $measurementTime = DataTables::of($measurementTime) 
+                    ->editColumn('body_type',function($row){
+                        return ($row->body_type == "UB") ? "Upper Body" : (($row->body_type == "LB") ? "Lower Body" : "Length");
+                    })
+                    ->addColumn ('action',function($row){
+                        return '<div class="table_view_icon">
+                                    <a href="' . route('edit-measurement', ['id' => $row->slug]) . '">
+                                        <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                    </a>
+                                </div>';
+                    })
+                    ->rawColumns(['status','action'])
+                    ->make(true);
+                return $measurementTime;
+            }
+            return view('Admin.Settings.measurement');
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
+    }
+    public function AddMeasurement()
+    {
+        return view('Admin.Settings.add-measurement');
+    }
+    public function EditMeasurement($slug)
+    {
+        try{
+             $measurementTimeData =  $this->measurementTime->firstWhere(['slug' => $slug]);
+             if(!$measurementTimeData)
+             {
+                 $notification = [
+                     'message'    => 'An error occurred. Please try again later.',
+                     'alert-type' => 'error'
+                     ];
+                     return redirect()->back()->with($notification);
+             }
+            return view('Admin.Settings.edit-measurement')->with(['measurementTimeData' => $measurementTimeData]);
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
+    }
+    public function TailorList(Request $request)
+    {
+        try{
+            $tailorData = $this->tailor->orderBy('id','DESC');
+            if(isset($request->fromDate) && isset($request->toDate))
+            {   
+                $tailorData = $tailorData->whereBetween('created_at', [$request->fromDate, $request->toDate]);
+            }
+            if ($request->ajax()) {
+                $garments = DataTables::of($tailorData) 
+                    ->addColumn('status', function($row) {
+                     return '<label class="switch_togal">
+                                        <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
+                                        <span class="slider_togal round"></span>
+                                    </label>';
+                    })
+                    ->addColumn ('action',function($row){
+                        return '<div class="table_view_icon">
+                                    <a class="view_icon_table" onclick="addExtraAmount(\''.$row->slug.'\',\''.$row->extra_amount.'\')">
+                                        <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                    </a>
+                                </div>';
+                    })
+                    ->rawColumns(['status','action'])
+                    ->make(true);
+                return $garments;
+            }
+            return view('Admin.Settings.tailor-list');
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
 }

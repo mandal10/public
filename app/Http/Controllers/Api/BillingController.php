@@ -10,6 +10,9 @@ use App\Services\SlugServices;
 use App\Models\BillDetail;
 use App\Models\Bill;
 use App\Http\Requests\Api\CreateBillRequest;
+use App\Services\ApiMaskedServices;
+use App\Http\Requests\Api\UpdateBillArticleRequest;
+use App\Http\Requests\Api\UpdateBillRequest;
 
 class BillingController extends Controller
 {
@@ -26,24 +29,28 @@ class BillingController extends Controller
     
     #Bind the Model BillDetail
     protected $billDetail;
+    
+    #Bind the ApiMaskedServices 
+    protected $apiMaskedServices;
 
     /**
      * @method
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, SlugServices $slugServices, Bill $bill, BillDetail $billDetail)
+    public function __construct(LogServices $logServices, SlugServices $slugServices, Bill $bill, BillDetail $billDetail,ApiMaskedServices $apiMaskedServices)
     {
-        $this->slugServices     = $slugServices;
-        $this->logServices      = $logServices;
-        $this->billDetail       = $billDetail;
-        $this->bill             = $bill;
+        $this->slugServices        = $slugServices;
+        $this->logServices         = $logServices;
+        $this->billDetail          = $billDetail;
+        $this->apiMaskedServices   = $apiMaskedServices;
+        $this->bill                = $bill;
     }
     
     /**
-     * @method Get Inventory details
+     * @method Get bill List
      * @param
-     * @return vendor list
+     * @return bill list
      */
     public function index()
     {
@@ -54,10 +61,10 @@ class BillingController extends Controller
             foreach($billDetails as $billDetail)
             {
               $billItemDetail[] = [
-                                            'id'               => $billDetail->id ??'',
-                                            'vendor_id'        => $billDetail->getVendor->company_name ??'',
-                                            'bill_no'          => $billDetail->bill_no ??'',
-                                        ];
+                                        'id'         => $billDetail->id ??'',
+                                        'vendor_id'  => $billDetail->getVendor->company_name ??'',
+                                        'bill_no'    => $billDetail->bill_no ??'',
+                                    ];
             }
             return response()->json([
                                         'status_code'        => $this->success_code,
@@ -84,7 +91,50 @@ class BillingController extends Controller
     public function store(CreateBillRequest $request)
     {
         try{
+            $billDetail = [
+                            'slug'           => $this->slugServices->smallSlug() ??'',
+                            'vendor_id'      => $request->vendor_id ??'',
+                            'bill_no'        => $request->bill_no ??'',
+                            'bill_date'      => $request->bill_date ??'',
+                            'receiving_date' => $request->receiving_date ??'',
+                            'gst'            => $request->gst ??'',
+                            //'sgst'           => $request->sgst ??'',
+                            //'cgst'           => $request->cgst ??'',
+                            'sub_total'      => $request->sub_total ??'',
+                            'discount'       => $request->discount ??'',
+                            'tax_amount'     => $request->tax_amount ??'',
+                            'freight_amount' => $request->freight_amount ??'',
+                            'other_charges'  => $request->other_charges ??'',
+                            'net_amount'     => $request->net_amount ??'',
+                            'added_by'       => $this->apiMaskedServices->userId() ??'',
+                          ];
+            $billData = $this->bill->create($billDetail);
+            if(count($request->article)){
+               foreach($request->article as $getArticle){
+                
+                    $articleDetail = [
+                                        'bill_id'               => $billData->id ??'',
+                                        'artical_no'            => $getArticle['artical_no'] ??'',
+                                        'qty'                   => $getArticle['qty'] ??'',
+                                        'buying_price'          => $getArticle['buying_price'] ??'',
+                                        'sub_total_amount'      => $getArticle['sub_total_amount'] ??'',
+                                        'discount'              => $getArticle['discount'] ??'',
+                                        'amount_after_discount' => $getArticle['amount_after_discount'] ??'',
+                                        'sgst'                  => $getArticle['sgst'] ??'',
+                                        'cgst'                  => $getArticle['cgst'] ??'',
+                                        'total_amount'          => $getArticle['total_amount'] ??'',
+                                        'hsn_code'              => $getArticle['hsn_code'] ??'',
+                                        'added_by'              => $this->apiMaskedServices->userId() ??'',
+                                     ];
+                    $this->billDetail->create($articleDetail);
+               }
+            }
             
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Bill Created Successfully !!', 
+                                    ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Store Bill Function".$e->getMessage()); 
             return response()->json([
@@ -94,4 +144,186 @@ class BillingController extends Controller
                                     ],$this->error_code);
         }
     }
-}
+
+    /**
+     * @method Get bill Details
+     * @param
+     * @return bill Details
+     */
+    public function getBillDetail($billId)
+    {
+        try{
+            $billDetails = $this->bill->whereId($billId)->first();
+            if(!empty($billDetails)){
+
+                $billItemDetails = $this->billDetail->where('bill_id',$billDetails->id)->get();
+
+                $billData = [
+                                'id'             => $billDetails->id ??'',
+                                'vendor_id'      => $billDetails->vendor_id ??'',
+                                'vendor_name'    => $billDetails->getVendor->company_name ??'',
+                                'bill_no'        => $billDetails->bill_no ??'',
+                                'bill_date'      => $billDetails->bill_date ??'',
+                                'receiving_date' => $billDetails->receiving_date ??'',
+                                'gst'            => $billDetails->gst ??'',
+                                //'sgst'           => $billDetails->sgst ??'',
+                                //'cgst'           => $billDetails->cgst ??'',
+                                'sub_total'      => $billDetails->sub_total ??'',
+                                'discount'       => $billDetails->discount ??'',
+                                'tax_amount'     => $billDetails->tax_amount ??'',
+                                'freight_amount' => $billDetails->freight_amount ??'',
+                                'other_charges'  => $billDetails->other_charges ??'',
+                                'net_amount'     => $billDetails->net_amount ??'',
+                            ];
+
+                $billItemData= [];
+                foreach($billItemDetails as $billItemDetail)
+                {
+                $billItemData[] = [
+                                            'id'                     => $billItemDetail->id ??'',
+                                            'artical_no'             => $billItemDetail->artical_no ??'',
+                                            'qty'                    => $billItemDetail->qty ??'',
+                                            'buying_price'           => $billItemDetail->buying_price ??'',
+                                            'sub_total_amount'       => $billItemDetail->sub_total_amount ??'',
+                                            'discount'               => $billItemDetail->discount ??'',
+                                            'amount_after_discount'  => $billItemDetail->amount_after_discount ??'',
+                                            'sgst'                   => $billItemDetail->sgst ??'',
+                                            'cgst'                   => $billItemDetail->cgst ??'',
+                                            'total_amount'           => $billItemDetail->total_amount ??'',
+                                            'hsn_code'               => $billItemDetail->hsn_code ??'',
+                                        ];
+                }
+                
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Bill Details Fetched Successfully !!', 
+                                            'data'               => $billData,
+                                            'billItemData'       => $billItemData
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Bill Not Found !!', 
+                                        ],$this->error_code);
+            }
+            
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Bill List  Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Update bill article
+     * @param article details
+     * @return response 
+     */
+    public function updateBillArticle(UpdateBillArticleRequest $request)
+    {
+        try{
+            $billItemData = [
+                                'artical_no'            => $request->artical_no ??'',
+                                'qty'                   => $request->qty ??'',
+                                'buying_price'          => $request->buying_price ??'',
+                                'sub_total_amount'      => $request->sub_total_amount ??'',
+                                'discount'              => $request->discount ??'',
+                                'amount_after_discount' => $getArticle['amount_after_discount'] ??'',
+                                'sgst'                  => $getArticle['sgst'] ??'',
+                                'cgst'                  => $getArticle['cgst'] ??'',
+                                'total_amount'          => $request->total_amount ??'',
+                                'hsn_code'              => $request->hsn_code ??'',
+                                'updated_by'            => $this->apiMaskedServices->userId() ??'',
+                            ];
+            $this->billDetail->whereId($request->id)->update($billItemData);
+
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Bill Article Details Updated Successfully !!', 
+                                        'billItemData'       => $billItemData
+                                    ],$this->success_code);
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Update Bill Article Details Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Update bill article
+     * @param article details
+     * @return response 
+     */
+    public function update(UpdateBillRequest $request)
+    {
+        try{
+            $billDetail = [
+                            'vendor_id'      => $request->vendor_id ??'',
+                            'bill_no'        => $request->bill_no ??'',
+                            'bill_date'      => $request->bill_date ??'',
+                            'receiving_date' => $request->receiving_date ??'',
+                            'gst'            => $request->gst ??'',
+                            //'sgst'           => $request->sgst ??'',
+                            //'cgst'           => $request->cgst ??'',
+                            'sub_total'      => $request->sub_total ??'',
+                            'discount'       => $request->discount ??'',
+                            'tax_amount'     => $request->tax_amount ??'',
+                            'freight_amount' => $request->freight_amount ??'',
+                            'other_charges'  => $request->other_charges ??'',
+                            'net_amount'     => $request->net_amount ??'',
+                            'updated_by'     => $this->apiMaskedServices->userId() ??'',
+                        ];
+            $this->bill->whereId($request->id)->update($billDetail);
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Bill Updated Successfully !!', 
+                                    ],$this->success_code);
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Update Bill Details Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Get Bill list Of Vendors
+     * @param article details
+     * @return response 
+     */
+    public function getBillDetailOfVendors($vendorId)
+    {
+        try{
+            $billVendorDetails = $this->bill->where('vendor_id',$vendorId)->first();
+
+            if(!empty($billVendorDetails)){
+                
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Bill Details Not Found !!', 
+                                        ],$this->error_code);
+            }
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Bill list Of Vendors".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+}  

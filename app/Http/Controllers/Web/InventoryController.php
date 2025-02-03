@@ -66,7 +66,7 @@ class InventoryController extends Controller
             $images                   = isset($inventory->images) ? json_decode($inventory->images, true) : [];
             $resultantImagepathToSave = array_merge($imagePathToSave,$images);
             $data = [
-                'slug'                 => str()->random(6), 
+                'slug'                 => str()->random(10), 
                 'item_id'              => $request->item_id ?? $inventory->item_id,
                 'mfid'                 => $request->mfid ?? $inventory->mfid,
                 'article_no'           => $request->article_no ?? $inventory->article_no,
@@ -77,7 +77,7 @@ class InventoryController extends Controller
                 'margin_by_time'       => $request->margin_by_time ?? $inventory->margin_by_time,
                 'margin_by_amount'     => $request->margin_by_amount ?? $inventory->margin_by_amount,
                 'block_no'             => $request->block_no ?? $inventory->block_no,
-                'images'               => json_encode($resultantImagepathToSave) ?? $inventory->images
+                'images'               => $resultantImagepathToSave ?? $inventory->images
             ];
             $updateSuccess = $inventory->update($data);
             $notification = [

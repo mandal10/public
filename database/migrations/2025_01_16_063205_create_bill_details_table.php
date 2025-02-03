@@ -16,11 +16,14 @@ return new class extends Migration
             $table->integer('bill_id')->nullable()->index();
             $table->string('artical_no')->nullable()->index();
             $table->bigInteger('qty')->default(0)->index();
-            $table->bigInteger('buying_price')->default(0)->index();
-            $table->bigInteger('sub_total_amount')->default(0)->index();
+            $table->decimal('buying_price', 15, 2)->default(0)->index();
+            $table->decimal('sub_total_amount', 15, 2)->default(0)->index();
             $table->bigInteger('discount')->default(0)->index();
-            $table->bigInteger('total_amount')->default(0)->index();
-            $table->bigInteger('hsn_code')->nulable()->index();
+            $table->decimal('amount_after_discount', 15, 2)->default(0)->index();
+            $table->bigInteger('sgst')->nullable()->index();
+            $table->bigInteger('cgst')->nullable()->index();
+            $table->decimal('total_amount', 15, 2)->default(0)->index();
+            $table->bigInteger('hsn_code')->nullable()->index();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
             $table->integer('deleted_by')->nullable()->index();
@@ -28,7 +31,7 @@ return new class extends Migration
             $table->timestamps();
         });
     }
-
+    
     /**
      * Reverse the migrations.
      */

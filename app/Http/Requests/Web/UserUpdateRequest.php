@@ -28,13 +28,13 @@ class UserUpdateRequest extends FormRequest
         $rules = [
             'contact'     => 'required|digits:10|starts_with:1,2,3,4,5,6,7,8,9',
             'username'    => 'required|max:20|regex:/^[\S]+$/',
-            'password'    => 'min:6|max:20',
+            'password'    => 'max:20',
             'role'        => 'required',
             'name'        => 'required|max:100',
             'email'       => 'required|regex:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/|email',
             'profile'     => $getUser->avtar ? 'file|image|mimes:jpeg,jpg,png|max:1000' : 'required|file|image|mimes:jpeg,jpg,png|max:1000',
         ];
-        if ($getUser && $getUser->username != $request->username && $getUser->avtar) {
+        if ($getUser && $getUser->username != $request->username && ($getUser->avtar || !$getUser->avtar)) {
             $rules['username'] = 'required|unique:users,username|max:20|regex:/^[\S]+$/';
         }
         return $rules;

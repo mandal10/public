@@ -5,15 +5,20 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class OrderDetail extends Model
 {
     use HasFactory, SoftDeletes;
 
     protected $fillable= [
+                           'slug',
                            'order_id',
                            'vendor_id',
                            'item_name',
+                           'inventory_id',
                            'artical_no',
                            'garment_type',
                            'qty',
@@ -35,8 +40,36 @@ class OrderDetail extends Model
                            'discount_amount',
                            'garment_photo',
                            'garment_video',
-                           'garment_audio'
+                           'garment_audio',
+                           'added_by',
+                           'updated_by'
                         ];
+    
+    /**                    
+     * @method Get Inventory details
+     * @param
+     * @return detail
+     */
+    public function getInventory():BelongsTo
+    {
+        return $this->belongsTo(Inventory::class,'inventory_id');
+    } 
+
+    /**                    
+     * @method Get Order details
+     * @param
+     * @return detail
+     */
+    public function getOrder():BelongsTo
+    {
+        return $this->belongsTo(Order::class, 'order_id');
+    } 
+
+    public function lengthMeasurement():HasOne
+    {
+        return $this->hasOne(MeasurmentDetail::class, 'key', 'item_name');
+    }
+
 }
 
 

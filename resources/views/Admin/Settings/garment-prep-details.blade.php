@@ -1,0 +1,81 @@
+@extends('layouts.main')
+@section('title', 'Garment Prep. Time Details')
+
+@section('main-content')
+    <section class="main_container_section">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="content-area">
+                        <div class="heading_box">
+                            <h1>Garment Prep. Time</h1>
+                            <a href="{{route('add-garment-prep')}}" class="add_btn">
+                                +  Add Garment Prep.
+                            </a>
+                        </div>
+                        <div class="table_main_section">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="table-responsive">
+                                        <table class="table data-table">
+                                            <thead class="table_thead">
+                                                <tr>
+                                                    <th class="SN_no" scope="col">S.No.</th>
+                                                    <th scope="col">Garment Name</th>
+                                                    <th scope="col">No. of Items Per day</th>
+                                                    <th scope="col">Till Booked date</th>
+                                                    <th scope="col">Action</th>
+                                                </tr>
+                                            </thead>
+                                           <tbody class="table_tbody">
+                                           </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <script>
+        var table;
+       $(document).ready(function() {
+           table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "bLengthChange": true,
+               "searching": false, 
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: "{{ route('garment-prep-details') }}",
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                       {
+                        return meta.settings._iDisplayStart + meta.row + 1;
+                       }
+                   },
+                   {
+                       "data": "get_item.name"
+                   },
+                   {
+                       "data": "no_item"
+                   },
+                   {
+                       "data": "till_booked_date"
+                   },
+                   {
+                       "data": "action"
+                   }
+               ],
+           });
+       });
+    </script>
+@endsection

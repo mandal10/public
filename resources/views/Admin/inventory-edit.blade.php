@@ -54,7 +54,7 @@
                                     <div class="input_box">
                                         <label for="">Article No <sup>*</sup></label>
                                         <input type="text" name="article_no" id="article_no" placeholder="Article No"
-                                            value="{{old('article_no',isset($inventory) ? $inventory->article_no : '')}}">
+                                            value="{{old('article_no',isset($inventory) ? $inventory->article_no : '')}}" readonly>
                                             @if ($errors->has('article_no'))
                                             <p class="arror_text">{{ $errors->first('article_no') }}</p>
                                            @endif
