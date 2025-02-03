@@ -189,6 +189,7 @@ class OrderController extends Controller
                                     'garment_photo' => json_decode($getOrderDetail->garment_photo) ??'',
                                     'selling_price' => $getOrderDetail->getInventory->selling_price ??'',
                                     'order_qty'     => $getOrderDetail->qty ??'',
+                                    'block_no'      => $getOrderDetail->getInventory->block_no ??'',
                                     'item_qr'       => $getOrderDetail->item_qr ??'',
                                   ];
                 }

@@ -28,13 +28,16 @@ class UpdateBillArticleRequest extends FormRequest
     public function rules(): array
     {
         return [
-                'artical_no'            => 'required',
-                'qty'                   => 'required|numeric|min:0',
-                'buying_price'          => 'required|numeric|min:0',
-                'sub_total_amount'      => 'required|numeric|min:0',
-                'discount'              => 'required|numeric|min:0',
-                'total_amount'          => 'required|numeric|min:0',
-                'hsn_code'              => 'required|numeric|min:0',
+                'artical_no'              => 'required',
+                'qty'                     => 'required|numeric|min:0',
+                'buying_price'            => 'required|numeric|min:0',
+                'sub_total_amount'        => 'required|numeric|min:0',
+                'discount'                => 'required|numeric|min:0',
+                'amount_after_discount'   => 'required|numeric|min:0',
+                'sgst'                    => 'required|numeric',
+                'cgst'                    => 'required|numeric',
+                'total_amount'            => 'required|numeric|min:0',
+                'hsn_code'                => 'required|numeric|min:0',
               ];
     }
     
@@ -46,6 +49,9 @@ class UpdateBillArticleRequest extends FormRequest
                     'buying_price.required'          => "Buying price field is required.",
                     'sub_total_amount.required'      => "Total amount field is required.",
                     'discount.required'              => "Discount field is required.",
+                    'amount_after_discount.required' => "Amount after discount is required.",
+                    'sgst.required'                  => "SGST field is required. ",
+                    'cgst.required'                  => "CGST field is required. ",
                     'total_amount.required'          => "Total amount field is required.",
                     'hsn_code.required'              => "Hsn code field is required.",
                 ];

@@ -98,8 +98,8 @@ class BillingController extends Controller
                             'bill_date'      => $request->bill_date ??'',
                             'receiving_date' => $request->receiving_date ??'',
                             'gst'            => $request->gst ??'',
-                            'sgst'           => $request->sgst ??'',
-                            'cgst'           => $request->cgst ??'',
+                            //'sgst'           => $request->sgst ??'',
+                            //'cgst'           => $request->cgst ??'',
                             'sub_total'      => $request->sub_total ??'',
                             'discount'       => $request->discount ??'',
                             'tax_amount'     => $request->tax_amount ??'',
@@ -113,15 +113,18 @@ class BillingController extends Controller
                foreach($request->article as $getArticle){
                 
                     $articleDetail = [
-                                        'bill_id'         => $billData->id ??'',
-                                        'artical_no'      => $getArticle['artical_no'] ??'',
-                                        'qty'             => $getArticle['qty'] ??'',
-                                        'buying_price'    => $getArticle['buying_price'] ??'',
-                                        'sub_total_amount'=> $getArticle['sub_total_amount'] ??'',
-                                        'discount'        => $getArticle['discount'] ??'',
-                                        'total_amount'    => $getArticle['total_amount'] ??'',
-                                        'hsn_code'        => $getArticle['hsn_code'] ??'',
-                                        'added_by'        => $this->apiMaskedServices->userId() ??'',
+                                        'bill_id'               => $billData->id ??'',
+                                        'artical_no'            => $getArticle['artical_no'] ??'',
+                                        'qty'                   => $getArticle['qty'] ??'',
+                                        'buying_price'          => $getArticle['buying_price'] ??'',
+                                        'sub_total_amount'      => $getArticle['sub_total_amount'] ??'',
+                                        'discount'              => $getArticle['discount'] ??'',
+                                        'amount_after_discount' => $getArticle['amount_after_discount'] ??'',
+                                        'sgst'                  => $getArticle['sgst'] ??'',
+                                        'cgst'                  => $getArticle['cgst'] ??'',
+                                        'total_amount'          => $getArticle['total_amount'] ??'',
+                                        'hsn_code'              => $getArticle['hsn_code'] ??'',
+                                        'added_by'              => $this->apiMaskedServices->userId() ??'',
                                      ];
                     $this->billDetail->create($articleDetail);
                }
@@ -163,8 +166,8 @@ class BillingController extends Controller
                                 'bill_date'      => $billDetails->bill_date ??'',
                                 'receiving_date' => $billDetails->receiving_date ??'',
                                 'gst'            => $billDetails->gst ??'',
-                                'sgst'           => $billDetails->sgst ??'',
-                                'cgst'           => $billDetails->cgst ??'',
+                                //'sgst'           => $billDetails->sgst ??'',
+                                //'cgst'           => $billDetails->cgst ??'',
                                 'sub_total'      => $billDetails->sub_total ??'',
                                 'discount'       => $billDetails->discount ??'',
                                 'tax_amount'     => $billDetails->tax_amount ??'',
@@ -177,14 +180,17 @@ class BillingController extends Controller
                 foreach($billItemDetails as $billItemDetail)
                 {
                 $billItemData[] = [
-                                            'id'                  => $billItemDetail->id ??'',
-                                            'artical_no'          => $billItemDetail->artical_no ??'',
-                                            'qty'                 => $billItemDetail->qty ??'',
-                                            'buying_price'        => $billItemDetail->buying_price ??'',
-                                            'sub_total_amount'    => $billItemDetail->sub_total_amount ??'',
-                                            'discount'            => $billItemDetail->discount ??'',
-                                            'total_amount'        => $billItemDetail->total_amount ??'',
-                                            'hsn_code'            => $billItemDetail->hsn_code ??'',
+                                            'id'                     => $billItemDetail->id ??'',
+                                            'artical_no'             => $billItemDetail->artical_no ??'',
+                                            'qty'                    => $billItemDetail->qty ??'',
+                                            'buying_price'           => $billItemDetail->buying_price ??'',
+                                            'sub_total_amount'       => $billItemDetail->sub_total_amount ??'',
+                                            'discount'               => $billItemDetail->discount ??'',
+                                            'amount_after_discount'  => $billItemDetail->amount_after_discount ??'',
+                                            'sgst'                   => $billItemDetail->sgst ??'',
+                                            'cgst'                   => $billItemDetail->cgst ??'',
+                                            'total_amount'           => $billItemDetail->total_amount ??'',
+                                            'hsn_code'               => $billItemDetail->hsn_code ??'',
                                         ];
                 }
                 
@@ -222,14 +228,17 @@ class BillingController extends Controller
     {
         try{
             $billItemData = [
-                                'artical_no'          => $request->artical_no ??'',
-                                'qty'                 => $request->qty ??'',
-                                'buying_price'        => $request->buying_price ??'',
-                                'sub_total_amount'    => $request->sub_total_amount ??'',
-                                'discount'            => $request->discount ??'',
-                                'total_amount'        => $request->total_amount ??'',
-                                'hsn_code'            => $request->hsn_code ??'',
-                                'updated_by'          => $this->apiMaskedServices->userId() ??'',
+                                'artical_no'            => $request->artical_no ??'',
+                                'qty'                   => $request->qty ??'',
+                                'buying_price'          => $request->buying_price ??'',
+                                'sub_total_amount'      => $request->sub_total_amount ??'',
+                                'discount'              => $request->discount ??'',
+                                'amount_after_discount' => $getArticle['amount_after_discount'] ??'',
+                                'sgst'                  => $getArticle['sgst'] ??'',
+                                'cgst'                  => $getArticle['cgst'] ??'',
+                                'total_amount'          => $request->total_amount ??'',
+                                'hsn_code'              => $request->hsn_code ??'',
+                                'updated_by'            => $this->apiMaskedServices->userId() ??'',
                             ];
             $this->billDetail->whereId($request->id)->update($billItemData);
 
@@ -249,7 +258,7 @@ class BillingController extends Controller
         }
     }
     
-     /**
+    /**
      * @method Update bill article
      * @param article details
      * @return response 
@@ -263,8 +272,8 @@ class BillingController extends Controller
                             'bill_date'      => $request->bill_date ??'',
                             'receiving_date' => $request->receiving_date ??'',
                             'gst'            => $request->gst ??'',
-                            'sgst'           => $request->sgst ??'',
-                            'cgst'           => $request->cgst ??'',
+                            //'sgst'           => $request->sgst ??'',
+                            //'cgst'           => $request->cgst ??'',
                             'sub_total'      => $request->sub_total ??'',
                             'discount'       => $request->discount ??'',
                             'tax_amount'     => $request->tax_amount ??'',
@@ -288,5 +297,33 @@ class BillingController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method Get Bill list Of Vendors
+     * @param article details
+     * @return response 
+     */
+    public function getBillDetailOfVendors($vendorId)
+    {
+        try{
+            $billVendorDetails = $this->bill->where('vendor_id',$vendorId)->first();
 
-}
+            if(!empty($billVendorDetails)){
+                
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Bill Details Not Found !!', 
+                                        ],$this->error_code);
+            }
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Bill list Of Vendors".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+}  
