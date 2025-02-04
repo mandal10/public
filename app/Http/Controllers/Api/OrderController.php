@@ -402,7 +402,7 @@ class OrderController extends Controller
     public function getOrders($orderItemId,$inventoryQrCode)
     {
         try{
-            
+            // $getOrders = $this->order->
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Create Order Function".$e->getMessage()); 
             return response()->json([
