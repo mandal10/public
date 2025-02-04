@@ -399,10 +399,14 @@ class OrderController extends Controller
      * @param update Order item Receive Status to 1
      * @return response
      */
-    public function getOrders($orderItemId,$inventoryQrCode)
+    public function getOrders()
     {
         try{
-            
+                $getOrders = $this->order->where(['status'=>0,'added_by'=>$this->apiMaskedServices->userId()])->get();
+                // $getOrders->where(functiom($getOrders){
+                //     //$getOrders->
+                // });
+                dd(count($getOrders),$this->apiMaskedServices->userId());
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Create Order Function".$e->getMessage()); 
             return response()->json([
