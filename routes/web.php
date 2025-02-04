@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\Web\CustomerController;
+use App\Http\Controllers\Web\FreightHsnController;
 use App\Http\Controllers\Web\GarmentController;
 use App\Http\Controllers\Web\GarmentPrepController;
 use App\Http\Controllers\Web\InventoryController as WebInventoryController;
@@ -108,6 +109,13 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/tailor-list', [AdminController::class, 'TailorList'])->name('tailor-list');
     Route::get('change-tailor-status',[TailorController::class,'changeTailorStatus'])->name('change-tailor-status');
     Route::post('/edit-extra-amount',[TailorController::class,'editExtraAmount'])->name('edit-extra-amount');
+
+    Route::get('freight-hsn',[AdminController::class,'indexHsn'])->name('freight-hsn');
+    Route::get('add-freight-hsn',[AdminController::class,'addHsn'])->name('add-freight-hsn');
+    Route::post('store-freight-hsn',[FreightHsnController::class,'storeHsn'])->name('store-freight-hsn');
+    Route::get('edit-freight-hsn/{id}',[AdminController::class,'editHsn'])->name('edit-freight-hsn');
+    Route::post('update-freight-hsn/{id}',[FreightHsnController::class,'updateHsn'])->name('update-freight-hsn');
+    Route::get('change-freight-hsn-status',[FreightHsnController::class,'changeStatus'])->name('change-freight-hsn-status');
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(function () {
