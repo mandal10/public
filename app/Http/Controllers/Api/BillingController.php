@@ -342,7 +342,7 @@ class BillingController extends Controller
                                             'status'             => $this->success,
                                             'message'            => 'Bill List Fetched Successfully !!', 
                                             'data'               => $billList
-                                        ],$this->error_code);
+                                        ],$this->success_code);
 
             }else{
                 return response()->json([
@@ -392,7 +392,7 @@ class BillingController extends Controller
                                             'status'             => $this->success,
                                             'message'            => 'Bill Articles Fetched Successfully !!', 
                                             'data'               => $billArticleList,
-                                        ],$this->error_code);
+                                        ],$this->success_code);
 
             }else{
                 return response()->json([
@@ -434,7 +434,7 @@ class BillingController extends Controller
                                             'status'             => $this->success,
                                             'message'            => 'Freight List Fetched Successfully !!', 
                                             'data'               => $freightList
-                                        ],$this->error_code);
+                                        ],$this->success_code);
             }else{
                 return response()->json([
                                             'status_code'  => $this->error_code,

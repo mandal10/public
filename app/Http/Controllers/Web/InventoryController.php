@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\InventoryUpdateRequest;
 use App\Models\Inventory;
+use App\Models\Item;
 use App\Services\LogServices;
 use App\Services\UploadImage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Yajra\DataTables\Facades\DataTables;
 
 class InventoryController extends Controller
 {
@@ -26,20 +28,116 @@ class InventoryController extends Controller
      # initialize s3
      protected $s3;
 
+      # Bind Item Model
+      protected $item;
+
     # controller name
     protected $controller = "InventoryController";
 
     /**
      * @method helps to initialize classes 
      */
-    public function __construct(Inventory $inventory,LogServices $logServices,UploadImage $upload)
+    public function __construct(Inventory $inventory,LogServices $logServices,UploadImage $upload,Item $item)
     {
         $this->inventory          = $inventory;
         $this->logServices        = $logServices;
         $this->s3                 = Storage::disk('s3');
         $this->upload             = $upload;
+        $this->item               = $item;
+        
     }
 
+    /**
+     * @method helps to get inventory (Get)
+     * @param slug
+     * @return 
+     */
+    public function inventory(Request $request)
+    {
+        try{
+            $inventory = $this->inventory->with('vendor')->select('id','slug','mfid','article_no','created_at','vendor_id','qty')->orderBy('id','DESC');
+            if ($request->ajax()) {
+                $inventories = DataTables::of($inventory)
+                ->addColumn ('action',function($row){
+                    return '<div class="table_view_icon">
+                                <a class="view_icon_table" href="' . route('inventory-view', ['id' => $row->slug]) . '">
+                                    <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
+                                </a>
+                                <a href="' . route('inventory-edit', ['id' => $row->slug]) . '">
+                                    <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                </a>
+                            </div>
+                        ';
+                })
+                ->rawColumns(['action'])
+                    ->make(true);
+                return $inventories;
+            }
+            return view('Admin.Inventory.inventory')->with(['inventory' => $inventory->get()]);
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
+    }
+     /**
+     * @method helps to view inventory (get)
+     * @param slug
+     * @return 
+     */
+    public function inventoryView(Request $request,$slug)
+    {
+        try{
+           $inventorRecord =  $this->inventory->with('vendor','inventoryStocks','getItem')->where('slug',$slug)->first();
+           if (!$inventorRecord) {
+                return redirect()->back()->with([
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error',
+                ]);
+            }
+        return view('Admin.Inventory.inventory-view')->with(['inventory' => $inventorRecord]);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->withErrors($notification);
+        }
+    }
+     /**
+     * @method helps to get edit inventory  page(GET)
+     * @param slug
+     * @return 
+     */
+    public function inventoryEdit(Request $request,$slug)
+    {
+        try{
+            $inventorRecord =  $this->inventory->with('vendor','getItem')->where('slug',$slug)->first();
+            $getItems       =  $this->item->get();
+            if($inventorRecord)
+            {
+                return view('Admin.Inventory.inventory-edit')->with(['inventory' => $inventorRecord,'items' => $getItems]);
+            }else{
+             $notification = [
+                 'message'    => 'An error occurred. Please try again later.',
+                 'alert-type' => 'error'
+                 ];
+                 return redirect()->back()->with($notification);
+            } 
+         }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+             $notification = [
+             'message'    => 'An error occurred. Please try again later.',
+             'alert-type' => 'error'
+             ];
+             return redirect()->back()->with($notification);
+         }
+    }
     /**
      * @method helps to update inventory (POST)
      * @param slug
