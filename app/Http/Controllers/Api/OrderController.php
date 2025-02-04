@@ -162,6 +162,7 @@ class OrderController extends Controller
                                             'id'            =>$getOrder->orders_id ??'',
                                             'name'          =>$getOrder->getCustomer->name ??'',
                                             'customer_id'   =>$getOrder->getCustomer->customer_id ??'',
+                                            'avtar'          =>$getOrder->getCustomer->avtar ??'',
                                             'created_at'    =>Carbon::parse($getOrder->getRawOriginal('created_at'))->diffForHumans(['options'=>Carbon::ONE_DAY_WORDS]),
                                        ];
             }
