@@ -57,16 +57,27 @@ class BillingController extends Controller
      * @param
      * @return bill list
      */
-    public function index()
+    public function index(Request $request)
     {
         try{
-            $billDetails = $this->bill->select('id','vendor_id','bill_no')->latest()->get();
+            $billQuery = $this->bill->select('bills.id as bill_id','vendor_id','bill_no','bills.created_at as created_at')->latest();
             
+            $serachKey = $request->search;
+            if($serachKey){
+                $billQuery->join('vendors','bills.vendor_id','=','vendors.id')->where(function($billQuery) use ($serachKey){
+                    $billQuery->where('bills.bill_no','like',"%{$serachKey}%")
+                    ->orWhere('vendors.company_name','like',"%{$serachKey}%")
+                    ->orWhere('vendors.pan','like',"%{$serachKey}%")
+                    ->orWhere('vendors.gstin','like',"%{$serachKey}%");
+                });
+            }
+            
+            $billDetails = $billQuery->paginate($request->per_page,['*'],'page',$request->page_no);
             $billItemDetail = [];
             foreach($billDetails as $billDetail)
             {
-              $billItemDetail[] = [
-                                        'id'         => $billDetail->id ??'',
+                $billItemDetail[] = [
+                                        'id'         => $billDetail->bill_id ??'',
                                         'vendor_id'  => $billDetail->getVendor->company_name ??'',
                                         'bill_no'    => $billDetail->bill_no ??'',
                                     ];
@@ -75,7 +86,7 @@ class BillingController extends Controller
                                         'status_code'        => $this->success_code,
                                         'status'             => $this->success,
                                         'message'            => 'Bill List Fetched Successfully !!', 
-                                        'totalBill'          => count($billDetails),
+                                        'totalBill'          => $billDetails->total(),
                                         'data'               => $billItemDetail,
                                     ],$this->success_code);
         }catch(\Exception $e){

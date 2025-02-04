@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Customer;
 use App\Models\Enquiry;
+use App\Models\FreightAmount;
 use App\Models\GarmentPreparationTime;
 use App\Models\Inventory;
 use App\Models\InventoryHistory;
@@ -84,6 +85,9 @@ class AdminController extends Controller
     # Bind Inventory History model
     protected $inventoryHistory;
 
+    #Bind Freight Amount Model
+    protected $freightAmount;
+
     # Bind Controller Name
     protected $controller = "AdminController";
 
@@ -92,7 +96,7 @@ class AdminController extends Controller
                                         UploadImage $upload,Order $order,OrderDetail $orderDetail,Tailor $tailor,
                                         GarmentPreparationTime $garmentPrepTime,Measurment $measure,
                                         MeasurmentTime $measurementTime,InventoryHistory $inventoryHistory,
-                                        Enquiry $enquiry
+                                        Enquiry $enquiry,FreightAmount $freightAmount,
                                         )
     {
         $this->inventory        = $inventory;
@@ -112,6 +116,7 @@ class AdminController extends Controller
         $this->measure          = $measure;
         $this->enquiry          = $enquiry;
         $this->inventoryHistory = $inventoryHistory;
+        $this->freightAmount    = $freightAmount;
     }
     public function login()
     {
@@ -1102,5 +1107,79 @@ class AdminController extends Controller
                 ];
                 return redirect()->back()->with($notification);
             }
+    }
+
+    /**
+     * @method
+     * @param
+     * @return 
+     */
+    public function indexHsn(Request $request)
+    {
+        try{
+            $freightAmount = $this->freightAmount->orderBy('id','DESC');
+            if ($request->ajax()) {
+                $freightHsn = DataTables::of($freightAmount)
+                    ->addColumn('status', function($row) {
+                    return '<label class="switch_togal">
+                                        <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
+                                        <span class="slider_togal round"></span>
+                                    </label>';
+                    })
+                    ->addColumn ('action',function($row){
+                        return '<div class="table_view_icon">
+                                    <a href="' . route('edit-freight-hsn', ['id' => $row->slug]) . '">
+                                        <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                    </a>
+                                </div>';
+                    })
+                    ->rawColumns(['status','action'])
+                    ->make(true);
+                return $freightHsn;
+            }
+           return view('admin.settings.freightHsnIndex');
+        }catch(\Throwable $e){
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                    ];
+                return redirect()->back()->with($notification);
+        }
+    }
+        /**
+         * @method helps to get add page of freight hsn
+         * @param
+         * @return 
+         */
+        public function addHsn()
+        {
+            return view('admin.settings.freightHsnAdd');
+        }
+      /**
+     * @method
+     * @param
+     * @return 
+     */
+    public function editHsn($slug)
+    {
+        try{
+            $freightHsn = $this->freightAmount->firstWhere('slug',$slug);
+            if(!$freightHsn)
+            {
+                return redirect()->back()->with([
+                    'message' => 'freightHsn not found',
+                    'alert-type' => 'error'
+                ], 404);
+            }
+            return view('admin.settings.freightHsnEdit')->with(['freightHsn' => $freightHsn]);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+            return redirect()->back()->with($notification);
+    }
     }
 }
