@@ -751,8 +751,11 @@ class InventoryController extends Controller
     {
         try{
             $getTodayInventoryHistories = $this->inventoryHistory->whereDate('created_at',Carbon::today())->get();
+            $getTodayInventoryHistories = $getTodayInventoryHistories->unique('inventory_id');
+
             $inventoryHistory = [];
             foreach($getTodayInventoryHistories as $getTodayInventoryHistory){
+
                 $inventoryHistory[] = [
                                         'id'           => $getTodayInventoryHistory->id ??'',
                                         'inventory_id' => $getTodayInventoryHistory->inventory_id ??'',
