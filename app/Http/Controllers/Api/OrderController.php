@@ -76,12 +76,20 @@ class OrderController extends Controller
      * @param
      * @return
      */
-    public function index()
+    public function index(Request $request)
     {
         try{
             $getRole = $this->role->select('id')->where('name','Salesman')->first();
-            $users = $this->user->where('role_id',$getRole->id)->get();
+            $usersQuery = $this->user->where('role_id',$getRole->id);
 
+            $serachKey = $request->search;
+            if($serachKey){
+                $usersQuery->where(function($usersQuery) use ($serachKey){
+                    $usersQuery->where('name','like',"%{$serachKey}%");
+                });
+            }
+            
+            $users = $usersQuery->paginate($request->per_page,['*'],'page',$request->page_no);
             $userData= [];
             foreach($users as $user){
                 $orderCount = $this->order->where('added_by',$user->id)->count(); 
@@ -111,7 +119,8 @@ class OrderController extends Controller
                                         'status'             => $this->success,
                                         'message'            => 'Get Salesman Order !!', 
                                         'data'               => $userData,
-                                        'totalOrder'         => $this->order->count()
+                                        'totalOrder'         => $this->order->count(),
+                                        'totalSalesman'      => $users->total(),
                                     ],$this->success_code); 
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Salesman Order Function".$e->getMessage()); 
@@ -128,22 +137,32 @@ class OrderController extends Controller
      * @param  salesman id
      * @return 
      */
-    public function getSalesmanCustomerOrder($salesmanId)
+    public function getSalesmanCustomerOrder(Request $request,$salesmanId)
     {
         try{
-            $getOrders = $this->order->where([
-                                                 'added_by'               => $salesmanId,
-                                                 'advance_payment_status' => 1,
-                                                 'measurment_status'      => 0
-                                                ])->latest()->get();
+            $orderQuery = $this->order->select('orders.id as orders_id','orders.customer_id as customer_id','orders.added_by as orders_added_by','orders.created_at as created_at')->where([
+                                                 'orders.added_by'               => $salesmanId,
+                                                 'advance_payment_status'        => 1,
+                                                 'measurment_status'             => 0
+                                                ])->latest();
+            $serachKey = $request->search;
+            if($serachKey){
+                $orderQuery->join('customers','orders.customer_id','=','customers.id')->where(function($orderQuery) use ($serachKey){
+                    $orderQuery->where('customers.customer_id','like',"%{$serachKey}%")
+                    ->orWhere('customers.name','like',"%{$serachKey}%");
+                });
+            }
+            
+            $getOrders = $orderQuery->paginate($request->per_page,['*'],'page',$request->page_no);
            
             $customerOrderData = [];
             foreach($getOrders as $getOrder){
 
                 $customerOrderData[] = [
-                                            'id'            =>$getOrder->id ??'',
+                                            'id'            =>$getOrder->orders_id ??'',
                                             'name'          =>$getOrder->getCustomer->name ??'',
                                             'customer_id'   =>$getOrder->getCustomer->customer_id ??'',
+                                            'avtar'          =>$getOrder->getCustomer->avtar ??'',
                                             'created_at'    =>Carbon::parse($getOrder->getRawOriginal('created_at'))->diffForHumans(['options'=>Carbon::ONE_DAY_WORDS]),
                                        ];
             }
@@ -152,6 +171,7 @@ class OrderController extends Controller
                                         'status'             => $this->success,
                                         'message'            => 'Customer Fetched successfully !!', 
                                         'data'               => $customerOrderData,
+                                        'totalOrders'        => $getOrders->total(),
                                     ],$this->success_code); 
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Salesman Customer Function".$e->getMessage()); 
@@ -364,6 +384,25 @@ class OrderController extends Controller
                                         ],$this->error_code); 
             }
 
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Create Order Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method update Order Receive Status before generating qr
+     * @param update Order item Receive Status to 1
+     * @return response
+     */
+    public function getOrders($orderItemId,$inventoryQrCode)
+    {
+        try{
+            
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Create Order Function".$e->getMessage()); 
             return response()->json([

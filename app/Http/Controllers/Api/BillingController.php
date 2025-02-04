@@ -57,16 +57,27 @@ class BillingController extends Controller
      * @param
      * @return bill list
      */
-    public function index()
+    public function index(Request $request)
     {
         try{
-            $billDetails = $this->bill->select('id','vendor_id','bill_no')->latest()->get();
+            $billQuery = $this->bill->select('bills.id as bill_id','vendor_id','bill_no','bills.created_at as created_at')->latest();
             
+            $serachKey = $request->search;
+            if($serachKey){
+                $billQuery->join('vendors','bills.vendor_id','=','vendors.id')->where(function($billQuery) use ($serachKey){
+                    $billQuery->where('bills.bill_no','like',"%{$serachKey}%")
+                    ->orWhere('vendors.company_name','like',"%{$serachKey}%")
+                    ->orWhere('vendors.pan','like',"%{$serachKey}%")
+                    ->orWhere('vendors.gstin','like',"%{$serachKey}%");
+                });
+            }
+            
+            $billDetails = $billQuery->paginate($request->per_page,['*'],'page',$request->page_no);
             $billItemDetail = [];
             foreach($billDetails as $billDetail)
             {
-              $billItemDetail[] = [
-                                        'id'         => $billDetail->id ??'',
+                $billItemDetail[] = [
+                                        'id'         => $billDetail->bill_id ??'',
                                         'vendor_id'  => $billDetail->getVendor->company_name ??'',
                                         'bill_no'    => $billDetail->bill_no ??'',
                                     ];
@@ -75,7 +86,7 @@ class BillingController extends Controller
                                         'status_code'        => $this->success_code,
                                         'status'             => $this->success,
                                         'message'            => 'Bill List Fetched Successfully !!', 
-                                        'totalBill'          => count($billDetails),
+                                        'totalBill'          => $billDetails->total(),
                                         'data'               => $billItemDetail,
                                     ],$this->success_code);
         }catch(\Exception $e){
@@ -312,10 +323,9 @@ class BillingController extends Controller
     {
         try{
             $billVendorDetails = $this->bill->where('vendor_id',$vendorId)->get();
-            $getFreightDetails = $this->freightAmount->where('status',1)->get();
+            
 
             if(count($billVendorDetails)){
-
                 $billList = [];
                 foreach($billVendorDetails as $billVendorDetail){
                     $billList[] =   [
@@ -326,20 +336,12 @@ class BillingController extends Controller
                                      'discount'   => $billVendorDetail->discount ??"",
                                     ];
                 }
-                $freightList = [];
-                foreach($getFreightDetails as $getFreightDetail){
-                    $freightList[] = [
-                                      'hsn'      => $getFreightDetail->hsn ??'',
-                                      'percent'  => $getFreightDetail->percent ??'',
-                                     ];
-                }
-
+                
                 return response()->json([
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
                                             'message'            => 'Bill List Fetched Successfully !!', 
-                                            'data'               => $billList,
-                                            'freightList'        => $freightList
+                                            'data'               => $billList
                                         ],$this->error_code);
 
             }else{
@@ -409,4 +411,46 @@ class BillingController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method Get Bill Article List
+     * @param Bill Id
+     * @return response 
+     */
+    public function getFreightList()
+    {
+        try{
+            $getFreightDetails = $this->freightAmount->where('status',1)->get();
+            if(count($getFreightDetails)){
+                $freightList = [];
+                foreach($getFreightDetails as $getFreightDetail){
+                    $freightList[] = [
+                                      'hsn'      => $getFreightDetail->hsn ??'',
+                                      'percent'  => $getFreightDetail->percent ??'',
+                                     ];
+                }
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Freight List Fetched Successfully !!', 
+                                            'data'               => $freightList
+                                        ],$this->error_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Freight Details Not Found !!', 
+                                        ],$this->error_code);
+            }
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Freight list ".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+
 }  

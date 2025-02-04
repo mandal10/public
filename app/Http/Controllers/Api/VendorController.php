@@ -46,10 +46,19 @@ class VendorController extends Controller
      * @param
      * @return vendor list
      */
-    public function index()
+    public function index(Request $request)
     {
         try{
-            $vendors = $this->vendor->select('id','company_name','gstin','status')->latest()->get();
+            $vendorsQuery = $this->vendor->select('id','company_name','gstin','pan','status')->latest();
+            $serachKey = $request->search;
+            if($serachKey){
+                $vendorsQuery->where(function($vendorsQuery) use ($serachKey){
+                    $vendorsQuery->where('company_name','like',"%{$serachKey}%")
+                    ->orWhere('pan','like',"%{$serachKey}%")
+                    ->orWhere('gstin','like',"%{$serachKey}%");
+                });
+            }
+            $vendors = $vendorsQuery->paginate($request->per_page,['*'],'page',$request->page_no);
             $vendorDetails = [];
             foreach($vendors as $vendor)
             {
@@ -64,7 +73,7 @@ class VendorController extends Controller
                                         'status_code'  => $this->success_code,
                                         'status'       => $this->success,
                                         'message'      => 'Vendor Fetched Successfully !', 
-                                        'totalVendors' => count($vendors),
+                                        'totalVendors' => $vendors->total() ??0,
                                         'data'         => $vendorDetails,
                                     ],$this->success_code);
         }catch(\Exception $e){
