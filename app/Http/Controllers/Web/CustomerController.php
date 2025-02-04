@@ -9,13 +9,18 @@ use App\Models\Measurment;
 use App\Models\MeasurmentDetail;
 use App\Models\Order;
 use App\Models\OrderDetail;
+use App\Models\User;
 use App\Services\LogServices;
 use App\Services\UploadImage;
+use App\Trait\StatusTrait;
 use Illuminate\Http\Request;
+use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Storage;
 
 class CustomerController extends Controller
 {
+    use StatusTrait;
+
     #Bind Customer Model
     protected $customer;
 
@@ -27,6 +32,9 @@ class CustomerController extends Controller
 
     # Bind s3
     protected $s3;
+
+     # Bind User Model
+     protected $user;
 
     # Bind UploadImage service
     protected $upload;
@@ -43,7 +51,7 @@ class CustomerController extends Controller
     # Bind measurement Model
     protected $measurement;
 
-    public function __construct(Customer $customer,LogServices $logServices,UploadImage $upload,OrderDetail $orderDetail,MeasurmentDetail $measurementDetails,Order $order,Measurment $measurement)
+    public function __construct(Customer $customer,LogServices $logServices,UploadImage $upload,OrderDetail $orderDetail,MeasurmentDetail $measurementDetails,Order $order,Measurment $measurement,User $user)
     {
         $this->customer           = $customer;
         $this->logServices        = $logServices;
@@ -53,6 +61,165 @@ class CustomerController extends Controller
         $this->measurementDetails = $measurementDetails;
         $this->order              = $order;
         $this->measurement        = $measurement;
+        $this->user               = $user;
+    }
+
+     /**
+     * @method helps to get customer page(GET)
+     * @param slug or requests data
+     * @return message
+     */
+    public function customer(Request $request)
+    {
+        try{
+            $customer = $this->customer->select('id','slug','avtar','name','customer_id','contact','created_at')->orderBy('id','DESC');
+            if ($request->ajax()) {
+                $customers = DataTables::of($customer)
+                ->editColumn('avtar', function($row) {
+                    if(!empty($row->avtar))
+                    {
+                        $avatarUrl = $this->imageBaseurl.$row->avtar;
+                        return $avatarUrl;
+                    }else{
+                        return false;
+                    }
+                })
+                ->addColumn ('action',function($row){
+                    return '<div class="table_view_icon">
+                                <a class="view_icon_table" href="' . route('customer-all-order', ['id' => $row->slug]) . '">
+                                    <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
+                                </a>
+                                <a href="' . route('customer-profile', ['id' => $row->slug]) . '">
+                                    <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                </a>
+                            </div>
+                        ';
+                })
+                ->rawColumns(['action'])
+                    ->make(true);
+                return $customers;
+            }
+            return view('Admin.Customers.customer')->with(['customers' => $customer->get()]);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    /**
+     * @method helps to get customer All Order(GET)
+     * @param slug or requests data
+     * @return message
+     */
+    public function customerAllOrder($slug,Request $request)
+    {
+        try{
+            $customer              = $this->customer->whereSlug($slug)->first(); 
+            $customerWithAllOrders = $this->order->with('salesman')->where(['customer_id' => $customer->id]);
+            if ($request->ajax()) {
+                $customerWithAllOrders = DataTables::of($customerWithAllOrders)
+                    ->addColumn ('due_amount',function($row){
+                        return $row->total_payment - $row->advance_payment;
+                    })
+                    ->addColumn ('action',function($row){
+                        return '<div class="table_view_icon">
+                                    <a class="view_icon_table" href="' . route('customer-view-order-detail', ['id' => $row->slug]) . '">
+                                        <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
+                                    </a>
+                                    <a href="' . route('customer-edit-order-detail', ['id' => $row->slug]) . '">
+                                        <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                    </a>
+                                </div>
+                            ';
+                    })
+                    ->with([
+                        'customerName'  => $customer->name,
+                    ])
+                    ->rawColumns(['action','due_amount'])
+                        ->make(true);
+                    return $customerWithAllOrders;
+            }        
+            return view('Admin.Customers.customer-all-order')->with(['customerAllOrders' => $customerWithAllOrders->get()]);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+     /**
+     * @method helps to get customer Edit Page(GET)
+     * @param slug or requests data
+     * @return message
+     */
+    public function customerProfileEdit(Request $request,$slug)
+    {
+       try{
+            $customer = $this->customer->firstWhere(['slug'=> $slug]);
+            if(!$customer)
+            {
+                $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
+            return view('Admin.Customers.customer-profile-edit')->with(['customer' => $customer]);
+         }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+             $notification = [
+             'message'    => 'An error occurred. Please try again later.',
+             'alert-type' => 'error'
+             ];
+             return redirect()->back()->with($notification);
+         }
+    }
+
+     /**
+     * @method helps to get customer Order detail view page(GET)
+     * @param slug or requests data
+     * @return message
+     */
+    public function customerViewOrderDetail($slug)
+    {
+        try{
+            $data = $this->getCustomerOrderData($slug);
+            return view('Admin.Customers.customer-view-order-detail')->with($data);
+         }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+             $notification = [
+             'message'    => 'An error occurred. Please try again later.',
+             'alert-type' => 'error'
+             ];
+             return redirect()->back()->with($notification);
+         }
+    }
+
+     /**
+     * @method helps to get customer Order detail edit page(GET)
+     * @param slug or requests data
+     * @return message
+     */
+    public function customerEditOrderDetail(Request $request,$slug)
+    {
+        try{
+             $data = $this->getCustomerOrderData($slug);
+            return view('Admin.Customers.customer-edit-order-detail')
+                          ->with($data);
+         }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+             $notification = [
+             'message'    => 'An error occurred. Please try again later.',
+             'alert-type' => 'error'
+             ];
+             return redirect()->back()->with($notification);
+         }
     }
     /**
      * @method helps to update customer profile(POST)
@@ -236,5 +403,84 @@ class CustomerController extends Controller
             ];
 
             return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+    }
+
+    /**
+     * @method helps to get customer order page(GET)
+     * @param slug or requests data
+     * @return message
+     */
+    public function getCustomerOrderData($slug)
+    {
+        try{
+                $order                   = $this->order->withSum('orderDetail as t_stiching_price','stitching_amount')
+                                                                                    ->withSum('orderDetail as t_extra_amount','extra_amount')
+                                                                                    ->firstWhere(['slug'=> $slug]);  
+                                                                                 
+                $salesman                = $this->user->firstWhere('id' ,$order->added_by); 
+
+                $orderDetails            = $this->orderDetail->with('lengthMeasurement')->where(['order_id' => $order->id])->get();
+                $measurements            = $this->measurement->with('measurementDetail')
+                                                                                    ->where('order_id', $order->id)
+                                                                                    ->whereIn('measurment_type', [1, 2, 3])
+                                                                                    ->get()
+                                                                                    ->groupBy('measurment_type'); 
+                $allUpperBodyMeasurements = $measurements->get(2); 
+                $allLowerBodyMeasurements = $measurements->get(3); 
+         
+
+                $allUpperBodyMeasurements = isset($allUpperBodyMeasurements) ? $allUpperBodyMeasurements->first() : null; 
+
+                $upperBodyArray           = isset($allUpperBodyMeasurements) && is_object($allUpperBodyMeasurements) && isset($allUpperBodyMeasurements->measurementDetail) && !empty($allUpperBodyMeasurements->measurementDetail) 
+                                                                                        ? $allUpperBodyMeasurements->measurementDetail 
+                                                                                        : null;
+
+                $upperBodymeasurement     = isset($upperBodyArray) && !empty($upperBodyArray) 
+                                                        ? collect($upperBodyArray)->pluck('value', 'key')->toArray() 
+                                                        : [];
+
+
+                $allLowerBodyMeasurements = isset($allLowerBodyMeasurements) ? $allLowerBodyMeasurements->first() : null;
+                $lowerBodyArray           = isset($allLowerBodyMeasurements) && is_object($allLowerBodyMeasurements) && isset($allLowerBodyMeasurements->measurementDetail) && !empty($allLowerBodyMeasurements->measurementDetail) 
+                                                                                ? $allLowerBodyMeasurements->measurementDetail 
+                                                                                : null;
+                $lowerBodymeasurement     = isset($lowerBodyArray) && !empty($lowerBodyArray) 
+                                                                            ? collect($lowerBodyArray)->pluck('value', 'key')->toArray() 
+                                                                            : [];
+
+                collect($orderDetails)->map(function ($q) {
+                                $qrCode       =  $this->upload->qrShow($q->item_qr);
+                                $q['qr_code'] =  $qrCode;
+                                return $q;
+                });
+                $customer     = $this->customer->where(['id' => $order->customer_id])->first();
+                // dd($orderDetails);
+                // $qrCode       =  $this->upload->qrShow($order->slug);
+                if(!$order && !$salesman)
+                {
+                $notification = [
+                                'message'    => 'An error occurred. Please try again later.',
+                                'alert-type' => 'error'
+                                ];
+                                return redirect()->back()->with($notification);
+                }
+                $data = [
+                            'upperBodymeasurement'     => isset($upperBodymeasurement) ? $upperBodymeasurement : [],
+                            'measurementWithDetails'   => isset($measurements) ? $measurements : '',
+                            'lowerBodymeasurement'     => isset($lowerBodymeasurement) ? $lowerBodymeasurement : [],
+                            'orderItems'               => isset($orderDetails) ? $orderDetails : [],
+                            'salesman'                 => $salesman ,
+                            'customer'                 => $customer,
+                            'order'                    => $order,
+                ];
+                return $data;
+            }catch(\Throwable $e){
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
 }

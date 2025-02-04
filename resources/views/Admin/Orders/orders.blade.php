@@ -11,12 +11,12 @@
                             <h1>Orders</h1>
                             <ul class="nav nav-tabs running_Order_tab_box" role="tablist">
                                 <li class="nav-item mr-3">
-                                    <a class="nav-link active" data-toggle="tab" href="#runningTab" role="tab">
-                                        Running Order</a>
+                                    <button class="nav-link active" data-toggle="tab" id="runningTab" onclick="runningOrder()" role="tab">
+                                        Running Order</button>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" data-toggle="tab" href="#completeTab" role="tab">Complete
-                                        Order</a>
+                                    <button class="nav-link" data-toggle="tab" id="completeTab" onclick="completeOrder()" role="tab">Complete
+                                        Order</button>
                                 </li>
                             </ul>
                         </div>
@@ -25,7 +25,7 @@
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="table-responsive">
-                                            <table class="table data-table">
+                                            <table class="table runningTab">
                                                 <thead class="table_thead">
                                                     <tr>
                                                         <th class="SN_no" scope="col">S.No.</th>
@@ -40,6 +40,9 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody class="table_tbody">
+
+                                                </tbody>
+                                                {{-- <tbody class="table_tbody">
                                                     <tr>
                                                         <td>01</td>
                                                         <td>#0002</td>
@@ -103,17 +106,18 @@
                                                             </div>
                                                         </td>
                                                     </tr>
-                                                </tbody>
+                                                </tbody> --}}
                                             </table>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+
                             <div class="tab-pane table_main_section" id="completeTab" role="tabpanel">
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="table-responsive">
-                                            <table class="table data-table">
+                                            <table class="table completeTab">
                                                 <thead class="table_thead">
                                                     <tr>
                                                         <th class="SN_no" scope="col">S.No.</th>
@@ -128,6 +132,8 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody class="table_tbody">
+                                                </tbody>
+                                                {{-- <tbody class="table_tbody">
                                                     <tr>
                                                         <td>01</td>
                                                         <td>#0002</td>
@@ -203,7 +209,7 @@
                                                             </div>
                                                         </td>
                                                     </tr>
-                                                </tbody>
+                                                </tbody> --}}
                                             </table>
                                         </div>
                                     </div>
@@ -233,4 +239,60 @@
             </div>
         </div>
     </section>
+    <script>
+           var table;
+        $(document).ready(function(){
+            runningOrder();
+        });
+            function runningOrder()
+            {
+                alert("running");
+            }
+            function completeOrder()
+            {
+                alert("completed");
+                table = new $('.completeTab').DataTable({
+                    "processing": true,
+                    "serverSide": true,
+                    "ordering": false,
+                    "bLengthChange": true,
+                    "searching": false, 
+                    "info": true,
+                    "language": {
+                        "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+                    },
+                    ajax: {
+                        url: "{{ route('order') }}",
+                        data : {
+                            'order_status' : 1,
+                        }
+                    },
+                "columns": [{
+                        "data": "id",
+                        "render":function(data, type, row, meta)
+                        {
+                            return meta.settings._iDisplayStart + meta.row + 1;
+                        }
+                    },
+                    {
+                        "data": "username"
+                    },
+                    {
+                        "data": "contact"
+                    },
+                    {
+                        "data": "role.name"
+                    },
+                    {
+                        "data": "status"
+                        
+                    },
+                    {
+                        "data": "action"
+                    },
+                ],
+              });
+
+            }
+    </script>
 @endsection
