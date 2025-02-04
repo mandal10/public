@@ -65,11 +65,22 @@ class InventoryController extends Controller
      * @param
      * @return vendor list
      */
-    public function index()
+    public function index(Request $request)
     {
         try{
-            $inventoryDetails = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images','status')->latest()->get();
+            $inventoryQuery = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images','status')->latest();
             
+            $serachKey = $request->search;
+            if($serachKey){
+                $inventoryQuery->where(function($inventoryQuery) use ($serachKey){
+                    $inventoryQuery->where('mfid','like',"%{$serachKey}%")
+                    ->orWhere('article_no','like',"%{$serachKey}%")
+                    ->orWhere('qty','like',"%{$serachKey}%")
+                    ->orWhere('selling_price','like',"%{$serachKey}%");
+                });
+            }
+            $inventoryDetails = $inventoryQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+
             $inventoryItemDetail = [];
             foreach($inventoryDetails as $inventoryDetail)
             {
@@ -89,7 +100,7 @@ class InventoryController extends Controller
                                         'status'             => $this->success,
                                         'message'            => 'Inventory Fetched Successfully !!', 
                                         'totalPrice'         => $inventoryDetails->sum('selling_price'),
-                                        'totalItems'         => count($inventoryDetails),
+                                        'totalItems'         => $inventoryDetails->total() ?? 0,
                                         'totalQty'           => $inventoryDetails->sum('qty'),
                                         'data'               => $inventoryItemDetail,
                                         'basePath'           => $this->imageBaseurl ??'',
