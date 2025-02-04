@@ -95,6 +95,9 @@ Route::group(['middleware'=>'authenticateApi'],function(){
 
     /*--------------------------------------Upload audio--------------------------------- */
     Route::post('upload-audio',[EnquiryController::class,'uploadAudio']);
+    
+    /*--------------------------------------Get Freight List--------------------------------- */
+    Route::post('freight-list',[EnquiryController::class,'uploadAudio']);
 
     /*-----------------------------------Profile Routes-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);
