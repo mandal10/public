@@ -12,6 +12,7 @@ use App\Http\Controllers\Web\GarmentPrepController;
 use App\Http\Controllers\Web\InventoryController as WebInventoryController;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\MeasurementTimeController;
+use App\Http\Controllers\Web\OrderController;
 use App\Http\Controllers\Web\ReportsControllers\InventoryReportController;
 use App\Http\Controllers\Web\TailorController;
 use App\Http\Controllers\Web\UserProfileController;
@@ -57,24 +58,57 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     #Enquiry
     Route::get('/enquiry', [EnquiryController::class, 'Enquiry'])->name('enquiry');
 
-    #Orders
-    Route::get('/order', [AdminController::class, 'orders'])->name('order');
-    Route::get('/report-garment', [AdminController::class, 'ReportGarment'])->name('report-garment');
-    
+    #Settings->MeasurementTime 
+    Route::get('/measurement', [MeasurementTimeController::class, 'Measurement'])->name('measurement');
+    Route::get('/add-measurement', [MeasurementTimeController::class, 'AddMeasurement'])->name('add-measurement');
+    Route::post('store-measurement-time',[MeasurementTimeController::class,'storeMeasurementTime'])->name('store-measurement-time');
+    Route::get('/edit-measurement/{id}', [MeasurementTimeController::class, 'EditMeasurement'])->name('edit-measurement');
+    Route::post('update-measurement-time/{id}',[MeasurementTimeController::class,'updateMeasurementTime'])->name('update-measurement-time');
+
+    #Settings->GarmentPrep
+    Route::get('/garment-prep-details', [GarmentPrepController::class, 'GarmentPrepDetails'])->name('garment-prep-details');
+    Route::get('/add-garment-prep', [GarmentPrepController::class, 'AddGarmentPrep'])->name('add-garment-prep');
+    Route::post('store-garment-prep',[GarmentPrepController::class,'storeGarmentPrep'])->name('store-garment-prep');
+    Route::get('/edit-garment-prep/{id}', [GarmentPrepController::class, 'EditGarmentPrep'])->name('edit-garment-prep');
+    Route::post('update-garment-prep/{id}',[GarmentPrepController::class,'updateGarmentPrepTime'])->name('update-garment-prep');
+     
+    #Settings->Garmen
+    Route::get('/garment', [GarmentController::class, 'Garment'])->name('garment');
+    Route::get('/garment-add', [GarmentController::class, 'GarmentAdd'])->name('garment-add');
+    Route::post('/store-item',[GarmentController::class,'storeItem'])->name('store-item');
+    Route::get('change-garment-status',[GarmentController::class,'changeGarmentStatus'])->name('change-garment-status');
+    Route::get('/garment-edit/{id}', [GarmentController::class, 'GarmentEdit'])->name('garment-edit');
+    Route::post('update-item/{id}',[GarmentController::class,'updateGarment'])->name('update-item');
+     
+    #Settings->Tailor
+    Route::get('/tailor-list', [TailorController::class, 'TailorList'])->name('tailor-list');
+    Route::get('change-tailor-status',[TailorController::class,'changeTailorStatus'])->name('change-tailor-status');
+    Route::post('/edit-extra-amount',[TailorController::class,'editExtraAmount'])->name('edit-extra-amount');
+ 
+    #Settings->FreighHsn
+    Route::get('freight-hsn',[FreightHsnController::class,'indexHsn'])->name('freight-hsn');
+    Route::get('add-freight-hsn',[FreightHsnController::class,'addHsn'])->name('add-freight-hsn');
+    Route::post('store-freight-hsn',[FreightHsnController::class,'storeHsn'])->name('store-freight-hsn');
+    Route::get('edit-freight-hsn/{id}',[FreightHsnController::class,'editHsn'])->name('edit-freight-hsn');
+    Route::post('update-freight-hsn/{id}',[FreightHsnController::class,'updateHsn'])->name('update-freight-hsn');
+    Route::get('change-freight-hsn-status',[FreightHsnController::class,'changeStatus'])->name('change-freight-hsn-status');
+
     #Reports
     Route::get('/inventory-report', [InventoryReportController::class, 'ReportInventory'])->name('inventory-report');
     Route::get('/inventory-report-list/{id}', [InventoryReportController::class, 'ReportInventoryList'])->name('inventory-report-list');
     Route::post('/inventory-report-list/{id}', [InventoryReportController::class, 'ReportInventoryList'])->name('inventory-report-list');
     Route::get('/inventory-report-fabric-list/{id}', [InventoryReportController::class, 'ReportInventoryFabricList'])->name('inventory-report-fabric-list');
 
+    #Orders
+    Route::get('/order', [OrderController::class, 'orders'])->name('order');
+    Route::get('delete-order',[OrderController::class,'deleteOrder'])->name('delete-order');
+    Route::get('/running-order-view', [OrderController::class, 'RunningOrdersView'])->name('running-order-view');
+    Route::get('/running-order-edit', [OrderController::class, 'RunningOrdersEdit'])->name('running-order-edit');
+    Route::get('/complete-order-view', [OrderController::class, 'CompleteOrdersView'])->name('complete-order-view');
+    Route::get('/complete-order-edit', [OrderController::class, 'CompleteOrdersEdit'])->name('complete-order-edit');
 
 
-
-    Route::get('/order', [AdminController::class, 'orders'])->name('order');
-    Route::get('/running-order-view', [AdminController::class, 'RunningOrdersView'])->name('running-order-view');
-    Route::get('/running-order-edit', [AdminController::class, 'RunningOrdersEdit'])->name('running-order-edit');
-    Route::get('/complete-order-view', [AdminController::class, 'CompleteOrdersView'])->name('complete-order-view');
-    Route::get('/complete-order-edit', [AdminController::class, 'CompleteOrdersEdit'])->name('complete-order-edit');
+    Route::get('/report-garment', [AdminController::class, 'ReportGarment'])->name('report-garment');
     Route::get('/salesman-report', [AdminController::class, 'SalesmanReport'])->name('salesman-report');
     Route::get('/salesman-report-list', [AdminController::class, 'SalesmanReportList'])->name('salesman-report-list');
     Route::get('/salesman-incentive', [AdminController::class, 'SalesmanIncentiveReport'])->name('salesman-incentive');
@@ -109,41 +143,6 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/credit-coupon-add', [AdminController::class, 'CreditCouponAdd'])->name('credit-coupon-add');
     Route::get('/credit-coupon-edit', [AdminController::class, 'CreditCouponEdit'])->name('credit-coupon-edit');
     
-    #Settings->MeasurementTime 
-    Route::get('/measurement', [MeasurementTimeController::class, 'Measurement'])->name('measurement');
-    Route::get('/add-measurement', [MeasurementTimeController::class, 'AddMeasurement'])->name('add-measurement');
-    Route::post('store-measurement-time',[MeasurementTimeController::class,'storeMeasurementTime'])->name('store-measurement-time');
-    Route::get('/edit-measurement/{id}', [MeasurementTimeController::class, 'EditMeasurement'])->name('edit-measurement');
-    Route::post('update-measurement-time/{id}',[MeasurementTimeController::class,'updateMeasurementTime'])->name('update-measurement-time');
-    
-    
-    #Settings->GarmentPrep
-    Route::get('/garment-prep-details', [GarmentPrepController::class, 'GarmentPrepDetails'])->name('garment-prep-details');
-    Route::get('/add-garment-prep', [GarmentPrepController::class, 'AddGarmentPrep'])->name('add-garment-prep');
-    Route::post('store-garment-prep',[GarmentPrepController::class,'storeGarmentPrep'])->name('store-garment-prep');
-    Route::get('/edit-garment-prep/{id}', [GarmentPrepController::class, 'EditGarmentPrep'])->name('edit-garment-prep');
-    Route::post('update-garment-prep/{id}',[GarmentPrepController::class,'updateGarmentPrepTime'])->name('update-garment-prep');
-    
-    #Settings->Garment
-    Route::get('/garment', [GarmentController::class, 'Garment'])->name('garment');
-    Route::get('/garment-add', [GarmentController::class, 'GarmentAdd'])->name('garment-add');
-    Route::post('/store-item',[GarmentController::class,'storeItem'])->name('store-item');
-    Route::get('change-garment-status',[GarmentController::class,'changeGarmentStatus'])->name('change-garment-status');
-    Route::get('/garment-edit/{id}', [GarmentController::class, 'GarmentEdit'])->name('garment-edit');
-    Route::post('update-item/{id}',[GarmentController::class,'updateGarment'])->name('update-item');
-    
-    #Settings->Tailor
-    Route::get('/tailor-list', [TailorController::class, 'TailorList'])->name('tailor-list');
-    Route::get('change-tailor-status',[TailorController::class,'changeTailorStatus'])->name('change-tailor-status');
-    Route::post('/edit-extra-amount',[TailorController::class,'editExtraAmount'])->name('edit-extra-amount');
-
-    #Settings->FreighHsn
-    Route::get('freight-hsn',[FreightHsnController::class,'indexHsn'])->name('freight-hsn');
-    Route::get('add-freight-hsn',[FreightHsnController::class,'addHsn'])->name('add-freight-hsn');
-    Route::post('store-freight-hsn',[FreightHsnController::class,'storeHsn'])->name('store-freight-hsn');
-    Route::get('edit-freight-hsn/{id}',[FreightHsnController::class,'editHsn'])->name('edit-freight-hsn');
-    Route::post('update-freight-hsn/{id}',[FreightHsnController::class,'updateHsn'])->name('update-freight-hsn');
-    Route::get('change-freight-hsn-status',[FreightHsnController::class,'changeStatus'])->name('change-freight-hsn-status');
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(function () {

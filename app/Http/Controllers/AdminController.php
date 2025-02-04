@@ -65,7 +65,7 @@ class AdminController extends Controller
     {
         try{
             $user = Auth::user();
-            return view('Admin.dashboard')->with([
+            return view('Admin.Dashboard.dashboard')->with([
                 'user' => $user
             ]);
      }catch(\Throwable $e)
@@ -82,7 +82,7 @@ class AdminController extends Controller
     {
         try{
             $user = Auth::user();
-            return view('Admin.admin-profile')->with([
+            return view('Admin.AdminProfile.admin-profile')->with([
                 'user' => $user
             ]);
      }catch(\Throwable $e)
@@ -96,33 +96,7 @@ class AdminController extends Controller
      }
     }
  
-    public function orders(Request $request)
-    {
-        if($request->ajax())
-        {
-
-            dd($request->all());
-        }
-
-        // dd("here we are");
-        return view('Admin.Orders.orders');
-    }
-    public function RunningOrdersView()
-    {
-        return view('Admin.Orders.running-orders-view');
-    }
-    public function RunningOrdersEdit()
-    {
-        return view('Admin.Orders.running-orders-edit');
-    }
-    public function CompleteOrdersView()
-    {
-        return view('Admin.Orders.complete-order-view');
-    }
-    public function CompleteOrdersEdit()
-    {
-        return view('Admin.Orders.complete-order-edit');
-    }
+ 
   
     public function SalesmanReport()
     {
@@ -222,15 +196,15 @@ class AdminController extends Controller
     }
     public function FabricSelling()
     {
-        return view('Admin.fabric-selling');
+        return view('Admin.Fabric.fabric-selling');
     }
     public function FabricSellingView()
     {
-        return view('Admin.fabric-selling-view');
+        return view('Admin.Fabric.fabric-selling-view');
     }
     public function FabricSellingBillHistory()
     {
-        return view('Admin.fabric-selling-bill-history');
+        return view('Admin.Fabric.fabric-selling-bill-history');
     }
    
     public function CouponCode()

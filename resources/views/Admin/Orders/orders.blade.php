@@ -25,7 +25,7 @@
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="table-responsive">
-                                            <table class="table runningTab">
+                                            <table class="table  data-table">
                                                 <thead class="table_thead">
                                                     <tr>
                                                         <th class="SN_no" scope="col">S.No.</th>
@@ -40,7 +40,6 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody class="table_tbody">
-
                                                 </tbody>
                                                 {{-- <tbody class="table_tbody">
                                                     <tr>
@@ -112,12 +111,11 @@
                                     </div>
                                 </div>
                             </div>
-
-                            <div class="tab-pane table_main_section" id="completeTab" role="tabpanel">
+                            {{-- <div class="tab-pane table_main_section" id="completeTab" role="tabpanel">
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="table-responsive">
-                                            <table class="table completeTab">
+                                            <table class="table data-table">
                                                 <thead class="table_thead">
                                                     <tr>
                                                         <th class="SN_no" scope="col">S.No.</th>
@@ -131,9 +129,8 @@
                                                         <th scope="col">Action</th>
                                                     </tr>
                                                 </thead>
+                                             
                                                 <tbody class="table_tbody">
-                                                </tbody>
-                                                {{-- <tbody class="table_tbody">
                                                     <tr>
                                                         <td>01</td>
                                                         <td>#0002</td>
@@ -209,17 +206,17 @@
                                                             </div>
                                                         </td>
                                                     </tr>
-                                                </tbody> --}}
+                                                </tbody>
                                             </table>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </div> --}}
                         </div>
                     </div>
                 </div>
             </div>
-
+            <button id="callModal" data-toggle="modal" data-target="#orderDeleteModal"></button>
             <div class="modal" id="orderDeleteModal">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
@@ -228,10 +225,11 @@
                             <button type="button" class="close" data-dismiss="modal">&times;</button>
                         </div>
                         <div class="modal-body delete_modal_body">
+                            <input type="hidden" name="slug" value="" id="slug">
                             <p>Do you really want to delete these records? This records cannot be undone.</p>
                         </div>
                         <div class="modal-footer delete_modal_footer">
-                            <button type="button" class="Confirm_btn">Confirm</button>
+                            <button type="button" onclick="deleteOrder()" class="Confirm_btn">Confirm</button>
                             <button type="button" class="Cancel_btn" data-dismiss="modal">Cancel</button>
                         </div>
                     </div>
@@ -240,18 +238,25 @@
         </div>
     </section>
     <script>
+       
+    </script>
+    <script>
            var table;
-        $(document).ready(function(){
-            runningOrder();
-        });
+            $(document).ready(function(){
+                order(0);
+            });
             function runningOrder()
             {
-                alert("running");
+                table.destroy();
+                order(0);
             }
-            function completeOrder()
+            function completeOrder(){
+                table.destroy();
+                order(1);
+            }
+            function order(status)
             {
-                alert("completed");
-                table = new $('.completeTab').DataTable({
+                table = new $('.data-table').DataTable({
                     "processing": true,
                     "serverSide": true,
                     "ordering": false,
@@ -264,7 +269,7 @@
                     ajax: {
                         url: "{{ route('order') }}",
                         data : {
-                            'order_status' : 1,
+                            'order_status' : status,
                         }
                     },
                 "columns": [{
@@ -275,24 +280,60 @@
                         }
                     },
                     {
-                        "data": "username"
+                        "data": "order_no"
                     },
                     {
-                        "data": "contact"
+                        "data": "customer_id"
                     },
                     {
-                        "data": "role.name"
+                        "data": "customer_name"
                     },
                     {
-                        "data": "status"
-                        
+                        "data": "customer_contact"
+                    },
+                    {
+                        "data": "total_payment"  
+                    },
+                    {
+                        "data": "advance_payment"  
+                    },
+                    {
+                        "data": "due_amount"
                     },
                     {
                         "data": "action"
                     },
                 ],
               });
-
             }
+
+        function callDeleteModal(slug)
+        {
+            $("#slug").val(slug)
+            $("#callModal").click();
+        }
+        function deleteOrder()
+        {
+            let slug = $("#slug").val();
+            $.ajax({
+               url: "{{ route('delete-order') }}",
+               method: "get",
+               dataType: "json",
+               data: {
+                   "_token":  "{{ csrf_token() }}",
+                   "orderSlug": slug,
+               },
+               success: function(response) {
+                table.draw();
+                toastr.options = {
+                    "timeOut": "1000" 
+                };
+                toastr.success(response.success);
+               },
+               error: function(xhr, request, status, errorsponse) {
+                   toastr.error(xhr.responseText);
+               }
+           });
+        }
     </script>
 @endsection
