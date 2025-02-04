@@ -29,65 +29,6 @@
                                             </thead>
                                             <tbody class="table_tbody">
                                             </tbody>
-                                            {{-- <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td>Suit</td>
-                                                    <td>2000</td>
-                                                    <td>
-                                                        <label class="switch_togal">
-                                                            <input class="switch_togal_input" type="checkbox" checked>
-                                                            <span class="slider_togal round"></span>
-                                                        </label>
-                                                    </td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="{{ route('garment-edit') }}">
-                                                                <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>Coat</td>
-                                                    <td>1500</td>
-                                                    <td>
-                                                        <label class="switch_togal">
-                                                            <input class="switch_togal_input" type="checkbox" checked>
-                                                            <span class="slider_togal round"></span>
-                                                        </label>
-                                                    </td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="{{ route('garment-edit') }}">
-                                                                <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>Pent</td>
-                                                    <td>3500</td>
-                                                    <td>
-                                                        <label class="switch_togal">
-                                                            <input class="switch_togal_input" type="checkbox" checked>
-                                                            <span class="slider_togal round"></span>
-                                                        </label>
-                                                    </td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="{{ route('garment-edit') }}">
-                                                                <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>

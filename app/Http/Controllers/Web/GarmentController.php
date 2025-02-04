@@ -143,8 +143,5 @@ class GarmentController extends Controller
                 'alert-type' => 'error'
             ], 400);
         }
-
     }
-
-
 }
