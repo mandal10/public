@@ -750,18 +750,15 @@ class InventoryController extends Controller
     public function inOutTransaction()
     {
         try{
-            $getTodayInventoryHistories = $this->inventoryHistory->get();
-            // Now group the result by 'inventory_id'
-            //$getTodayInventoryHistories = $groupedHistories->groupBy('inventory_id');
-           // dd($getTodayInventoryHistories);
+            $getTodayInventoryHistories = $this->inventoryHistory->whereDate('created_at',Carbon::today())->groupBy('inventory_id')->get();
             $inventoryHistory = [];
             foreach($getTodayInventoryHistories as $getTodayInventoryHistory){
                 $inventoryHistory[] = [
-                                       'id'           => $getTodayInventoryHistory->id ??'',
-                                       'inventory_id' => $getTodayInventoryHistory->inventory_id ??'',
-                                       'mfid'         => $getTodayInventoryHistory->getInventory->mfid ??'',
-                                       'article_no'   => $getTodayInventoryHistory->getInventory->article_no ??'',
-                                       'image'        => json_decode($getTodayInventoryHistory->getInventory->images) ??'',
+                                        'id'           => $getTodayInventoryHistory->id ??'',
+                                        'inventory_id' => $getTodayInventoryHistory->inventory_id ??'',
+                                        'mfid'         => $getTodayInventoryHistory->getInventory->mfid ??'',
+                                        'article_no'   => $getTodayInventoryHistory->getInventory->article_no ??'',
+                                        'image'        => json_decode($getTodayInventoryHistory->getInventory->images) ??'',
                                       ];
             }
 
