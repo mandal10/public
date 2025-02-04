@@ -323,10 +323,9 @@ class BillingController extends Controller
     {
         try{
             $billVendorDetails = $this->bill->where('vendor_id',$vendorId)->get();
-            $getFreightDetails = $this->freightAmount->where('status',1)->get();
+            
 
             if(count($billVendorDetails)){
-
                 $billList = [];
                 foreach($billVendorDetails as $billVendorDetail){
                     $billList[] =   [
@@ -337,20 +336,12 @@ class BillingController extends Controller
                                      'discount'   => $billVendorDetail->discount ??"",
                                     ];
                 }
-                $freightList = [];
-                foreach($getFreightDetails as $getFreightDetail){
-                    $freightList[] = [
-                                      'hsn'      => $getFreightDetail->hsn ??'',
-                                      'percent'  => $getFreightDetail->percent ??'',
-                                     ];
-                }
-
+                
                 return response()->json([
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
                                             'message'            => 'Bill List Fetched Successfully !!', 
-                                            'data'               => $billList,
-                                            'freightList'        => $freightList
+                                            'data'               => $billList
                                         ],$this->error_code);
 
             }else{
@@ -420,4 +411,46 @@ class BillingController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method Get Bill Article List
+     * @param Bill Id
+     * @return response 
+     */
+    public function getFreightList()
+    {
+        try{
+            $getFreightDetails = $this->freightAmount->where('status',1)->get();
+            if(count($getFreightDetails)){
+                $freightList = [];
+                foreach($getFreightDetails as $getFreightDetail){
+                    $freightList[] = [
+                                      'hsn'      => $getFreightDetail->hsn ??'',
+                                      'percent'  => $getFreightDetail->percent ??'',
+                                     ];
+                }
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Freight List Fetched Successfully !!', 
+                                            'data'               => $freightList
+                                        ],$this->error_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Freight Details Not Found !!', 
+                                        ],$this->error_code);
+            }
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Freight list ".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+
 }  
