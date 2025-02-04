@@ -62,7 +62,7 @@ class FreightHsnController extends Controller
                         ->make(true);
                     return $freightHsn;
                 }
-            return view('Admin.settings.FreightHsn.freightHsnIndex');
+            return view('Admin.Settings.FreightHsn.freightHsnIndex');
             }catch(\Throwable $e){
                     $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
                     $notification = [
@@ -79,7 +79,7 @@ class FreightHsnController extends Controller
          */
         public function addHsn()
         {
-            return view('Admin.settings.FreightHsn.freightHsnAdd');
+            return view('Admin.Settings.FreightHsn.freightHsnAdd');
         }
         /**
          * @method helps to get the edit page of freight hsn(GET)
@@ -97,7 +97,7 @@ class FreightHsnController extends Controller
                         'alert-type' => 'error'
                     ], 404);
                 }
-                return view('Admin.settings.FreightHsn.freightHsnEdit')->with(['freightHsn' => $freightHsn]);
+                return view('Admin.Settings.FreightHsn.freightHsnEdit')->with(['freightHsn' => $freightHsn]);
                 }catch(\Throwable $e){
                     $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
                     $notification = [
