@@ -393,4 +393,23 @@ class OrderController extends Controller
                                     ],$this->error_code);
         }
     }
+
+    /**
+     * @method update Order Receive Status before generating qr
+     * @param update Order item Receive Status to 1
+     * @return response
+     */
+    public function getOrders($orderItemId,$inventoryQrCode)
+    {
+        try{
+            
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Create Order Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }

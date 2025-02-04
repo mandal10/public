@@ -750,7 +750,7 @@ class InventoryController extends Controller
     public function inOutTransaction()
     {
         try{
-            $getTodayInventoryHistories = $this->inventoryHistory->whereDate('created_at',Carbon::today())->groupBy('inventory_id')->get();
+            $getTodayInventoryHistories = $this->inventoryHistory->whereDate('created_at',Carbon::today())->get();
             $inventoryHistory = [];
             foreach($getTodayInventoryHistories as $getTodayInventoryHistory){
                 $inventoryHistory[] = [
