@@ -23,7 +23,7 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">HSN Code<sup>*<sup></label>
-                                           <input type="text" name="hsn" id="hsn" placeholder="HSN Code" required>
+                                           <input type="number" min="0" oninput="validity.valid||(value='');" name="hsn" id="hsn" placeholder="HSN Code" required>
                                             @if ($errors->has('hsn'))
                                             <p class="arror_text">{{ $errors->first('hsn') }}</p>
                                         @endif
@@ -34,7 +34,7 @@
                                         <label for="">Percent (%)<sup>*<sup></label>
                                         <div class="filter_date mr-0">
                                             <div class="btnCal-wrp add_coupon_input">
-                                                <input required type="number" min="0" oninput="validity.valid||(value='');" name="percent" id="percent" value="" placeholder="Time in Minutes">
+                                                <input required type="number" min="0" oninput="validity.valid||(value='');" name="percent" id="percent" value="" placeholder="Percentage">
                                                 @if ($errors->has('percent'))
                                                 <p class="arror_text">{{ $errors->first('percent') }}</p>
                                             @endif

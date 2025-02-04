@@ -10,6 +10,7 @@ use App\Services\AuthInfo;
 use App\Services\LogServices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Yajra\DataTables\Facades\DataTables;
 
 class MeasurementTimeController extends Controller
 {
@@ -30,6 +31,81 @@ class MeasurementTimeController extends Controller
          $this->measurementTime  = $measurementTime;
          $this->logServices      = $logServices;
          $this->authInfo         = $authInfo;
+     }
+
+     /**
+     * @method helps to get Measurement time Index page(GET)
+     * @param
+     * @return
+     */
+     public function Measurement(Request $request)
+     {
+         try{
+             $measurementTime = $this->measurementTime->orderBy('id','DESC');
+             if ($request->ajax()) {
+                 $measurementTime = DataTables::of($measurementTime) 
+                     ->editColumn('body_type',function($row){
+                         return ($row->body_type == "UB") ? "Upper Body" : (($row->body_type == "LB") ? "Lower Body" : "Length");
+                     })
+                     ->addColumn ('action',function($row){
+                         return '<div class="table_view_icon">
+                                     <a href="' . route('edit-measurement', ['id' => $row->slug]) . '">
+                                         <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                     </a>
+                                 </div>';
+                     })
+                     ->rawColumns(['status','action'])
+                     ->make(true);
+                 return $measurementTime;
+             }
+             return view('Admin.Settings.Measurement.measurement');
+         }catch(\Throwable $e)
+             {
+                 $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                 $notification = [
+                 'message'    => 'An error occurred. Please try again later.',
+                 'alert-type' => 'error'
+                 ];
+                 return redirect()->back()->with($notification);
+             }
+     }
+    /**
+     * @method helps to get Measurement time Add page(GET)
+     * @param
+     * @return
+     */
+     public function AddMeasurement()
+     {
+         return view('Admin.Settings.Measurement.add-measurement');
+     }
+
+    /**
+     * @method helps to get Measurement timeb Edit page(POST)
+     * @param
+     * @return
+     */
+     public function EditMeasurement($slug)
+     {
+         try{
+              $measurementTimeData =  $this->measurementTime->firstWhere(['slug' => $slug]);
+              if(!$measurementTimeData)
+              {
+                  $notification = [
+                      'message'    => 'An error occurred. Please try again later.',
+                      'alert-type' => 'error'
+                      ];
+                      return redirect()->back()->with($notification);
+              }
+             return view('Admin.Settings.Measurement.edit-measurement')->with(['measurementTimeData' => $measurementTimeData]);
+         }catch(\Throwable $e)
+             {
+                 $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                 $notification = [
+                 'message'    => 'An error occurred. Please try again later.',
+                 'alert-type' => 'error'
+                 ];
+                 return redirect()->back()->with($notification);
+             }
      }
 
      /**

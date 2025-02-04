@@ -7,37 +7,48 @@ use App\Http\Requests\UserProfileRequest;
 use App\Http\Requests\Web\UserAddRequest;
 use App\Http\Requests\Web\UserProfileRequest as WebUserProfileRequest;
 use App\Http\Requests\Web\UserUpdateRequest;
+use App\Models\Role;
 use App\Models\User;
+use App\Services\AuthInfo;
 use App\Services\LogServices;
 use App\Services\UploadImage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Yajra\DataTables\Facades\DataTables;
 
 class UserProfileController extends Controller
 {
-    //Bind User Model
+    # Bind User Model
     protected $user;
 
-   // Bind UploadImage service
+    #Bind UploadImage service
     protected $upload;
 
-    // controller name
+    # Bind User AuthInfo service
+    protected $authinfo;
+
+    # controller name
     protected $controller = "UserProfileController";
 
-    // initialize s3
+    # initialize s3
     protected $s3;
 
-    // Bind LogServices
+    # Bind User Model
+    protected $role;
+
+    # Bind LogServices
     protected $logServices;
 
-    public function __construct(User $user,UploadImage $upload,LogServices $logServices)
+    public function __construct(User $user,UploadImage $upload,LogServices $logServices,AuthInfo $authInfo,Role $role)
     {
         $this->user        = $user;
         $this->upload      = $upload;
         $this->s3          = Storage::disk('s3');
         $this->logServices = $logServices;
+        $this->authinfo    = $authInfo;
+        $this->role        = $role;
     }
     
     /**
@@ -81,6 +92,106 @@ class UserProfileController extends Controller
                 'alert-type' => 'error'
             ], 400);
         }
+    }
+
+  /**
+     * @method helps to get users list (GET)
+     * @param
+     * @return 
+     */
+    public function users(Request $request)
+    {
+        try{
+            $user = $this->user->with('role')->where('role_id','!=',$this->authinfo->getUserRoleId())->select('id','slug', 'username','contact','role_id','status')->orderBy('id','DESC');
+            if ($request->ajax()) {
+                $users = DataTables::of($user)
+                    ->addColumn('status', function($row) {
+                     return '<label class="switch_togal">
+                                        <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
+                                        <span class="slider_togal round"></span>
+                                    </label>';
+                    })
+                    ->addColumn ('action',function($row){
+                        return '<div class="table_view_icon">
+                                    <a href="' . route('user-edit', ['id' => $row->slug]) . '">
+                                        <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                    </a>
+                                </div>
+                            ';
+                    })
+                    ->rawColumns(['status','action'])
+                    ->make(true);
+                return $users;
+            }
+            return view('Admin.User.users')->with(['users' => $user->get()]);
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
+    }
+     /**
+     * @method helps to get users add page (GET)
+     * @param
+     * @return 
+     */
+    public function userAdd()
+    {
+        try{
+            $roleData = $this->role->where('id','!=',$this->authinfo->getUserRoleId())->select('id','name')->get();
+            if($roleData)
+            {
+                return view('Admin.User.user-add')->with(['roles' => $roleData]);
+            }else{
+                $notification = [
+                    'message'    => 'An error occurred. Role not found.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
+    }
+    /**
+     * @method helps to get users edit page (GET)
+     * @param
+     * @return 
+     */
+    public function userEdit($slug)
+    {
+        try{
+            $roleData = $this->role->where('id','!=',$this->authinfo->getUserRoleId())->select('id','name')->get();
+            $user     = $this->user->with('role')->where('slug',$slug)->first();
+            if($roleData && $user)
+            {
+                return view('Admin.User.user-edit')->with(['roles' => $roleData,'user' => $user]);
+            }else{
+                $notification = [
+                    'message'    => 'An error occurred. user not found.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+            }
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
       /**
      * @method change user status (GET)
