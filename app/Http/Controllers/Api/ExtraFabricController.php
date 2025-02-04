@@ -60,7 +60,7 @@ class ExtraFabricController extends Controller
     public function index()
     {
         try{
-            $getExtraFabrics = $this->extraFabric->get();
+            $getExtraFabrics = $this->extraFabric->latest()->get();
 
             $extraFabricData = [];
             foreach($getExtraFabrics as $getExtraFabric){
