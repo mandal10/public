@@ -310,4 +310,40 @@ class VendorController extends Controller
                                     ],$this->error_code);
         }
     }
+
+    /**
+     * @method Get vendor details
+     * @param
+     * @return vendor list
+     */
+    public function getVendorList()
+    {
+        try{
+            $vendors = $this->vendor->select('id','company_name','gstin','status')->latest()->get();
+            $vendorDetails = [];
+            foreach($vendors as $vendor)
+            {
+              $vendorDetails[] = [
+                                   'id'           => $vendor->id ??'',
+                                   'company_name' => $vendor->company_name ??'',
+                                   'gstin'        => $vendor->gstin ??'',
+                                   'status'       => $vendor->status ??'',
+                                 ];
+            }
+            return response()->json([
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message'      => 'Vendor Fetched Successfully !', 
+                                        'totalVendors' => count($vendors) ??0,
+                                        'data'         => $vendorDetails,
+                                    ],$this->success_code);
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Vendor List Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }
