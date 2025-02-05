@@ -66,7 +66,7 @@ class EnquiryController extends Controller
                                    'enq_audio'       => json_decode($getEnquiry->enq_audio) ??"",
                                    #'enq_description' => $getEnquiry->enq_description ??"",
                                    'status'          => ($getEnquiry->status == 1)? "Resolved": "Pending" ??"",
-                                   'created_at'      => Carbon::parse($getEnquiry->created_at)->format('Y-m-d H:i') ??'', 
+                                   'created_at'      => Carbon::parse($getEnquiry->getRawOriginal('created_at'))->format('Y-m-d H:i') ??'', 
                                  ];
             }
             return response()->json([
