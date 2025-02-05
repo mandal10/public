@@ -402,13 +402,12 @@ class OrderController extends Controller
     public function getOrders()
     {
         try{
-                $getOrders =$this->order->where(['status' => 0, 'added_by' => $this->apiMaskedServices->userId()])
-                                    ->groupBy('customer_id')
-                                    ->get();
+                $getOrders =$this->order->where(['status' => 0, 'added_by' => $this->apiMaskedServices->userId()])->get();
+                $data = $getOrders->groupBy('customer_id');
                 // $getOrders->where(function($getOrders){
                 //     $getOrders->groupBy('customer_id');
                 // });
-                dd($getOrders);
+                dd(count($getOrders),count($data),$this->apiMaskedServices->userId());
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Create Order Function".$e->getMessage()); 
             return response()->json([
