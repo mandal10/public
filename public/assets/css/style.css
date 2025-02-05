@@ -1353,6 +1353,11 @@ button.dt-button, div.dt-button, a.dt-button span{
     font-weight: normal;
 }
 
+.deleteIcon{
+    border: none;
+    background: none !important;
+}
+
 
 #DataTables_Table_0_paginate span .paginate_button [aria-controls="DataTables_Table_0"]{
     color: #ffffff !important;

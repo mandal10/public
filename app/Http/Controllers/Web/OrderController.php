@@ -92,7 +92,7 @@ class OrderController extends Controller
                                         <img src="' . url('/assets/images/view-icon.svg') .'" alt="view-icon"></a>
                                     <a class="view_icon_table" href="' . route('complete-order-edit') . '">
                                         <img src="'.url('/assets/images/edit-icon.svg').'" alt="edit-icon"></a>
-                                    <button onclick="callDeleteModal(\''.$row->slug.'\')">
+                                    <button onclick="callDeleteModal(\''.$row->slug.'\')" class="deleteIcon">
                                         <img src="'. url('/assets/images/delete.png') .'" alt="edit-icon"></button>
                                </div>';
                         }else{

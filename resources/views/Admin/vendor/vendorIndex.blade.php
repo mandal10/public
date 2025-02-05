@@ -92,7 +92,7 @@
                    "vendorSlug": slug,
                },
                success: function(response) {
-                table.draw();
+                table.draw(false);
                 toastr.options = {
                     "timeOut": "1000" 
                 };

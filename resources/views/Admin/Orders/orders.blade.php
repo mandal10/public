@@ -216,7 +216,7 @@
                     </div>
                 </div>
             </div>
-            <button id="callModal" data-toggle="modal" data-target="#orderDeleteModal"></button>
+            <button id="callModal" class="d-none" data-toggle="modal" data-target="#orderDeleteModal"></button>
             <div class="modal" id="orderDeleteModal">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
