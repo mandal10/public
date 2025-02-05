@@ -479,19 +479,21 @@ class OrderController extends Controller
         try{
             $getOrderDetails =$this->order->whereId($orderId)->first(); 
             $orderItems = $getOrderDetails->orderDetail()->get();
-            //dd($getOrderDetails,count($orderItems));
             
             $getOrderItems = [];
             foreach($orderItems as $orderItem){
                $getOrderItems [] = [
-                                    'id'=> $orderItem->id??'',
-                                    'item_name'=> $orderItem->item_name??'',
-                                    'artical_no'=> $orderItem->artical_no??'',
-                                    // ''=> $orderItem->artical_no??'',
-                                    // ''=> $orderItem->??'',
-                                    // ''=> $orderItem->??'',
-                                    // ''=> $orderItem->??'',
-                                    // ''=> $orderItem->??'',
+                                    'id'               => $orderItem->id??'',
+                                    'item_name'        => $orderItem->item_name??'',
+                                    'artical_no'       => $orderItem->artical_no??'',
+                                    'mfid'             => $orderItem->getInventory->mfid??'',
+                                    'fabric_amount'    => $orderItem->fabric_amount??'',
+                                    'embroidery_amount'=> $orderItem->embroidery_amount??'',
+                                    'stitching_amount' => $orderItem->stitching_amount??'',
+                                    'current_status'   => ($orderItem->status)??'',
+                                    'delivery_date'    => $orderItem->delivery_date ??'',
+                                    'total_amount'     => $orderItem->total_amount ??'',
+                                    'images'           => $orderItem->getInventory->images??'',
                                    ];
             }
             return response()->json([
@@ -499,7 +501,10 @@ class OrderController extends Controller
                                         'status'                => $this->success,
                                         'message'               => 'Order List Details !!', 
                                         'data'                  => $getOrderItems ??"",
-                                     ],$this->success_code);
+                                        'order_no'              => $getOrderDetails->order_no ??"",
+                                        'customer_name'         => $getOrderDetails->getCustomer->name ??"",
+                                        'customer_id'           => $getOrderDetails->getCustomer->customer_id ??"",
+                                    ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Order details Salesman App Function".$e->getMessage()); 
             return response()->json([
