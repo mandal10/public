@@ -25,6 +25,8 @@ class GoodReturn extends Model
                             'gst',
                             'sub_total_after_gst',
                             'freight_amt',
+                            'freight_id',
+                            'total_freight_amt',
                             'other_charges',
                             'packing',
                             'sub_total_before_gst',

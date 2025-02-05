@@ -72,6 +72,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     
     /*-----------------------------------Order Routes(Salesman App Api)-----------------------------------*/
     Route::get('get-orders',[OrderController::class,'getOrders']);
+    Route::get('get-orders-list/{customerId}',[OrderController::class,'getOrdersList']);
+    Route::get('get-orders-details/{orderId}',[OrderController::class,'getOrdersDetails']);
 
     /*-----------------------------------Good Return Routes(Inventory App Api)-----------------------------------*/
     Route::get('good-return-list',[GoodReturnController::class,'index']);
