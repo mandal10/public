@@ -24,7 +24,9 @@ return new class extends Migration
             $table->bigInteger('discount')->default(0)->index();
             $table->bigInteger('gst')->default(0)->index();
             $table->bigInteger('sub_total_after_gst')->default(0)->index();
-            $table->bigInteger('freight_amt')->default(0)->index();
+            $table->bigInteger('freight_id')->nullable()->index();
+            $table->string('freight_amt')->nullable()->index();
+            $table->string('total_freight_amt')->nullable()->index();
             $table->bigInteger('other_charges')->default(0)->index();
             $table->bigInteger('packing')->default(0)->index();
             $table->bigInteger('sub_total_before_gst')->default(0)->index();
