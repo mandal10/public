@@ -37,7 +37,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('edit-vendor/{id}',[VendorController::class,'edit']);
     Route::post('update-vendor',[VendorController::class,'update']);
     Route::post('update-status',[VendorController::class,'updateStatus']);
-    
+    Route::get('get-vendors-list',[VendorController::class,'getVendorList']);
+
     /*-----------------------------------Inventory Routes(Inventory App Api)-----------------------------------*/
     Route::get('get-inventory-stock',[InventoryController::class,'index']);
     Route::get('get-inventory-article/{inventoryId}',[InventoryController::class,'getArticle']);
