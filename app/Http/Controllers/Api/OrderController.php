@@ -403,11 +403,14 @@ class OrderController extends Controller
     {
         try{
                 $getOrders =$this->order->where(['status' => 0, 'added_by' => $this->apiMaskedServices->userId()])->get();
-                $data = $getOrders->groupBy('customer_id');
-                // $getOrders->where(function($getOrders){
-                //     $getOrders->groupBy('customer_id');
-                // });
-                dd(count($getOrders),count($data),$this->apiMaskedServices->userId());
+                $orderDatas = $getOrders->groupBy('customer_id');
+                $data = [];
+                foreach($orderDatas as $orderData){
+                    $data[] = [
+                                'slug'=>$orderData ??"",
+                              ];
+                }
+                dd(count($getOrders),count($orderDatas),$this->apiMaskedServices->userId(),$data);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Create Order Function".$e->getMessage()); 
             return response()->json([
