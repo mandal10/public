@@ -10,7 +10,7 @@
                         <a href="{{ route('garment') }}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
-                        <h1>Add Garment</h1>
+                        <h1>Add Item</h1>
                         <form action="{{ route('store-item') }}" method="POST" id="add-item" enctype="multipart/form-data">
                             @csrf
                             <div class="row">

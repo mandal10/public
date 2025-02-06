@@ -186,7 +186,7 @@
                                 <li class="">
                                     <a href="{{ route('garment') }}"
                                         class=" {{ route::is('garment') || route::is('garment-add') || route::is('garment-edit') ? ' active' : '' }}">
-                                        Garment
+                                        Item
                                     </a>
                                 </li>
                                 <li class="">
