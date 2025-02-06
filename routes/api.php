@@ -11,6 +11,8 @@ use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\GoodReturnController;
 use App\Http\Controllers\Api\ExtraFabricController;
 use App\Http\Controllers\Api\EnquiryController;
+use App\Http\Controllers\Api\GarmentController;
+use App\Http\Controllers\Api\CustomerController;
 
 /*
 |--------------------------------------------------------------------------
@@ -37,13 +39,14 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('edit-vendor/{id}',[VendorController::class,'edit']);
     Route::post('update-vendor',[VendorController::class,'update']);
     Route::post('update-status',[VendorController::class,'updateStatus']);
-    
+    Route::get('get-vendors-list',[VendorController::class,'getVendorList']);
+
     /*-----------------------------------Inventory Routes(Inventory App Api)-----------------------------------*/
     Route::get('get-inventory-stock',[InventoryController::class,'index']);
     Route::get('get-inventory-article/{inventoryId}',[InventoryController::class,'getArticle']);
     Route::post('create-inventory',[InventoryController::class,'store']);
     Route::post('restock-inventory',[InventoryController::class,'restock']);
-    Route::get('get-restock-article/{qrcode}',[InventoryController::class,'getRestockArticle']);
+    Route::get('scan-inventory-article/{qrcode}',[InventoryController::class,'scanInventoryArticle']);
     Route::get('edit-inventory/{inventoryId}',[InventoryController::class,'edit']);
     Route::post('update-inventory',[InventoryController::class,'update']);
     Route::post('update-inventory-status',[InventoryController::class,'updateStatus']);
@@ -53,6 +56,15 @@ Route::group(['middleware'=>'authenticateApi'],function(){
 
     /*-----------------------------------Items Routes(Inventory App Api)-----------------------------------*/
     Route::get('get-items',[ItemController::class,'index']);
+    
+    /*--------------------------------------Get Garment List--------------------------------- */
+    Route::get('get-garment',[GarmentController::class,'index']);
+    
+    /*--------------------------------------Get Customer List--------------------------------- */
+    Route::get('customers',[CustomerController::class,'index']);
+    Route::post('create-customers',[CustomerController::class,'store']);
+    Route::get('get-customer-detail/{customerId}',[CustomerController::class,'view']);
+    Route::post('update-customers',[CustomerController::class,'update']);
 
     /*-----------------------------------Billing Routes(Inventory App Api)---------------------------------*/
     Route::get('get-bills',[BillingController::class,'index']);
@@ -63,15 +75,17 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-vendor-bill-list/{vendorId}',[BillingController::class,'getBillDetailOfVendors']);
     Route::get('get-bill-article-list/{billId}',[BillingController::class,'getBillArticleList']);
 
-    /*-----------------------------------Order Routes(Inventory App Api)-----------------------------------*/
+    /*-----------------------------------Get Order Routes(Inventory App Api)-----------------------------------*/
     Route::get('get-salesman-list',[OrderController::class,'index']);
     Route::get('get-salesman-customer-order/{salesmanId}',[OrderController::class,'getSalesmanCustomerOrder']);
     Route::get('get-customer-order/{orderId}',[OrderController::class,'getCustomerOrder']);
     Route::get('generate-order-item_qr/{orderItemId}',[OrderController::class,'generateOrderItmeQr']);
     Route::get('update-order-item-receive-status/{orderItemId}/{inventoryQrCode}',[OrderController::class,'updateOrderReceiveStatus']);
     
-    /*-----------------------------------Order Routes(Salesman App Api)-----------------------------------*/
+    /*-----------------------------------Get Order Routes(Salesman App Api)-----------------------------------*/
     Route::get('get-orders',[OrderController::class,'getOrders']);
+    Route::get('get-orders-list/{customerId}',[OrderController::class,'getOrdersList']);
+    Route::get('get-orders-details/{orderId}',[OrderController::class,'getOrdersDetails']);
 
     /*-----------------------------------Good Return Routes(Inventory App Api)-----------------------------------*/
     Route::get('good-return-list',[GoodReturnController::class,'index']);
@@ -101,6 +115,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     
     /*--------------------------------------Get Freight List(Inventory App Api)--------------------------------- */
     Route::get('freight-list',[BillingController::class,'getFreightList']);
+    
 
     /*-----------------------------------Profile Routes(Inventory App Api)-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);

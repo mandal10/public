@@ -38,11 +38,14 @@ class CreateGoodReturnRequest extends FormRequest
                 'gst'                  =>'required|numeric|min:0',
                 'sub_total_after_gst'  =>'required|numeric|min:0',
                 'freight_amt'          =>'required|numeric|min:0',
+                'freight_id'           =>'required',
+                'total_freight_amt'    =>'required|numeric|min:0',
                 'other_charges'        =>'required|numeric|min:0',
                 'packing'              =>'required|numeric|min:0',
                 'sub_total_before_gst' =>'required|numeric|min:0',
               ];
     }
+    
     
     public function messages()
     {
@@ -66,6 +69,8 @@ class CreateGoodReturnRequest extends FormRequest
                     'sub_total_after_gst.numeric'      => "Sub total after gst field must be number.",
                     'freight_amt.required'             => "Freight amount field is required.",
                     'freight_amt.numeric'              => "Freight amount field must be number.",
+                    'freight_id.required'              => "Freight id field is required.",
+                    'total_freight_amt.required'       => "Total Freight amount field is required.",
                     'other_charges.required'           => "Other Charges field is required.",
                     'other_charges.numeric'            => "Other Charges field must be number.",
                     'packing.required'                 => "Packing field is required.",

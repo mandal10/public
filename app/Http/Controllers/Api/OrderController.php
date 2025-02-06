@@ -402,13 +402,113 @@ class OrderController extends Controller
     public function getOrders()
     {
         try{
-                $getOrders = $this->order->where(['status'=>0,'added_by'=>$this->apiMaskedServices->userId()])->get();
-                // $getOrders->where(functiom($getOrders){
-                //     //$getOrders->
-                // });
-                dd(count($getOrders),$this->apiMaskedServices->userId());
+                $getOrders =$this->order->where(['status' => 0, 'added_by' => $this->apiMaskedServices->userId()])->get();
+                $orderDatas = $getOrders->groupBy('customer_id');
+                $data = [];
+                foreach($orderDatas as $orderData){
+                    $data[] = [
+                                'slug'=>$orderData ??"",
+                              ];
+                }
+                dd(count($getOrders),count($orderDatas),$this->apiMaskedServices->userId(),$data);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Create Order Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Get Order list of customer
+     * @param Customer Id
+     * @return order list
+     */
+    public function getOrdersList($customerId)
+    {
+        try{
+
+            $getOrderLists =$this->order->where(['customer_id'=>$customerId,'status'=>0])->get(); 
+            $getCustomerDetails = $this->customer->select('id','name','contact','avtar','customer_id')->whereId($customerId)->first();
+            $customerDetail = [
+                                'id'         =>$getCustomerDetails->id ??'',
+                                'name'       =>$getCustomerDetails->name ??'',
+                                'contact'    =>$getCustomerDetails->contact ??'',
+                                'avtar'      =>$getCustomerDetails->avtar ??'',
+                                'customer_id'=>$getCustomerDetails->customer_id ??'',
+                              ];
+
+            $orderList = [];
+            foreach($getOrderLists as $getOrderList){
+                $totalItems  = $this->orderDetail->where('order_id',$getOrderList->id)->count();
+                $leftItem    = $this->orderDetail->where('order_id',$getOrderList->id)->where('status','!=',0)->count();
+                $orderList[] = [
+                                  'id'            => $getOrderList->id ??"",
+                                  'order_no'      => $getOrderList->order_no ??"",
+                                  'totalItems'    => $totalItems ?? 0,
+                                  'leftItem'      => $leftItem ?? 0,
+                                  'deliveryDate'  => $getOrderList->delivery_date ??"",
+                                  'bookingDate'   => $getOrderList->created_at ?? '',
+                               ];
+            }
+
+            return response()->json([
+                                        'status_code'           => $this->success_code,
+                                        'status'                => $this->success,
+                                        'message'               => 'Order List Details !!', 
+                                        'data'                  => $orderList ??"",
+                                        'customer'              => $customerDetail ??"",
+                                    ],$this->success_code); 
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Order List Salesman App Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Get Order details 
+     * @param order Id
+     * @return order details
+     */
+    public function getOrdersDetails($orderId)
+    {
+        try{
+            $getOrderDetails =$this->order->whereId($orderId)->first(); 
+            $orderItems = $getOrderDetails->orderDetail()->get();
+            
+            $getOrderItems = [];
+            foreach($orderItems as $orderItem){
+               $getOrderItems [] = [
+                                    'id'               => $orderItem->id??'',
+                                    'item_name'        => $orderItem->item_name??'',
+                                    'artical_no'       => $orderItem->artical_no??'',
+                                    'mfid'             => $orderItem->getInventory->mfid??'',
+                                    'fabric_amount'    => $orderItem->fabric_amount??'',
+                                    'embroidery_amount'=> $orderItem->embroidery_amount??'',
+                                    'stitching_amount' => $orderItem->stitching_amount??'',
+                                    'current_status'   => ($orderItem->status)??'',
+                                    'delivery_date'    => $orderItem->delivery_date ??'',
+                                    'total_amount'     => $orderItem->total_amount ??'',
+                                    'images'           => $orderItem->getInventory->images??'',
+                                   ];
+            }
+            return response()->json([
+                                        'status_code'           => $this->success_code,
+                                        'status'                => $this->success,
+                                        'message'               => 'Order List Details !!', 
+                                        'data'                  => $getOrderItems ??"",
+                                        'order_no'              => $getOrderDetails->order_no ??"",
+                                        'customer_name'         => $getOrderDetails->getCustomer->name ??"",
+                                        'customer_id'           => $getOrderDetails->getCustomer->customer_id ??"",
+                                    ],$this->success_code);
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Order details Salesman App Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,

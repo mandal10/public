@@ -425,6 +425,7 @@ class BillingController extends Controller
                 $freightList = [];
                 foreach($getFreightDetails as $getFreightDetail){
                     $freightList[] = [
+                                      'id'      => $getFreightDetail->id ??'',
                                       'hsn'      => $getFreightDetail->hsn ??'',
                                       'percent'  => $getFreightDetail->percent ??'',
                                      ];
