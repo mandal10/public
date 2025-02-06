@@ -48,7 +48,7 @@ class CustomerController extends Controller
     public function index()
     {
         try{
-            $customerDetails = $this->customer->select('id','name','customer_id')->get();
+            $customerDetails = $this->customer->select('id','name','customer_id')->where('added_by',$this->apiMaskedServices->userId())->get();
             
             $customerDetailList = [];
             foreach($customerDetails as $customerDetail)
@@ -65,6 +65,7 @@ class CustomerController extends Controller
                                         'status'        => $this->success,
                                         'message'       => 'Customer List Fetched Successfully !!', 
                                         'data'          => $customerDetailList,
+                                        'totalCustomer'=>$customerDetails->count(),
                                     ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Customer List Function".$e->getMessage()); 
@@ -77,9 +78,9 @@ class CustomerController extends Controller
     }
     
     /**
-     * @method Get Customer List
-     * @param
-     * @return Customer list
+     * @method Create Customer 
+     * @param Customer Details
+     * @return response 
      */
     public function store(CreateCustomerRequest $request)
     {
@@ -113,4 +114,84 @@ class CustomerController extends Controller
                                     ],$this->error_code);
         }
     }
+
+    /**
+     * @method Get Customer Details
+     * @param
+     * @return Customer list
+     */
+    public function view($customerId)
+    {
+        try{
+            $customerDetail = $this->customer->select('id','name','customer_id','city','contact','physique_image','avtar')->whereId($customerId)->first();
+            if(!empty($customerDetail)){
+                $customerDetailList = [
+                                        'id'                 => $customerDetail->id ??'',
+                                        'name'               => $customerDetail->name ??'',
+                                        'customer_id'        => $customerDetail->customer_id ??'',
+                                        'city'               => $customerDetail->city ??'',
+                                        'contact'            => $customerDetail->contact ??'',
+                                        'avtar'              => $customerDetail->avtar ??'',
+                                        'physique_image'     => json_decode($customerDetail->physique_image) ??'',
+                                      ];
+                return response()->json([
+                                            'status_code'   => $this->success_code,
+                                            'status'        => $this->success,
+                                            'message'       => 'Customer Details Fetched Successfully !!', 
+                                            'data'          => $customerDetailList,
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Customer Not Found !!', 
+                                        ],$this->error_code);
+            }
+            
+        
+            
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Customer Details Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Update Customer 
+     * @param Customer Details
+     * @return response 
+     */
+    public function update(CreateCustomerRequest $request)
+    {
+        try{
+
+            $customerData =  [
+                               'name'           => $request->name ??'',
+                               'contact'        => $request->contact ??'',
+                               'city'           => $request->city ??'',
+                               'avtar'          => $request->avtar ??'',
+                               'physique_image' => $request->physique_image ?? null,
+                               'updated_by'     => $this->apiMaskedServices->userId() ??'',
+                             ];
+
+           $this->customer->whereId($request->id)->update($customerData);
+           return response()->json([
+                                        'status_code'   => $this->success_code,
+                                        'status'        => $this->success,
+                                        'message'       => 'Customer Updated Successfully !!', 
+                                    ],$this->success_code);
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Update Customer Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
 }
