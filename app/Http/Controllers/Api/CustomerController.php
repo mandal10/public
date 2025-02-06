@@ -45,11 +45,19 @@ class CustomerController extends Controller
      * @param
      * @return Customer list
      */
-    public function index()
+    public function index(Request $request)
     {
         try{
-            $customerDetails = $this->customer->select('id','name','customer_id')->where('added_by',$this->apiMaskedServices->userId())->get();
-            
+            $customerQuery = $this->customer->select('id','name','customer_id')->where('added_by',$this->apiMaskedServices->userId())->latest();
+            $serachKey = $request->search;
+            if($serachKey){
+                $customerQuery->where(function($customerQuery) use ($serachKey){
+                    $customerQuery->where('name','like',"%{$serachKey}%")
+                    ->orWhere('customer_id','like',"%{$serachKey}%");
+                });
+            }
+            $customerDetails = $customerQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+            $vendorDetails = [];
             $customerDetailList = [];
             foreach($customerDetails as $customerDetail)
             {
