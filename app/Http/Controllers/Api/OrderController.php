@@ -538,7 +538,7 @@ class OrderController extends Controller
     /**
      * @method Create Order Salesman App
      * @param Order Details
-     * @return  
+     * @return  response with order id
      */
     public function createOrder(Request $request)
     {
@@ -564,26 +564,27 @@ class OrderController extends Controller
                 $customerOrderItem = [
                                        'slug'                  => $this->slugServices->mediumSlug() ??"",
                                        'order_id'              => $getOrderDetails->id ??'', 
-                                       'vendor_id'             => $request->vendor_id ??'', 
-                                       //'item_name'             => $request->??'', 
-                                       'inventory_id'          => $request->inventory_id ??'', 
-                                       'artical_no'            => $request->artical_no ??'', 
-                                       'garment_type'          => $request->garment_id ??'', 
-                                       'qty'                   => $request->qty ??'', 
-                                       'stitching_amount'      => $request->stitching_amount ??'', 
-                                       'buttons'               => $request->buttons ??'', 
-                                       'quality'               => $request->quality ??'', 
-                                       'embroidery_amount'     => $request->embroidery_amount ??'', 
-                                       'extra_amount'          => $request->extra_amount ??'', 
-                                       'fabric_amount'         => $request->fabric_amount ??'', 
-                                       'total_amount'          => $request->total_amount ??'', 
-                                       'booking_date'          => $request->booking_date ??'', 
-                                       'delivery_date'         => $request->delivery_date ??'', 
-                                       //'discount_voucher'      => $request->discount_voucher ??'', 
-                                      // 'discount_amount'       => $request->discount_amount ??'', 
-                                       'garment_photo'         => $request->garment_photo ??'', 
-                                       'garment_video'         => $request->garment_video ??'', 
-                                       'garment_audio'         => $request->garment_audio ??'', 
+                                       'vendor_id'             => $item->vendor_id ??'', 
+                                       //'item_name'           => $item->??'', 
+                                       'inventory_id'          => $item->inventory_id ??'', 
+                                       'artical_no'            => $item->artical_no ??'', 
+                                       'mfid'                  => $item->mfid ??'', 
+                                       'garment_type'          => $item->garment_id ??'', 
+                                       'qty'                   => $item->qty ??'', 
+                                       'stitching_amount'      => $item->stitching_amount ??'', 
+                                       'buttons'               => $item->buttons ??'', 
+                                       'quality'               => $item->quality ??'', 
+                                       'embroidery_amount'     => $item->embroidery_amount ??'', 
+                                       'extra_amount'          => $item->extra_amount ??'', 
+                                       'fabric_amount'         => $item->fabric_amount ??'', 
+                                       'total_amount'          => $item->total_amount ??'', 
+                                       'booking_date'          => Carbon::now()->format('Y-m-d') ??'', 
+                                       'delivery_date'         => $item->delivery_date ??'', 
+                                       //'discount_voucher'    => $request->discount_voucher ??'', 
+                                      // 'discount_amount'     => $request->discount_amount ??'', 
+                                       'garment_photo'         => $item->garment_photo ??'', 
+                                       'garment_video'         => $item->garment_video ??'', 
+                                       'garment_audio'         => $item->garment_audio ??'', 
                                        'added_by'              => $this->apiMaskedServices->userId() ??'',
                                      ];
                 $this->orderDetail->create($customerOrderItem);
