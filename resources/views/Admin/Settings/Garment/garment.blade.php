@@ -8,9 +8,9 @@
                 <div class="col-md-12">
                     <div class="content-area">
                         <div class="heading_box">
-                            <h1>Item</h1>
+                            <h1>Garment</h1>
                             <a href="{{ route('garment-add') }}" class="add_btn">
-                                + Add Item
+                                + Add Garment
                             </a>
                         </div>
                         <div class="table_main_section">
@@ -21,7 +21,7 @@
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
-                                                    <th scope="col">Item Name</th>
+                                                    <th scope="col">Garment Name</th>
                                                     <th scope="col">Stitching Price</th>
                                                     <th scope="col">Status</th>
                                                     <th scope="col">Action</th>

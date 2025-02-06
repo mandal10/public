@@ -10,6 +10,7 @@ use App\Http\Controllers\Web\FreightHsnController;
 use App\Http\Controllers\Web\GarmentController;
 use App\Http\Controllers\Web\GarmentPrepController;
 use App\Http\Controllers\Web\InventoryController as WebInventoryController;
+use App\Http\Controllers\Web\ItemController;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\MeasurementTimeController;
 use App\Http\Controllers\Web\OrderController;
@@ -74,13 +75,21 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/edit-garment-prep/{id}', [GarmentPrepController::class, 'EditGarmentPrep'])->name('edit-garment-prep');
     Route::post('update-garment-prep/{id}',[GarmentPrepController::class,'updateGarmentPrepTime'])->name('update-garment-prep');
      
-    #Settings->Garmen
+    #Settings->Garment
     Route::get('/garment', [GarmentController::class, 'Garment'])->name('garment');
     Route::get('/garment-add', [GarmentController::class, 'GarmentAdd'])->name('garment-add');
-    Route::post('/store-item',[GarmentController::class,'storeItem'])->name('store-item');
+    Route::post('/store-item',[GarmentController::class,'storeGarment'])->name('store-item');
     Route::get('change-garment-status',[GarmentController::class,'changeGarmentStatus'])->name('change-garment-status');
     Route::get('/garment-edit/{id}', [GarmentController::class, 'GarmentEdit'])->name('garment-edit');
     Route::post('update-item/{id}',[GarmentController::class,'updateGarment'])->name('update-item');
+
+    #Settings->Item 
+    Route::get('/item', [ItemController::class, 'item'])->name('item');
+    Route::get('/item-add', [ItemController::class, 'itemAdd'])->name('item-add');
+    Route::post('/save-item',[ItemController::class,'storeItem'])->name('save-item');
+    Route::get('change-item-status',[ItemController::class,'changeItemStatus'])->name('change-item-status');
+    Route::get('/item-edit/{id}', [ItemController::class, 'itemEdit'])->name('item-edit');
+    Route::post('reform-item/{id}',[ItemController::class,'reformItem'])->name('reform-item');
      
     #Settings->Tailor
     Route::get('/tailor-list', [TailorController::class, 'TailorList'])->name('tailor-list');

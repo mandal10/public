@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\CustomerUpdateRequest;
 use App\Models\Customer;
+use App\Models\Garments;
 use App\Models\Measurment;
 use App\Models\MeasurmentDetail;
 use App\Models\Order;
@@ -48,10 +49,13 @@ class CustomerController extends Controller
     # Bind measurementDetail Model
     protected $measurementDetails;
 
+    #Bind Garment
+    protected $garment;
+
     # Bind measurement Model
     protected $measurement;
 
-    public function __construct(Customer $customer,LogServices $logServices,UploadImage $upload,OrderDetail $orderDetail,MeasurmentDetail $measurementDetails,Order $order,Measurment $measurement,User $user)
+    public function __construct(Customer $customer,LogServices $logServices,UploadImage $upload,OrderDetail $orderDetail,MeasurmentDetail $measurementDetails,Order $order,Measurment $measurement,User $user,Garments $garment)
     {
         $this->customer           = $customer;
         $this->logServices        = $logServices;
@@ -62,6 +66,7 @@ class CustomerController extends Controller
         $this->order              = $order;
         $this->measurement        = $measurement;
         $this->user               = $user;
+        $this->garment            = $garment;
     }
 
      /**
