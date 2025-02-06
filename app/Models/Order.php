@@ -29,6 +29,36 @@ class Order extends Model
 
     public function customer()
     {
-        return $this->belongsTo(Customer::class, 'customer_id');
+        return $this->hasOne(Customer::class,'id','customer_id');
+    }  
+    
+     /**
+     * @method helps to define relation between order and order detail
+     * @param
+     * @return relation
+     */
+    public function orderDetail():HasMany
+    {
+       return $this->hasMany(OrderDetail::class,'order_id','id');
+    }  
+
+      /**
+     * @method helps to modify the created at date
+     * @param
+     * @return date
+     */
+    public function getCreatedAtAttribute($date)
+    {
+        return Carbon::parse($date)->format('Y-m-d');
+    }
+
+       /**
+     * @method helps to define relation between added_by with user
+     * @param
+     * @return relation
+     */
+    public function salesman():BelongsTo
+    {
+        return $this->belongsTo(User::class,'added_by','id');
     }
 }

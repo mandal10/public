@@ -65,11 +65,22 @@ class InventoryController extends Controller
      * @param
      * @return vendor list
      */
-    public function index()
+    public function index(Request $request)
     {
         try{
-            $inventoryDetails = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images','status')->get();
+            $inventoryQuery = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images','status')->latest();
             
+            $serachKey = $request->search;
+            if($serachKey){
+                $inventoryQuery->where(function($inventoryQuery) use ($serachKey){
+                    $inventoryQuery->where('mfid','like',"%{$serachKey}%")
+                    ->orWhere('article_no','like',"%{$serachKey}%")
+                    ->orWhere('qty','like',"%{$serachKey}%")
+                    ->orWhere('selling_price','like',"%{$serachKey}%");
+                });
+            }
+            $inventoryDetails = $inventoryQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+
             $inventoryItemDetail = [];
             foreach($inventoryDetails as $inventoryDetail)
             {
@@ -89,7 +100,7 @@ class InventoryController extends Controller
                                         'status'             => $this->success,
                                         'message'            => 'Inventory Fetched Successfully !!', 
                                         'totalPrice'         => $inventoryDetails->sum('selling_price'),
-                                        'totalItems'         => count($inventoryDetails),
+                                        'totalItems'         => $inventoryDetails->total() ?? 0,
                                         'totalQty'           => $inventoryDetails->sum('qty'),
                                         'data'               => $inventoryItemDetail,
                                         'basePath'           => $this->imageBaseurl ??'',
@@ -449,11 +460,11 @@ class InventoryController extends Controller
     }
     
     /**
-     * @method Get Restock article details
+     * @method Get Inventory article details
      * @param qrcode
-     * @return article details
+     * @return Inventory article details
      */
-    public function getRestockArticle($qrcode)
+    public function scanInventoryArticle($qrcode)
     {
         try{
             $getInventoryDetails = $this->inventory->where('qr_code',$qrcode)->first();
@@ -708,6 +719,7 @@ class InventoryController extends Controller
                 $lowStock[] =[
                                 'id'          => $getInventoryLowStock->id ??'',
                                 'qty'         => $getInventoryLowStock->qty ??'',
+                                'article_no'  => $getInventoryLowStock->article_no ??'',
                                 'alert_level' => $getInventoryLowStock->alert_level ??'',
                                 'updated_at'  => Carbon::parse($getInventoryLowStock->updated_at ??"")->format('d-m-y') ??"",
                                 'images'      => json_decode($getInventoryLowStock->images) ??'',
@@ -738,18 +750,18 @@ class InventoryController extends Controller
     public function inOutTransaction()
     {
         try{
-            $getTodayInventoryHistories = $this->inventoryHistory->get();
-            // Now group the result by 'inventory_id'
-            //$getTodayInventoryHistories = $groupedHistories->groupBy('inventory_id');
-           // dd($getTodayInventoryHistories);
+            $getTodayInventoryHistories = $this->inventoryHistory->whereDate('created_at',Carbon::today())->get();
+            $getTodayInventoryHistories = $getTodayInventoryHistories->unique('inventory_id');
+
             $inventoryHistory = [];
             foreach($getTodayInventoryHistories as $getTodayInventoryHistory){
+
                 $inventoryHistory[] = [
-                                       'id'           => $getTodayInventoryHistory->id ??'',
-                                       'inventory_id' => $getTodayInventoryHistory->inventory_id ??'',
-                                       'mfid'         => $getTodayInventoryHistory->getInventory->mfid ??'',
-                                       'article_no'   => $getTodayInventoryHistory->getInventory->article_no ??'',
-                                       'image'        => json_decode($getTodayInventoryHistory->getInventory->images) ??'',
+                                        'id'           => $getTodayInventoryHistory->id ??'',
+                                        'inventory_id' => $getTodayInventoryHistory->inventory_id ??'',
+                                        'mfid'         => $getTodayInventoryHistory->getInventory->mfid ??'',
+                                        'article_no'   => $getTodayInventoryHistory->getInventory->article_no ??'',
+                                        'image'        => json_decode($getTodayInventoryHistory->getInventory->images) ??'',
                                       ];
             }
 

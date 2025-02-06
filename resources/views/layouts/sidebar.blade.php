@@ -72,7 +72,7 @@
                 </a>
             </li>
             <li class="">
-                <a href="{{ route('fabric-selling') }}"
+                <a href="{{ url('admin/fabric-selling') }}"
                     class="{{ route::is('fabric-selling') || route::is('fabric-selling-view') || route::is('fabric-selling-bill-history') ? 'active' : '' }} ">
                     <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/fabric.png') }}"
                         alt="Fabric Selling" />
@@ -177,6 +177,12 @@
 
                         <div id="settingsDrop" class="collapse" aria-labelledby="Settings" data-parent="#faq">
                             <div class="card-body sidebar_drop_body">
+                                <li class="">
+                                    <a href="{{ route('freight-hsn') }}"
+                                        class=" {{ route::is('freight-hsn') || route::is('add-freight-hsn') || route::is('edit-freight-hsn') ? ' active' : '' }}">
+                                        Freight Hsn
+                                    </a>
+                                </li>
                                 <li class="">
                                     <a href="{{ route('garment') }}"
                                         class=" {{ route::is('garment') || route::is('garment-add') || route::is('garment-edit') ? ' active' : '' }}">

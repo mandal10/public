@@ -11,7 +11,7 @@
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
-                            <h1>Inventory Report - Shirt Fabric List</h1>
+                            <h1>Inventory Report - <span id="item_name"></span> Fabric List</h1>
                             <div class="date_filter_box">
                                 <h3>Filter</h3>
                                 <div class="filter_date">
@@ -122,10 +122,10 @@
                        "data": "action"
                    },
                ],
-            //    drawCallback: function(settings) {
-            //     let url = settings.json.url;
-            //     $('#dateFilter').attr('action', url);              
-            //     }
+               drawCallback: function(settings) {
+                    let span = document.getElementById("item_name");
+                    span.textContent  = settings.json.item_name;              
+                }
            });
         });
    </script>

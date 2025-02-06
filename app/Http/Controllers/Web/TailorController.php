@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Tailor;
 use App\Services\LogServices;
 use Illuminate\Http\Request;
+use Yajra\DataTables\Facades\DataTables;
 
 class TailorController extends Controller
 {
@@ -21,6 +22,50 @@ class TailorController extends Controller
      {
         $this->tailor      = $tailor;
         $this->logServices = $logServices;
+     }
+
+       /**
+     * @method get tailor index page (GET)
+     * @param
+     * @return 
+     */
+     public function TailorList(Request $request)
+     {
+         try{
+             $tailorData = $this->tailor->orderBy('id','DESC');
+             if(isset($request->fromDate) && isset($request->toDate))
+             {   
+                 $tailorData = $tailorData->whereBetween('created_at', [$request->fromDate, $request->toDate]);
+             }
+             if ($request->ajax()) {
+                 $garments = DataTables::of($tailorData) 
+                     ->addColumn('status', function($row) {
+                      return '<label class="switch_togal">
+                                         <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
+                                         <span class="slider_togal round"></span>
+                                     </label>';
+                     })
+                     ->addColumn ('action',function($row){
+                         return '<div class="table_view_icon">
+                                     <a class="view_icon_table" onclick="addExtraAmount(\''.$row->slug.'\',\''.$row->extra_amount.'\')">
+                                         <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                     </a>
+                                 </div>';
+                     })
+                     ->rawColumns(['status','action'])
+                     ->make(true);
+                 return $garments;
+             }
+             return view('Admin.Settings.Tailor.tailor-list');
+         }catch(\Throwable $e)
+             {
+                 $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                 $notification = [
+                 'message'    => 'An error occurred. Please try again later.',
+                 'alert-type' => 'error'
+                 ];
+                 return redirect()->back()->with($notification);
+             }
      }
     /**
      * @method change tailor status (GET)

@@ -14,8 +14,10 @@ use App\Models\Customer;
 use App\Models\OrderDetail;
 use App\Models\OrderHistory;
 use Carbon\Carbon;
+use App\Models\Inventory;
 use App\Services\SlugServices;
 use App\Http\Requests\Api\CreateOrderRequest;
+use DB;
 
 class OrderController extends Controller
 {
@@ -36,6 +38,9 @@ class OrderController extends Controller
     #Bind Model Order
     protected $order;
     
+    #Bind the Model Inventory
+    protected $inventory;
+
     #Bind Model OrderDetail
     protected $orderDetail;
 
@@ -53,11 +58,12 @@ class OrderController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order, OrderDetail $orderDetail, OrderHistory $orderHistory)
+    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order, OrderDetail $orderDetail, OrderHistory $orderHistory)
     {
         $this->user               = $user;
         $this->role               = $role;
         $this->order              = $order;
+        $this->inventory          = $inventory;
         $this->customer           = $customer;
         $this->orderDetail        = $orderDetail;
         $this->orderHistory       = $orderHistory;
@@ -71,12 +77,20 @@ class OrderController extends Controller
      * @param
      * @return
      */
-    public function index()
+    public function index(Request $request)
     {
         try{
             $getRole = $this->role->select('id')->where('name','Salesman')->first();
-            $users = $this->user->where('role_id',$getRole->id)->get();
+            $usersQuery = $this->user->where('role_id',$getRole->id);
 
+            $serachKey = $request->search;
+            if($serachKey){
+                $usersQuery->where(function($usersQuery) use ($serachKey){
+                    $usersQuery->where('name','like',"%{$serachKey}%");
+                });
+            }
+            
+            $users = $usersQuery->paginate($request->per_page,['*'],'page',$request->page_no);
             $userData= [];
             foreach($users as $user){
                 $orderCount = $this->order->where('added_by',$user->id)->count(); 
@@ -106,7 +120,8 @@ class OrderController extends Controller
                                         'status'             => $this->success,
                                         'message'            => 'Get Salesman Order !!', 
                                         'data'               => $userData,
-                                        'totalOrder'         => $this->order->count()
+                                        'totalOrder'         => $this->order->count(),
+                                        'totalSalesman'      => $users->total(),
                                     ],$this->success_code); 
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Salesman Order Function".$e->getMessage()); 
@@ -123,22 +138,32 @@ class OrderController extends Controller
      * @param  salesman id
      * @return 
      */
-    public function getSalesmanCustomerOrder($salesmanId)
+    public function getSalesmanCustomerOrder(Request $request,$salesmanId)
     {
         try{
-            $getOrders = $this->order->where([
-                                                 'added_by'               => $salesmanId,
-                                                 'advance_payment_status' => 1,
-                                                 'measurment_status'      => 0
-                                                ])->latest()->get();
+            $orderQuery = $this->order->select('orders.id as orders_id','orders.customer_id as customer_id','orders.added_by as orders_added_by','orders.created_at as created_at')->where([
+                                                 'orders.added_by'               => $salesmanId,
+                                                 'advance_payment_status'        => 1,
+                                                 'measurment_status'             => 0
+                                                ])->latest();
+            $serachKey = $request->search;
+            if($serachKey){
+                $orderQuery->join('customers','orders.customer_id','=','customers.id')->where(function($orderQuery) use ($serachKey){
+                    $orderQuery->where('customers.customer_id','like',"%{$serachKey}%")
+                    ->orWhere('customers.name','like',"%{$serachKey}%");
+                });
+            }
+            
+            $getOrders = $orderQuery->paginate($request->per_page,['*'],'page',$request->page_no);
            
             $customerOrderData = [];
             foreach($getOrders as $getOrder){
 
                 $customerOrderData[] = [
-                                            'id'            =>$getOrder->id ??'',
+                                            'id'            =>$getOrder->orders_id ??'',
                                             'name'          =>$getOrder->getCustomer->name ??'',
                                             'customer_id'   =>$getOrder->getCustomer->customer_id ??'',
+                                            'avtar'          =>$getOrder->getCustomer->avtar ??'',
                                             'created_at'    =>Carbon::parse($getOrder->getRawOriginal('created_at'))->diffForHumans(['options'=>Carbon::ONE_DAY_WORDS]),
                                        ];
             }
@@ -147,6 +172,7 @@ class OrderController extends Controller
                                         'status'             => $this->success,
                                         'message'            => 'Customer Fetched successfully !!', 
                                         'data'               => $customerOrderData,
+                                        'totalOrders'        => $getOrders->total(),
                                     ],$this->success_code); 
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Salesman Customer Function".$e->getMessage()); 
@@ -179,18 +205,19 @@ class OrderController extends Controller
                 $orderDetails = [];
                 foreach($getOrderDetails as $getOrderDetail){
                 $orderDetails[] = [
-                                    'order_item_id' => $getOrderDetail->id ??'',
-                                    'article_image' => json_decode($getOrderDetail->getInventory->images) ??'',
-                                    'item_name'     => $getOrderDetail->item_name ??'',
-                                    'article_no'    => $getOrderDetail->getInventory->article_no ??'',
-                                    'mfid'          => $getOrderDetail->getInventory->mfid ??'',
-                                    'qty'           => $getOrderDetail->getInventory->qty ??'',
-                                    'vendor_name'   => $getOrderDetail->getInventory->vendor->company_name ??'',
-                                    'garment_photo' => json_decode($getOrderDetail->garment_photo) ??'',
-                                    'selling_price' => $getOrderDetail->getInventory->selling_price ??'',
-                                    'order_qty'     => $getOrderDetail->qty ??'',
-                                    'block_no'      => $getOrderDetail->getInventory->block_no ??'',
-                                    'item_qr'       => $getOrderDetail->item_qr ??'',
+                                    'order_item_id'        => $getOrderDetail->id ??'',
+                                    'article_image'        => json_decode($getOrderDetail->getInventory->images) ??'',
+                                    'item_name'            => $getOrderDetail->item_name ??'',
+                                    'article_no'           => $getOrderDetail->getInventory->article_no ??'',
+                                    'mfid'                 => $getOrderDetail->getInventory->mfid ??'',
+                                    'qty'                  => $getOrderDetail->getInventory->qty ??'',
+                                    'vendor_name'          => $getOrderDetail->getInventory->vendor->company_name ??'',
+                                    'garment_photo'        => json_decode($getOrderDetail->garment_photo) ??'',
+                                    'selling_price'        => $getOrderDetail->getInventory->selling_price ??'',
+                                    'order_qty'            => $getOrderDetail->qty ??'',
+                                    'block_no'             => $getOrderDetail->getInventory->block_no ??'',
+                                    'item_qr'              => $getOrderDetail->item_qr ??'',
+                                    'item_receive_status'  => $getOrderDetail->item_receive_status ??'',
                                   ];
                 }
                 return response()->json([
@@ -249,6 +276,7 @@ class OrderController extends Controller
                                             'mfid'               => $getOrderDetails->getInventory->mfid ??'',
                                             'customer_id'        => $getOrders->getCustomer->customer_id ??'',
                                             'embroidery'         => ($getOrderDetails->embroidery_amount > 0) ? 1 : 0,
+                                            'item_qr'            => $qrCodeDetails['item_qr'] ??'',
                                             'delivery_date'      => $getOrderDetails->delivery_date ??'',
                                         ],$this->success_code); 
             }else{
@@ -313,6 +341,267 @@ class OrderController extends Controller
                                     ],$this->error_code);
         }
     }
-
     
+
+    /**
+     * @method update Order Receive Status before generating qr
+     * @param update Order item Receive Status to 1
+     * @return response
+     */
+    public function updateOrderReceiveStatus($orderItemId,$inventoryQrCode)
+    {
+        try{
+            $getInventoryDetails = $this->inventory->where('qr_code',$inventoryQrCode)->first();
+            if(!empty($getInventoryDetails)){
+                $getOrderItemDetails = $this->orderDetail->whereId($orderItemId)->first();
+                if(!empty($getInventoryDetails)){
+                    if($getOrderItemDetails->article_no == $getInventoryDetails->artical_no){
+                         $getOrderItemDetails->update(['item_receive_status'=>1]);
+                         return response()->json([
+                                                    'status_code'           => $this->success_code,
+                                                    'status'                => $this->success,
+                                                    'message'               => 'Fabric Details Processed Successfully !!', 
+                                                    'item_receive_status'   => 1 ??"",
+                                                 ],$this->success_code); 
+                    }else{
+                        return response()->json([
+                                                    'status_code'  => $this->error_code,
+                                                    'status'       => $this->error,
+                                                    'message'      => 'Fabric Details Not Valid for Processing !!', 
+                                                ],$this->error_code); 
+                    }
+                }else{
+                    return response()->json([
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
+                                                'message'      => 'Order Item Detail Not Found !!', 
+                                            ],$this->error_code); 
+                }
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Fabric Detail Not Found !!', 
+                                        ],$this->error_code); 
+            }
+
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Create Order Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Get Salesman Customer order
+     * @param  only pending orders
+     * @return response
+     */
+    public function getOrders()
+    {
+        try{
+                // $getOrders =$this->order->select('customer_id','created_at')
+                // ->get()
+                // ->groupBy('customer_id');
+
+                $getOrders =$this->order->selectRaw('count(*) as orders, customer_id')->where(['status' => 0, 'added_by' => $this->apiMaskedServices->userId()])->groupBy('customer_id')->get();
+
+                $customerData = [];
+                foreach($getOrders as $orderData){
+                    $getCustomerDetails = $this->customer->select('id','name','contact','avtar','customer_id')->whereId($orderData->customer_id)->first();
+                    $getOrders =$this->order->where('customer_id',$orderData->customer_id)->latest()->first();
+                    $customerData[] = [
+                                            'id'                =>$getCustomerDetails->id ??'',
+                                            'name'              =>$getCustomerDetails->name ??'',
+                                            'contact'           =>$getCustomerDetails->contact ??'',
+                                            'avtar'             =>$getCustomerDetails->avtar ??'',
+                                            'customer_id'       =>$getCustomerDetails->customer_id ??'',
+                                            'total_Order'       => $orderData->customer_id ??"",
+                                            'latest_order_date' => Carbon::parse($getOrders->created_at)->format('Y-m-d') ??"",
+                                      ];
+                }
+                return response()->json([
+                                            'status_code'           => $this->success_code,
+                                            'status'                => $this->success,
+                                            'message'               => 'Salesman Customer Order Successfully !!', 
+                                            'data'                  => $customerData ??"",
+                                        ],$this->success_code); 
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Salesman Customer Order Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Get Order list of customer
+     * @param Customer Id
+     * @return order list
+     */
+    public function getOrdersList($customerId)
+    {
+        try{
+
+            $getOrderLists =$this->order->where(['customer_id'=>$customerId,'status'=>0])->get(); 
+            $getCustomerDetails = $this->customer->select('id','name','contact','avtar','customer_id')->whereId($customerId)->first();
+            $customerDetail = [
+                                'id'         =>$getCustomerDetails->id ??'',
+                                'name'       =>$getCustomerDetails->name ??'',
+                                'contact'    =>$getCustomerDetails->contact ??'',
+                                'avtar'      =>$getCustomerDetails->avtar ??'',
+                                'customer_id'=>$getCustomerDetails->customer_id ??'',
+                              ];
+
+            $orderList = [];
+            foreach($getOrderLists as $getOrderList){
+                $totalItems  = $this->orderDetail->where('order_id',$getOrderList->id)->count();
+                $leftItem    = $this->orderDetail->where('order_id',$getOrderList->id)->where('status','!=',0)->count();
+                $orderList[] = [
+                                  'id'            => $getOrderList->id ??"",
+                                  'order_no'      => $getOrderList->order_no ??"",
+                                  'totalItems'    => $totalItems ?? 0,
+                                  'leftItem'      => $leftItem ?? 0,
+                                  'deliveryDate'  => $getOrderList->delivery_date ??"",
+                                  'bookingDate'   => $getOrderList->created_at ?? '',
+                               ];
+            }
+
+            return response()->json([
+                                        'status_code'           => $this->success_code,
+                                        'status'                => $this->success,
+                                        'message'               => 'Order List Details !!', 
+                                        'data'                  => $orderList ??"",
+                                        'customer'              => $customerDetail ??"",
+                                    ],$this->success_code); 
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Order List Salesman App Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Get Order details 
+     * @param order Id
+     * @return order details
+     */
+    public function getOrdersDetails($orderId)
+    {
+        try{
+            $getOrderDetails =$this->order->whereId($orderId)->first(); 
+            $orderItems = $getOrderDetails->orderDetail()->get();
+            
+            $getOrderItems = [];
+            foreach($orderItems as $orderItem){
+               $getOrderItems [] = [
+                                    'id'               => $orderItem->id??'',
+                                    'item_name'        => $orderItem->item_name??'',
+                                    'artical_no'       => $orderItem->artical_no??'',
+                                    'mfid'             => $orderItem->getInventory->mfid??'',
+                                    'fabric_amount'    => $orderItem->fabric_amount??'',
+                                    'embroidery_amount'=> $orderItem->embroidery_amount??'',
+                                    'stitching_amount' => $orderItem->stitching_amount??'',
+                                    'current_status'   => ($orderItem->status)??'',
+                                    'delivery_date'    => $orderItem->delivery_date ??'',
+                                    'total_amount'     => $orderItem->total_amount ??'',
+                                    'images'           => $orderItem->getInventory->images??'',
+                                   ];
+            }
+            return response()->json([
+                                        'status_code'           => $this->success_code,
+                                        'status'                => $this->success,
+                                        'message'               => 'Order List Details !!', 
+                                        'data'                  => $getOrderItems ??"",
+                                        'order_no'              => $getOrderDetails->order_no ??"",
+                                        'customer_name'         => $getOrderDetails->getCustomer->name ??"",
+                                        'customer_id'           => $getOrderDetails->getCustomer->customer_id ??"",
+                                    ],$this->success_code);
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Order details Salesman App Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Create Order Salesman App
+     * @param Order Details
+     * @return  response with order id
+     */
+    public function createOrder(Request $request)
+    {
+        try{
+            $customerOrder = [
+                               'slug'              => $this->slugServices->mediumSlug() ??"",
+                               'customer_id'       => $request->customer_id ??"",
+                               'order_no'          => str_pad($this->order->count()+1, 4, '0', STR_PAD_LEFT) ??"",
+                               'order_type'        => 1 ??"",
+                               'status'            => 0 ??"",
+                               'total_item'        => count($request->items) ??"",
+                               'fabric_amount'     => $request->fabric_amount ??"",
+                               'stitching_amount'  => $request->stitching_amount ??"",
+                               'discount_coupon'   => $request->discount_coupon ??"",
+                               'discount_amount'   => $request->discount_amount ??"",
+                               'delivery_date'     => $request->delivery_date ??"",
+                               'total_payment'     => $request->total_payment ??"",
+                               'added_by'          => $this->apiMaskedServices->userId() ??'',
+                             ];
+            $getOrderDetails =$this->order->create($customerOrder);
+
+            foreach($request->items as $item){
+                $customerOrderItem = [
+                                       'slug'                  => $this->slugServices->mediumSlug() ??"",
+                                       'order_id'              => $getOrderDetails->id ??'', 
+                                       'vendor_id'             => $item->vendor_id ??'', 
+                                       //'item_name'           => $item->??'', 
+                                       'inventory_id'          => $item->inventory_id ??'', 
+                                       'artical_no'            => $item->artical_no ??'', 
+                                       'mfid'                  => $item->mfid ??'', 
+                                       'garment_type'          => $item->garment_id ??'', 
+                                       'qty'                   => $item->qty ??'', 
+                                       'stitching_amount'      => $item->stitching_amount ??'', 
+                                       'buttons'               => $item->buttons ??'', 
+                                       'quality'               => $item->quality ??'', 
+                                       'embroidery_amount'     => $item->embroidery_amount ??'', 
+                                       'extra_amount'          => $item->extra_amount ??'', 
+                                       'fabric_amount'         => $item->fabric_amount ??'', 
+                                       'total_amount'          => $item->total_amount ??'', 
+                                       'booking_date'          => Carbon::now()->format('Y-m-d') ??'', 
+                                       'delivery_date'         => $item->delivery_date ??'', 
+                                       //'discount_voucher'    => $request->discount_voucher ??'', 
+                                      // 'discount_amount'     => $request->discount_amount ??'', 
+                                       'garment_photo'         => $item->garment_photo ??'', 
+                                       'garment_video'         => $item->garment_video ??'', 
+                                       'garment_audio'         => $item->garment_audio ??'', 
+                                       'added_by'              => $this->apiMaskedServices->userId() ??'',
+                                     ];
+                $this->orderDetail->create($customerOrderItem);
+            }
+            return response()->json([
+                                        'status_code'   => $this->success_code,
+                                        'status'        => $this->success,
+                                        'message'       => 'Order Created Successfully !!', 
+                                        'orderId'       => $getOrderDetails->order_no ??'',
+                                    ],$this->success_code);
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Order details Salesman App Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }

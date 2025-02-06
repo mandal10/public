@@ -7,6 +7,7 @@ use App\Models\Vendor;
 use App\Services\LogServices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Yajra\DataTables\Facades\DataTables;
 
 class VendorController extends Controller
 {
@@ -23,6 +24,34 @@ class VendorController extends Controller
     {
         $this->vendor      = $vendor;
         $this->logServices = $logServices;
+    }
+
+    public function vendor(Request $request)
+    {
+        try{
+        $vendor = $this->vendor->select('id','slug', 'company_name','gstin','address','created_at', 'status')->orderBy('id','DESC');
+        if ($request->ajax()) {
+            $vendors = DataTables::of($vendor)
+                ->addColumn('status', function($row) {
+                 return '<label class="switch_togal">
+                                    <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
+                                    <span class="slider_togal round"></span>
+                                </label>';
+                })
+                ->rawColumns(['status'])
+                ->make(true);
+            return $vendors;
+        }
+        return view('Admin.vendor.vendorIndex')->with(['vendor' => $vendor->get()]);
+    }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
     /**
      * @method (GET) helps to change vendor status

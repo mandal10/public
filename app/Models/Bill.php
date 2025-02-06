@@ -18,8 +18,6 @@ class Bill extends Model
                             'bill_date',
                             'receiving_date',
                             'gst',
-                            'sgst',
-                            'cgst',
                             'sub_total',
                             'discount',
                             'tax_amount',

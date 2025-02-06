@@ -9,6 +9,7 @@ use App\Services\LogServices;
 use App\Services\SlugServices;
 use App\Models\BillDetail;
 use App\Models\Bill;
+use App\Models\FreightAmount;
 use App\Http\Requests\Api\CreateBillRequest;
 use App\Services\ApiMaskedServices;
 use App\Http\Requests\Api\UpdateBillArticleRequest;
@@ -32,19 +33,23 @@ class BillingController extends Controller
     
     #Bind the ApiMaskedServices 
     protected $apiMaskedServices;
+    
+    #Bind model FreightAmount 
+    protected $freightAmount;
 
     /**
      * @method
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, SlugServices $slugServices, Bill $bill, BillDetail $billDetail,ApiMaskedServices $apiMaskedServices)
+    public function __construct(LogServices $logServices, SlugServices $slugServices, Bill $bill, BillDetail $billDetail,FreightAmount $freightAmount,ApiMaskedServices $apiMaskedServices)
     {
+        $this->bill                = $bill;
         $this->slugServices        = $slugServices;
         $this->logServices         = $logServices;
         $this->billDetail          = $billDetail;
+        $this->freightAmount       = $freightAmount;
         $this->apiMaskedServices   = $apiMaskedServices;
-        $this->bill                = $bill;
     }
     
     /**
@@ -52,16 +57,27 @@ class BillingController extends Controller
      * @param
      * @return bill list
      */
-    public function index()
+    public function index(Request $request)
     {
         try{
-            $billDetails = $this->bill->select('id','vendor_id','bill_no')->get();
+            $billQuery = $this->bill->select('bills.id as bill_id','vendor_id','bill_no','bills.created_at as created_at')->latest();
             
+            $serachKey = $request->search;
+            if($serachKey){
+                $billQuery->join('vendors','bills.vendor_id','=','vendors.id')->where(function($billQuery) use ($serachKey){
+                    $billQuery->where('bills.bill_no','like',"%{$serachKey}%")
+                    ->orWhere('vendors.company_name','like',"%{$serachKey}%")
+                    ->orWhere('vendors.pan','like',"%{$serachKey}%")
+                    ->orWhere('vendors.gstin','like',"%{$serachKey}%");
+                });
+            }
+            
+            $billDetails = $billQuery->paginate($request->per_page,['*'],'page',$request->page_no);
             $billItemDetail = [];
             foreach($billDetails as $billDetail)
             {
-              $billItemDetail[] = [
-                                        'id'         => $billDetail->id ??'',
+                $billItemDetail[] = [
+                                        'id'         => $billDetail->bill_id ??'',
                                         'vendor_id'  => $billDetail->getVendor->company_name ??'',
                                         'bill_no'    => $billDetail->bill_no ??'',
                                     ];
@@ -70,7 +86,7 @@ class BillingController extends Controller
                                         'status_code'        => $this->success_code,
                                         'status'             => $this->success,
                                         'message'            => 'Bill List Fetched Successfully !!', 
-                                        'totalBill'          => count($billDetails),
+                                        'totalBill'          => $billDetails->total(),
                                         'data'               => $billItemDetail,
                                     ],$this->success_code);
         }catch(\Exception $e){
@@ -180,18 +196,18 @@ class BillingController extends Controller
                 foreach($billItemDetails as $billItemDetail)
                 {
                 $billItemData[] = [
-                                            'id'                     => $billItemDetail->id ??'',
-                                            'artical_no'             => $billItemDetail->artical_no ??'',
-                                            'qty'                    => $billItemDetail->qty ??'',
-                                            'buying_price'           => $billItemDetail->buying_price ??'',
-                                            'sub_total_amount'       => $billItemDetail->sub_total_amount ??'',
-                                            'discount'               => $billItemDetail->discount ??'',
-                                            'amount_after_discount'  => $billItemDetail->amount_after_discount ??'',
-                                            'sgst'                   => $billItemDetail->sgst ??'',
-                                            'cgst'                   => $billItemDetail->cgst ??'',
-                                            'total_amount'           => $billItemDetail->total_amount ??'',
-                                            'hsn_code'               => $billItemDetail->hsn_code ??'',
-                                        ];
+                                    'id'                     => $billItemDetail->id ??'',
+                                    'artical_no'             => $billItemDetail->artical_no ??'',
+                                    'qty'                    => $billItemDetail->qty ??'',
+                                    'buying_price'           => $billItemDetail->buying_price ??'',
+                                    'sub_total_amount'       => $billItemDetail->sub_total_amount ??'',
+                                    'discount'               => $billItemDetail->discount ??'',
+                                    'amount_after_discount'  => $billItemDetail->amount_after_discount ??'',
+                                    'sgst'                   => $billItemDetail->sgst ??'',
+                                    'cgst'                   => $billItemDetail->cgst ??'',
+                                    'total_amount'           => $billItemDetail->total_amount ??'',
+                                    'hsn_code'               => $billItemDetail->hsn_code ??'',
+                                  ];
                 }
                 
                 return response()->json([
@@ -233,9 +249,9 @@ class BillingController extends Controller
                                 'buying_price'          => $request->buying_price ??'',
                                 'sub_total_amount'      => $request->sub_total_amount ??'',
                                 'discount'              => $request->discount ??'',
-                                'amount_after_discount' => $getArticle['amount_after_discount'] ??'',
-                                'sgst'                  => $getArticle['sgst'] ??'',
-                                'cgst'                  => $getArticle['cgst'] ??'',
+                                'amount_after_discount' => $request->amount_after_discount ??'',
+                                'sgst'                  => $request->sgst ??'',
+                                'cgst'                  => $request->cgst ??'',
                                 'total_amount'          => $request->total_amount ??'',
                                 'hsn_code'              => $request->hsn_code ??'',
                                 'updated_by'            => $this->apiMaskedServices->userId() ??'',
@@ -272,8 +288,8 @@ class BillingController extends Controller
                             'bill_date'      => $request->bill_date ??'',
                             'receiving_date' => $request->receiving_date ??'',
                             'gst'            => $request->gst ??'',
-                            //'sgst'           => $request->sgst ??'',
-                            //'cgst'           => $request->cgst ??'',
+                            //'sgst'         => $request->sgst ??'',
+                            //'cgst'         => $request->cgst ??'',
                             'sub_total'      => $request->sub_total ??'',
                             'discount'       => $request->discount ??'',
                             'tax_amount'     => $request->tax_amount ??'',
@@ -306,10 +322,28 @@ class BillingController extends Controller
     public function getBillDetailOfVendors($vendorId)
     {
         try{
-            $billVendorDetails = $this->bill->where('vendor_id',$vendorId)->first();
+            $billVendorDetails = $this->bill->where('vendor_id',$vendorId)->get();
+            
 
-            if(!empty($billVendorDetails)){
+            if(count($billVendorDetails)){
+                $billList = [];
+                foreach($billVendorDetails as $billVendorDetail){
+                    $billList[] =   [
+                                     'id'         => $billVendorDetail->id ??"",
+                                     'vendor_id'  => $billVendorDetail->vendor_id ??"",
+                                     'bill_no'    => $billVendorDetail->bill_no ??"",
+                                     'gst'        => $billVendorDetail->gst ??"",
+                                     'discount'   => $billVendorDetail->discount ??"",
+                                    ];
+                }
                 
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Bill List Fetched Successfully !!', 
+                                            'data'               => $billList
+                                        ],$this->success_code);
+
             }else{
                 return response()->json([
                                             'status_code'  => $this->error_code,
@@ -326,4 +360,98 @@ class BillingController extends Controller
                                     ],$this->error_code);
         }
     }
+
+    /**
+     * @method Get Bill Article List
+     * @param Bill Id
+     * @return response 
+     */
+    public function getBillArticleList($billId)
+    {
+        try{
+            $getBillDetails = $this->billDetail->where('bill_id',$billId)->get();
+            if(count($getBillDetails)){
+                $billArticleList = [];
+                foreach($getBillDetails as $getBillDetail){
+                    $billArticleList[] =[
+                                          'id'                    => $getBillDetail->id ??"",
+                                          'artical_no'            => $getBillDetail->artical_no ??"",
+                                          'qty'                   => $getBillDetail->qty ??"",
+                                          'buying_price'          => $getBillDetail->buying_price ??"",
+                                          'sub_total_amount'      => $getBillDetail->sub_total_amount ??"",
+                                          'discount'              => $getBillDetail->discount ??"",
+                                          'amount_after_discount' => $getBillDetail->amount_after_discount ??"",
+                                          'sgst'                  => $getBillDetail->sgst ??"",
+                                          'cgst'                  => $getBillDetail->cgst ??"",
+                                          'total_amount'          => $getBillDetail->total_amount ??"",
+                                          'hsn_code'              => $getBillDetail->hsn_code ??"",
+                                        ];
+                }
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Bill Articles Fetched Successfully !!', 
+                                            'data'               => $billArticleList,
+                                        ],$this->success_code);
+
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Bill Article Details Not Found !!', 
+                                        ],$this->error_code);
+            }
+            
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Bill Article list Of Vendors".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Get Bill Article List
+     * @param Bill Id
+     * @return response 
+     */
+    public function getFreightList()
+    {
+        try{
+            $getFreightDetails = $this->freightAmount->where('status',1)->get();
+            if(count($getFreightDetails)){
+                $freightList = [];
+                foreach($getFreightDetails as $getFreightDetail){
+                    $freightList[] = [
+                                      'id'      => $getFreightDetail->id ??'',
+                                      'hsn'      => $getFreightDetail->hsn ??'',
+                                      'percent'  => $getFreightDetail->percent ??'',
+                                     ];
+                }
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Freight List Fetched Successfully !!', 
+                                            'data'               => $freightList
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Freight Details Not Found !!', 
+                                        ],$this->error_code);
+            }
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Freight list ".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+
 }  

@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Models\Enquiry;
+use App\Models\Role;
+use App\Services\LogServices;
+use App\Trait\StatusTrait;
+use Illuminate\Http\Request;
+use Yajra\DataTables\Facades\DataTables;
+
+class EnquiryController extends Controller
+{
+    use StatusTrait;
+
+    #Bind Enquiry Model
+    protected $enquiry;
+
+    # Bind User Model
+    protected $role;
+
+    #Bind Log Services
+    protected $logServices;
+
+    #controller name
+    protected $controller = "EnquiryController";
+
+    public function __construct(LogServices $logServices,Role $role,Enquiry $enquiry)
+    {
+        $this->enquiry     = $enquiry;
+        $this->logServices = $logServices;
+        $this->role        = $role;
+    }
+
+    /**
+     * @method helps to get enquiry page(GET)
+     * @param 
+     * @return view
+     */
+    public function Enquiry(Request $request)
+    {
+        try{
+               $enquiries             = $this->enquiry->with('getUser');
+                if ($request->ajax()) {
+                    $enquiryData = DataTables::of($enquiries)
+                    ->addColumn ('user_name',function($row){
+                    return $row->getUser->name;
+                })
+                ->addColumn ('user_role',function($row){
+                   $roleData = $this->role->where(['id'=> $row->getUser->role_id])->first();
+                   return $roleData->name;
+                  })
+                  ->editColumn('status', function($row) {
+                    if ($row->status == 0) {
+                        return '<p class="panding_status">Pending</p>';
+                    } else {
+                        return '<p class="paid_status">Paid</p>';
+                    }
+                })
+                ->editColumn('enq_photo', function($row) {
+                    if (isset($row->enq_photo) && !empty($row->enq_photo)) {
+                        $images = json_decode($row->enq_photo, true);
+                        $imageHtml = '<div class="Trial_Image">';
+                        if(sizeof($images) > 0)
+                        {
+                            foreach ($images as $item) {
+                                $imageHtml .= '<img class="Design_Image_td" src="' . $this->imageBaseurl . $item . '" alt="Design Image">';
+                            }
+                            $imageHtml .= '</div>';
+                            return $imageHtml;
+                        }else{
+                            return "No Images";
+                        }
+                    } else {
+                        return "No Images";
+                    }                    
+                })
+                ->editColumn('enq_audio',function($row){
+                    if (isset($row->enq_audio) && !empty($row->enq_audio)) {
+                        $audios = json_decode($row->enq_audio, true);
+                        $audioHtml = '<div>';
+                        if(sizeof($audios) > 0)
+                        {
+                            foreach ($audios as $item) {
+                                $audioHtml .= '<audio id="track"><source src="' . $this->imageBaseurl . $item . '" type="audio/mpeg" /></audio>';
+                                $audioHtml .=  '<div id="player-container">
+                                                                     <div id="play-pause" class="play">Play</div>
+                                                                 </div>';
+                            }
+                            $audioHtml .= '</div>';
+                            return $audioHtml;
+                        }else{
+                            return "No Voice Notes";                        }
+                    } else {
+                        return "No Voice Notes";
+                    }   
+                })
+                ->rawColumns(['user_name','user_role','status','enq_photo','enq_audio'])
+                    ->make(true);
+                    return $enquiryData;
+                }
+             return view('Admin.Enquiry.enquiry');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+}

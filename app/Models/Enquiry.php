@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -32,4 +33,15 @@ class Enquiry extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+      /**
+     * @method helps to modify the created at date
+     * @param
+     * @return date
+     */
+    public function getCreatedAtAttribute($date)
+    {
+        return Carbon::parse($date)->format('Y-m-d');
+    }
+  
 }

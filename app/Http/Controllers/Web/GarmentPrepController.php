@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\AddGarmentPrepRequest;
 use App\Http\Requests\Web\UpdateGarmentPrepRequest;
 use App\Models\GarmentPreparationTime;
+use App\Models\Item;
 use App\Services\AuthInfo;
 use App\Services\LogServices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Yajra\DataTables\Facades\DataTables;
 
 class GarmentPrepController extends Controller
 {
@@ -22,15 +24,107 @@ class GarmentPrepController extends Controller
     # Bind LogServices
     protected $authInfo;
 
+    # Bind Item Model
+    protected $item;
+
     # controller name
     protected $controller = "GarmentPrepController";
 
-    public function __construct(GarmentPreparationTime $garmentPrep,LogServices $logServices,AuthInfo $authInfo)
+    public function __construct(GarmentPreparationTime $garmentPrep,LogServices $logServices,AuthInfo $authInfo,Item $item)
     {
         $this->garmentPrep  = $garmentPrep;
         $this->logServices  = $logServices;
         $this->authInfo     = $authInfo;
+        $this->item         = $item;
     }
+         /**
+         * @method helps to get garment prep time index page(GET)
+         * @param
+         * @return
+         */
+        public function GarmentPrepDetails(Request $request)
+        {
+            try{
+                $garmentPrepTimeData = $this->garmentPrep->with('getItem')->orderBy('id','DESC');
+                if ($request->ajax()) {
+                    $garmentPrepTimeData = DataTables::of($garmentPrepTimeData) 
+                        ->addColumn ('action',function($row){
+                            return '<div class="table_view_icon">
+                                        <a href="' . route('edit-garment-prep', ['id' => $row->slug]) . '">
+                                            <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                        </a>
+                                    </div>';
+                        })
+                        ->rawColumns(['action'])
+                        ->make(true);
+                    return $garmentPrepTimeData;
+                }
+                return view('Admin.Settings.GarmentPrep.garment-prep-details')->with(['garmentPrepTimeData' => $garmentPrepTimeData]);
+            }catch(\Throwable $e)
+                {
+                    $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                    $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+                }
+        }
+         /**
+         * @method helps to get garment prep time add page(GET)
+         * @param
+         * @return
+         */
+        public function AddGarmentPrep()
+        {
+            try{
+                $item = $this->item->get();
+                if(!$item)
+                {
+                    $notification = [
+                        'message'    => 'An error occurred. Please try again later.',
+                        'alert-type' => 'error'
+                        ];
+                        return redirect()->back()->with($notification);
+                }
+                return view('Admin.Settings.GarmentPrep.add-garment-prep')->with(['items' => $item]);
+            }catch(\Throwable $e){
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
+        }
+        /**
+         * @method helps to get garment prep time edit page(GET)
+         * @param
+         * @return
+         */
+        public function EditGarmentPrep($slug)
+        {
+            try{
+                $garmentPrep = $this->garmentPrep->firstWhere(['slug'=> $slug]);
+                $items       = $this->item->get();
+                if(!$garmentPrep)
+                {
+                    $notification = [
+                        'message'    => 'An error occurred. Please try again later.',
+                        'alert-type' => 'error'
+                        ];
+                        return redirect()->back()->with($notification);
+                }
+                return view('Admin.Settings.GarmentPrep.edit-garment-prep')->with(['garmentPrep' => $garmentPrep,'items' => $items]);
+            }catch(\Throwable $e){
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
+        }
     /**
      * @method helps to store garment prep time(POST)
      * @param

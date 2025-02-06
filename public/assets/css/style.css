@@ -1080,6 +1080,16 @@ select {
     border: none;
 }
 
+.item_name_box1 .item_Shirt input[type=number] {
+    width: 90px;
+}
+
+i.fas.fa-pencil-alt {
+    font-size: 14px;
+    margin-left: 8px;
+    color: #222347;
+}
+
 .upload_Garment_image {
     display: flex;
     column-gap: 30px;
@@ -1240,19 +1250,29 @@ audio::-webkit-media-controls-panel {
 
 span a.paginate_button {
     background-color: #ffffff;
+    background: linear-gradient(to bottom, white 0%, white 100%) !important;
     color: #202B47 !important;
     height: 35px !important;
     width: 35px;
-    border-radius: 50%;
+    border-radius: 50% !important;
     box-shadow: 0px 0px 6px #d7d7d7;
-    display: inline-block;
+    display: inline-block !important;
     text-align: center;
-    padding-top: 5px;
-    padding-right: 3px;
+    padding-top: 5px !important;
+    padding-right: 3px !important;
+    border: none !important;
 }
 
 span a.paginate_button.current {
     background-color: #202B47 !important;
+    background: linear-gradient(to bottom, #202B47 0%, #202B47 100%) !important;
+    color: #ffffff !important;
+    padding: 0px !important;
+    padding-top: 4px !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+.dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
     color: #ffffff !important;
 }
 
@@ -1317,6 +1337,49 @@ span a.paginate_button.current {
     text-align: center;
     border-radius: 10px;
     margin: 0px !important;
+}
+
+button.dt-button,
+div.dt-button,
+a.dt-button {
+    background-color: #202B47;
+    padding: 8px 30px !important;
+    border: none !important;
+    color: #fff !important;
+    border-radius: 6px !important;
+    text-align: center;
+    margin: 0px !important;
+    margin-right: 10px !important;
+}
+
+button.dt-button,
+div.dt-button,
+a.buttons-pdf {
+    background-image: -webkit-linear-gradient(top, #c60607 0%, #c60607 100%) !important;
+}
+
+button.dt-button,
+div.dt-button,
+a.buttons-excel {
+    background-image: -webkit-linear-gradient(top, #1d6940 0%, #1d6940 100%) !important;
+}
+
+button.dt-button,
+div.dt-button,
+a.buttons-csv {
+    background-image: -webkit-linear-gradient(top, #202B47 0%, #202B47 100%) !important;
+}
+
+div.dt-buttons,
+a.dt-button span {
+    color: #ffffff !important;
+    font-size: 16px !important;
+    font-weight: normal;
+}
+
+
+#DataTables_Table_0_paginate span .paginate_button [aria-controls="DataTables_Table_0"] {
+    color: #ffffff !important;
 }
 
 .modal-body.delete_modal_body {
@@ -2041,12 +2104,33 @@ div#swal2-content {
     margin-top: 24px;
 }
 
-.mob_header_logo{
+.mob_header_logo {
     display: none;
 }
 
 .billing_history .dropdown-toggle img {
     height: 30px;
+}
+
+.dataTables_wrapper div.dt-buttons {
+    z-index: 999;
+    position: absolute;
+    right: 0;
+    top: -13px;
+}
+
+
+.dataTables_wrapper {
+    position: initial !important;
+}
+
+table.dataTable.no-footer {
+    border-bottom: none !important;
+}
+
+table.dataTable thead th,
+table.dataTable thead td {
+    padding: 10px !important;
 }
 
 @media (max-width: 1360px) {
@@ -2191,11 +2275,12 @@ div#swal2-content {
     .pay_tab_content {
         padding: 0px 50px;
     }
+
     .col-md-mt-4 {
         margin-top: 0px;
     }
 
-    .payment_tab .nav-item{
+    .payment_tab .nav-item {
         width: auto !important;
     }
 
@@ -2203,13 +2288,14 @@ div#swal2-content {
         left: -63px !important;
     }
 
-    .mob_header_logo{
+    .mob_header_logo {
         display: block !important;
     }
 
     .content-area h1 {
         margin-left: 10px;
     }
+
     .back_arrow img {
         top: 15px;
         left: -12px;
@@ -2235,9 +2321,11 @@ div#swal2-content {
         height: 500px;
         object-fit: cover;
     }
+
     .login_right_box {
         padding: 30px 0px;
     }
+
     .login_logo_img {
         margin-bottom: 20px;
     }
@@ -2245,9 +2333,11 @@ div#swal2-content {
     .billing_cash_box {
         padding: 10px;
     }
+
     .billing_cash_box img {
         height: 40px;
     }
+
     .menu-icon {
         padding-top: 5px;
     }
@@ -2298,23 +2388,28 @@ div#swal2-content {
         width: auto;
         min-width: auto;
     }
+
     .deleteModalHeader .modal-title {
         font-size: 18px;
     }
-    .mob_date_filter{
+
+    .mob_date_filter {
         width: auto !important;
         flex-direction: initial !important;
         align-items: center !important;
     }
-    .billing_history button img{
+
+    .billing_history button img {
         height: 28px;
     }
+
     .billing_history {
         position: relative;
         height: 33px;
         width: auto;
         margin-left: 11px;
     }
+
     .order_history_drop {
         left: -52px !important;
     }
@@ -2322,10 +2417,12 @@ div#swal2-content {
     .make_payment_box h3 {
         font-size: 16px;
     }
+
     .make_payment_btn {
         font-size: 14px;
         padding: 7px 10px;
     }
+
     .pay_heading {
         margin-bottom: 30px;
     }
@@ -2337,6 +2434,7 @@ div#swal2-content {
     .Outstanding_heading p {
         font-size: 18px;
     }
+
     .Outstanding_heading h3 {
         font-size: 20px;
     }
@@ -2344,13 +2442,16 @@ div#swal2-content {
     .header_search_box input {
         width: 100%;
     }
+
     .admin_profile_box {
         padding: 15px !important;
     }
+
     .profile_logout_btn .dropdown-item {
         font-size: 15px;
         padding: 6px 8px !important;
     }
+
     .header_admin_drop {
         min-width: 220px !important;
         left: -13px !important;
@@ -2360,9 +2461,11 @@ div#swal2-content {
     .swal2-styled.swal2-confirm {
         padding: 8px 20px;
     }
+
     .swal2-styled.swal2-cancel {
         padding: 8px 20px;
-    }    
+    }
+
     .billing_cash_box h4 {
         font-size: 14px;
     }
@@ -2370,7 +2473,7 @@ div#swal2-content {
     .view_btn {
         padding: 8px 10px;
     }
-   
+
 }
 
 @media (max-width:550px) {
@@ -2459,13 +2562,16 @@ div#swal2-content {
         height: 13px;
         margin-right: 5px;
     }
+
     .order_history_drop a {
         font-size: 14px;
     }
+
     .order_history_drop a img {
         height: 17px;
     }
-    .billing_history button{
+
+    .billing_history button {
         padding-right: 0px !important;
     }
 
@@ -2518,9 +2624,11 @@ div#swal2-content {
         height: 550px;
         object-fit: cover;
     }
+
     .login_right_box {
         padding: 30px 0px;
     }
+
     .login_logo_img {
         text-align: center;
         margin-bottom: 30px;
