@@ -30,15 +30,16 @@ class InventoryUpdateRequest extends FormRequest
             'article_no'        => 'required|max:100',
             'qty'               => 'required|integer|min:0',
             'alert_level'       => 'required|integer|min:0',
-            'buying_price'      => 'required|decimal:2|min:0',
-            'selling_price'     => 'required|decimal:2|min:0',
-            'margin_by_time'    => 'required|decimal:2|min:0',
+            'buying_price'      => 'required|min:0',
+            'selling_price'     => 'required|min:0',
+            'margin_by_time'    => 'required|min:0',
             'block_no'          => 'required|integer|min:0',
-            'margin_by_amount'  => 'required|decimal:2|min:0',
+            'margin_by_amount'  => 'required|min:0',
             'totalValue'        => 'required|integer|min:0',
             'item_id'           => 'required',
             'image'             => $getInventory->images  ? 'nullable|array' : 'required|array', 
             'image.*'           => 'file|image|mimes:jpeg,jpg,png|max:1000', 
+            'bill_no'           => 'required',
         ];
         return $rules;
     }
@@ -52,6 +53,7 @@ class InventoryUpdateRequest extends FormRequest
             'image.*.mimes'    => 'Each image must be a jpeg, jpg, or png file.',
             'image.*.max'      => 'Each image must not exceed 1MB in size.',
             'item_id.required' => 'Please select an item',
+            'bill_no.required' => 'Please select bill',
         ];
     }
 }

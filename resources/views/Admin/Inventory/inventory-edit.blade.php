@@ -19,18 +19,34 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Company Name <sup>*</sup></label>
-                                        <input type="text" name="company_name" id="company_name" placeholder="Company Name"
-                                            value="{{ old('name',isset($inventory->vendor) ? $inventory->vendor->company_name : '' )}}">
+                                        <input type="text" class="disabled_input" name="company_name" id="company_name" placeholder="Company Name"
+                                            value="{{ old('name',isset($inventory->vendor) ? $inventory->vendor->company_name : '' )}}" readonly>
                                             @if ($errors->has('company_name'))
                                             <p class="arror_text">{{ $errors->first('company_name') }}</p>
                                            @endif
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box" class="disabled_input">
+                                        <label for="">Bill<sup>*</sup></label>
+                                        <input type="text" class="disabled_input" name="bill_no" id="bill_no" placeholder="Bill No"
+                                        value="{{isset($stocks) ? $stocks->bill_no : ''}}" readonly>
+                                        {{-- <select name="bill_no" id="bill_no" onchange="getInventoryData(this)">
+                                         <option value="">Please select bill</option>
+                                         @if(isset($stocks) && !empty($stocks))
+                                         <option value="{{$stocks->bill_no}}">{{$stocks->bill_no}}</option>
+                                         @endif
+                                     </select> --}}
+                                     @if ($errors->has('bill_no'))
+                                     <p class="arror_text">{{ $errors->first('bill_no') }}</p>
+                                 @endif
                                     </div>
                                 </div>
                                 <input type="hidden" name="slug" id="slug" value="{{isset($inventory) ? $inventory->slug : ''}}">
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Item Name <sup>*</sup></label>
-                                           <select name="item_id" id="item_id">
+                                           <select name="item_id" id="item_id" >
                                             <option value="">Please select item</option>
                                             @if(isset($items) && !empty($items))
                                             @foreach($items as $item)
@@ -46,14 +62,14 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">MF ID <sup>*</sup></label>
-                                        <input type="text" name="mfid" id="mfid" placeholder="MF ID"
+                                        <input type="text" class="disabled_input" name="mfid" id="mfid" placeholder="MF ID"
                                             value="{{ old('mfid', isset($inventory) ? $inventory->mfid : '')}}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Article No <sup>*</sup></label>
-                                        <input type="text" name="article_no" id="article_no" placeholder="Article No"
+                                        <input type="text" name="article_no" class="disabled_input" id="article_no" placeholder="Article No"
                                             value="{{old('article_no',isset($inventory) ? $inventory->article_no : '')}}" readonly>
                                             @if ($errors->has('article_no'))
                                             <p class="arror_text">{{ $errors->first('article_no') }}</p>
@@ -63,8 +79,8 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Quantity (meters) <sup>*</sup></label>
-                                        <input type="text" name="qty" id="qty" placeholder="Quantity meters"
-                                            value="{{old('qty',isset($inventory) ? $inventory->qty : '' )}}" oninput="makeTotalValue(this)">
+                                        <input type="text" value="{{old('qty',isset($inventoryStock) ? $inventoryStock->qty : '' )}}" name="qty" id="qty" placeholder="Quantity meters"
+                                             oninput="makeTotalValue(this)">
                                             @if ($errors->has('qty'))
                                             <p class="arror_text">{{ $errors->first('qty') }}</p>
                                            @endif
@@ -73,8 +89,8 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Min Level <sup>*</sup></label>
-                                        <input type="text" name="alert_level" id="alert_level" placeholder="Min Level"
-                                            value="{{old('alert_level',isset($inventory) ? $inventory->alert_level : '')}}">
+                                        <input  name="alert_level" id="alert_level" placeholder="Min Level" type="number" min="0" oninput="validity.valid||(value='');"
+                                            value="{{old('alert_level',isset($inventoryStock) ? $inventoryStock->alert_level : '')}}">
                                             @if ($errors->has('alert_level'))
                                             <p class="arror_text">{{ $errors->first('alert_level') }}</p>
                                            @endif
@@ -83,8 +99,13 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Buying Price <sup>*</sup></label>
-                                        <input type="text" name="buying_price" id="buying_price" placeholder="Buying Price"
-                                            value="{{ old('buying_price',isset($inventory) ? $inventory->buying_price : '')}}">
+                                        @if(isset($billCount) && $billCount > 1)
+                                        <input type="number" class="disabled_input" min="0" oninput="makeValuesToAppend(this)" name="buying_price" id="buying_price" placeholder="Buying Price"
+                                            value="{{ old('buying_price',isset($inventoryStock) ? $inventoryStock->buying_price : '')}}" readonly>
+                                            @else
+                                            <input type="number" min="0" oninput="makeValuesToAppend(this)" name="buying_price" id="buying_price" placeholder="Buying Price"
+                                            value="{{ old('buying_price',isset($inventoryStock) ? $inventoryStock->buying_price : '')}}">
+                                            @endif
                                             @if ($errors->has('buying_price'))
                                             <p class="arror_text">{{ $errors->first('buying_price') }}</p>
                                            @endif
@@ -93,8 +114,8 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Selling Price <sup>*</sup></label>
-                                        <input type="text" name="selling_price" id="selling_price" placeholder="Selling Price"
-                                            value="{{ old('selling_price',isset($inventory) ? $inventory->selling_price : '' )}}" oninput="makeTotalValue(this)">
+                                        <input type="number" min="0"   name="selling_price" id="selling_price" placeholder="Selling Price"
+                                            value="{{ old('selling_price',isset($inventoryStock) ? $inventoryStock->selling_price : '' )}}" oninput="makeTotalValue(this)">
                                             @if ($errors->has('selling_price'))
                                             <p class="arror_text">{{ $errors->first('selling_price') }}</p>
                                            @endif
@@ -103,8 +124,8 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Margin ( By Times) <sup>*</sup></label>
-                                        <input type="text" name="margin_by_time" id="margin_by_time" placeholder="Margin By Times"
-                                            value="{{ old('margin_by_time',isset($inventory) ? $inventory->margin_by_time : '' )}}">
+                                        <input type="number" min="0" oninput="validity.valid||(value='');" class="disabled_input" name="margin_by_time" id="margin_by_time" placeholder="Margin By Times"
+                                            value="{{ old('margin_by_time',isset($inventory) ? $inventory->margin_by_time : '' )}}" readonly>
                                             @if ($errors->has('margin_by_time'))
                                             <p class="arror_text">{{ $errors->first('margin_by_time') }}</p>
                                            @endif
@@ -113,9 +134,9 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Margin ( By Amount ) <sup>*</sup></label>
-                                        <input type="text" name="margin_by_amount" id="margin_by_amount"
+                                        <input type="number" min="0" oninput="validity.valid||(value='');" class="disabled_input" name="margin_by_amount" id="margin_by_amount"
                                             placeholder="Margin By Amount"
-                                            value="{{ old('margin_by_amount', isset($inventory) ? $inventory->margin_by_amount : '')}}">
+                                            value="{{ old('margin_by_amount', isset($inventory) ? $inventory->margin_by_amount : '')}}" readonly>
                                             @if ($errors->has('margin_by_amount'))
                                             <p class="arror_text">{{ $errors->first('margin_by_amount') }}</p>
                                            @endif
@@ -185,7 +206,7 @@
                                 </div>
                                 <input type="hidden" id="deletedIndexes" name="deletedIndexes" value="[]">
 
-                                    <div class="col-lg-8 col-md-12 col-sm-12 right_btn_box">
+                                    <div class="col-lg-12 col-md-12 col-sm-12 right_btn_box">
                                        
                                         <button class="save_btn FormSubmitBtn" type="submit" id="submitBtn">Save
                                             <div class="spinner-border" id="loader" style="display: none;" role="status">
@@ -200,10 +221,66 @@
             </div>
         </div>
     </section>
+ 
+    <script>
+        function getInventoryData(that)
+        {
+            $.ajax({
+               url: "{{ route('inventory-bill-data') }}",
+               method: "get",
+               dataType: "json",
+               data: {
+                   "_token":  "{{ csrf_token() }}",
+                   "bill_no": that.value,
+               },
+               success: function(response) {
+                    if(response.status)
+                    {
+                        let data = response.inventoryStock;
+                        $("#alert_level").val(data.alert_level);
+                        $("#selling_price").val(data.selling_price);
+                        $("#buying_price").val(data.buying_price);
+                        $("#qty").val(data.qty);
+                        $("#margin_by_amount").val(data.margin_by_amount);
+                        $("#margin_by_time").val(data.margin_by_time);
+                    }else{
+                        toastr.error("Bill Not Found");
+                    }
+               },
+               error: function(xhr, request, status, errorsponse) {
+                   toastr.error(xhr.responseText);
+               }
+           });
+        }
+    </script>
     <script>
         function makeTotalValue(that)
         {
+            if (!that.validity.valid) {
+                that.value = '';
+            }
+            let bPrice = $("#buying_price").val();
+            let sPrice = that.name == "qty" ? $("#selling_price").val() : $("#selling_price").val();
+            let mByTime = parseFloat(sPrice/bPrice).toFixed(2)
+            let mByAmount = parseFloat(sPrice - bPrice).toFixed(2);
+            $("#margin_by_time").val(mByTime);
+            $("#margin_by_amount").val(mByAmount);
            let totalValue =  that.name == "qty" ? that.value * (document.getElementById('selling_price').value) : that.value * (document.getElementById('qty').value);
+           document.getElementById('totalValue').value = totalValue;
+        }
+        function makeValuesToAppend(that)
+        {
+            if (!that.validity.valid) {
+                that.value = '';
+            }
+            let sPrice = $("#selling_price").val();
+            let bPrice = that.value;
+            let qty    = $("#qty").val();
+            let mByTime = parseFloat(sPrice/bPrice).toFixed(2)
+            let mByAmount = parseFloat(sPrice - bPrice).toFixed(2);
+            $("#margin_by_time").val(mByTime);
+            $("#margin_by_amount").val(mByAmount);
+           let totalValue =  sPrice * qty;
            document.getElementById('totalValue').value = totalValue;
         }
 

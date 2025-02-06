@@ -17,6 +17,7 @@ use App\Http\Controllers\Web\ReportsControllers\InventoryReportController;
 use App\Http\Controllers\Web\TailorController;
 use App\Http\Controllers\Web\UserProfileController;
 use App\Http\Controllers\Web\VendorController;
+use App\Models\Inventory;
 
 Route::get('/', [AdminController::class, 'login'])->name('login');
 Route::post('/',[LoginController::class,'authenticate'])->name('authenticate');
@@ -37,6 +38,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/inventory-edit/{id}', [WebInventoryController::class, 'inventoryEdit'])->name('inventory-edit');
     Route::get('delete-inventory-image',[WebInventoryController::class,'deleteInventoryImage'])->name('delete-inventory-image');
     Route::post('/inventory-update/{id}', [WebInventoryController::class, 'inventoryUpdate'])->name('inventory-update');
+    Route::get('inventory-bill-data',[WebInventoryController::class,'inventoryBillData'])->name('inventory-bill-data');
     
     #Customer
     Route::get('/customer', [CustomerController::class, 'customer'])->name('customer');
@@ -102,8 +104,8 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     #Orders
     Route::get('/order', [OrderController::class, 'orders'])->name('order');
     Route::get('delete-order',[OrderController::class,'deleteOrder'])->name('delete-order');
-    Route::get('/running-order-view', [OrderController::class, 'RunningOrdersView'])->name('running-order-view');
-    Route::get('/running-order-edit', [OrderController::class, 'RunningOrdersEdit'])->name('running-order-edit');
+    Route::get('/running-order-view/{id}', [OrderController::class, 'RunningOrdersView'])->name('running-order-view');
+    Route::get('/running-order-edit/{id}', [OrderController::class, 'RunningOrdersEdit'])->name('running-order-edit');
     Route::get('/complete-order-view', [OrderController::class, 'CompleteOrdersView'])->name('complete-order-view');
     Route::get('/complete-order-edit', [OrderController::class, 'CompleteOrdersEdit'])->name('complete-order-edit');
 

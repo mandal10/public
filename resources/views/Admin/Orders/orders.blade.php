@@ -26,7 +26,7 @@
                                     <div class="col-md-12">
                                         <div class="table-responsive">
                                             <table class="table  data-table">
-                                                <thead class="table_thead">
+                                                <thead class="table_thead table_th_space">
                                                     <tr>
                                                         <th class="SN_no" scope="col">S.No.</th>
                                                         <th scope="col">Order ID</th>

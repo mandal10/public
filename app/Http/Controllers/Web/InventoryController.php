@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\InventoryUpdateRequest;
 use App\Models\Inventory;
+use App\Models\InventoryStock;
 use App\Models\Item;
+use App\Services\AuthInfo;
 use App\Services\LogServices;
 use App\Services\UploadImage;
 use Illuminate\Http\Request;
@@ -25,11 +27,17 @@ class InventoryController extends Controller
     #Bind the log services
     protected $logServices;
 
-     # initialize s3
-     protected $s3;
+    # initialize s3
+    protected $s3;
 
-      # Bind Item Model
-      protected $item;
+    # Bind Item Model
+    protected $item;
+
+    #Bind Inventory Stocks
+    protected $inventoryStock;
+
+    #Bind Auth Info Service
+    protected $authInfo;
 
     # controller name
     protected $controller = "InventoryController";
@@ -37,13 +45,15 @@ class InventoryController extends Controller
     /**
      * @method helps to initialize classes 
      */
-    public function __construct(Inventory $inventory,LogServices $logServices,UploadImage $upload,Item $item)
+    public function __construct(Inventory $inventory,InventoryStock $inventoryStock, LogServices $logServices,UploadImage $upload,Item $item,AuthInfo $authInfo)
     {
         $this->inventory          = $inventory;
         $this->logServices        = $logServices;
         $this->s3                 = Storage::disk('s3');
         $this->upload             = $upload;
         $this->item               = $item;
+        $this->inventoryStock     = $inventoryStock;
+        $this->authInfo           = $authInfo;
         
     }
 
@@ -117,11 +127,15 @@ class InventoryController extends Controller
     public function inventoryEdit(Request $request,$slug)
     {
         try{
-            $inventorRecord =  $this->inventory->with('vendor','getItem')->where('slug',$slug)->first();
-            $getItems       =  $this->item->get();
-            if($inventorRecord)
+            $inventorRecord  =  $this->inventory->with('vendor','getItem')->where('slug',$slug)->first();
+            $stocks          =  $this->inventoryStock->where('inventory_id',$inventorRecord->id)->select('bill_no')->get();
+            $lastBill        =  $stocks->last();
+            $getItems        =  $this->item->get();
+            $inventoryStock  =  $this->inventoryStock->firstWhere('bill_no',$lastBill->bill_no);
+            $billCount       =  count($stocks);
+            if($inventorRecord && $stocks)
             {
-                return view('Admin.Inventory.inventory-edit')->with(['inventory' => $inventorRecord,'items' => $getItems]);
+                return view('Admin.Inventory.inventory-edit')->with(['inventory' => $inventorRecord,'items' => $getItems,'stocks' =>$lastBill ,'inventoryStock' => $inventoryStock,'billCount' => $billCount]);
             }else{
              $notification = [
                  'message'    => 'An error occurred. Please try again later.',
@@ -163,25 +177,44 @@ class InventoryController extends Controller
             }
             $images                   = isset($inventory->images) ? json_decode($inventory->images, true) : [];
             $resultantImagepathToSave = array_merge($imagePathToSave,$images);
+
+            $stockData    = $this->inventoryStock->firstWhere('bill_no',$request->bill_no);
+            $diffQty      = $inventory->qty - $stockData->qty;
+            $qtyToReplace = $diffQty + $request->qty;
+
+            $inventoryStockData = [
+                'qty'                   => $request->qty ?? $stockData->bill_no,
+                'alert_level'           => $request->alert_level ?? $stockData->alert_level,
+                'buying_price'          => $request->buying_price ?? $stockData->buying_price,
+                'selling_price'         => $request->selling_price ?? $stockData->selling_price,
+                'margin_by_time'        => $request->margin_by_time ?? $stockData->margin_by_time,
+                'margin_by_amount'      => $request->margin_by_amount ?? $stockData->margin_by_amount,
+                'block_no'              => $request->block_no ?? $stockData->block_no,
+                'updated_by'            => $this->authInfo->getUserId() ?? $stockData->updated_by,
+            ];
             $data = [
                 'slug'                 => str()->random(10), 
                 'item_id'              => $request->item_id ?? $inventory->item_id,
                 'mfid'                 => $request->mfid ?? $inventory->mfid,
                 'article_no'           => $request->article_no ?? $inventory->article_no,
-                'qty'                  => $request->qty ?? $inventory->qty,
+                'qty'                  => $qtyToReplace ?? $inventory->qty,
                 'alert_level'          => $request->alert_level ?? $inventory->alert_level,
                 'buying_price'         => $request->buying_price ?? $inventory->buying_price,
                 'selling_price'        => $request->selling_price ?? $inventory->selling_price,
                 'margin_by_time'       => $request->margin_by_time ?? $inventory->margin_by_time,
                 'margin_by_amount'     => $request->margin_by_amount ?? $inventory->margin_by_amount,
                 'block_no'             => $request->block_no ?? $inventory->block_no,
-                'images'               => $resultantImagepathToSave ?? $inventory->images
+                'images'               => $resultantImagepathToSave ?? $inventory->images,
+                'updated_by'           => $this->authInfo->getUserId(),
             ];
+            $stockUpdate   = $stockData->update($inventoryStockData);
             $updateSuccess = $inventory->update($data);
-            $notification = [
-                'message' => $updateSuccess ? 'Inventory updated successfully' : 'Something went wrong',
-                'alert-type' => $updateSuccess ? 'success' : 'error'
-            ];
+
+                $notification = [
+                    'message' => $updateSuccess && $stockUpdate ? 'Inventory updated successfully' : 'Something went wrong',
+                    'alert-type' => $updateSuccess && $stockUpdate ? 'success' : 'error'
+                ];
+           
             $param = $inventory->slug;
             return to_route('inventory-edit', [$param])->with($notification, $updateSuccess ? 200 : 400);
         
@@ -234,6 +267,28 @@ class InventoryController extends Controller
              ];
              return redirect()->back()->withErrors($notification);
          }
-   
+    }
+
+    public function inventoryBillData(Request $request)
+    {
+        try{
+            $bill = $request->bill_no;
+            if(!$bill)
+            {
+                return redirect()->back()->with([
+                    'message' => 'Bill not found',
+                    'alert-type' => 'error'
+                ], 404);
+            }
+            $inventoryStock = $this->inventoryStock->firstWhere('bill_no',$bill);
+            return response()->json(['status' => true,'inventoryStock' => $inventoryStock,]);
+        }  catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
+             $notification = [
+             'message'    => 'An error occurred. Please try again later.',
+             'alert-type' => 'error'
+             ];
+             return redirect()->back()->withErrors($notification);
+         }
     }
 }
