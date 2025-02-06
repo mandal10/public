@@ -20,6 +20,7 @@ class OrderDetail extends Model
                            'item_name',
                            'inventory_id',
                            'artical_no',
+                           'mfid',
                            'garment_type',
                            'qty',
                            'stitching_amount',
