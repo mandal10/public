@@ -87,6 +87,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-orders-list/{customerId}',[OrderController::class,'getOrdersList']);
     Route::get('get-orders-details/{orderId}',[OrderController::class,'getOrdersDetails']);
 
+    Route::post('create-order',[OrderController::class,'createOrder']);
+
     /*-----------------------------------Good Return Routes(Inventory App Api)-----------------------------------*/
     Route::get('good-return-list',[GoodReturnController::class,'index']);
     Route::post('create-good-return',[GoodReturnController::class,'Store']);
