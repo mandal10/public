@@ -549,7 +549,7 @@ class OrderController extends Controller
                                'order_no'          => str_pad($this->order->count()+1, 4, '0', STR_PAD_LEFT) ??"",
                                'order_type'        => 1 ??"",
                                'status'            => 0 ??"",
-                               'total_item'        => count($request->item) ?? 0,
+                               'total_item'        => $request->total_item ?? 0,
                                'fabric_amount'     => $request->fabric_amount ?? 0,
                                'stitching_amount'  => $request->stitching_amount ?? 0,
                                'discount_coupon'   => $request->discount_coupon ??"",
