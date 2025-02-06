@@ -17,6 +17,7 @@ use Carbon\Carbon;
 use App\Models\Inventory;
 use App\Services\SlugServices;
 use App\Http\Requests\Api\CreateOrderRequest;
+use DB;
 
 class OrderController extends Controller
 {
@@ -395,24 +396,37 @@ class OrderController extends Controller
     }
 
     /**
-     * @method update Order Receive Status before generating qr
-     * @param update Order item Receive Status to 1
+     * @method Get Salesman Customer order
+     * @param  only pending orders
      * @return response
      */
     public function getOrders()
     {
         try{
-                $getOrders =$this->order->where(['status' => 0, 'added_by' => $this->apiMaskedServices->userId()])->get();
-                $orderDatas = $getOrders->groupBy('customer_id');
-                $data = [];
-                foreach($orderDatas as $orderData){
-                    $data[] = [
-                                'slug'=>$orderData ??"",
-                              ];
+                 $getOrders =$this->order->selectRaw('count(*) as orders, customer_id')->where(['status' => 0, 'added_by' => $this->apiMaskedServices->userId()])->groupBy('customer_id')->get();
+
+                $customerData = [];
+                foreach($getOrders as $orderData){
+                    $getCustomerDetails = $this->customer->select('id','name','contact','avtar','customer_id')->whereId($orderData->customer_id)->first();
+                    $getOrders =$this->order->where('customer_id',$orderData->customer_id)->latest()->first();
+                    $customerData[] = [
+                                            'id'                =>$getCustomerDetails->id ??'',
+                                            'name'              =>$getCustomerDetails->name ??'',
+                                            'contact'           =>$getCustomerDetails->contact ??'',
+                                            'avtar'             =>$getCustomerDetails->avtar ??'',
+                                            'customer_id'       =>$getCustomerDetails->customer_id ??'',
+                                            'total_Order'       => $orderData->customer_id ??"",
+                                            'latest_order_date' => Carbon::parse($getOrders->created_at)->format('Y-m-d') ??"",
+                                      ];
                 }
-                dd(count($getOrders),count($orderDatas),$this->apiMaskedServices->userId(),$data);
+                return response()->json([
+                                            'status_code'           => $this->success_code,
+                                            'status'                => $this->success,
+                                            'message'               => 'Salesman Customer Order Successfully !!', 
+                                            'data'                  => $customerData ??"",
+                                        ],$this->success_code); 
         }catch(\Exception $e){
-            $this->logServices->createErrorLog("Create Order Function".$e->getMessage()); 
+            $this->logServices->createErrorLog("Get Salesman Customer Order Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
