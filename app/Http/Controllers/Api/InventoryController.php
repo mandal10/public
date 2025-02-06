@@ -460,11 +460,11 @@ class InventoryController extends Controller
     }
     
     /**
-     * @method Get Restock article details
+     * @method Get Inventory article details
      * @param qrcode
-     * @return article details
+     * @return Inventory article details
      */
-    public function getRestockArticle($qrcode)
+    public function scanInventoryArticle($qrcode)
     {
         try{
             $getInventoryDetails = $this->inventory->where('qr_code',$qrcode)->first();
