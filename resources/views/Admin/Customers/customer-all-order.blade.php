@@ -19,7 +19,7 @@
                                         <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
-                                                    <th class="SN_no" scope="col">S.No.</th>
+                                                    <th class="SN_no" scope="col" style="cursor: not-allowed">S.No.</th>
                                                     <th scope="col">Order ID</th>
                                                     <th scope="col">Booking Date</th>
                                                     <th scope="col">Delivery Date</th>
