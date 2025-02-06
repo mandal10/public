@@ -63,6 +63,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*--------------------------------------Get Customer List--------------------------------- */
     Route::get('customers',[CustomerController::class,'index']);
     Route::post('create-customers',[CustomerController::class,'store']);
+    Route::get('get-customer-detail/{customerId}',[CustomerController::class,'view']);
+    Route::post('update-customers',[CustomerController::class,'update']);
 
     /*-----------------------------------Billing Routes(Inventory App Api)---------------------------------*/
     Route::get('get-bills',[BillingController::class,'index']);
