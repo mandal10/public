@@ -848,6 +848,9 @@ select {
     border-radius: 10px;
     object-fit: scale-down;
     height: 70px;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
 }
 
 .edit_image {

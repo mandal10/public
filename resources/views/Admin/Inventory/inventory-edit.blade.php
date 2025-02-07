@@ -257,17 +257,27 @@ p {
                                     <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Upload Images (Max file size : 1MB)<sup>*</sup></label>
-                                        <label class="upload-label" for="single-file">
+                                        {{-- <label class="upload-label" for="single-file">
                                             <img class="upload-label-icon"
                                                 src="{{ url('/assets/images/select-icon.svg') }}" alt="Profile Image">
                                             <div class="select_img_pro">
                                                 <h4>Select Images</h4>
                                             </div>
-                                        </label>
-                                        <input class="upload-input" id="single-file" name="image[]" type="file" aria-hidden="null"
+                                        </label> --}}
+                                        {{-- <input class="upload-input" id="single-file" name="image[]" type="file" aria-hidden="null"
                                                 aria-label="enviar arquivo" onchange="showFileName(this)" multiple hidden/>
                                             <div class="upload-list"></div>
-                                            <div id="file-name"></div>
+                                            <div id="file-name"></div> --}}
+
+                                            <div class="upload__box">
+                                                <div class="upload__btn-box edit_image">
+                                                  <label class="upload__btn">
+                                                        <input type="file" multiple="" id="name" name="image[]" data-max_length="20" class="upload__inputfile">
+                                                  </label>
+                                                </div>
+                                                <div class="upload_img_show"></div>
+                                              </div>
+
 
                                             @if ($errors->has('image'))
                                             <p class="arror_text">{{ $errors->first('image') }}</p>
@@ -455,5 +465,68 @@ p {
             }
             $("#file-name").text(filename.join(", "));
         }
+</script>
+
+<script>
+    jQuery(document).ready(function () {
+  ImgUpload();
+});
+
+function ImgUpload() {
+  var imgWrap = "";
+  var imgArray = [];
+
+  $('.upload__inputfile').each(function () {
+    $(this).on('change', function (e) {
+      imgWrap = $(this).closest('.upload__box').find('.upload_img_show');
+      var maxLength = $(this).attr('data-max_length');
+
+      var files = e.target.files;
+      var filesArr = Array.prototype.slice.call(files);
+      var iterator = 0;
+      filesArr.forEach(function (f, index) {
+        if (!f.type.match('image.*')) {
+          return;
+        }
+
+        if (imgArray.length > maxLength) {
+          return false
+        } else {
+          var len = 0;
+          for (var i = 0; i < imgArray.length; i++) {
+            if (imgArray[i] !== undefined) {
+              len++;
+            }
+          }
+          if (len > maxLength) {
+            return false;
+          } 
+          else {
+            imgArray.push(f);
+
+            var reader = new FileReader();
+            reader.onload = function (e) {
+              var html = "<div class='edit_image'><div style='background-image: url(" + e.target.result + ")' data-number='" + $(".upload__img-close").length + "' data-file='" + f.name + "' class='select_image'><div class='upload__img-close'><img class='cancle_select_img' src='{{asset('/assets/images/cancel.png') }}'</div></div></div>";
+              imgWrap.append(html);
+              iterator++;
+            }
+            reader.readAsDataURL(f);
+          }
+        }
+      });
+    });
+  });
+
+  $('body').on('click', ".upload__img-close", function (e) {
+    var file = $(this).parent().data("file");
+    for (var i = 0; i < imgArray.length; i++) {
+      if (imgArray[i].name === file) {
+        imgArray.splice(i, 1);
+        break;
+      }
+    }
+    $(this).parent().parent().remove();
+  });
+}
 </script>
 @endsection

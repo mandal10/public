@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\CustomerUpdateRequest;
+use App\Http\Requests\Web\UpdateOrderItemsRequest;
 use App\Models\Customer;
 use App\Models\Garments;
 use App\Models\Measurment;
@@ -211,7 +212,7 @@ class CustomerController extends Controller
      * @param slug or requests data
      * @return message
      */
-    public function customerEditOrderDetail(Request $request,$slug)
+    public function customerEditOrderDetail(UpdateOrderItemsRequest $request,$slug)
     {
         try{
              $data = $this->getCustomerOrderData($slug);

@@ -22,19 +22,18 @@ class UpdateOrderItemsRequest extends FormRequest
      */
     public function rules(Request $request): array
     {
-        foreach ($request->orderItems as $item) {
-            $rules = [
-               $item['delivery_date']        => 'required',
-               $item['stitching_amount']     => 'required',
-               $item['embroidery_amount']    => 'required', 
-               $item['qty']                  => 'required',
-               $item['buttons']              => 'required',
-               $item['extra_amount']         => 'required'
-        
-            ];
-        }
-        return [
-            //
-        ];
+        // dd($request->orderItems);
+        $rules = [];
+
+        // foreach ($request->orderItems as $index => $item) {
+        //     $rules["orderItems.{$index}.delivery_date"] = 'required';
+        //     $rules["orderItems.{$index}.stitching_amount"] = 'required';
+        //     $rules["orderItems.{$index}.embroidery_amount"] = 'required';
+        //     $rules["orderItems.{$index}.qty"] = 'required';
+        //     $rules["orderItems.{$index}.buttons"] = 'required';
+        //     $rules["orderItems.{$index}.extra_amount"] = 'required';
+        // }
+    
+        return $rules;
     }
 }
