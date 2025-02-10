@@ -355,7 +355,8 @@ class OrderController extends Controller
             if(!empty($getInventoryDetails)){
                 $getOrderItemDetails = $this->orderDetail->whereId($orderItemId)->first();
                 if(!empty($getInventoryDetails)){
-                    if($getOrderItemDetails->inventory_id == $getInventoryDetails->id){
+                    $this->logServices->createErrorLog("Create Order Function".$getOrderItemDetails->article_no ,$getInventoryDetails->artical_no);
+                    if($getOrderItemDetails->article_no == $getInventoryDetails->artical_no){
                          $getOrderItemDetails->update(['item_receive_status'=>1]);
                          return response()->json([
                                                     'status_code'           => $this->success_code,
