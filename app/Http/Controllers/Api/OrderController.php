@@ -354,10 +354,8 @@ class OrderController extends Controller
             $getInventoryDetails = $this->inventory->where('qr_code',$inventoryQrCode)->first();
             if(!empty($getInventoryDetails)){
                 $getOrderItemDetails = $this->orderDetail->whereId($orderItemId)->first();
-            //     dd($getOrderItemDetails->artical_no,$getInventoryDetails);
-            //     if(!empty($getInventoryDetails)){
-            //        return ['item'=>$getOrderItemDetails->article_no artical_no,
-            //    'invet'=>$getInventoryDetails->artical_no ];
+               // dd($getOrderItemDetails->artical_no,$getInventoryDetails);
+                if(!empty($getInventoryDetails)){
                     if($getOrderItemDetails->artical_no == $getInventoryDetails->article_no ){
                          $getOrderItemDetails->update(['item_receive_status'=>1]);
                          return response()->json([
