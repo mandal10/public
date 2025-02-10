@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\LoginController;
 use App\Http\Controllers\Api\VendorController;
 use App\Http\Controllers\Api\InventoryController;
+use App\Http\Controllers\Api\MeasurementController;
 use App\Http\Controllers\Api\BillingController;
 use App\Http\Controllers\Api\ItemController;
 use App\Http\Controllers\Api\OrderController;
@@ -124,4 +125,17 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::post('update-profile',[LoginController::class,'updateProfile']);
     
     Route::post('logout',[LoginController::class,'logout']);
+
+/* ------------------------------------------------mesurements routes---------------------------------*/ 
+Route::get('mesurement-list',[MeasurementController::class,'mesurementCustomerList']);
+Route::post('customer-picture',[MeasurementController::class,'customerPicture']);
+Route::post('add-length',[MeasurementController::class,'lengthMesurement']);
+Route::post('add-uperbody',[MeasurementController::class,'uperbodyMesurement']);
+Route::post('add-lowerbody',[MeasurementController::class,'lowerBodyMesurement']);
+Route::post('add-body-solder-type',[MeasurementController::class,'addBodyTypeSolderType']);
+Route::post('add-img',[MeasurementController::class,'addImage']);
+Route::post('add-audio',[MeasurementController::class,'saveAudioNotes']);
+Route::post('all-measurement-data',[MeasurementController::class,'getAllMeasurementData']);
+Route::post('delete-img',[MeasurementController::class,'deleteMeasurementImg']);
+Route::post('delete-audio',[MeasurementController::class,'deleteAudio']);
 });
