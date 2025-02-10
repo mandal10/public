@@ -125,7 +125,7 @@ class MeasurementController extends Controller
     );
 
     if ($measurement->wasRecentlyCreated) {
-        $measurement->created_by = $request->user_id;
+        $measurement->added_by = $request->user_id;
     } else {
         $measurement->updated_by = $request->user_id;
     }
@@ -137,7 +137,7 @@ class MeasurementController extends Controller
         foreach ($request->item_lenght as $key => $value) {
             $itemDetailData = [
                 "customer_id" => $request->customer_id,
-                "measurement_type" => "1",
+                "measurment_type" => "1",
                 "order_id" => $request->order_id,
                 "customer_id" => $request->customer_id,
                 "measurment_id" => $id,
@@ -151,7 +151,7 @@ class MeasurementController extends Controller
                 $itemDetailData
             );
             if ($itemDetail->wasRecentlyCreated) {
-                $itemDetail->created_by = $request->user_id;
+                $itemDetail->added_by = $request->user_id;
             } else {
                 $itemDetail->updated_by = $request->user_id;
             }
@@ -213,7 +213,7 @@ class MeasurementController extends Controller
         // Check if the measurement was created or updated
         if ($measurement->wasRecentlyCreated) {
             // If newly created, set created_by
-            $measurement->created_by = $request->user_id;
+            $measurement->added_by = $request->user_id;
         } else {
             // If updated, set updated_by
             $measurement->updated_by = $request->user_id;
@@ -224,7 +224,7 @@ class MeasurementController extends Controller
             foreach ($request->body_details as $key => $value) {
                 $itemDetailData = [
                     "customer_id" => $request->customer_id,
-                    "measurement_type" => "2",
+                    "measurment_type" => "2",
                     "order_id" => $request->order_id,
                     "measurment_id" => $id,
                     "key" => $key,
@@ -239,7 +239,7 @@ class MeasurementController extends Controller
     
                 // Check if the detail was created or updated and set the respective fields
                 if ($itemDetail->wasRecentlyCreated) {
-                    $itemDetail->created_by = $request->user_id;
+                    $itemDetail->added_by = $request->user_id;
                 } else {
                     $itemDetail->updated_by = $request->user_id;
                 }
@@ -289,7 +289,7 @@ class MeasurementController extends Controller
         // Check if the measurement was created or updated
         if ($measurement->wasRecentlyCreated) {
             // If newly created, set created_by
-            $measurement->created_by = $request->user_id;
+            $measurement->added_by = $request->user_id;
         } else {
             // If updated, set updated_by
             $measurement->updated_by = $request->user_id;
@@ -304,7 +304,7 @@ class MeasurementController extends Controller
                     "measurment_id" => $id,
                     "key" => $key,
                     "value" => $value,
-                    "measurement_type" => "3",
+                    "measurment_type" => "3",
                     "order_id" => $request->order_id,
                 ];
     
@@ -316,7 +316,7 @@ class MeasurementController extends Controller
     
                 // Check if the detail was created or updated and set the respective fields
                 if ($itemDetail->wasRecentlyCreated) {
-                    $itemDetail->created_by = $request->user_id;
+                    $itemDetail->added_by = $request->user_id;
                 } else {
                     $itemDetail->updated_by = $request->user_id;
                 }
@@ -355,20 +355,19 @@ class MeasurementController extends Controller
                 "user_id" => $request->user_id,
                 "value" => "1",
                 "order_id" => $request->order_id,
-                "files" => $request->body_type
+                "file" => $request->body_type
             ],
             [
                 "customer_id" => $request->customer_id,
                 "user_id" => $request->user_id,
                 "value" => "2",
                 "order_id" => $request->order_id,
-                "files" => $request->solder_type
+                "file" => $request->solder_type
             ]
         ];
     
         $results = [];
         $allSaved = true;  // Flag to check if both data are saved successfully
-    
         // Process each entry
         foreach ($data as $index => $item) {
             try {
@@ -381,11 +380,11 @@ class MeasurementController extends Controller
                 // Check if the measurement was created or updated
                 if ($measurement->wasRecentlyCreated) {
                     // If newly created, set created_by
-                    $measurement->created_by = $request->user_id;
+                    $measurement->added_by = $request->user_id;
                 } else {
                     // If updated, check if files field has changed
-                    if ($measurement->files != $item['files']) {
-                        $measurement->files = $item['files']; // Update the files if different
+                    if ($measurement->file != $item['file']) {
+                        $measurement->file = $item['file']; // Update the files if different
                     }
                     $measurement->updated_by = $request->user_id;
                 }
@@ -404,6 +403,7 @@ class MeasurementController extends Controller
                     'status' => 'failure',
                     'message' => 'Data not saved: ' . $e->getMessage()
                 ];
+                dd($results);
                 $allSaved = false;  // If any data fails to save, set the flag to false
             }
         }
@@ -538,10 +538,10 @@ class MeasurementController extends Controller
             $data = [
                 "customer_id" => $request->customer_id,
                 "user_id" => $request->user_id,
-                "created_by" => $request->user_id,
+                "added_by" => $request->user_id,
                 "order_id" => $request->order_id,
                 "value" => "3",
-                "files" => $path
+                "file" => $path
             ];
     
             // Insert data into the Measurment model
@@ -593,9 +593,9 @@ class MeasurementController extends Controller
         }
     
         // Validate if the image has a file path and if it exists on S3
-        if ($imageData->files && Storage::disk('s3')->exists($imageData->files)) {
+        if ($imageData->file && Storage::disk('s3')->exists($imageData->file)) {
             // Attempt to delete the file from S3
-            $delete = Storage::disk('s3')->delete($imageData->files);
+            $delete = Storage::disk('s3')->delete($imageData->file);
             if ($delete) {
                 // Delete the measurement record from the database
                 $imageData->delete();
@@ -686,10 +686,10 @@ class MeasurementController extends Controller
             $data = [
                 "customer_id" => $request->customer_id,
                 "user_id" => $request->user_id,
-                "created_by" => $request->user_id,
+                "added_by" => $request->user_id,
                 "order_id" => $request->order_id,
                 "value" => "4",  // Adjust the value based on your needs (e.g., for audio files)
-                "files" => $path  // Store the path to the uploaded audio file
+                "file" => $path  // Store the path to the uploaded audio file
             ];
     
             // Insert the measurement record into the database
@@ -742,9 +742,9 @@ class MeasurementController extends Controller
         }
     
         // Check if the file exists on S3
-        if ($imageData->files && Storage::disk('s3')->exists($imageData->files)) {
+        if ($imageData->file && Storage::disk('s3')->exists($imageData->file)) {
             // Attempt to delete the file from S3
-            $delete = Storage::disk('s3')->delete($imageData->files);
+            $delete = Storage::disk('s3')->delete($imageData->file);
     
             if ($delete) {
                 // Delete the record from Measurment table
@@ -815,13 +815,13 @@ class MeasurementController extends Controller
     
             // Process measurement data based on 'value'
             if ($measurement->value == '1') {
-                $formattedData['body_type']["url"] = $measurement->files;
+                $formattedData['body_type']["url"] = $measurement->file;
             } elseif ($measurement->value == '2') {
-                $formattedData['solder_type']["url"] = $measurement->files;
+                $formattedData['solder_type']["url"] = $measurement->file;
             } elseif ($measurement->value == '3') {
-                $formattedData['image']["url"][] = $this->getS3urls($measurement->files);
+                $formattedData['image']["url"][] = $this->getS3urls($measurement->file);
             } elseif ($measurement->value == '4') {
-                $formattedData['voice_notes']["url"] = $this->getS3urls($measurement->files);
+                $formattedData['voice_notes']["url"] = $this->getS3urls($measurement->file);
             }
     
             // Process measurement types and their details
