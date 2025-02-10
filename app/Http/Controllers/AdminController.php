@@ -207,33 +207,6 @@ class AdminController extends Controller
         return view('Admin.Fabric.fabric-selling-bill-history');
     }
    
-    public function CouponCode()
-    {
-        return view('Admin.Coupon.coupon-code');
-    }
-    public function CouponAdd()
-    {
-        return view('Admin.Coupon.coupon-add');
-    }
-    public function CouponEdit()
-    {
-        return view('Admin.Coupon.coupon-edit');
-    }
-    public function CouponUsedList()
-    {
-        return view('Admin.Coupon.coupon-used-list');
-    }
-    public function CreditCoupon()
-    {
-        return view('Admin.Coupon.credit-coupon');
-    }
-    public function CreditCouponAdd()
-    {
-        return view('Admin.Coupon.credit-coupon-add');
-    }
-    public function CreditCouponEdit()
-    {
-        return view('Admin.Coupon.credit-coupon-edit');
-    }
+   
    
 }

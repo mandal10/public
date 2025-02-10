@@ -159,7 +159,6 @@ class InventoryController extends Controller
      */
     public function inventoryUpdate($slug,InventoryUpdateRequest $request)
     {
-        dd($request->all());
         try {
             $imagePathToSave = []; 
             $inventory = $this->inventory->where('slug', $slug)->first();

@@ -18,6 +18,7 @@ return new class extends Migration
             $table->integer('customer_id')->nullable()->index();
             $table->integer('order_id')->nullable()->index();
             $table->float('credit_amount')->nullable();
+            $table->boolean('status')->default(1)->comment("1 active and 0 for inactive");
             $table->text('remark')->nullable();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();

@@ -232,7 +232,7 @@ class CustomerController extends Controller
      * @param slug or requests data
      * @return message
      */
-    public function updateCustomerController(CustomerUpdateRequest $request,$slug)
+    public function updateCustomerProfile(CustomerUpdateRequest $request,$slug)
     {
         try{
             $getCustomer = $this->customer->firstWhere(['slug' => $slug]);
@@ -276,7 +276,7 @@ class CustomerController extends Controller
      * @param slug or requests data
      * @return message
      */
-    public function updateCustomerOrderItems(Request $request,$slug)
+    public function updateCustomerOrderItems(UpdateOrderItemsRequest $request,$slug)
     {
             $measurementDetails = [];
             $totalStichingPrice = 0;
