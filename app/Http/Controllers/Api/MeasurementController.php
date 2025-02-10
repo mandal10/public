@@ -137,7 +137,7 @@ class MeasurementController extends Controller
         foreach ($request->item_lenght as $key => $value) {
             $itemDetailData = [
                 "customer_id" => $request->customer_id,
-                "measurment_type" => "1",
+                "measurement_type" => "1",
                 "order_id" => $request->order_id,
                 "customer_id" => $request->customer_id,
                 "measurment_id" => $id,
@@ -224,7 +224,7 @@ class MeasurementController extends Controller
             foreach ($request->body_details as $key => $value) {
                 $itemDetailData = [
                     "customer_id" => $request->customer_id,
-                    "measurment_type" => "2",
+                    "measurement_type" => "2",
                     "order_id" => $request->order_id,
                     "measurment_id" => $id,
                     "key" => $key,
@@ -248,7 +248,7 @@ class MeasurementController extends Controller
             }
     
             // Return success response with measurement data
-            return apiResponse($this->success_code, $this->success, "Data saved or updated successfully");
+            return apiResponse($this->success_code, $this->success, "Data saved or updated successfully",$request->body_details);
         } else {
             // Return error response if something goes wrong
             return apiResponse($this->error_code, $this->error, "Data not saved successfully");
@@ -275,7 +275,7 @@ class MeasurementController extends Controller
             "customer_id" => $request->customer_id,
             "order_id" => $request->order_id,
             "user_id" => $request->user_id,
-            "measurment_type" => "3", // Adjusting the measurement type
+            "measurement_type" => "3", // Adjusting the measurement type
         ];
     
         // Use updateOrCreate for the Measurment model to either create or update
@@ -325,7 +325,7 @@ class MeasurementController extends Controller
             }
     
             // Return success response
-            return apiResponse($this->success_code, $this->success, "Data saved or updated successfully");
+            return apiResponse($this->success_code, $this->success, "Data saved or updated successfully",$request->body_details);
         } else {
             // Return error response if something goes wrong
             return apiResponse($this->error_code, $this->error, "Data not saved successfully");
@@ -376,7 +376,6 @@ class MeasurementController extends Controller
                     ['customer_id' => $request->customer_id, 'order_id' => $request->order_id, 'value' => $item['value']], // Search criteria (customer_id, value)
                     $item // Data to insert or update
                 );
-    
                 // Check if the measurement was created or updated
                 if ($measurement->wasRecentlyCreated) {
                     // If newly created, set created_by
@@ -394,7 +393,8 @@ class MeasurementController extends Controller
                 $results[] = [
                     'index' => $index,
                     'status' => 'success',
-                    'message' => 'Data saved or updated successfully'
+                    'message' => 'Data saved or updated successfully',
+                    $request->solder_type
                 ];
             } catch (\Exception $e) {
                 // If any exception occurs, mark it as failure
@@ -403,7 +403,6 @@ class MeasurementController extends Controller
                     'status' => 'failure',
                     'message' => 'Data not saved: ' . $e->getMessage()
                 ];
-                dd($results);
                 $allSaved = false;  // If any data fails to save, set the flag to false
             }
         }
