@@ -19,6 +19,10 @@ class MeasurmentDetail extends Model
                             'value',
                             'added_by',
                             'updated_by',
-                            'deleted_by'
+                            'deleted_by',
+                            'order_id',
+                            'measurement_type'
                         ];
+
+                        
 }

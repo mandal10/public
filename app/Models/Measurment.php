@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\MeasurmentDetail;
 
 class Measurment extends Model
 {
@@ -20,7 +21,8 @@ class Measurment extends Model
                             'file',
                             'added_by',
                             'updated_by',
-                            'deleted_by'
+                            'deleted_by',
+                            'order_id'
                          ];
 
      /**                    
@@ -32,6 +34,10 @@ class Measurment extends Model
     {
         return $this->hasMany(MeasurmentDetail::class,'measurment_id','id');
     }
+                         public function details()
+{
+    return $this->hasMany(MeasurmentDetail::class, 'measurment_id');
+}
 }
 
 
