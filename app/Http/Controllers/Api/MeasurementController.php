@@ -33,57 +33,84 @@ class MeasurementController extends Controller
     public function mesurementCustomerList()
     {
         $userId = $this->apiMaskedServices->userId();
-
-        $orders = Order::where('measurment_assign_to', $userId)
-            ->where('measurment_status', '1')
-            ->with('customer')  // Eager load the customer relationship
+        
+        $allOrder = Order::where('measurment_status', '1')->where('measurment_assign_to',$userId);
+        $orderCount = $allOrder->count();
+        $orders = $allOrder
+            ->with('customer')  
             ->get();
-        if (count($orders) > 0) {
-            $responseData = $orders->map(function ($order) {
+           // dd($orders);
+        if ($orders->isNotEmpty()) {
+            $responseData = $orders->groupBy(function ($order) {
+                return $order->customer->id; 
+            })->map(function ($ordersGroup, $customerId) {
                 return [
-                    'order_id' => $order->id,
-                    'customer_name' => $order->customer->name,  // Assuming 'name' is a column in the customer table
-                    'customer_id' => $order->customer->id,  // Assuming 'id' is the customer ID
+                    'customer_id_primarykey' => $ordersGroup->first()->customer->id,
+                    'customer_id' => $ordersGroup->first()->customer->customer_id,
+                    'customer_name' => $ordersGroup->first()->customer->name, 
+                    'customer_mob' => $ordersGroup->first()->customer->contact,
+                    'orders' => $ordersGroup->map(function ($order) {
+                        return [
+                            'date_time' => $order->created_at,
+                            'order_id' => $order->id,
+                            'selsman_name'=>optional($order->salesman)->name
+                            
+                        ];
+                    }),
                 ];
             });
-            $responseData = $responseData->toArray();
-            $response = apiResponse($this->success_code, $this->success, "Get data successfully", $responseData);
+        
+            $responseData = [
+                'customerData' => $responseData->values()->toArray(), 
+                'total_order_count' => $orderCount,
+            ];
+        
+            $response = apiResponse($this->success_code, $this->success, "Data retrieved successfully", $responseData);
         } else {
             $responseData = [];
-            $response = apiResponse($this->success_code, $this->success, "Get data successfully", $responseData);
+            $response = apiResponse($this->success_code, $this->success, "No orders found", $responseData);
         }
-        return  $response;
+        
+        return $response;
+        
     }
     public function customerPicture(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'custumer_id' => 'required|integer|exists:customers,id,status,1',  // Validate customer_id exists and has active status (status = 1)
         ]);
-    
+
         // Check if validation fails
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
-    
+
         // Extract customer_id from the validated request
         $custId = $request->custumer_id;
-    
+
         // Retrieve the customer's physique image if they are active
         $custPicture = Customer::where('id', $custId)
             ->where('status', '1') // Ensure the customer is active
             ->select('physique_image')
             ->first();
-    
+
         // Check if the customer has a physique image
         if ($custPicture) {
-            $physiqueImage = $custPicture->physique_image;
-            $imageArray = preg_split('/[\n,]+/', $physiqueImage); // Split the physique_image field into an array
-    
-            // Prepare the response data
+
+            $physiqueImage = $custPicture->physique_image;;
+
+            // Convert JSON string to an array
+            $imageArray = json_decode($physiqueImage, true);
+
+            // Generate S3 URLs for each image
+            $imageUrls = array_map(function ($imagePath) {
+                return $this->getS3urls($imagePath);
+            }, $imageArray);
+
             $responseData = [
-                'physique_image' => $imageArray
+                'physique_image' => $imageUrls
             ];
-    
+
             // Return a successful response with the physique image data
             $response = apiResponse($this->success_code, $this->success, "Get data successfully", $responseData);
         } else {
@@ -91,7 +118,7 @@ class MeasurementController extends Controller
             $responseData = [];
             $response = apiResponse($this->success_code, $this->success, "No Image found", $responseData);
         }
-    
+
         // Return the response
         return $response;
     }
@@ -104,77 +131,77 @@ class MeasurementController extends Controller
             'item_lenght' => 'required|array',
             'item_lenght.*' => 'required|numeric', // Assuming the item lengths should be numeric
         ]);
-    
+
         // If validation fails, return the first error message
         if ($validator->fails()) {
             $firstError = $validator->errors()->first();  // Get the first error message
             return apiResponse($this->error_code, $this->error, $firstError);
         }
-       
-    $data = [
-        "customer_id" => $request->customer_id,
-        "user_id" => $request->user_id,
-        "order_id" => $request->order_id,
-        "measurment_type" => "1",
-    ];
 
-    // Update or create measurement record
-    $measurement = Measurment::updateOrCreate(
-        ['customer_id' => $request->customer_id, "order_id" => $request->order_id, 'measurment_type' => '1'], // search criteria
-        $data
-    );
-
-    if ($measurement->wasRecentlyCreated) {
-        $measurement->added_by = $request->user_id;
-    } else {
-        $measurement->updated_by = $request->user_id;
-    }
-    $measurement->save();
-
-    $id = $measurement->id;
-
-    if (isset($id)) {
-        foreach ($request->item_lenght as $key => $value) {
-            $itemDetailData = [
-                "customer_id" => $request->customer_id,
-                "measurement_type" => "1",
-                "order_id" => $request->order_id,
-                "customer_id" => $request->customer_id,
-                "measurment_id" => $id,
-                "key" => $key,
-                "value" => $value,
-            ];
-
-            // Update or create measurement detail record
-            $itemDetail = MeasurmentDetail::updateOrCreate(
-                ['measurment_id' => $id, 'customer_id' => $request->customer_id, 'key' => $key], // search criteria
-                $itemDetailData
-            );
-            if ($itemDetail->wasRecentlyCreated) {
-                $itemDetail->added_by = $request->user_id;
-            } else {
-                $itemDetail->updated_by = $request->user_id;
-            }
-
-           $save =  $itemDetail->save();
-        }
-    if($save){
-        $resData = [
+        $data = [
             "customer_id" => $request->customer_id,
-          "user_id" => $request->user_id,
-           "order_id" => $request->order_id,
-           "items_length"=>$request->item_lenght
+            "user_id" => $request->user_id,
+            "order_id" => $request->order_id,
+            "measurment_type" => "1",
         ];
-        $response = apiResponse($this->success_code, $this->success, "Data saved or updated successfully",$resData);
-    }else{
-        $response = apiResponse($this->error_code, $this->error, "Data not saved successfully");
-    }  
-    } else {
-        // Return error response if something goes wrong
-        $response = apiResponse($this->error_code, $this->error, "Data not saved successfully");
-    }
 
-    return $response;
+        // Update or create measurement record
+        $measurement = Measurment::updateOrCreate(
+            ['customer_id' => $request->customer_id, "order_id" => $request->order_id, 'measurment_type' => '1'], // search criteria
+            $data
+        );
+
+        if ($measurement->wasRecentlyCreated) {
+            $measurement->added_by = $request->user_id;
+        } else {
+            $measurement->updated_by = $request->user_id;
+        }
+        $measurement->save();
+
+        $id = $measurement->id;
+
+        if (isset($id)) {
+            foreach ($request->item_lenght as $key => $value) {
+                $itemDetailData = [
+                    "customer_id" => $request->customer_id,
+                    "measurement_type" => "1",
+                    "order_id" => $request->order_id,
+                    "customer_id" => $request->customer_id,
+                    "measurment_id" => $id,
+                    "key" => $key,
+                    "value" => $value,
+                ];
+
+                // Update or create measurement detail record
+                $itemDetail = MeasurmentDetail::updateOrCreate(
+                    ['measurment_id' => $id, 'customer_id' => $request->customer_id, 'key' => $key], // search criteria
+                    $itemDetailData
+                );
+                if ($itemDetail->wasRecentlyCreated) {
+                    $itemDetail->added_by = $request->user_id;
+                } else {
+                    $itemDetail->updated_by = $request->user_id;
+                }
+
+                $save =  $itemDetail->save();
+            }
+            if ($save) {
+                $resData = [
+                    "customer_id" => $request->customer_id,
+                    "user_id" => $request->user_id,
+                    "order_id" => $request->order_id,
+                    "items_length" => $request->item_lenght
+                ];
+                $response = apiResponse($this->success_code, $this->success, "Data saved or updated successfully", $resData);
+            } else {
+                $response = apiResponse($this->error_code, $this->error, "Data not saved successfully");
+            }
+        } else {
+            // Return error response if something goes wrong
+            $response = apiResponse($this->error_code, $this->error, "Data not saved successfully");
+        }
+
+        return $response;
     }
 
 
@@ -187,13 +214,13 @@ class MeasurementController extends Controller
             'body_details' => 'required|array', // Ensure body_details is an array
             'body_details.*' => 'required|numeric', // Ensure values in body_details are numeric
         ]);
-    
+
         // If validation fails, return the first error message
         if ($validator->fails()) {
             $firstError = $validator->errors()->first();  // Get the first error message
             return apiResponse($this->error_code, $this->error, $firstError);
         }
-    
+
         // Prepare measurement data
         $data = [
             "customer_id" => $request->customer_id,
@@ -201,15 +228,15 @@ class MeasurementController extends Controller
             "user_id" => $request->user_id,
             "measurment_type" => "2", // Adjusting the measurement type
         ];
-    
+
         // Use updateOrCreate for the Measurment model to either create or update
         $measurement = Measurment::updateOrCreate(
             ['customer_id' => $request->customer_id, "order_id" => $request->order_id, 'measurment_type' => '2'], // search criteria
             $data // data to update or insert
         );
-    
+
         $id = $measurement->id;
-    
+
         // Check if the measurement was created or updated
         if ($measurement->wasRecentlyCreated) {
             // If newly created, set created_by
@@ -219,7 +246,7 @@ class MeasurementController extends Controller
             $measurement->updated_by = $request->user_id;
         }
         $measurement->save(); // Save changes to the measurement
-    
+
         if ($id) {
             foreach ($request->body_details as $key => $value) {
                 $itemDetailData = [
@@ -230,25 +257,25 @@ class MeasurementController extends Controller
                     "key" => $key,
                     "value" => $value,
                 ];
-    
+
                 // Use updateOrCreate for MeasurmentDetail to either create or update
                 $itemDetail = MeasurmentDetail::updateOrCreate(
                     ['measurment_id' => $id, 'customer_id' => $request->customer_id, 'key' => $key], // search criteria
                     $itemDetailData // data to update or insert
                 );
-    
+
                 // Check if the detail was created or updated and set the respective fields
                 if ($itemDetail->wasRecentlyCreated) {
                     $itemDetail->added_by = $request->user_id;
                 } else {
                     $itemDetail->updated_by = $request->user_id;
                 }
-    
+
                 $itemDetail->save();
             }
-    
+
             // Return success response with measurement data
-            return apiResponse($this->success_code, $this->success, "Data saved or updated successfully",$request->body_details);
+            return apiResponse($this->success_code, $this->success, "Data saved or updated successfully", $request->body_details);
         } else {
             // Return error response if something goes wrong
             return apiResponse($this->error_code, $this->error, "Data not saved successfully");
@@ -263,13 +290,13 @@ class MeasurementController extends Controller
             'body_details' => 'required|array',  // body_details must be an array
             'body_details.*' => 'required|numeric',  // Each element in body_details must be numeric
         ]);
-    
+
         // If validation fails, return the first error message
         if ($validator->fails()) {
             $firstError = $validator->errors()->first();  // Get the first error message
             return apiResponse($this->error_code, $this->error, $firstError);  // Return the error message
         }
-    
+
         // Prepare data to be saved or updated for Measurment
         $data = [
             "customer_id" => $request->customer_id,
@@ -277,15 +304,15 @@ class MeasurementController extends Controller
             "user_id" => $request->user_id,
             "measurement_type" => "3", // Adjusting the measurement type
         ];
-    
+
         // Use updateOrCreate for the Measurment model to either create or update
         $measurement = Measurment::updateOrCreate(
             ['customer_id' => $request->customer_id, 'order_id' => $request->order_id, 'measurment_type' => '3'], // search criteria
             $data // data to update or insert
         );
-    
+
         $id = $measurement->id;
-    
+
         // Check if the measurement was created or updated
         if ($measurement->wasRecentlyCreated) {
             // If newly created, set created_by
@@ -295,7 +322,7 @@ class MeasurementController extends Controller
             $measurement->updated_by = $request->user_id;
         }
         $measurement->save(); // Save changes to the measurement
-    
+
         if ($id) {
             // Loop through body_details to update or create MeasurmentDetail
             foreach ($request->body_details as $key => $value) {
@@ -307,25 +334,25 @@ class MeasurementController extends Controller
                     "measurment_type" => "3",
                     "order_id" => $request->order_id,
                 ];
-    
+
                 // Use updateOrCreate for MeasurmentDetail to either create or update
                 $itemDetail = MeasurmentDetail::updateOrCreate(
                     ['measurment_id' => $id, 'customer_id' => $request->customer_id, 'key' => $key], // search criteria
                     $itemDetailData // data to update or insert
                 );
-    
+
                 // Check if the detail was created or updated and set the respective fields
                 if ($itemDetail->wasRecentlyCreated) {
                     $itemDetail->added_by = $request->user_id;
                 } else {
                     $itemDetail->updated_by = $request->user_id;
                 }
-    
+
                 $itemDetail->save();
             }
-    
+
             // Return success response
-            return apiResponse($this->success_code, $this->success, "Data saved or updated successfully",$request->body_details);
+            return apiResponse($this->success_code, $this->success, "Data saved or updated successfully", $request->body_details);
         } else {
             // Return error response if something goes wrong
             return apiResponse($this->error_code, $this->error, "Data not saved successfully");
@@ -341,13 +368,13 @@ class MeasurementController extends Controller
             'body_type' => 'required|url',  // body_type must be a valid URL
             'solder_type' => 'required|url',  // solder_type must be a valid URL
         ]);
-    
+
         // If validation fails, return the first error message
         if ($validator->fails()) {
             $firstError = $validator->errors()->first();  // Get the first error message
             return apiResponse($this->error_code, $this->error, $firstError);  // Return the error message
         }
-    
+
         // Data preparation for both entries
         $data = [
             [
@@ -365,7 +392,7 @@ class MeasurementController extends Controller
                 "file" => $request->solder_type
             ]
         ];
-    
+
         $results = [];
         $allSaved = true;  // Flag to check if both data are saved successfully
         // Process each entry
@@ -388,7 +415,7 @@ class MeasurementController extends Controller
                     $measurement->updated_by = $request->user_id;
                 }
                 $measurement->save(); // Save the measurement entry
-    
+
                 // If no error, add success result
                 $results[] = [
                     'index' => $index,
@@ -406,14 +433,14 @@ class MeasurementController extends Controller
                 $allSaved = false;  // If any data fails to save, set the flag to false
             }
         }
-    
+
         // Based on whether all data was saved successfully, return the response
         if ($allSaved) {
             $response = apiResponse($this->success_code, $this->success, "All data saved successfully");
         } else {
             $response = apiResponse($this->error_code, $this->error, "Some data not saved successfully", $results);
         }
-    
+
         return $response;
     }
     public function addImage(Request $request)
@@ -496,41 +523,41 @@ class MeasurementController extends Controller
             'order_id' => 'required|exists:orders,id', // Ensure order exists in the database
             'file' => 'required|string', // Ensure file is present as base64 encoded string
         ]);
-    
+
         // Check if validation fails
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
-    
+
         // Get the base64 encoded file data
         $file = $request->file;
         $decodedFile = base64_decode($file);
-    
+
         // Check if the file is properly decoded
         if (!$decodedFile) {
             return apiResponse($this->error_code, $this->error, 'Invalid file data');
         }
-    
+
         // Get MIME type of the file
         $f = finfo_open();
         $mimeType = finfo_buffer($f, $decodedFile, FILEINFO_MIME_TYPE);
         finfo_close($f);
-    
+
         // Validate MIME type
         if (!in_array($mimeType, ['image/jpeg', 'image/png', 'application/pdf'])) {
             return apiResponse($this->error_code, $this->error, 'Invalid file type. Only JPEG, PNG, or PDF are allowed.');
         }
-    
+
         // Get the file extension based on MIME type
         $extension = explode('/', $mimeType)[1];
-    
+
         // Generate a unique file name
         $fileName = date('mdYHis') . uniqid() . '.' . $extension;
         $path = env('MEASUREMENT_IMAGE_S3_PATH') . $fileName;
-    
+
         // Upload the file to S3
         $storage_User_profile = Storage::disk('s3')->put($path,  $decodedFile);
-    
+
         // Check if the file was uploaded successfully
         if ($storage_User_profile) {
             // Prepare data for measurement record
@@ -542,17 +569,17 @@ class MeasurementController extends Controller
                 "value" => "3",
                 "file" => $path
             ];
-    
+
             // Insert data into the Measurment model
             $insertMeasurement = Measurment::create($data);
-    
+
             // Check if the insertion was successful
             if ($insertMeasurement) {
                 $url = $this->getS3urls($path);
                 $data = [
-                    "img_url"=>$url
+                    "img_url" => $url
                 ];
-                return apiResponse($this->success_code, $this->success, "Data saved successfully",$data);
+                return apiResponse($this->success_code, $this->success, "Data saved successfully", $data);
             } else {
                 return apiResponse($this->error_code, $this->error, "Data not saved successfully");
             }
@@ -568,29 +595,29 @@ class MeasurementController extends Controller
             'image_id' => 'required|integer|exists:measurments,id',    // Validate image_id exists in the 'measurments' table
             'order_id' => 'required|integer|exists:orders,id',         // Validate order_id exists in the 'orders' table
         ]);
-    
+
         // Check if validation fails
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
-    
+
         // Extract customer_id, image_id, and order_id from the request
         $custId = $request->customer_id;
         $userId = $request->user_id;
         $imgId = $request->image_id;
         $order_id = $request->order_id;
-    
+
         // Retrieve the measurement record based on customer_id, image_id, and order_id
         $imageData = Measurment::where('customer_id', $custId)
-                               ->where('id', $imgId)
-                               ->where('order_id', $order_id)
-                               ->first();
-    
+            ->where('id', $imgId)
+            ->where('order_id', $order_id)
+            ->first();
+
         // Check if the imageData exists
         if (!$imageData) {
             return apiResponse($this->error_code, $this->error, "No image data found for the provided image ID and customer/order ID.");
         }
-    
+
         // Validate if the image has a file path and if it exists on S3
         if ($imageData->file && Storage::disk('s3')->exists($imageData->file)) {
             // Attempt to delete the file from S3
@@ -608,32 +635,32 @@ class MeasurementController extends Controller
             // If the image does not exist on S3 or the file path is missing
             $response = apiResponse($this->error_code, $this->error, "Image file does not exist on S3 or invalid image ID.");
         }
-    
+
         return $response;
-         // $file = $request->file;
-                // $decodedFile = base64_decode($file);
-                // $f = finfo_open();
-                // $res = finfo_buffer($f, $decodedFile, FILEINFO_MIME_TYPE);
-                // $extension = explode('/', $res)[1];
-                // if ($decodedFile) {
-                //     $fileName = date('mdYHis') . uniqid() . '.' . $extension;
-                //     $path = env('MEASUREMENT_IMAGE_S3_PATH') . $fileName;
-                //     $storage_User_profile = Storage::disk('s3')->put($path,  $decodedFile);
-                //     if ($storage_User_profile) {
-                //         $data = [
-                //             "updated_by" => $userId,
-                //             "files" => $path
-                //         ];
-                //         $updateImg = Measurment::where('id', $imgId)->update($data);
-                //         if ($updateImg) {
-                //             $response = apiResponse($this->success_code, $this->success, "Data saved successfully");
-                //         } else {
-                //             $response = apiResponse($this->error_code, $this->error, "Data not saved successfully");
-                //         }
-                //     } else {
-                //         $response = apiResponse($this->error_code, $this->error, "Image not updated successfully");
-                //     }
-                // }
+        // $file = $request->file;
+        // $decodedFile = base64_decode($file);
+        // $f = finfo_open();
+        // $res = finfo_buffer($f, $decodedFile, FILEINFO_MIME_TYPE);
+        // $extension = explode('/', $res)[1];
+        // if ($decodedFile) {
+        //     $fileName = date('mdYHis') . uniqid() . '.' . $extension;
+        //     $path = env('MEASUREMENT_IMAGE_S3_PATH') . $fileName;
+        //     $storage_User_profile = Storage::disk('s3')->put($path,  $decodedFile);
+        //     if ($storage_User_profile) {
+        //         $data = [
+        //             "updated_by" => $userId,
+        //             "files" => $path
+        //         ];
+        //         $updateImg = Measurment::where('id', $imgId)->update($data);
+        //         if ($updateImg) {
+        //             $response = apiResponse($this->success_code, $this->success, "Data saved successfully");
+        //         } else {
+        //             $response = apiResponse($this->error_code, $this->error, "Data not saved successfully");
+        //         }
+        //     } else {
+        //         $response = apiResponse($this->error_code, $this->error, "Image not updated successfully");
+        //     }
+        // }
     }
     public function saveAudioNotes(Request $request)
     {
@@ -643,42 +670,42 @@ class MeasurementController extends Controller
             'order_id' => 'required|integer|exists:orders,id', // Ensure order exists in the database
             'audio_file' => 'required|string',  // Validate base64 audio file is provided
         ]);
-    
+
         // Check if validation fails
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
-    
+
         // Get the base64 encoded audio file data from request
         $file = $request->audio_file;
         $decodedFile = base64_decode($file);
-    
+
         // Check if the file was decoded correctly
         if (!$decodedFile) {
             return apiResponse($this->error_code, $this->error, 'Invalid audio file data');
         }
-    
+
         // Get the MIME type of the decoded file
         $f = finfo_open();
         $mimeType = finfo_buffer($f, $decodedFile, FILEINFO_MIME_TYPE);
         finfo_close($f);
-    
+
         // Check if the MIME type is valid audio
         $validAudioMimeTypes = ['audio/mpeg', 'audio/wav', 'audio/ogg'];
         if (!in_array($mimeType, $validAudioMimeTypes)) {
             return apiResponse($this->error_code, $this->error, 'Invalid audio file format. Only MP3, WAV, and OGG are allowed.');
         }
-    
+
         // Get the file extension based on MIME type
         $extension = explode('/', $mimeType)[1];
-    
+
         // Generate a unique file name for the audio file
         $fileName = date('mdYHis') . uniqid() . '.' . $extension;
         $path = env('MEASUREMENT_IMAGE_S3_PATH') . $fileName;
-    
+
         // Upload the decoded file to S3
         $storage_User_profile = Storage::disk('s3')->put($path, $decodedFile);
-    
+
         // Check if the upload was successful
         if ($storage_User_profile) {
             // Prepare data to insert into the Measurment table
@@ -690,65 +717,66 @@ class MeasurementController extends Controller
                 "value" => "4",  // Adjust the value based on your needs (e.g., for audio files)
                 "file" => $path  // Store the path to the uploaded audio file
             ];
-    
+
             // Insert the measurement record into the database
             $insertMeasurement = Measurment::create($data);
-    
+
             // Return success or error based on the insertion result
             if ($insertMeasurement) {
                 $url = $this->getS3urls($path);
                 $data = [
-                    "audio_url"=>$url
+                    "audio_url" => $url
                 ];
-                $response = apiResponse($this->success_code, $this->success, "Voice note saved successfully",$data);
+                $response = apiResponse($this->success_code, $this->success, "Voice note saved successfully", $data);
             } else {
                 $response = apiResponse($this->error_code, $this->error, "Failed to save data");
             }
         } else {
             $response = apiResponse($this->error_code, $this->error, "Failed to upload file");
         }
-    
+
         return $response;
     }
-    public function deleteAudio(Request $request){
+    public function deleteAudio(Request $request)
+    {
         $validator = Validator::make($request->all(), [
             'customer_id' => 'required|integer|exists:customers,id',  // Ensure the customer exists in the database
             'user_id' => 'required|integer|exists:users,id',           // Ensure the user exists in the database
             'audio_id' => 'required|integer|exists:measurments,id',    // Ensure audio_id exists in the Measurment table
             'order_id' => 'required|integer|exists:orders,id',         // Ensure order_id exists in the orders table
         ]);
-    
+
         // Check if validation fails
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
-    
+
         // Extract parameters from request
         $custId = $request->customer_id;
         $userId = $request->user_id;
         $audioId = $request->audio_id;
         $orderId = $request->order_id;
-    
+
         // Retrieve the image data from the Measurment model
         $imageData = Measurment::where('customer_id', $custId)
-                               ->where('id', $audioId)
-                               ->where('order_id', $orderId)
-                               ->first();
-    
+            ->where('id', $audioId)
+            ->where('order_id', $orderId)
+            ->first();
+
         // Check if image data exists
         if (!$imageData) {
             return apiResponse($this->error_code, $this->error, "Audio not found with the provided details");
         }
-    
+
         // Check if the file exists on S3
         if ($imageData->file && Storage::disk('s3')->exists($imageData->file)) {
             // Attempt to delete the file from S3
             $delete = Storage::disk('s3')->delete($imageData->file);
-    
+
             if ($delete) {
                 // Delete the record from Measurment table
                 Measurment::where('id', $audioId)->delete();
-    
+
                 // Return success response
                 $response = apiResponse($this->success_code, $this->success, "Voice note deleted successfully");
             } else {
@@ -759,9 +787,8 @@ class MeasurementController extends Controller
             // Return error response if file doesn't exist on S3
             $response = apiResponse($this->error_code, $this->error, "Audio file not found on S3");
         }
-    
-        return $response;
 
+        return $response;
     }
 
     public function getAllMeasurementData(Request $request)
@@ -770,27 +797,27 @@ class MeasurementController extends Controller
             'customer_id' => 'required|exists:customers,id',  // Validate customer_id exists in the 'customers' table
             'order_id' => 'required|exists:orders,id',         // Validate order_id exists in the 'orders' table
         ]);
-    
+
         // Check if validation fails
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
-    
+
         // Extract customer_id and order_id from the request
         $custId = $request->customer_id;
         $order_id = $request->order_id;
-    
+
         // Retrieve the measurements and their details from the database
         $measuremt = Measurment::where('customer_id', $custId)
-                               ->where('order_id', $order_id)
-                               ->with('details') // Eager load 'details' relationship
-                               ->get();
-    
+            ->where('order_id', $order_id)
+            ->with('details') // Eager load 'details' relationship
+            ->get();
+
         // Check if any measurements are found
         if ($measuremt->isEmpty()) {
             return apiResponse($this->error_code, $this->error, "No measurements found for the provided customer and order ID.");
         }
-    
+
         // Initialize categories for the formatted data
         $formattedData = [
             'body_type' => [],
@@ -801,7 +828,7 @@ class MeasurementController extends Controller
             'lower_body' => [],
             'length' => [],
         ];
-    
+
         // Loop through each measurement and its associated details
         foreach ($measuremt as $measurement) {
             // Validate 'files' and process based on value
@@ -811,7 +838,7 @@ class MeasurementController extends Controller
             //         return apiResponse($this->error_code, $this->error, "File for measurement ID {$measurement->id} does not exist on S3.");
             //     }
             // }
-    
+
             // Process measurement data based on 'value'
             if ($measurement->value == '1') {
                 $formattedData['body_type']["url"] = $measurement->file;
@@ -822,7 +849,7 @@ class MeasurementController extends Controller
             } elseif ($measurement->value == '4') {
                 $formattedData['voice_notes']["url"] = $this->getS3urls($measurement->file);
             }
-    
+
             // Process measurement types and their details
             if ($measurement->measurment_type == "1") {
                 foreach ($measurement->details as $detail) {
@@ -838,7 +865,7 @@ class MeasurementController extends Controller
                 }
             }
         }
-    
+
         // Return the formatted data as JSON
         return response()->json($formattedData);
     }
@@ -851,5 +878,4 @@ class MeasurementController extends Controller
         }
         return $url;
     }
-
 }
