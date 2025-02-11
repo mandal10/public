@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CreditCoupon extends Model
@@ -23,4 +25,13 @@ class CreditCoupon extends Model
         'updated_by',
         'deleted_by',
     ];
+    /**
+     * @method helps to define relationship between coupon and orders
+     * @param
+     * @return relation
+     */
+    public function getCustomer():BelongsTo
+    {
+        return $this->belongsTo(Customer::class,'customer_id','id');
+    }
 }

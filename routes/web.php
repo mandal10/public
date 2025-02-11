@@ -62,6 +62,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
 
     #Enquiry
     Route::get('/enquiry', [EnquiryController::class, 'Enquiry'])->name('enquiry');
+    Route::get('change-enquiry-status',[EnquiryController::class,'changeStatus'])->name('change-enquiry-status');
 
     #Settings->MeasurementTime 
     Route::get('/measurement', [MeasurementTimeController::class, 'Measurement'])->name('measurement');
@@ -132,7 +133,10 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     #Credit Coupon
     Route::get('/credit-coupon', [CreditCouponController::class, 'CreditCoupon'])->name('credit-coupon');
     Route::get('/credit-coupon-add', [CreditCouponController::class, 'CreditCouponAdd'])->name('credit-coupon-add');
-    Route::get('/credit-coupon-edit', [CreditCouponController::class, 'CreditCouponEdit'])->name('credit-coupon-edit');
+    Route::post('/store-credit-coupon',[CreditCouponController::class,'storeCreditCoupon'])->name('store-credit-coupon');
+    Route::get('/credit-coupon-edit/{id}', [CreditCouponController::class, 'CreditCouponEdit'])->name('credit-coupon-edit');
+    Route::post('update-credit-coupon/{id}',[CreditCouponController::class,'updateCreditCoupon'])->name('update-credit-coupon');
+    Route::get('change-credit-coupon-status',[CreditCouponController::class,'changeStatus'])->name('change-credit-coupon-status');
 
     
 

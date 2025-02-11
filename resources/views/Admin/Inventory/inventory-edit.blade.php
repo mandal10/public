@@ -454,7 +454,7 @@ p {
 
 <script>
     const dt = new DataTransfer(); // Permet de manipuler les fichiers de l'input file
-$("#image").on('change', function(e) {
+    $("#image").on('change', function(e) {
     for (var i = 0; i < this.files.length; i++) {
         let fileBloc = $('<span/>', {
                 class: 'edit_image'
@@ -497,6 +497,6 @@ $("#image").on('change', function(e) {
         // Mise à jour des fichiers de l'input file après suppression
         document.getElementById('image').files = dt.files;
     });
-});
+ });
 </script>
 @endsection

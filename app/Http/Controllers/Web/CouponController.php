@@ -7,9 +7,11 @@ use App\Http\Requests\Web\AddCouponRequest;
 use App\Models\CouponCode;
 use App\Models\Customer;
 use App\Models\Order;
+use App\Services\AuthInfo;
 use App\Services\LogServices;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
 
 class CouponController extends Controller
@@ -25,16 +27,20 @@ class CouponController extends Controller
 
     #Bind Customer Model
     protected $customer;
+
+    #Bind AuthInfo Service
+    protected $authInfo;
     
     #name of current cntroller
     protected $controller = "CouponController";
 
-    public function __construct(CouponCode $coupon,LogServices $logServices,Order $order,Customer $customer)
+    public function __construct(CouponCode $coupon,LogServices $logServices,Order $order,Customer $customer,AuthInfo $authInfo)
     {
         $this->coupon      = $coupon;
         $this->logServices = $logServices;
         $this->order       = $order;
         $this->customer    = $customer;
+        $this->authInfo    = $authInfo;
     }
 
     /**
@@ -110,6 +116,7 @@ class CouponController extends Controller
                 'discount_percentage'     => $request->discount_percentage ?? null,
                 'start_at'                => $request->start_at ?? '',
                 'valid_at'                => $request->valid_at ?? '',
+                'added_by'                => $this->authInfo->getUserId() ?? Auth::user()->id,
             ];
             $couponCreated = $this->coupon->create($data);
             $notification = [
@@ -178,6 +185,7 @@ class CouponController extends Controller
             $data = [
                 'discount_percentage' => $request->discount_percentage ?? $couponCode->discount_percentage,
                 'valid_at'            => $request->valid_at  ?? $couponCode->valid_at,
+                'updated_by'            => $this->authInfo->getUserId() ?? Auth::user()->id,
             ];
            $updateSuccess =  $couponCode->update($data);
            $notification = [
