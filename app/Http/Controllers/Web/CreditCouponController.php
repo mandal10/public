@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 class CreditCouponController extends Controller
 {
-    //
+    #Bind Model
     
     public function CreditCoupon()
     {

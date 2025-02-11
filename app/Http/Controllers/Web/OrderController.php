@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\CreditCoupon;
 use App\Models\Customer;
 use App\Models\History;
 use App\Models\Measurment;
@@ -59,7 +60,10 @@ class OrderController extends Controller
     #Bind Model OrderHistory Model
     protected $orderHistory;
 
-    public function __construct(Customer $customer,LogServices $logServices,UploadImage $upload,OrderDetail $orderDetail,MeasurmentDetail $measurementDetails,Order $order,Measurment $measurement,User $user,History $history,OrderHistory $orderHistory)
+     #Bind Model creditCoupon Model
+     protected $creditCoupon;
+
+    public function __construct(Customer $customer,LogServices $logServices,UploadImage $upload,OrderDetail $orderDetail,MeasurmentDetail $measurementDetails,Order $order,Measurment $measurement,User $user,History $history,OrderHistory $orderHistory,CreditCoupon $creditCoupon)
     {
         $this->customer           = $customer;
         $this->logServices        = $logServices;
@@ -72,6 +76,7 @@ class OrderController extends Controller
         $this->user               = $user;
         $this->history            = $history;
         $this->orderHistory       = $orderHistory;
+        $this->creditCoupon       = $creditCoupon;
     }
     /**
      * @method helps to get order index page
@@ -259,6 +264,7 @@ class OrderController extends Controller
                  $this->measurement->where('order_id',$order->id)->delete();
                  $this->orderHistory->where('order_id',$order->id)->delete();
                  $this->orderDetail->where('order_id',$order->id)->delete();
+                 $this->creditCoupon->where('order_id',$order->id)->delete();
 
                 // Delete the order itself
                 $orderDeleted = $order->delete();
