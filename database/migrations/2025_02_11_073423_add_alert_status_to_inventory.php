@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('inventories', function (Blueprint $table) {
-            $table->boolean('alert_status')->default(1)->comment('1 for required and 0 for not required')->index()->after('alert_level');
+            $table->boolean('alert_status')->default(0)->comment('1 for required and 0 for not required')->index()->after('alert_level');
         });
     }
 
