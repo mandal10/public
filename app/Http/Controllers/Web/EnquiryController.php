@@ -53,9 +53,9 @@ class EnquiryController extends Controller
                   })
                   ->editColumn('status', function($row) {
                     if ($row->status == 0) {
-                        return '<p class="panding_status">Pending</p>';
+                        return '<p class="panding_status" onclick="changeStatus(\''.$row->slug.'\')">Pending</p>';
                     } else {
-                        return '<p class="paid_status">Paid</p>';
+                        return '<p class="paid_status" onclick="changeStatus(\''.$row->slug.'\')">Paid</p>';
                     }
                 })
                 ->editColumn('enq_photo', function($row) {
@@ -109,6 +109,36 @@ class EnquiryController extends Controller
             'alert-type' => 'error'
             ];
             return redirect()->back()->with($notification);
+        }
+    }
+
+    /**
+     * @method helps to change enquiry status(GET)
+     * @param 
+     * @return view
+     */
+    public function changeStatus(Request $request)
+    {
+        try{
+            $slug = $request->enquirySlug;
+            if(isset($slug))
+            {
+                $enquiries = $this->enquiry->firstWhere('slug', $slug);
+                if ($enquiries) {
+                                $status = $enquiries->status == 0 ? 1 : 0;
+                                $enquiries->update(['status' => $status]);
+                                return response()->json(['success' => 'Status updated successfully','status' => true],200);
+                                } else {
+                                    return response()->json(['error' => 'Enquiry not found'],404);
+                                }
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
+            return redirect()->back()->with([
+                'message' => 'An error occurred: ' . $e->getMessage(),
+                'alert-type' => 'error'
+            ], 400);
         }
     }
 }

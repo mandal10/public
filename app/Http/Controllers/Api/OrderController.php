@@ -344,7 +344,7 @@ class OrderController extends Controller
     
 
     /**
-     * @method update Order Receive Status before generating qr
+     * @method update Order Receive Status before ge  nerating qr
      * @param update Order item Receive Status to 1
      * @return response
      */
@@ -354,10 +354,10 @@ class OrderController extends Controller
             $getInventoryDetails = $this->inventory->where('qr_code',$inventoryQrCode)->first();
             if(!empty($getInventoryDetails)){
                 $getOrderItemDetails = $this->orderDetail->whereId($orderItemId)->first();
+                // dd($getOrderItemDetails->artical_no,$getInventoryDetails);
                 if(!empty($getInventoryDetails)){
-                    $this->logServices->createErrorLog("Create Order Function".$getOrderItemDetails->article_no ,$getInventoryDetails->artical_no);
                     if($getOrderItemDetails->article_no == $getInventoryDetails->artical_no){
-                         $getOrderItemDetails->update(['item_receive_status'=>1]);
+                        $getOrderItemDetails->update(['item_receive_status'=>1]);
                          return response()->json([
                                                     'status_code'           => $this->success_code,
                                                     'status'                => $this->success,

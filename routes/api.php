@@ -54,6 +54,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-inventory-history/{inventoryId}',[InventoryController::class,'history']);
     Route::get('low-stock-inventory',[InventoryController::class,'lowStock']);
     Route::get('get-inout-inventory-transaction',[InventoryController::class,'inOutTransaction']);
+    Route::get('get-inventory-list-qr',[InventoryController::class,'getInventoryWithQr']);
 
     /*-----------------------------------Items Routes(Inventory App Api)-----------------------------------*/
     Route::get('get-items',[ItemController::class,'index']);

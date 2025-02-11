@@ -29,6 +29,7 @@ class Inventory extends Model
                             'qr_code',
                             'qty',
                             'alert_level',
+                            'alert_status',
                             'buying_price',
                             'selling_price',
                             'margin_by_time',
