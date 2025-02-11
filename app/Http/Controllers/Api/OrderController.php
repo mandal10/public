@@ -344,7 +344,7 @@ class OrderController extends Controller
     
 
     /**
-     * @method update Order Receive Status before generating qr
+     * @method update Order Receive Status before ge  nerating qr
      * @param update Order item Receive Status to 1
      * @return response
      */
