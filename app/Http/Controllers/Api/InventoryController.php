@@ -71,9 +71,9 @@ class InventoryController extends Controller
             $inventoryQuery = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images','status')->latest();
 
             $inventoryDetails = $this->inventory->select('qty','selling_price')->get();
-            $totalPrice   = $inventoryDetails->sum('selling_price');
-            $totalItems   = count($inventoryDetails);
-            $totalQty     = $inventoryDetails->sum('qty');
+            $totalPrice       = $inventoryDetails->sum('selling_price');
+            $totalItems       = count($inventoryDetails);
+            $totalQty         = $inventoryDetails->sum('qty');
 
             $serachKey = $request->search;
             if($serachKey){
