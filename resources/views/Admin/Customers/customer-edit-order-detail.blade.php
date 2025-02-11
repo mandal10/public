@@ -1,5 +1,5 @@
 @extends('layouts.main')
-@section('title', 'Customer Edit Order Detail')
+@section('title', 'Running Order Edit Detail')
 @section('main-content')
 <style>
     .card {
@@ -52,7 +52,7 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
-                        <a href="{{ route('customer-all-order', ['id' => $customer->slug]) }}" class="back_arrow">
+                        <a href="{{ route('order')}}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
@@ -74,8 +74,9 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Delivery Date <i class="fas fa-pencil-alt"></i></label>
-                                        <input type="date" name="deliveryDate" id="deliveryDate"
+                                        <input type="date" name="deliveryDate" id="deliveryDate" onchange="checkDate(this)"
                                             placeholder="Delivery Date"  value="{{ isset($order) ? $order->delivery_date : '' }}" required>
+                                            <span class="arror_text" id="error_date"></span>
                                     </div>
                                 </div>
                                 @else
@@ -126,119 +127,119 @@
                                             <div class="upper_size_box">
                                                 <p class="size_name">BL</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="BL" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['BL']) ? $upperBodymeasurement['BL'] : ''}}" id="BL"
+                                                    <input  name="BL" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['BL']) ? $upperBodymeasurement['BL'] : ''}}" id="BL"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">SL</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="SL" id="SL" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['SL']) ? $upperBodymeasurement['SL'] : ''}}"
+                                                    <input  name="SL" required id="SL" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['SL']) ? $upperBodymeasurement['SL'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">S.SL</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="S_SL" id="S.SL" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset( $upperBodymeasurement['S.SL'] ) ? $upperBodymeasurement['S.SL'] : ''}}"
+                                                    <input  name="S_SL" required id="S.SL" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset( $upperBodymeasurement['S.SL'] ) ? $upperBodymeasurement['S.SL'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">SH</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="SH" id="SH" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['SH']) ? $upperBodymeasurement['SH'] : ''}}"
+                                                    <input  name="SH" id="SH" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['SH']) ? $upperBodymeasurement['SH'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">N</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="N" id="N" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['N']) ? $upperBodymeasurement['N'] : ''}}"
+                                                    <input  name="N" id="N" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['N']) ? $upperBodymeasurement['N'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">C</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="C" id="C" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['C']) ? $upperBodymeasurement['C'] : ''}}"
+                                                    <input  name="C" id="C" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['C']) ? $upperBodymeasurement['C'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">LC</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="LC" id="LC" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['LC']) ? $upperBodymeasurement['LC'] : ''}}"
+                                                    <input  name="LC" id="LC" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['LC']) ? $upperBodymeasurement['LC'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">W</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="W" id="W" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['W']) ? $upperBodymeasurement['W'] : ''}}"
+                                                    <input  name="W" id="W" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['W']) ? $upperBodymeasurement['W'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">H</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="H" id="H" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['H']) ? $upperBodymeasurement['H'] : ''}}"
+                                                    <input  name="H" id="H" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['H']) ? $upperBodymeasurement['H'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">AC</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="AC" id="AC" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['AC'] ) ? $upperBodymeasurement['AC'] : ''}}"
+                                                    <input  name="AC" id="AC" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['AC'] ) ? $upperBodymeasurement['AC'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">B</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="B" id="B" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['B']) ? $upperBodymeasurement['B'] : ''}}"
+                                                    <input  name="B" id="B" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['B']) ? $upperBodymeasurement['B'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">BC</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="BC" id="BC" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['BC']) ? $upperBodymeasurement['BC'] : ''}}"
+                                                    <input  name="BC" id="BC" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['BC']) ? $upperBodymeasurement['BC'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">RB</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="RB" id="RB" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['RB']) ? $upperBodymeasurement['RB'] : ''}}"
+                                                    <input  name="RB" id="RB" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['RB']) ? $upperBodymeasurement['RB'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">SB</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="SB" id="SB" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['SB']) ? $upperBodymeasurement['SB'] : ''}}"
+                                                    <input  name="SB" id="SB" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['SB']) ? $upperBodymeasurement['SB'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">RS</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="RS" id="RS" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['RS']) ? $upperBodymeasurement['RS'] : ''}}"
+                                                    <input  name="RS" id="RS" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['RS']) ? $upperBodymeasurement['RS'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">LS</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="LS" id="LS" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['LS']) ? $upperBodymeasurement['LS'] : ''}}"
+                                                    <input  name="LS" id="LS" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['LS']) ? $upperBodymeasurement['LS'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">E</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="E" id="E" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['E']) ? $upperBodymeasurement['E'] : ''}}"
+                                                    <input  name="E" id="E" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['E']) ? $upperBodymeasurement['E'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
@@ -251,63 +252,63 @@
                                             <div class="upper_size_box">
                                                 <p class="size_name">L</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="lower_body_L" id="lower_body_L" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($lowerBodymeasurement['L']) ? $lowerBodymeasurement['L'] : ''}}"
-                                                        placeholder="40">
+                                                    <input  name="lower_body_L" required id="lower_body_L" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($lowerBodymeasurement['L']) ? $lowerBodymeasurement['L'] : ''}}"
+                                                        placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">IL</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="lower_body_IL" id="lower_body_IL"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($lowerBodymeasurement['IL']) ? $lowerBodymeasurement['IL'] : ''}}"
+                                                    <input  name="lower_body_IL" required id="lower_body_IL"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($lowerBodymeasurement['IL']) ? $lowerBodymeasurement['IL'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">W</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="lower_body_W" id="lower_body_W" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset( $lowerBodymeasurement['W']) ? $lowerBodymeasurement['W'] : ''}}"
+                                                    <input  name="lower_body_W" required id="lower_body_W" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset( $lowerBodymeasurement['W']) ? $lowerBodymeasurement['W'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">H</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="lower_body_H" id="lower_body_H" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset( $lowerBodymeasurement['H']) ? $lowerBodymeasurement['H'] : ''}}"
+                                                    <input  name="lower_body_H" required id="lower_body_H" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset( $lowerBodymeasurement['H']) ? $lowerBodymeasurement['H'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">C</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="lower_body_C" id="lower_body_C" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($lowerBodymeasurement['C'] ) ? $lowerBodymeasurement['C'] : ''}}"
+                                                    <input  name="lower_body_C" required id="lower_body_C" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($lowerBodymeasurement['C'] ) ? $lowerBodymeasurement['C'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">B</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="lower_body_B" id="lower_body_B" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($lowerBodymeasurement['B']) ? $lowerBodymeasurement['B'] : ''}}"
+                                                    <input  name="lower_body_B" required id="lower_body_B" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($lowerBodymeasurement['B']) ? $lowerBodymeasurement['B'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">S</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="lower_body_S" id="lower_body_S" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset($lowerBodymeasurement['S']) ? $lowerBodymeasurement['S'] : ''}}"
+                                                    <input  name="lower_body_S" required id="lower_body_S" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset($lowerBodymeasurement['S']) ? $lowerBodymeasurement['S'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">TH</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="lower_body_TH" id="lower_body_TH" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset($lowerBodymeasurement['TH'] ) ? $lowerBodymeasurement['TH'] : ''}}"
+                                                    <input  name="lower_body_TH" required id="lower_body_TH" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset($lowerBodymeasurement['TH'] ) ? $lowerBodymeasurement['TH'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">K</p>
                                                 <div class="input_measurement">
-                                                    <input type="text" name="lower_body_K" id="lower_body_K" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset($lowerBodymeasurement['K']) ? $lowerBodymeasurement['K'] : ''}}"
+                                                    <input  name="lower_body_K" required id="lower_body_K" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset($lowerBodymeasurement['K']) ? $lowerBodymeasurement['K'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
@@ -324,7 +325,7 @@
                                                 @foreach ($orderItems as $index =>$item)
                                         <div class="card">
                                             <div class="garment_drop" id="GarmentDetails{{$loop->iteration}}">
-                                                <a href="#" class="btn Garment_Detail_btn"
+                                                <a href="#" class="btn Garment_Detail_btn accordion-button"
                                                     data-toggle="collapse" data-target="#Garment{{$loop->iteration}}"
                                                     aria-expanded="true" aria-controls="Garment{{$loop->iteration}}">
                                                     <img class=""
@@ -333,7 +334,7 @@
                                                         {{ isset($item) ? $item->item_name : ('Item'.$loop->iteration) }}
                                                 </a>
                                             </div>
-                                            <div id="Garment{{$loop->iteration}}" class="collapse" aria-labelledby="GarmentDetails{{$loop->iteration}}"
+                                            <div id="Garment{{$loop->iteration}}"   class="collapse @if($errors->any()) show @endif" aria-labelledby="GarmentDetails{{$loop->iteration}}"
                                                 data-parent="#faqGarment">
                                                 <div class="card-body Garment_Details_box">
                                                     <div class="item_name_box">
@@ -360,7 +361,8 @@
                                                         <div class="item_name_box1">
                                                             @if(isset($item) && $item->status != 0)
                                                             <p class="item_name">Delivery Date <i class="fas fa-pencil-alt"></i></p>
-                                                            <input required class="item_Shirt" value="{{ isset($item) ? $item->delivery_date : '' }}" type="date" name="orderItems[{{ $index }}][delivery_date]" id="delivery_date_{{ $index }}" placeholder="date">
+                                                            <input onchange="checkItemDeliveryDate(this)" required class="item_Shirt" value="{{ isset($item) ? $item->delivery_date : '' }}" type="date" name="orderItems[{{ $index }}][delivery_date]" id="delivery_date_{{ $index }}" placeholder="date">
+                                                            <span class="arror_text" id="item_delivery_date"></span>
                                                             @else
                                                             <p class="item_name">Delivery Date</p>
                                                             <input required class="item_Shirt" value="{{ isset($item) ? $item->delivery_date : '' }}" type="date" name="orderItems[{{ $index }}][delivery_date]" id="delivery_date_{{ $index }}" placeholder="date" readonly>
@@ -382,19 +384,25 @@
                                                         <div class="item_name_box1">
                                                             @if(isset($item) && $item->status != 0)
                                                             <p class="item_name">Stitching Amount <i class="fas fa-pencil-alt"></i></p>
-                                                            ₹<input class="item_Shirt" type="number" value="{{ isset($item) ? $item->stitching_amount : '' }}" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][stitching_amount]" id="stitching_amount_{{$index}}" placeholder="Stiching Amount">
+                                                            ₹<input class="item_Shirt" type="number" value="{{ isset($item) ? $item->stitching_amount : '' }}" name="orderItems[{{ $index }}][stitching_amount]" id="stitching_amount_{{$index}}" placeholder="Stiching Amount">
+                                                            @if ($errors->has("orderItems.$index.stitching_amount"))
+                                                            <p class="arror_text">Required and Numeric format</p>
+                                                           @endif
                                                             @else
                                                             <p class="item_name">Stitching Amount</p>
-                                                            ₹<input class="item_Shirt" type="number" value="{{ isset($item) ? $item->stitching_amount : '' }}" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][stitching_amount]" id="stitching_amount_{{$index}}" placeholder="Stiching Amount" readonly>
+                                                            ₹<input class="item_Shirt" type="number" value="{{ isset($item) ? $item->stitching_amount : '' }}"  name="orderItems[{{ $index }}][stitching_amount]" id="stitching_amount_{{$index}}" placeholder="Stiching Amount" readonly>
                                                             @endif
                                                         </div>
                                                         <div class="item_name_box1">
                                                             @if(isset($item) && $item->status != 0)
                                                             <p class="item_name">Embroidery Amount <i class="fas fa-pencil-alt"></i></p>
-                                                            ₹<input class="item_Shirt" value="{{ isset($item) ? $item->embroidery_amount : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][embroidery_amount]" id="embroidery_amount_{{$index}}" placeholder="Embroidery Amount">
+                                                            ₹<input class="item_Shirt" value="{{ isset($item) ? $item->embroidery_amount : '' }}" type="number"  name="orderItems[{{ $index }}][embroidery_amount]" id="embroidery_amount_{{$index}}" placeholder="Embroidery Amount">
+                                                            @if ($errors->has("orderItems.$index.embroidery_amount"))
+                                                            <p class="arror_text">Required and Numeric format</p>
+                                                           @endif
                                                             @else
                                                             <p class="item_name">Embroidery Amount</p>
-                                                            ₹<input class="item_Shirt" value="{{ isset($item) ? $item->embroidery_amount : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][embroidery_amount]" id="embroidery_amount_{{$index}}" placeholder="Embroidery Amount" readonly>
+                                                            ₹<input class="item_Shirt" value="{{ isset($item) ? $item->embroidery_amount : '' }}" type="number"  name="orderItems[{{ $index }}][embroidery_amount]" id="embroidery_amount_{{$index}}" placeholder="Embroidery Amount" readonly>
                                                             @endif
                                                         </div>
                                                         <div class="item_name_box1">
@@ -405,7 +413,10 @@
                                                         <div class="item_name_box1">
                                                             @if(isset($item) && $item->status != 0)
                                                             <p class="item_name">Fabric Quantity <i class="fas fa-pencil-alt"></i></p>
-                                                                <input class="item_Shirt" value="{{ isset($item) ? $item->qty : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][qty]" id="qty_{{$index}}" placeholder="Fabric Quantity">
+                                                                <input class="item_Shirt" value="{{ isset($item) ? $item->qty : '' }}" type="number"  name="orderItems[{{ $index }}][qty]" id="qty_{{$index}}" placeholder="Fabric Quantity">
+                                                                @if ($errors->has("orderItems.$index.qty"))
+                                                                <p class="arror_text">Required and Numeric format</p>
+                                                               @endif
                                                             @else
                                                             <p class="item_name">Fabric Quantity</p>
                                                             <input class="item_Shirt" value="{{ isset($item) ? $item->qty : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][qty]" id="qty_{{$index}}" placeholder="Fabric Quantity" readonly>
@@ -416,7 +427,10 @@
                                                             <p class="item_name">Extra Amount <i class="fas fa-pencil-alt"></i></p>
                                                             <p class="item_Shirt" >
                                                                 {{-- ₹{{ isset($item) ? $item->total_amount + $item->stitching_amount + $item->embroidery_amount : 0 }} --}}
-                                                                ₹<input class="item_Shirt" value="{{ isset($item) ? $item->extra_amount  : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][extra_amount]" id="extra_amount_{{$index}}" placeholder="Extra Amount">
+                                                                ₹<input class="item_Shirt" value="{{ isset($item) ? $item->extra_amount  : '' }}" type="number" name="orderItems[{{ $index }}][extra_amount]" id="extra_amount_{{$index}}" placeholder="Extra Amount">
+                                                                @if ($errors->has("orderItems.$index.extra_amount"))
+                                                                <p class="arror_text">Required and Numeric format</p>
+                                                               @endif
                                                             </p>
                                                             @else
                                                             <p class="item_name">Extra Amount </p>
@@ -429,7 +443,10 @@
                                                         <div class="item_name_box1">
                                                             @if(isset($item) && $item->status != 0)
                                                             <p class="item_name">Button Number <i class="fas fa-pencil-alt"></i></p>
-                                                                <input class="item_Shirt" value="{{ isset($item) ? $item->buttons : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][buttons]" id="buttons_{{$index}}" placeholder="Enter Button Number">
+                                                                <input class="item_Shirt" value="{{ isset($item) ? $item->buttons : '' }}" type="number"  name="orderItems[{{ $index }}][buttons]" id="buttons_{{$index}}" placeholder="Enter Button Number">
+                                                                @if ($errors->has("orderItems.$index.buttons"))
+                                                                <p class="arror_text">Required and Numeric format</p>
+                                                               @endif
                                                             @else
                                                             <p class="item_name">Button Number</p>
                                                             <input class="item_Shirt" value="{{ isset($item) ? $item->buttons : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][buttons]" id="buttons_{{$index}}" placeholder="Enter Button Number" readonly>
@@ -479,14 +496,16 @@
                                                             </label>
                                                         </div>
                                                         @endif
-
                                                         <div class="item_name_box1">
                                                             @if(isset($item) && $item->status != 0)
                                                             <p class="item_name">Item Length <i class="fas fa-pencil-alt"></i></p>
                                                                 <input class="item_Shirt" value="{{ isset($item->lengthMeasurement) ? $item->lengthMeasurement->value : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][length_value]" id="length_value_{{$index}}" placeholder="Enter Item Length">
+                                                                @if ($errors->has("orderItems.$index.length_value"))
+                                                                <p class="arror_text">Required and Numeric format</p>
+                                                               @endif
                                                             @else
                                                             <p class="item_name">Item Length</p>
-                                                            <input class="item_Shirt" value="{{ isset($item->lengthMeasurement) ? $item->lengthMeasurement->value : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][length_value]" id="length_value_{{$index}}" placeholder="Enter Item Length" readonly>
+                                                            <input class="item_Shirt" value="{{ isset($item->lengthMeasurement) ? $item->lengthMeasurement->value : '' }}" type="number"  name="orderItems[{{ $index }}][length_value]" id="length_value_{{$index}}" placeholder="Enter Item Length" readonly>
                                                             @endif
                                                                 <input type="hidden"  value="{{ isset($item->lengthMeasurement) ? $item->lengthMeasurement->id : '' }}" name="orderItems[{{ $index }}][measurement_detail_id]">
                                                         </div>
@@ -635,4 +654,35 @@
             window.print();
         }
     </script>
+       <script>
+        function checkDate(that){
+            let bDate =  $("#bookingDate").val();
+            let dDate = that.value;
+            if(dDate <= bDate)
+            {
+                    that.value = '';
+                    document.getElementById('error_date').innerHTML = 'Delivery date can not be smaller than Booking date'
+            }else{
+                document.getElementById('error_date').innerHTML = '';
+            }
+        }
+    </script>
+    <script>
+        function checkItemDeliveryDate(that)
+        {
+            let dDate =  $("#deliveryDate").val();
+            let bDate =  $("#bookingDate").val();
+            let itemDeliveryDate = that.value;
+            if(itemDeliveryDate > dDate)
+            {
+                    that.value = '';
+                    toastr.error("Item delivery date can not be greater than Order delivery date");
+            }else if(itemDeliveryDate < bDate)
+            {
+                that.value = '';
+                toastr.error("Item delivery date can not be smaller than Order booking date");
+            }
+        }
+    </script>
 @endsection
+

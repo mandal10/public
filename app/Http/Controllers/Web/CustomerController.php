@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\CustomerUpdateRequest;
+use App\Http\Requests\Web\UpdateOrderItemsRequest;
 use App\Models\Customer;
+use App\Models\Garments;
 use App\Models\Measurment;
 use App\Models\MeasurmentDetail;
 use App\Models\Order;
@@ -48,10 +50,13 @@ class CustomerController extends Controller
     # Bind measurementDetail Model
     protected $measurementDetails;
 
+    #Bind Garment
+    protected $garment;
+
     # Bind measurement Model
     protected $measurement;
 
-    public function __construct(Customer $customer,LogServices $logServices,UploadImage $upload,OrderDetail $orderDetail,MeasurmentDetail $measurementDetails,Order $order,Measurment $measurement,User $user)
+    public function __construct(Customer $customer,LogServices $logServices,UploadImage $upload,OrderDetail $orderDetail,MeasurmentDetail $measurementDetails,Order $order,Measurment $measurement,User $user,Garments $garment)
     {
         $this->customer           = $customer;
         $this->logServices        = $logServices;
@@ -62,6 +67,7 @@ class CustomerController extends Controller
         $this->order              = $order;
         $this->measurement        = $measurement;
         $this->user               = $user;
+        $this->garment            = $garment;
     }
 
      /**
@@ -206,7 +212,7 @@ class CustomerController extends Controller
      * @param slug or requests data
      * @return message
      */
-    public function customerEditOrderDetail(Request $request,$slug)
+    public function customerEditOrderDetail(UpdateOrderItemsRequest $request,$slug)
     {
         try{
              $data = $this->getCustomerOrderData($slug);
@@ -226,7 +232,7 @@ class CustomerController extends Controller
      * @param slug or requests data
      * @return message
      */
-    public function updateCustomerController(CustomerUpdateRequest $request,$slug)
+    public function updateCustomerProfile(CustomerUpdateRequest $request,$slug)
     {
         try{
             $getCustomer = $this->customer->firstWhere(['slug' => $slug]);
@@ -270,7 +276,7 @@ class CustomerController extends Controller
      * @param slug or requests data
      * @return message
      */
-    public function updateCustomerOrderItems(Request $request,$slug)
+    public function updateCustomerOrderItems(UpdateOrderItemsRequest $request,$slug)
     {
             $measurementDetails = [];
             $totalStichingPrice = 0;

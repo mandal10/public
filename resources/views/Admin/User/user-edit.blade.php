@@ -10,7 +10,7 @@
                         <a href="{{ route('user') }}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
-                        <h1>User Edit</h1>
+                        <h1>Edit User</h1>
                         <form action="{{route('update-user',['id' => $user->slug])}}" id="edit-user" method="POST" enctype="multipart/form-data">
                             @csrf
                             <div class="row">
@@ -113,7 +113,7 @@
                                     </div>
                                 </div>
                                 <div class="col-lg-8 col-md-6 col-sm-6 right_btn_box">
-                                    <button class="save_btn FormSubmitBtn" type="submit">Save
+                                    <button class="save_btn FormSubmitBtn" type="submit">Update
                                         <div class="spinner-border" id="loader" style="display: none;" role="status">
                                             <span class="sr-only">Loading...</span>
                                           </div>

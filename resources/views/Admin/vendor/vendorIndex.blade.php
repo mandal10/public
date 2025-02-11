@@ -17,7 +17,7 @@
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
-                                                    <th scope="col">Vendor Name</th>
+                                                    <th scope="col">Company Name</th>
                                                     <th scope="col">GST No.</th>
                                                     <th class="th_Address" scope="col">Address</th>
                                                     <th scope="col">Created at</th>
@@ -45,6 +45,7 @@
                 "serverSide": true,
                 "ordering": false,
                 "bLengthChange": true,
+                "stateSave": true,
                 "searching": false, 
                 "info": true,
                 "language": {
@@ -92,7 +93,7 @@
                    "vendorSlug": slug,
                },
                success: function(response) {
-                table.draw();
+                table.draw(false);
                 toastr.options = {
                     "timeOut": "1000" 
                 };

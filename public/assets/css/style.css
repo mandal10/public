@@ -848,6 +848,9 @@ select {
     border-radius: 10px;
     object-fit: scale-down;
     height: 70px;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
 }
 
 .edit_image {
@@ -1029,6 +1032,7 @@ select {
     display: flex;
     align-items: center;
     width: 100%;
+text-transform: capitalize;
 }
 
 .garment_drop .Garment_Detail_btn:hover {
@@ -1377,6 +1381,17 @@ a.dt-button span {
     font-weight: normal;
 }
 
+/* .deleteIcon{
+    border: none;
+    background: none !important;
+} */
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+.dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover,
+.dataTables_wrapper .dataTables_paginate .paginate_button.disabled:active
+{
+   display:none;
+}
 
 #DataTables_Table_0_paginate span .paginate_button [aria-controls="DataTables_Table_0"] {
     color: #ffffff !important;
