@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('measurments', function (Blueprint $table) {
-            $table->string('file')->change();
+            $table->string('file')->nullable()->change();
         });
     }
 
