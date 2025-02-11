@@ -2,6 +2,7 @@
 @section('title', 'Inventory')
 
 @section('main-content')
+
     <section class="main_container_section">
         <div class="container-fluid">
             <div class="row">
@@ -45,6 +46,7 @@
                 "serverSide": true,
                 "ordering": false,
                 "bLengthChange": true,
+                "stateSave": true,
                 "searching": false, 
                 "info": true,
                 "language": {

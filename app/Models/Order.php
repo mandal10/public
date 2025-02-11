@@ -15,29 +15,27 @@ class Order extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable= [
-                            'slug',
-                            'customer_id',
-                            'order_no',
-                            'order_type',
-                            'status',
-                            'measurment_assign_to',
-                            'measurment_status',
-                            'total_item',
-                            'advance_payment_status',
-                            'advance_payment',
-                            'fabric_amount',
-                            'stitching_amount',
-                            'discount_coupon',
-                            'discount_amount',
-                            'delivery_date',
-                            'total_payment',
-                            'added_by',
-                            'updated_by',
-                            'deleted_by'
-                        ];
-
-                        
-    /**
+        'slug',
+        'customer_id',
+        'order_no',
+        'order_type',
+        'status',
+        'measurment_assign_to',
+        'measurment_status',
+        'total_item',
+        'advance_payment_status',
+        'advance_payment',
+        'fabric_amount',
+        'stitching_amount',
+        'discount_coupon',
+        'discount_amount',
+        'delivery_date',
+        'total_payment',
+        'added_by',
+        'updated_by',
+        'deleted_by'
+    ];
+     /**
      * @method get Customer detail
      * @param
      * @return relation
@@ -46,7 +44,7 @@ class Order extends Model
     {
         return $this->hasOne(Customer::class,'id','customer_id');
     }  
-    
+   
      /**
      * @method helps to define relation between order and order detail
      * @param
@@ -56,7 +54,7 @@ class Order extends Model
     {
        return $this->hasMany(OrderDetail::class,'order_id','id');
     }  
-
+ 
       /**
      * @method helps to modify the created at date
      * @param
@@ -66,7 +64,7 @@ class Order extends Model
     {
         return Carbon::parse($date)->format('Y-m-d');
     }
-
+ 
        /**
      * @method helps to define relation between added_by with user
      * @param
@@ -75,5 +73,11 @@ class Order extends Model
     public function salesman():BelongsTo
     {
         return $this->belongsTo(User::class,'added_by','id');
+    }
+
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class, 'customer_id');
     }
 }

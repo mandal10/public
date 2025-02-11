@@ -24,8 +24,6 @@ class AddItemRequest extends FormRequest
     {
         $rules = [
                 'name'                               => 'required|unique:items,name|max:100',
-                'customer_stiching_price'            => 'required|integer',
-                'tailor_stiching_price'              => 'required|integer',
                 'profile'                            => 'required|file|image|mimes:jpeg,jpg,png|max:1000',
         ];
         return $rules;
@@ -37,10 +35,6 @@ class AddItemRequest extends FormRequest
                 'profile.max'                         => "The profile image allowed upto 1 MB",
                 'profile.mimes'                       => "The profile image type must be .jpeg.jpg.png",
                 'profile.image'                       => "The profile image type must be .jpeg.jpg.png",
-                'customer_stiching_price.required'    => "The customer stiching price is required",
-                'customer_stiching_price.integer'     => "Fill price in numbers",
-                'tailor_stiching_price.required'      => "The tailor stiching price is required",
-                'tailor_stiching_price.integer'       => "Fill price in numbers",
                ];
     }
 }

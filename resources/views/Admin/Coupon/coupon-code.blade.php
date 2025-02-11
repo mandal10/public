@@ -23,15 +23,18 @@
                                                     <th class="SN_no" scope="col">S.No.</th>
                                                     <th scope="col">Coupon Code</th>
                                                     <th scope="col">Discounts</th>
-                                                    <th scope="col">Created at</th>
-                                                    <th scope="col">Valid at</th>
-                                                    <th scope="col">Expiry at</th>
+                                                    <th scope="col">Started at</th>
+                                                    <th scope="col">Valid till</th>
+                                                    {{-- <th scope="col">Expiry at</th> --}}
                                                     <th scope="col">Total Used</th>
                                                     <th scope="col">Status</th>
                                                     <th scope="col">Action</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
+
+                                            </tbody>
+                                            {{-- <tbody class="table_tbody">
                                                 <tr>
                                                     <td>01</td>
                                                     <td class="code_no">MFD20242</td>
@@ -134,7 +137,7 @@
                                                         </div>
                                                     </td>
                                                 </tr>
-                                            </tbody>
+                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -163,4 +166,82 @@
             </div>
         </div>
     </section>
+    <script>
+        var table;
+       $(document).ready(function() {
+           table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "bLengthChange": true,
+               "stateSave": true,
+               "searching": false, 
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: "{{ route('coupon-code') }}",
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                       {
+                        return meta.settings._iDisplayStart + meta.row + 1;
+                       }
+                   },
+                   {
+                       "data": "coupon_code"
+                   },
+                   {
+                       "data": "discount_percentage"
+                   },
+                   {
+                       "data": "start_at"
+                   },
+                   {
+                       "data": "valid_at"
+                   },
+                   {
+                       "data": "total_used"
+                   },
+                   {
+                        "data" : "status"
+                   },
+                   {
+                       "data": "action"
+                   },
+               ]
+           });
+       });
+   </script>
+       <script>
+        function changeStatus(slug)
+           {
+                    toastr.options = {
+                                        "timeOut": "1000" 
+                                    };
+                        $.ajax({
+                            url: "{{ route('change-coupon-code-status') }}",
+                            method: "get",
+                            dataType: "json",
+                            data: {
+                                "_token":  "{{ csrf_token() }}",
+                                "couponSlug": slug,
+                            },
+                            success: function(response) {
+                                if(response.status)
+                                {
+                                    table.draw();
+                                    toastr.success(response.success);
+                                }else{
+                                    toastr.error(response.error || "Something went wrong");
+                                }
+                            },
+                            error: function(xhr, request, status, errorsponse) {
+                                toastr.error(xhr.responseText);
+                            }
+                        });
+            }
+        </script>
 @endsection

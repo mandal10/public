@@ -99,6 +99,7 @@
                "serverSide": true,
                "ordering": false,
                "bLengthChange": true,
+               "stateSave": true,
                "searching": false, 
                "info": true,
                "language": {

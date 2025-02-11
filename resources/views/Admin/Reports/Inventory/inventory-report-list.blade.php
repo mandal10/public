@@ -80,6 +80,7 @@
                "processing": true,
                "serverSide": true,
                "ordering": false,
+               "stateSave": true,
                "bLengthChange": true,
                "searching": false, 
                "info": true,

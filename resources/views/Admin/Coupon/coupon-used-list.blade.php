@@ -11,7 +11,7 @@
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
-                            <h1>MFD20242 - Coupon Used User List</h1>
+                            <h1><span id="coupon_code"></span> - Coupon Used User List</h1>
 
                         </div>
                         <div class="table_main_section">
@@ -29,6 +29,9 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
+
+                                            </tbody>
+                                            {{-- <tbody class="table_tbody">
                                                 <tr>
                                                     <td>01</td>
                                                     <td>Piyush Singh</td>
@@ -50,7 +53,7 @@
                                                     <td class="discounts_no">15% off</td>
                                                     <td>15/10/2024</td>
                                                 </tr>
-                                            </tbody>
+                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -60,7 +63,7 @@
                 </div>
             </div>
 
-            <div class="modal" id="orderDeleteModal">
+            {{-- <div class="modal" id="orderDeleteModal">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header deleteModalHeader">
@@ -76,7 +79,55 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> --}}
         </div>
     </section>
+    <script>
+            var table;
+            let currentUrl = window.location.href;
+            let slug       = currentUrl.split("/").pop();
+            let url        = `{{ url('admin/coupon-used-list') }}/${slug}`;   
+    
+       $(document).ready(function() {
+           table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "bLengthChange": true,
+               "stateSave": true,
+               "searching": false, 
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: url,
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                       {
+                        return meta.settings._iDisplayStart + meta.row + 1;
+                       }
+                   },
+                   {
+                       "data": "customer_id"
+                   },
+                   {
+                       "data": "discount_coupon"
+                   },
+                   {
+                       "data": "discount_percentage"
+                   },
+                   {
+                       "data": "created_at"
+                   },
+               ],   
+               drawCallback: function(settings) {
+                let span = document.getElementById("coupon_code");
+                    span.textContent  = settings.json.coupon.coupon_code;
+                }
+           });
+       }); 
+    </script>
 @endsection

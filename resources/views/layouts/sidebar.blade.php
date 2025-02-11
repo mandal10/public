@@ -184,6 +184,12 @@
                                     </a>
                                 </li>
                                 <li class="">
+                                    <a href="{{ route('item') }}"
+                                        class=" {{ route::is('item') || route::is('item-add') || route::is('item-edit') ? ' active' : '' }}">
+                                        Item
+                                    </a>
+                                </li>
+                                <li class="">
                                     <a href="{{ route('garment') }}"
                                         class=" {{ route::is('garment') || route::is('garment-add') || route::is('garment-edit') ? ' active' : '' }}">
                                         Garment
