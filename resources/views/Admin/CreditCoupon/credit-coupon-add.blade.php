@@ -16,19 +16,26 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Coupon Code*</label>
-                                        <input class="disabled_input" disabled  type="text" name="coupon" id="coupon" placeholder="MFD20242">
+                                        <input type="text" name="coupon_code" id="coupon_code" placeholder="Credit Coupon">
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
-                                        <label for="">User Id*</label>
-                                        <input type="text" name="user" id="user" placeholder="User Id">
+                                        <label for="">Customer Id*</label>
+                                         <select name="customer_id" id="customer_id">
+                                         <option value="">Please select customer</option>
+                                         @if(isset($customers) && !empty($customers) && count($customers) > 0)
+                                            @foreach ($customers as $item)  
+                                            <option value="{{$item->customer_id}}">{{$item->customer_id}}-{{$item->name}} -- {{$item->contact}}</option>
+                                            @endforeach
+                                         @endif
+                                     </select>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Credit Amount*</label>
-                                        <input type="text" name="amount" id="amount" placeholder="Credit Amount">
+                                        <input type="number" min="0" oninput="validity.valid||(value='');" name="credit_amount" id="credit_amount" placeholder="Credit Amount">
                                     </div>
                                 </div>
                                 
@@ -43,5 +50,13 @@
             </div>
         </div>
     </section>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/js/standalone/selectize.min.js" integrity="sha256-+C0A5Ilqmu4QcSPxrlGpaZxJ04VjsRjKu+G82kl5UJk=" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/css/selectize.bootstrap3.min.css" integrity="sha256-ze/OEYGcFbPRmvCnrSeKbRTtjG4vGLHXgOqsyLFTRjg=" crossorigin="anonymous" />
+<script>
+    $(document).ready(function() {
+  $('select').selectize({
+    sortField: 'text'
+  });
+});
+</script>
 @endsection

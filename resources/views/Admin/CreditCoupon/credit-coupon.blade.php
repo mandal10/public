@@ -22,14 +22,19 @@
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
                                                     <th scope="col">Coupon Code</th>
-                                                    <th scope="col">User ID</th>
-                                                    <th scope="col">User Name</th>
-                                                    <th scope="col">User Mobile No.</th>
-                                                    <th scope="col">Credit Amount </th>
+                                                    <th scope="col">Credit Amount</th>
+                                                    <th scope="col">Customer ID</th>
+                                                    <th scope="col">Customer Name</th>
+                                                    <th scope="col">Customer Mobile No.</th>
+                                                    <th scope="col">Order ID</th>
+                                                    <th scope="col">Status</th>
                                                     <th scope="col">Action</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
+
+                                            </tbody>
+                                            {{-- <tbody class="table_tbody">
                                                 <tr>
                                                     <td>01</td>
                                                     <td class="code_no">MFD20242</td>
@@ -84,7 +89,7 @@
                                                         </div>
                                                     </td>
                                                 </tr>
-                                            </tbody>
+                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -94,7 +99,7 @@
                 </div>
             </div>
 
-            <div class="modal" id="orderDeleteModal">
+            {{-- <div class="modal" id="orderDeleteModal">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header deleteModalHeader">
@@ -110,7 +115,8 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> --}}
         </div>
     </section>
+
 @endsection

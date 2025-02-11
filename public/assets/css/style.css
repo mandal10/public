@@ -1712,6 +1712,7 @@ div#loader {
     display: inline-block;
     width: 90px;
     text-align: center;
+    cursor: pointer;
 }
 
 .paid_status {
@@ -1723,6 +1724,7 @@ div#loader {
     margin: 0;
     display: inline-block;
     width: 90px;
+    cursor: pointer;
     text-align: center;
 }
 
