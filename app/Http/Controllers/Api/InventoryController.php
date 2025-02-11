@@ -136,6 +136,7 @@ class InventoryController extends Controller
                                         'qr_code'           => $this->slugServices->smallSlug() ??'',
                                         'qty'               => $request->qty ??'',
                                         'alert_level'       => $request->alert_level ??'',
+                                        'alert_status'      => $request->alert_status ??'',
                                         'buying_price'      => $request->buying_price ??'',
                                         'selling_price'     => $request->selling_price ??'',
                                         'margin_by_time'    => round($request->margin_by_time,2) ??'',
@@ -286,6 +287,7 @@ class InventoryController extends Controller
                                     'qty'               => $getInventoryDetails->qty ??'',
                                     'qr_code'           => $getInventoryDetails->qr_code ??'',
                                     'alert_level'       => $getInventoryDetails->alert_level ??'',
+                                    'alert_status'      => $getInventoryDetails->alert_status ??'',
                                     'buying_price'      => $getInventoryDetails->buying_price ??'',
                                     'selling_price'     => $getInventoryDetails->selling_price ??'',
                                     'margin_by_time'    => $getInventoryDetails->margin_by_time ??'',
@@ -347,12 +349,12 @@ class InventoryController extends Controller
     public function edit($inventoryId)
     {
         try{
-            $getInventoryDetails = $this->inventory->select('id','mfid','item_id','qr_code','vendor_id','article_no','qr_code','images')->whereId($inventoryId)->first();
+            $getInventoryDetails = $this->inventory->select('id','mfid','item_id','qr_code','vendor_id','article_no','qr_code','images','alert_status')->whereId($inventoryId)->first();
             $inventoryDetails = [];
             foreach($getInventoryDetails->inventoryStocks  as $stock){
                 $inventoryDetails[] = [
                                        'id'                => $stock->id ??'',
-                                       'inventory_id'     => $stock->inventory_id ??'',
+                                       'inventory_id'      => $stock->inventory_id ??'',
                                        'bill_no'           => $stock->bill_no ??'',
                                        'qty'               => $stock->qty ??'',
                                        'alert_level'       => $stock->alert_level ??'',
@@ -371,11 +373,13 @@ class InventoryController extends Controller
                                         'id'              => $getInventoryDetails->id,
                                         'vendor_id'       => $getInventoryDetails->vendor_id ??'',
                                         'vendor_name'     => $getInventoryDetails->vendor->company_name ??'',
-                                        'article_no'      => $getInventoryDetails->article_no,
-                                        'item_id'         => $getInventoryDetails->item_id,  
-                                        'item_name'       => $getInventoryDetails->getItem->name,  
-                                        'mfid'            => $getInventoryDetails->mfid,
-                                        'qr_code'         => $getInventoryDetails->qr_code,
+                                        'article_no'      => $getInventoryDetails->article_no ??'',  
+                                        'item_id'         => $getInventoryDetails->item_id ??'',  
+                                        'item_name'       => $getInventoryDetails->getItem->name ??'',  
+                                        'mfid'            => $getInventoryDetails->mfid ??'',  
+                                        'qr_code'         => $getInventoryDetails->qr_code ??'',  
+                                        'alert_level'     => $getInventoryDetails->alert_level ??'',
+                                        'alert_status'    => $getInventoryDetails->alert_status ??'',
                                         'basePath'        => $this->imageBaseurl ??'',
                                         'article_image'   => json_decode($getInventoryDetails->images),
                                         'data'            => $inventoryDetails,
@@ -416,6 +420,7 @@ class InventoryController extends Controller
                                 #'mfid'             => ($getInventoryStockDetail->stock_type == 1) ? $request->mfid : $getInventoryDetail->mfid ??'',
                                 'qty'               => $updatedQty ??'',
                                 'alert_level'       => $request->alert_level ??'',
+                                'alert_status'      => $request->alert_status ??'',
                                 'buying_price'      => $request->buying_price ??'',
                                 'selling_price'     => $request->selling_price ??'',
                                 'margin_by_time'    => round($request->margin_by_time,2) ??'',
@@ -479,6 +484,7 @@ class InventoryController extends Controller
                                     #'qty'              => $getInventoryDetails->qty ??'',
                                     'qr_code'           => $getInventoryDetails->qr_code ??'',
                                     'alert_level'       => $getInventoryDetails->alert_level ??'',
+                                    'alert_status'      => $getInventoryDetails->alert_status ??'',
                                     'buying_price'      => $getInventoryDetails->buying_price ??'',
                                     'selling_price'     => $getInventoryDetails->selling_price ??'',
                                     'margin_by_time'    => $getInventoryDetails->margin_by_time ??'',
@@ -529,6 +535,7 @@ class InventoryController extends Controller
                                     #'mfid'             => $request->mfid ??'',
                                     'qty'               => $totalQty ??'',
                                     'alert_level'       => $request->alert_level ??'',
+                                    'alert_status'      => $request->alert_status ??'',
                                     'buying_price'      => $request->buying_price ??'',
                                     'selling_price'     => $request->selling_price ??'',
                                     'margin_by_time'    => $request->margin_by_time ??'',
