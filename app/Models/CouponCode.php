@@ -25,6 +25,11 @@ class CouponCode extends Model
                             'deleted_by'
                           ];
 
+    /**
+     * @method helps to define relationship between coupon and orders
+     * @param
+     * @return relation
+     */
     public function couponInOrder():HasMany
     {
         return $this->hasMany(Order::class,'discount_coupon','coupon_code');

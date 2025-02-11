@@ -11,36 +11,49 @@
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <h1>Credit Coupon - Add</h1>
-                        <form action="" method="">
+                        <form action="{{'store-credit-coupon'}}" method="POST" id="add_credit_coupon" enctype="multipart/form-data">
+                            @csrf
                             <div class="row">
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Coupon Code*</label>
-                                        <input type="text" name="coupon_code" id="coupon_code" placeholder="Credit Coupon">
+                                        <input type="text" name="coupon_code" id="coupon_code" placeholder="Credit Coupon" value="{{old('coupon_code')}}">
+                                        @if ($errors->has('coupon_code'))
+                                        <p class="arror_text">{{ $errors->first('coupon_code') }}</p>
+                                       @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Customer Id*</label>
-                                         <select name="customer_id" id="customer_id">
+                                         <select name="customer_id" id="customer_id" class="input_box">
                                          <option value="">Please select customer</option>
                                          @if(isset($customers) && !empty($customers) && count($customers) > 0)
                                             @foreach ($customers as $item)  
-                                            <option value="{{$item->customer_id}}">{{$item->customer_id}}-{{$item->name}} -- {{$item->contact}}</option>
+                                            <option value="{{$item->id}}">{{$item->customer_id}}-{{$item->name}} -- {{$item->contact}}</option>
                                             @endforeach
                                          @endif
                                      </select>
+                                     @if ($errors->has('customer_id'))
+                                     <p class="arror_text">{{ $errors->first('customer_id') }}</p>
+                                    @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Credit Amount*</label>
-                                        <input type="number" min="0" oninput="validity.valid||(value='');" name="credit_amount" id="credit_amount" placeholder="Credit Amount">
+                                        <input type="number" min="0" oninput="validity.valid||(value='');" value="{{old('credit_amount')}}" name="credit_amount" id="credit_amount" placeholder="Credit Amount">
+                                        @if ($errors->has('credit_amount'))
+                                        <p class="arror_text">{{ $errors->first('credit_amount') }}</p>
+                                       @endif
                                     </div>
                                 </div>
                                 
                                 <div class="col-lg-12 col-md-6 col-sm-6 right_btn_box">
-                                    <button class="save_btn" type="submit">Save
+                                    <button class="save_btn FormSubmitBtn" type="submit">Save
+                                        <div class="spinner-border" id="loader" style="display: none;" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                          </div>
                                     </button>
                                 </div>
                             </div>
@@ -59,4 +72,15 @@
   });
 });
 </script>
+<script>
+    $(function() {
+        $('#add_credit_coupon').submit(function(event) {
+             event.preventDefault();
+             $(this).find('.FormSubmitBtn').prop('disabled', true);
+             $(this).find('#loader').css('display', 'block');
+           this.submit();
+});
+    });
+</script>
+
 @endsection

@@ -32,64 +32,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
-
                                             </tbody>
-                                            {{-- <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td class="code_no">MFD20242</td>
-                                                    <td>user12345</td>
-                                                    <td>Piyush Singh</td>
-                                                    <td>9876564324</td>
-                                                    <td>₹2000</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="{{ route('credit-coupon-edit') }}">
-                                                                <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon"></a>
-                                                            <a data-toggle="modal" data-target="#orderDeleteModal">
-                                                                <img src="{{ url('/assets/images/delete.png') }}"
-                                                                    alt="edit-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td class="code_no">MFD20242</td>
-                                                    <td>user12345</td>
-                                                    <td>Rahul Kumar</td>
-                                                    <td>9876564324</td>
-                                                    <td>₹5000</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="{{ route('credit-coupon-edit') }}">
-                                                                <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon"></a>
-                                                            <a data-toggle="modal" data-target="#orderDeleteModal">
-                                                                <img src="{{ url('/assets/images/delete.png') }}"
-                                                                    alt="edit-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td class="code_no">MFD20242</td>
-                                                    <td>user12345</td>
-                                                    <td>Ankul Verma</td>
-                                                    <td>9876564324</td>
-                                                    <td>₹10000</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="{{ route('credit-coupon-edit') }}">
-                                                                <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon"></a>
-                                                            <a data-toggle="modal" data-target="#orderDeleteModal">
-                                                                <img src="{{ url('/assets/images/delete.png') }}"
-                                                                    alt="edit-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -98,25 +41,87 @@
                     </div>
                 </div>
             </div>
-
-            {{-- <div class="modal" id="orderDeleteModal">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header deleteModalHeader">
-                            <h4 class="modal-title">Delete</h4>
-                            <button type="button" class="close" data-dismiss="modal">&times;</button>
-                        </div>
-                        <div class="modal-body delete_modal_body">
-                            <p>Do you really want to delete these records? This records cannot be undone.</p>
-                        </div>
-                        <div class="modal-footer delete_modal_footer">
-                            <button type="button" class="Confirm_btn">Confirm</button>
-                            <button type="button" class="Cancel_btn" data-dismiss="modal">Cancel</button>
-                        </div>
-                    </div>
-                </div>
-            </div> --}}
         </div>
     </section>
-
+    <script>
+        var table;
+       $(document).ready(function() {
+           table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "bLengthChange": true,
+               "stateSave": true,
+               "searching": false, 
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: "{{ route('credit-coupon') }}",
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                       {
+                        return meta.settings._iDisplayStart + meta.row + 1;
+                       }
+                   },
+                   {
+                       "data": "coupon_code"
+                   },
+                   {
+                       "data": "credit_amount"
+                   },
+                   {
+                       "data": "customer_id"
+                   },
+                   {
+                       "data": "customer_name"
+                   },
+                   {
+                       "data": "customer_contact"
+                   },
+                   {
+                       "data": "order_id"
+                   },
+                   {
+                        "data" : "status"
+                   },
+                   {
+                       "data": "action"
+                   },
+               ]
+           });
+       });
+    </script>
+     <script>
+        function changeStatus(slug)
+           {
+                    toastr.options = {
+                                        "timeOut": "1000" 
+                                    };
+                        $.ajax({
+                            url: "{{ route('change-credit-coupon-status') }}",
+                            method: "get",
+                            dataType: "json",
+                            data: {
+                                "_token":  "{{ csrf_token() }}",
+                                "creditCouponSlug": slug,
+                            },
+                            success: function(response) {
+                                if(response.status)
+                                {
+                                    table.draw();
+                                    toastr.success(response.success);
+                                }else{
+                                    toastr.error(response.error || "Something went wrong");
+                                }
+                            },
+                            error: function(xhr, request, status, errorsponse) {
+                                toastr.error(xhr.responseText || "Something went wrong");
+                            }
+                        });
+            }
+        </script>
 @endsection

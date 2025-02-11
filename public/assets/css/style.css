@@ -2150,6 +2150,21 @@ table.dataTable thead td {
     padding: 10px !important;
 }
 
+.input_box .selectize-input{
+    border: 1px solid #202B4726;
+    color: #202B47B2;
+    height: 38px;
+    border-radius: 5px;
+    width: 100%;
+    font-weight: normal;
+    font-size: 14px;
+    padding: 0px 15px;
+    justify-content: left;
+    align-items: center;
+    display: flex
+;
+}
+
 @media (max-width: 1360px) {
     .table_main_section .table th {
         min-width: 170px;
