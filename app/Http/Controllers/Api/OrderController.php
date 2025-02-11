@@ -356,8 +356,7 @@ class OrderController extends Controller
                 $getOrderItemDetails = $this->orderDetail->whereId($orderItemId)->first();
                 if(!empty($getInventoryDetails)){
                     if($getOrderItemDetails->article_no == $getInventoryDetails->artical_no){
-                        //New line added
-                         $getOrderItemDetails->update(['item_receive_status'=>1]);
+                        $getOrderItemDetails->update(['item_receive_status'=>1]);
                          return response()->json([
                                                     'status_code'           => $this->success_code,
                                                     'status'                => $this->success,
