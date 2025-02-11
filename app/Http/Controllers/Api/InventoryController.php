@@ -84,7 +84,7 @@ class InventoryController extends Controller
             $inventoryItemDetail = [];
             foreach($inventoryDetails as $inventoryDetail)
             {
-              $inventoryItemDetail[] = [
+              $inventoryItemDetail[] =  [
                                             'id'               => $inventoryDetail->id ??'',
                                             'vendor_id'        => $inventoryDetail->vendor->company_name ??'',
                                             'mfid'             => $inventoryDetail->mfid ??'',
@@ -790,14 +790,14 @@ class InventoryController extends Controller
     }
 
     /**
-     * @method Get Inventory details
+     * @method Get Inventory list
      * @param
      * @return Inventory list
      */
     public function getInventoryWithQr()
     {
         try{
-            $inventoryDetails = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images','status','qr_code')->latest()->get();
+            $inventoryDetails = $this->inventory->select('id','mfid','article_no','qr_code')->latest()->get();
             
             $inventoryItemDetail = [];
             foreach($inventoryDetails as $inventoryDetail)
