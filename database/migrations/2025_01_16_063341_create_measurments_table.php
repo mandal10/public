@@ -21,7 +21,6 @@ return new class extends Migration
             $table->json('photos')->nullable();
             $table->json('audio')->nullable();
             $table->string('file', 255)->nullable();
-            $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
             $table->integer('deleted_by')->nullable()->index();
             $table->softDeletes();
