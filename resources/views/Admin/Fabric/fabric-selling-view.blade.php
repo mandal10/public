@@ -26,7 +26,7 @@
                         </div>
                         <div class="row mb-4">
                             <div class="col-md-6 col-lg-3 col-sm-6 col-12">
-                                <a href="{{ route('billing-report-cash-listing') }}" class="billing_cash_box">
+                                <a class="billing_cash_box">
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Total Amount</p>

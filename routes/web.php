@@ -42,6 +42,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('delete-inventory-image',[WebInventoryController::class,'deleteInventoryImage'])->name('delete-inventory-image');
     Route::post('/inventory-update/{id}', [WebInventoryController::class, 'inventoryUpdate'])->name('inventory-update');
     Route::get('inventory-bill-data',[WebInventoryController::class,'inventoryBillData'])->name('inventory-bill-data');
+    Route::get('change-inventory-status',[WebInventoryController::class,'changeStatus'])->name('change-inventory-status');
     
     #Customer
     Route::get('/customer', [CustomerController::class, 'customer'])->name('customer');
@@ -107,7 +108,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::post('update-freight-hsn/{id}',[FreightHsnController::class,'updateHsn'])->name('update-freight-hsn');
     Route::get('change-freight-hsn-status',[FreightHsnController::class,'changeStatus'])->name('change-freight-hsn-status');
 
-    #Reports
+    #Reports Inventory
     Route::get('/inventory-report', [InventoryReportController::class, 'ReportInventory'])->name('inventory-report');
     Route::get('/inventory-report-list/{id}', [InventoryReportController::class, 'ReportInventoryList'])->name('inventory-report-list');
     Route::post('/inventory-report-list/{id}', [InventoryReportController::class, 'ReportInventoryList'])->name('inventory-report-list');
@@ -138,6 +139,10 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::post('update-credit-coupon/{id}',[CreditCouponController::class,'updateCreditCoupon'])->name('update-credit-coupon');
     Route::get('change-credit-coupon-status',[CreditCouponController::class,'changeStatus'])->name('change-credit-coupon-status');
 
+    #Fabric Selling
+    Route::get('/fabric-selling', [AdminController::class, 'FabricSelling'])->name('fabric-selling');
+    Route::get('/fabric-selling-view', [AdminController::class, 'FabricSellingView'])->name('fabric-selling-view');
+    Route::get('/fabric-selling-bill-history', [AdminController::class, 'FabricSellingBillHistory'])->name('fabric-selling-bill-history');
     
 
     Route::get('/report-garment', [AdminController::class, 'ReportGarment'])->name('report-garment');
@@ -164,9 +169,6 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/billing-report-cash-listing', [AdminController::class, 'BillingReportCashListing'])->name('billing-report-cash-listing');
     Route::get('/credit-outstanding', [AdminController::class, 'CreditOutstanding'])->name('credit-outstanding');
     Route::get('/credit-outstanding-details', [AdminController::class, 'CreditOutstandingDetails'])->name('credit-outstanding-details');
-    Route::get('/fabric-selling', [AdminController::class, 'FabricSelling'])->name('fabric-selling');
-    Route::get('/fabric-selling-view', [AdminController::class, 'FabricSellingView'])->name('fabric-selling-view');
-    Route::get('/fabric-selling-bill-history', [AdminController::class, 'FabricSellingBillHistory'])->name('fabric-selling-bill-history');
     
 });
 
