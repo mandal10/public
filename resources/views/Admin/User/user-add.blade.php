@@ -10,7 +10,7 @@
                         <a href="{{ route('user') }}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
-                        <h1>User Add</h1>
+                        <h1>Add User</h1>
                         <form action="{{route('user-create')}}" method="POST" enctype="multipart/form-data" id="add-user">
                             @csrf
                             <div class="row">

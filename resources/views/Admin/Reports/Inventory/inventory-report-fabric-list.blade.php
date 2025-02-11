@@ -52,6 +52,7 @@
                "ordering": false,
                "bLengthChange": true,
                "searching": false, 
+               "stateSave": true,
                "info": true,
                "language": {
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',

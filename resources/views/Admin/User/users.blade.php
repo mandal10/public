@@ -49,6 +49,7 @@
                "bLengthChange": true,
                "searching": false, 
                "info": true,
+               "stateSave": true,
                "language": {
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
@@ -99,7 +100,7 @@
                         success: function(response) {
                             if(response.status)
                             {
-                                table.draw();
+                                table.draw(false);
                                 toastr.success(response.success);
                             }else{
                                 toastr.error(response.error || "Something went wrong");

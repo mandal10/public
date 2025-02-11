@@ -26,7 +26,7 @@
                                     <div class="col-md-12">
                                         <div class="table-responsive">
                                             <table class="table  data-table">
-                                                <thead class="table_thead">
+                                                <thead class="table_thead table_th_space">
                                                     <tr>
                                                         <th class="SN_no" scope="col">S.No.</th>
                                                         <th scope="col">Order ID</th>
@@ -41,182 +41,16 @@
                                                 </thead>
                                                 <tbody class="table_tbody">
                                                 </tbody>
-                                                {{-- <tbody class="table_tbody">
-                                                    <tr>
-                                                        <td>01</td>
-                                                        <td>#0002</td>
-                                                        <td>Piyu_0001</td>
-                                                        <td>Piyush Singh</td>
-                                                        <td>9501736242</td>
-                                                        <td>₹800</td>
-                                                        <td>₹800</td>
-                                                        <td>₹1200</td>
-                                                        <td>
-                                                            <div class="table_view_icon">
-                                                                <a class="view_icon_table"
-                                                                    href="{{ route('running-order-view') }}">
-                                                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                        alt="view-icon"></a>
-                                                                <a href="{{ route('running-order-edit') }}">
-                                                                    <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                        alt="edit-icon"></a>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>02</td>
-                                                        <td>#0003</td>
-                                                        <td>Piyu_0002</td>
-                                                        <td>Piyush Singh 2</td>
-                                                        <td>9501736242</td>
-                                                        <td>₹800</td>
-                                                        <td>₹800</td>
-                                                        <td>₹1200</td>
-                                                        <td>
-                                                            <div class="table_view_icon">
-                                                                <a class="view_icon_table"
-                                                                    href="{{ route('running-order-view') }}">
-                                                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                        alt="view-icon"></a>
-                                                                <a href="{{ route('running-order-edit') }}">
-                                                                    <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                        alt="edit-icon"></a>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>03</td>
-                                                        <td>#0004</td>
-                                                        <td>Piyu_0003</td>
-                                                        <td>Piyush Singh 3</td>
-                                                        <td>9501736242</td>
-                                                        <td>₹800</td>
-                                                        <td>₹800</td>
-                                                        <td>₹1200</td>
-                                                        <td>
-                                                            <div class="table_view_icon">
-                                                                <a class="view_icon_table"
-                                                                    href="{{ route('running-order-view') }}">
-                                                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                        alt="view-icon"></a>
-                                                                <a href="{{ route('running-order-edit') }}">
-                                                                    <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                        alt="edit-icon"></a>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                </tbody> --}}
                                             </table>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            {{-- <div class="tab-pane table_main_section" id="completeTab" role="tabpanel">
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <div class="table-responsive">
-                                            <table class="table data-table">
-                                                <thead class="table_thead">
-                                                    <tr>
-                                                        <th class="SN_no" scope="col">S.No.</th>
-                                                        <th scope="col">Order ID</th>
-                                                        <th scope="col">Customer ID</th>
-                                                        <th scope="col">Customer Name</th>
-                                                        <th scope="col">Customer M. No.</th>
-                                                        <th scope="col">Total Amount</th>
-                                                        <th scope="col">Paid Amount</th>
-                                                        <th scope="col">Due Amount</th>
-                                                        <th scope="col">Action</th>
-                                                    </tr>
-                                                </thead>
-                                             
-                                                <tbody class="table_tbody">
-                                                    <tr>
-                                                        <td>01</td>
-                                                        <td>#0002</td>
-                                                        <td>Piyu_0001</td>
-                                                        <td>Piyush Singh</td>
-                                                        <td>9501736242</td>
-                                                        <td>₹800</td>
-                                                        <td>₹800</td>
-                                                        <td>₹1200</td>
-                                                        <td>
-                                                            <div class="table_view_icon">
-                                                                <a class="view_icon_table"
-                                                                    href="{{ route('complete-order-view') }}">
-                                                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                        alt="view-icon"></a>
-                                                                <a class="view_icon_table"
-                                                                    href="{{ route('complete-order-edit') }}">
-                                                                    <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                        alt="edit-icon"></a>
-                                                                <a data-toggle="modal" data-target="#orderDeleteModal">
-                                                                    <img src="{{ url('/assets/images/delete.png') }}"
-                                                                        alt="edit-icon"></a>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>02</td>
-                                                        <td>#0003</td>
-                                                        <td>Piyu_0002</td>
-                                                        <td>Piyush Singh 2</td>
-                                                        <td>9501736242</td>
-                                                        <td>₹800</td>
-                                                        <td>₹800</td>
-                                                        <td>₹1200</td>
-                                                        <td>
-                                                            <div class="table_view_icon">
-                                                                <a class="view_icon_table"
-                                                                    href="{{ route('complete-order-view') }}">
-                                                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                        alt="view-icon"></a>
-                                                                <a class="view_icon_table"
-                                                                    href="{{ route('complete-order-edit') }}">
-                                                                    <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                        alt="edit-icon"></a>
-                                                                <a data-toggle="modal" data-target="#orderDeleteModal">
-                                                                    <img src="{{ url('/assets/images/delete.png') }}"
-                                                                        alt="edit-icon"></a>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>03</td>
-                                                        <td>#0004</td>
-                                                        <td>Piyu_0003</td>
-                                                        <td>Piyush Singh 3</td>
-                                                        <td>9501736242</td>
-                                                        <td>₹800</td>
-                                                        <td>₹800</td>
-                                                        <td>₹1200</td>
-                                                        <td>
-                                                            <div class="table_view_icon">
-                                                                <a class="view_icon_table"
-                                                                    href="{{ route('complete-order-view') }}">
-                                                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                        alt="view-icon"></a>
-                                                                <a class="view_icon_table"
-                                                                    href="{{ route('complete-order-edit') }}">
-                                                                    <img src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                        alt="edit-icon"></a>
-                                                                <a data-toggle="modal" data-target="#orderDeleteModal">
-                                                                    <img src="{{ url('/assets/images/delete.png') }}"
-                                                                        alt="edit-icon"></a>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div> --}}
                         </div>
                     </div>
                 </div>
             </div>
-            <button id="callModal" data-toggle="modal" data-target="#orderDeleteModal"></button>
+            <button id="callModal" class="d-none" data-toggle="modal" data-target="#orderDeleteModal"></button>
             <div class="modal" id="orderDeleteModal">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
@@ -261,6 +95,7 @@
                     "serverSide": true,
                     "ordering": false,
                     "bLengthChange": true,
+                    "stateSave": true,
                     "searching": false, 
                     "info": true,
                     "language": {
@@ -324,11 +159,14 @@
                    "orderSlug": slug,
                },
                success: function(response) {
-                table.draw();
-                toastr.options = {
-                    "timeOut": "1000" 
-                };
-                toastr.success(response.success);
+                if(response.status)
+                            {
+                                table.draw();
+                                $(".Cancel_btn").click();
+                                toastr.success(response.success);
+                            }else{
+                                toastr.error(response.error || "Something went wrong");
+                            }
                },
                error: function(xhr, request, status, errorsponse) {
                    toastr.error(xhr.responseText);

@@ -11,27 +11,37 @@
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <h1>Coupon Code - Add</h1>
-                        <form action="" method="">
+                        <form action="{{route('coupon-store')}}" method="POST" enctype="multipart/form-data" id="add_coupon">
+                            @csrf
                             <div class="row">
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Coupon Code*</label>
-                                        <input type="text" name="coupon" id="coupon" placeholder="Coupon Code">
+                                        <input type="text" name="coupon_code" value="{{old('coupon_code')}}" id="coupon_code" placeholder="Coupon Code" required>
+                                        @if ($errors->has('coupon_code'))
+                                        <p class="arror_text">{{ $errors->first('coupon_code') }}</p>
+                                       @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Discounts (in %)* </label>
-                                        <input type="text" name="discounts" id="discounts" placeholder="Discounts">
+                                        <input type="number" min="0" oninput="validity.valid||(value='');" name="discount_percentage" value="{{old('discount_percentage')}}"  id="discount_percentage" placeholder="Discounts" required>
+                                        @if ($errors->has('discount_percentage'))
+                                        <p class="arror_text">{{ $errors->first('discount_percentage') }}</p>
+                                       @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
-                                        <label for="">Valid at*</label>
+                                        <label for="">Start at*</label>
                                         <div class="filter_date mr-0">
                                             <div class="btnCal-wrp add_coupon_input">
-                                                <input class="btnCal-click" type="date" name="date" id="date"
-                                                    placeholder="To Date">
+                                                <input class="btnCal-click" type="date" value="{{old('start_at')}}" name="start_at" id="start_at"
+                                                    placeholder="To Date" required>
+                                                    @if ($errors->has('start_at'))
+                                                    <p class="arror_text">{{ $errors->first('start_at') }}</p>
+                                                   @endif
                                             </div>
                                             <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}"
                                                 alt="date icon">
@@ -40,11 +50,14 @@
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
-                                        <label for="">Expiry at*</label>
+                                        <label for="">Valid till*</label>
                                         <div class="filter_date mr-0">
                                             <div class="btnCal-wrp add_coupon_input">
-                                                <input class="btnCal-click" type="date" name="date" id="date"
-                                                    placeholder="To Date">
+                                                <input class="btnCal-click" type="date" name="valid_at" id="valid_at"
+                                                    placeholder="To Date" required value="{{old('valid_at')}}">
+                                                    @if ($errors->has('valid_at'))
+                                                    <p class="arror_text">{{ $errors->first('valid_at') }}</p>
+                                                   @endif
                                             </div>
                                             <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}"
                                                 alt="date icon">
@@ -52,7 +65,10 @@
                                     </div>
                                 </div>
                                 <div class="col-lg-8 col-md-6 col-sm-6 right_btn_box">
-                                    <button class="save_btn" type="submit">Save
+                                    <button class="save_btn FormSubmitBtn" type="submit">Save
+                                        <div class="spinner-border" id="loader" style="display: none;" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                          </div>
                                     </button>
                                 </div>
                             </div>
@@ -62,5 +78,14 @@
             </div>
         </div>
     </section>
-
+    <script>
+        $(function() {
+            $('#add_coupon').submit(function(event) {
+                 event.preventDefault();
+                 $(this).find('.FormSubmitBtn').prop('disabled', true);
+                 $(this).find('#loader').css('display', 'block');
+               this.submit();
+    });
+        });
+    </script>
 @endsection
