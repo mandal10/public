@@ -69,7 +69,12 @@ class InventoryController extends Controller
     {
         try{
             $inventoryQuery = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images','status')->latest();
-            
+
+            $inventoryDetails = $this->inventory->select('qty','selling_price')->get();
+            $totalPrice       = $inventoryDetails->sum('selling_price');
+            $totalItems       = count($inventoryDetails);
+            $totalQty         = $inventoryDetails->sum('qty');
+
             $serachKey = $request->search;
             if($serachKey){
                 $inventoryQuery->where(function($inventoryQuery) use ($serachKey){
@@ -99,9 +104,9 @@ class InventoryController extends Controller
                                         'status_code'        => $this->success_code,
                                         'status'             => $this->success,
                                         'message'            => 'Inventory Fetched Successfully !!', 
-                                        'totalPrice'         => $inventoryDetails->sum('selling_price'),
-                                        'totalItems'         => $inventoryDetails->total() ?? 0,
-                                        'totalQty'           => $inventoryDetails->sum('qty'),
+                                        'totalPrice'         => $totalPrice ?? 0,
+                                        'totalItems'         => $totalItems ?? 0,
+                                        'totalQty'           => $totalQty ?? 0,
                                         'data'               => $inventoryItemDetail,
                                         'basePath'           => $this->imageBaseurl ??'',
                                     ],$this->success_code);
