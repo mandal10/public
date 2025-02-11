@@ -804,25 +804,16 @@ class InventoryController extends Controller
             {
               $inventoryItemDetail[] = [
                                             'id'               => $inventoryDetail->id ??'',
-                                            'vendor_id'        => $inventoryDetail->vendor->company_name ??'',
                                             'mfid'             => $inventoryDetail->mfid ??'',
                                             'article_no'       => $inventoryDetail->article_no ??'',
-                                            'qty'              => $inventoryDetail->qty ??'',
-                                            'selling_price'    => $inventoryDetail->selling_price ??'',
-                                            'images'           => json_decode($inventoryDetail->images) ??'',
                                             'qr_code'          => $inventoryDetail->qr_code ??'',
-                                            'status'           => $inventoryDetail->status ??'',
-                                        ];
+                                       ];
             }
             return response()->json([
                                         'status_code'        => $this->success_code,
                                         'status'             => $this->success,
                                         'message'            => 'Inventory Fetched Successfully !!', 
-                                        'totalPrice'         => $inventoryDetails->sum('selling_price'),
-                                        'totalItems'         => count($inventoryDetails) ?? 0,
-                                        'totalQty'           => $inventoryDetails->sum('qty'),
                                         'data'               => $inventoryItemDetail,
-                                        'basePath'           => $this->imageBaseurl ??'',
                                     ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Inventory Qr List Function".$e->getMessage()); 
