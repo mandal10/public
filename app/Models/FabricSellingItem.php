@@ -23,4 +23,15 @@ class FabricSellingItem extends Model
                             'updated_by',
                             'deleted_by',
                          ];
+
+            
+            /**
+             * @method helps to define relation between inventory_id key with inventory
+             * @param
+             * @return relation
+             */
+            public function getInventory():BelongsTo
+            {
+                return $this->belongsTo(Inventory::class,'inventory_id','id');
+            }
 }

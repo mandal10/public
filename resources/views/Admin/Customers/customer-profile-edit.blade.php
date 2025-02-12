@@ -37,7 +37,7 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Customer ID <sup>*</sup></label>
-                                        <input type="text" name="customer_id" id="customer_id" placeholder="Customer ID"   value="{{ old('customer_id',isset($customer->customer_id) ? $customer->customer_id : '' )}}" readonly>
+                                        <input type="text" class="disabled_input" name="customer_id" id="customer_id" placeholder="Customer ID"   value="{{ old('customer_id',isset($customer->customer_id) ? $customer->customer_id : '' )}}" readonly>
                                         @if ($errors->has('customer_id'))
                                         <p class="arror_text">{{ $errors->first('customer_id') }}</p>
                                        @endif
@@ -64,12 +64,13 @@
                                                     {{-- <p>File size should be less then 10MB</p> --}}
                                                 </div>
                                             </label>
-                                            <input class="upload-input" id="single-file" name="profile" id="profile" type="file" aria-hidden="null"
-                                            aria-label="enviar arquivo" onchange="showFileName(this)"/>
+                                            <input onchange="preview(this)" class="upload-input" id="single-file" name="profile" type="file" aria-hidden="null" accept="image/png, image/jpeg, image/jpg"
+                                                aria-label="enviar arquivo" />
+                                                <img id="frame" class="img-preview" src=""/>
                                             <div class="upload-list"></div>
                                             <div id="file-name"></div>
                                             @if(isset($customer) && ($customer->avtar == null || $customer->avtar == ''))
-                                            <img class="signed_url" src="{{asset('assets\images\user-img.png')}}" style="height: 50px;width:50px;" alt="">
+                                                No Image
                                             @else
                                             <img class="signed_url"  src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}" style="height: 50px;width:50px;" alt="">
                                             @endif
@@ -94,11 +95,13 @@
             </div>
         </div>
     </section>
-    <script>
-        function showFileName(that){
-            $("#file-name").text(that.files[0].name);
-        }
-    </script>
+    <script type="text/javascript" charset="utf-8">
+        function preview(that) {
+         $("#frame").css("display", "block");
+          frame.src=URL.createObjectURL(event.target.files[0]);
+          $("#file-name").text(that.files[0].name);
+      }
+      </script>
     <script>
         $(function() {
             $('#customerUpdate').submit(function(event) {

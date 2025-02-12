@@ -4,10 +4,12 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\BillingController;
+use App\Http\Controllers\Web\Billing\AdvanceCustomerController;
 use App\Http\Controllers\Web\CouponController;
 use App\Http\Controllers\Web\CreditCouponController;
 use App\Http\Controllers\Web\CustomerController;
 use App\Http\Controllers\Web\EnquiryController;
+use App\Http\Controllers\Web\FabricSellingController;
 use App\Http\Controllers\Web\FreightHsnController;
 use App\Http\Controllers\Web\GarmentController;
 use App\Http\Controllers\Web\GarmentPrepController;
@@ -17,6 +19,7 @@ use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\MeasurementTimeController;
 use App\Http\Controllers\Web\OrderController;
 use App\Http\Controllers\Web\ReportsControllers\InventoryReportController;
+use App\Http\Controllers\Web\ReportsControllers\SalesmanReportController;
 use App\Http\Controllers\Web\TailorController;
 use App\Http\Controllers\Web\UserProfileController;
 use App\Http\Controllers\Web\VendorController;
@@ -140,14 +143,16 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('change-credit-coupon-status',[CreditCouponController::class,'changeStatus'])->name('change-credit-coupon-status');
 
     #Fabric Selling
-    Route::get('/fabric-selling', [AdminController::class, 'FabricSelling'])->name('fabric-selling');
-    Route::get('/fabric-selling-view', [AdminController::class, 'FabricSellingView'])->name('fabric-selling-view');
-    Route::get('/fabric-selling-bill-history', [AdminController::class, 'FabricSellingBillHistory'])->name('fabric-selling-bill-history');
+    Route::get('/fabric-selling', [FabricSellingController::class, 'FabricSelling'])->name('fabric-selling');
+    Route::get('/fabric-selling-view/{id}', [FabricSellingController::class, 'FabricSellingView'])->name('fabric-selling-view');
+    Route::get('/fabric-selling-bill-history', [FabricSellingController::class, 'FabricSellingBillHistory'])->name('fabric-selling-bill-history');
     
+    #Report -- Salesman
+    Route::get('/salesman-report', [SalesmanReportController::class, 'SalesmanReport'])->name('salesman-report');
+    Route::get('/salesman-report-list', [SalesmanReportController::class, 'SalesmanReportList'])->name('salesman-report-list');
+
 
     Route::get('/report-garment', [AdminController::class, 'ReportGarment'])->name('report-garment');
-    Route::get('/salesman-report', [AdminController::class, 'SalesmanReport'])->name('salesman-report');
-    Route::get('/salesman-report-list', [AdminController::class, 'SalesmanReportList'])->name('salesman-report-list');
     Route::get('/salesman-incentive', [AdminController::class, 'SalesmanIncentiveReport'])->name('salesman-incentive');
     Route::get('/salesman-incentive-list', [AdminController::class, 'SalesmanIncentiveReportList'])->name('salesman-incentive-list');
     Route::get('/pattern-cutter', [AdminController::class, 'PatternCutter'])->name('pattern-cutter');
@@ -173,16 +178,20 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(function () {
+
+    #Advance Customer
+    Route::get('/advance-customer', [AdvanceCustomerController::class, 'AdvanceCustomer'])->name('advance-customer');
+    Route::get('/advance-customer-details', [AdvanceCustomerController::class, 'AdvanceCustomerDetails'])->name('advance-customer-details');
+    Route::get('/billing-history', [AdvanceCustomerController::class, 'BillingHistory'])->name('billing-history');
+
+
     Route::get('/dashboard', [BillingController::class, 'Dashboard'])->name('dashboard');
     Route::get('/cash-listing', [BillingController::class, 'CashListing'])->name('cash-listing');
-    Route::get('/advance-customer', [BillingController::class, 'AdvanceCustomer'])->name('advance-customer');
-    Route::get('/advance-customer-details', [BillingController::class, 'AdvanceCustomerDetails'])->name('advance-customer-details');
     Route::get('/delivery-customer', [BillingController::class, 'DeliveryCustomer'])->name('delivery-customer');
     Route::get('/delivery-customer-details', [BillingController::class, 'DeliveryCustomerDetails'])->name('delivery-customer-details');
     Route::get('/all-customer', [BillingController::class, 'AllCustomer'])->name('all-customer');
     Route::get('/customer-order-list', [BillingController::class, 'CustomerOrderList'])->name('customer-order-list');
     Route::get('/customer-order-details', [BillingController::class, 'CustomerOrderDetails'])->name('customer-order-details');
-    Route::get('/billing-history', [BillingController::class, 'BillingHistory'])->name('billing-history');
     Route::get('/order-history', [BillingController::class, 'OrderHistory'])->name('order-history');
     Route::get('/order-history-details', [BillingController::class, 'OrderHistoryDetails'])->name('order-history-details');
     Route::get('/credit-bill', [BillingController::class, 'CreditBill'])->name('credit-bill');

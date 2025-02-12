@@ -85,4 +85,53 @@
             </div>
         </div>
     </section>
+    <script>
+        var table;
+       $(document).ready(function() {
+           table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "bLengthChange": true,
+               "searching": false, 
+               "stateSave": true,
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: "{{ route('enquiry') }}",
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                      {
+                       return meta.settings._iDisplayStart + meta.row + 1;
+                      }
+                   },
+                   {
+                       "data": "avtar"
+                   },
+                   {
+                       "data": "name"
+                   },
+                   {
+                       "data": "user_role"
+                   },
+                   {
+                       "data": "created_at"
+                   },
+                   {
+                       "data": "status"
+                   },
+                   {
+                       "data": "enq_photo",
+                   },
+                   {
+                       "data": "enq_audio"
+                   }
+               ]
+           });
+       });
+   </script>
 @endsection
