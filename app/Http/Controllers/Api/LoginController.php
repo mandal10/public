@@ -128,7 +128,7 @@ class LoginController extends Controller
                 $inventoryItemDetails[] =[
                                            'name'       => $getInventoryItem->name ??'',
                                            'orders'     => $getInventoryItem->orders??'',
-                                           'totalValue' => $getInventoryItem->total_value??'',
+                                           'totalValue' => round($getInventoryItem->total_value,2)??'',
                                          ];
             }
 
