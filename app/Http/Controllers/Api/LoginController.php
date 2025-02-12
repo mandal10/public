@@ -16,6 +16,8 @@ use App\Services\UploadImage;
 use App\Models\Notification;
 use App\Http\Requests\Api\UpdateProfileRequest;
 use Illuminate\Support\Facades\DB;
+use App\Models\State;
+use App\Models\City;
 
 class LoginController extends Controller
 {
@@ -23,6 +25,12 @@ class LoginController extends Controller
     
     #Bind the user model
     protected $user;
+
+    #Bind the State model
+    protected $state;
+
+    #Bind the City model
+    protected $city;
 
     #Bind the log services
     protected $logServices;
@@ -41,9 +49,11 @@ class LoginController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices,ApiMaskedServices $apiMaskedServices,User $user,UploadImage $uploadImage, Inventory $inventory,Notification $notification)
+    public function __construct(LogServices $logServices,ApiMaskedServices $apiMaskedServices,User $user,UploadImage $uploadImage, Inventory $inventory,Notification $notification,State $state,City $city)
     {
         $this->user               = $user;
+        $this->city               = $city;
+        $this->state              = $state;
         $this->inventory          = $inventory;
         $this->logServices        = $logServices;
         $this->uploadImage        = $uploadImage;
@@ -113,7 +123,7 @@ class LoginController extends Controller
     {
         try{
             $inventoryDetails = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images')->get();
-            $inventory['totalPrice']   = $inventoryDetails->sum('selling_price');
+            $inventory['totalPrice']   = round($inventoryDetails->sum('selling_price'),2);
             $inventory['totalItems']   = count($inventoryDetails);
             $inventory['totalQty']     = $inventoryDetails->sum('qty');
 
@@ -288,6 +298,57 @@ class LoginController extends Controller
                                     ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Logout Function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Get State List
+     * @param 
+     * @return response
+     */
+    public function getStates()
+    {
+        try{
+            $stateList = $this->state->select('id','name','status')->where(['status'=>1])->get();
+            return response()->json([
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message'      =>'State List Fetched successfully.',
+                                        'data'         =>$stateList
+                                    ],$this->success_code);
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get state list Function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Get City List
+     * @param 
+     * @return response
+     */
+    public function getCity($stateId)
+    {
+        try{
+            
+            $cityList = $this->city->select('id','name','status')->where(['state_id'=>$stateId])->get();
+            return response()->json([
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message'      =>'City List Fetched successfully.',
+                                        'data'         =>$cityList
+                                    ],$this->success_code);
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get City List Function -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
