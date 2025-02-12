@@ -63,6 +63,7 @@ class MeasurementController extends Controller
             $responseData = [
                 'customerData' => $responseData->values()->toArray(), 
                 'total_order_count' => $orderCount,
+                'user_id'=>$userId,
             ];
         
             $response = apiResponse($this->success_code, $this->success, "Data retrieved successfully", $responseData);
