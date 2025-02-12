@@ -36,7 +36,7 @@ class CreateCustomerRequest extends FormRequest
     {
         return [
                   'name.required'            => "Name field is required.",
-                  'name.min'                 => "Name can not be smaller then 2 characters.",
+                  'name.min'                 => "Name can not be smaller then 3 characters.",
                   'name.max'                 => "Name can not be larger then 50 characters.",
                   'contact.required'         => "Contact is required",
                   'contact.digits'           => "Contact must be 10 digits number",
