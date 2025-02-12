@@ -121,6 +121,12 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*--------------------------------------Get Freight List(Inventory App Api)--------------------------------- */
     Route::get('freight-list',[BillingController::class,'getFreightList']);
     
+    /*--------------------------------------Get State List--------------------------------- */
+    Route::get('state-list',[LoginController::class,'getStates']);
+
+    /*--------------------------------------Get City List--------------------------------- */
+    Route::get('city-list/{stateId}',[LoginController::class,'getCity']);
+
     /*--------------------------------------Fabric Selling Routes(Inventory App Api)-----------------------------------*/
     Route::get('fabric-order-list',[FabricSellingController::class,'index']);
     Route::get('fabric-order-item-list/{fabricOrderId}',[FabricSellingController::class,'getFabricSellingItem']);
