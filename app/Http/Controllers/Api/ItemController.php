@@ -42,7 +42,7 @@ class ItemController extends Controller
     public function index()
     {
         try{
-            $itemDetails = $this->item->select('id','name','image')->get();
+            $itemDetails = $this->item->select('id','name','image')->where('status',1)->get();
             
             $itemDataDetail = [];
             foreach($itemDetails as $itemDetail)
