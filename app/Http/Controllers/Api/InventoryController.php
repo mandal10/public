@@ -171,12 +171,12 @@ class InventoryController extends Controller
                                          ];
                 $this->inventoryStock->create($inventoryStockDetails);
 
-                $inventoryDetails =[
+                $inventoryDetails = [
                                         'qr_code'      => $getInventory->qr_code ??'',
                                         'article_no'   => $getInventory->article_no ??'',
                                         'mfid'         => $getInventory->mfid ??'',
                                         'selling_price'=> $getInventory->selling_price ??'',
-                                   ];
+                                    ];
                 
                 #Create Inventory History
                 $inventoryDataHistory = [
@@ -300,7 +300,7 @@ class InventoryController extends Controller
                                     'block_no'          => $getInventoryDetails->block_no ??'',
                                     'article_image'     => json_decode($getInventoryDetails->images) ??'',
                                     'basePath'          => $this->imageBaseurl ??'',
-                                   ];
+                                 ];
                 return response()->json([
                                             'status_code'  => $this->success_code,
                                             'status'       => $this->success,
@@ -425,8 +425,8 @@ class InventoryController extends Controller
                                 #'mfid'             => ($getInventoryStockDetail->stock_type == 1) ? $request->mfid : $getInventoryDetail->mfid ??'',
                                 'qty'               => $updatedQty ??'',
                                 'alert_level'       => $request->alert_level ??'',
-                                'alert_status'      => $request->alert_status ??'',
-                                'buying_price'      => $request->buying_price ??'',
+                                'alert_status'      => $request->alert_status ?? '',
+                                'buying_price'      => $request->buying_price ??'',   
                                 'selling_price'     => $request->selling_price ??'',
                                 'margin_by_time'    => round($request->margin_by_time,2) ??'',
                                 'margin_by_amount'  => round($request->margin_by_amount,2) ??'',

@@ -161,7 +161,7 @@
                             success: function(response) {
                                 if(response.status)
                                 {
-                                    table.draw();
+                                    table.draw(false);
                                     toastr.success(response.success);
                                 }else{
                                     toastr.error(response.error || "Something went wrong");
