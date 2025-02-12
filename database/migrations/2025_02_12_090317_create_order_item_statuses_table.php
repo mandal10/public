@@ -17,6 +17,7 @@ return new class extends Migration
             $table->integer('item_id')->nullable()->index();
             $table->integer('customer_id')->nullable()->index();
             $table->integer('salesman_id')->nullable()->index();
+            $table->string('item_qr')->nullable()->index();
             $table->integer('measurement_status')->default(0)->comment("1 = order punch, 2 = measurement compleated")->index();
             $table->integer('inventory_status')->default(0)->comment("1 = Order received from salesman, 2= order accept and conform, 3 = Generate QR and send a request for fabric collector, 4 = order send to fabric collector")->index();
             $table->integer('fabric_collector_status')->default(0)->comment("1= order request from inventory, 2 = order received, 3 = Send a request for a pattern cutter, 4 = Order send to a pattern cutter")->index();
