@@ -23,6 +23,7 @@
                                                     <th scope="col">Quantity</th>
                                                     <th scope="col">Created at</th>
                                                     <th scope="col">Vendor Name</th>
+                                                    <th scope="col">Status</th>
                                                     <th scope="col">Action</th>
                                                 </tr>
                                             </thead>
@@ -78,10 +79,42 @@
                         "data": "vendor.company_name"
                     },
                     {
+                        "data": "status"
+                    },
+                    {
                         "data": "action"
                     },
                 ]
             });
         });
+    </script>
+     <script>
+        function changeStatus(slug)
+        {
+                    toastr.options = {
+                                        "timeOut": "1000" 
+                                    };
+                        $.ajax({
+                            url: "{{ route('change-inventory-status') }}",
+                            method: "get",
+                            dataType: "json",
+                            data: {
+                                "_token":  "{{ csrf_token() }}",
+                                "inventorySlug": slug,
+                            },
+                            success: function(response) {
+                                if(response.status)
+                                {
+                                    table.draw(false);
+                                    toastr.success(response.success);
+                                }else{
+                                    toastr.error(response.error || "Something went wrong");
+                                }
+                            },
+                            error: function(xhr, request, status, errorsponse) {
+                                toastr.error(xhr.responseText || "Something went wrong");
+                            }
+                        });
+            }
     </script>
     @endsection

@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\ExtraFabricController;
 use App\Http\Controllers\Api\EnquiryController;
 use App\Http\Controllers\Api\GarmentController;
 use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\FabricSellingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -110,7 +111,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*--------------------------------------Enquiry Routes(Inventory App Api)-----------------------------------*/
     Route::get('enquiry',[EnquiryController::class,'index']);
     Route::post('create-enquiry',[EnquiryController::class,'store']);
-
+    
     /*--------------------------------------Upload Image(Inventory App Api)--------------------------------- */
     Route::post('upload-image',[InventoryController::class,'uploadImage']);
 
@@ -120,6 +121,16 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*--------------------------------------Get Freight List(Inventory App Api)--------------------------------- */
     Route::get('freight-list',[BillingController::class,'getFreightList']);
     
+    /*--------------------------------------Get State List--------------------------------- */
+    Route::get('state-list',[LoginController::class,'getStates']);
+
+    /*--------------------------------------Get City List--------------------------------- */
+    Route::get('city-list/{stateId}',[LoginController::class,'getCity']);
+
+    /*--------------------------------------Fabric Selling Routes(Inventory App Api)-----------------------------------*/
+    Route::get('fabric-order-list',[FabricSellingController::class,'index']);
+    Route::get('fabric-order-item-list/{fabricOrderId}',[FabricSellingController::class,'getFabricSellingItem']);
+    Route::post('create-fabric-order',[FabricSellingController::class,'storeFabricSelling']);
 
     /*-----------------------------------Profile Routes(Inventory App Api)-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);
