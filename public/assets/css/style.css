@@ -765,6 +765,26 @@ select {
 }
 
 .add_btn:hover {
+    text-decoration: none;
+    color: #fff;
+}
+
+.Outstanding_btn {
+    background-color: #FF5156;
+    border: none;
+    color: #fff;
+    font-weight: normal;
+    line-height: 19px;
+    font-size: 16px;
+    padding: 10px 20px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    margin-right: 20px;
+}
+
+.Outstanding_btn:hover {
     color: #fff;
     text-decoration: none;
 }
@@ -1032,7 +1052,7 @@ select {
     display: flex;
     align-items: center;
     width: 100%;
-text-transform: capitalize;
+    text-transform: capitalize;
 }
 
 .garment_drop .Garment_Detail_btn:hover {
@@ -1388,9 +1408,8 @@ a.dt-button span {
 
 .dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
 .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover,
-.dataTables_wrapper .dataTables_paginate .paginate_button.disabled:active
-{
-   display:none;
+.dataTables_wrapper .dataTables_paginate .paginate_button.disabled:active {
+    display: none;
 }
 
 #DataTables_Table_0_paginate span .paginate_button [aria-controls="DataTables_Table_0"] {
@@ -1952,6 +1971,7 @@ div#swal2-content {
 
 .pay_tab_content {
     padding: 0px 80px;
+    margin-bottom: 20px;
 }
 
 .payment_tab {
@@ -1985,7 +2005,7 @@ div#swal2-content {
 
 .make_payment_box {
     padding: 8px 20px;
-    background-color: #202B47;
+    background-color: #44A53B;
     border-radius: 6px;
     display: flex;
     align-items: center;
@@ -2150,7 +2170,7 @@ table.dataTable thead td {
     padding: 10px !important;
 }
 
-.input_box .selectize-input{
+.input_box .selectize-input {
     border: 1px solid #202B4726;
     color: #202B47B2;
     height: 38px;
@@ -2161,8 +2181,146 @@ table.dataTable thead td {
     padding: 0px 15px;
     justify-content: left;
     align-items: center;
-    display: flex
-;
+    display: flex;
+}
+
+.billing_order_details {
+    margin-top: 30px;
+    margin-bottom: 30px;
+}
+
+.billing_order_item_name {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.billing_order_item_name h3 {
+    color: #202B47B2;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: normal;
+    margin: 0;
+    width: 200px;
+    min-width: 200px;
+}
+
+.billing_order_item_name span {
+    float: right;
+    padding-right: 50px;
+}
+
+.billing_order_item_name p {
+    color: #202B47;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: normal;
+    margin: 0;
+}
+
+.text_color_green {
+    color: #44A53B !important;
+}
+
+.billing_customer_img img {
+    height: 62px;
+    width: 62px;
+    border-radius: 50%;
+    object-position: top;
+    margin-right: 12px;
+}
+
+.billing_customer_img{
+    display: flex;
+    align-items: center;
+}
+
+.billing_customer_img h3 {
+    color: #202B47;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 0px;
+}
+
+.billing_customer_img p {
+    color: #202B47;
+    font-size: 14px;
+    font-weight: normal;
+    line-height: 20px;
+    margin-bottom: 0px;
+}
+
+.grand_total_box{
+    background-color: #44A53B;
+    padding: 8px 20px;
+    border-radius: 5px;
+}
+
+.grand_total_box p{
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0;
+}
+
+.add_partial_btn{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#AddPartial{
+    display: none;
+    margin-top: 20px;
+}
+
+.paid_box{
+    background-color: #D9D9D9;
+}
+
+.paid_btn_box{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.paid_btn{
+    background-color: #fff;
+    color: #202B47 !important;
+    font-size: 15px !important;
+    font-weight: normal !important;
+    padding: 3px 15px !important;
+    display: inline-block;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.paid_btn img{
+    height: 14px;
+    margin-right: 8px;
+}
+
+.Delivered_btn{
+    background-color: #44A53B;
+    color: #fff !important;
+    font-size: 15px !important;
+    font-weight: normal !important;
+    padding: 6px 20px !important;
+    display: inline-block;
+    border-radius: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    position: absolute;
+    top: 4px;
+    right: 12px;
+}
+
+.Delivered_btn img{
+    height: 14px;
+    margin-right: 8px;
 }
 
 @media (max-width: 1360px) {
@@ -2432,7 +2590,7 @@ table.dataTable thead td {
     }
 
     .billing_history button img {
-        height: 28px;
+        height: 28px!important;
     }
 
     .billing_history {
@@ -2504,6 +2662,25 @@ table.dataTable thead td {
 
     .view_btn {
         padding: 8px 10px;
+    }
+
+    .Outstanding_btn {
+        font-size: 14px;
+        padding: 10px 10px;
+        margin-right: 10px;
+    }
+
+    .date_filter_box.mobile_responsive {
+        margin-bottom: 0px !important;
+        width: 100% !important;
+        justify-content: end !important;
+        flex-direction: initial !important;
+        margin-top: 20px;
+    }
+
+    .mobile_responsive .add_btn{
+        font-size: 14px !important;
+        padding: 9px 10px !important;
     }
 
 }
