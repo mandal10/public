@@ -15,6 +15,7 @@ use App\Models\Inventory;
 use App\Services\UploadImage;
 use App\Models\Notification;
 use App\Http\Requests\Api\UpdateProfileRequest;
+use Illuminate\Support\Facades\DB;
 
 class LoginController extends Controller
 {
@@ -120,21 +121,24 @@ class LoginController extends Controller
             $orderSummary['totalQty']    = 35.25;
             $orderSummary['totalValue']  = 565256;
             
-            $shirting['orders']      = 30;
-            $shirting['totalValue']  = 86021;
-
-
-            $suiting['orders']      = 40;
-            $suiting['totalValue']  = 96021;
+            $getInventoryItems = DB::table('inventories')->join('items', 'inventories.item_id', '=', 'items.id')->select('item_id','items.name', DB::raw('count(*) as orders'),DB::raw('SUM(selling_price) as total_value'))->groupBy('inventories.item_id','items.name')->get();
+           
+            $inventoryItemDetails =[];
+            foreach($getInventoryItems as $getInventoryItem){
+                $inventoryItemDetails[] =[
+                                           'name'       => $getInventoryItem->name ??'',
+                                           'orders'     => $getInventoryItem->orders??'',
+                                           'totalValue' => $getInventoryItem->total_value??'',
+                                         ];
+            }
 
             return response()->json([
-                                        'status_code'     => $this->success_code,
-                                        'status'          => $this->success,
-                                        'message'         => 'Dashboard Details Fetched Successfully',
-                                        'inventoryDetail' => $inventory,
-                                        'orderSummary'    => $orderSummary,
-                                        'shirting'        => $shirting,
-                                        'suiting'         => $suiting,
+                                        'status_code'            => $this->success_code,
+                                        'status'                 => $this->success,
+                                        'message'                => 'Dashboard Details Fetched Successfully',
+                                        'inventoryDetail'        => $inventory,
+                                        'orderSummary'           => $orderSummary,
+                                        'inventoryItemDetails'   => $inventoryItemDetails,
                                     ],$this->success_code);
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get dashboard Detail Function -".$e->getMessage()); 
