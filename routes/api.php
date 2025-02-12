@@ -91,6 +91,10 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-orders-details/{orderId}',[OrderController::class,'getOrdersDetails']);
 
     Route::post('create-order',[OrderController::class,'createOrder']);
+    
+    /*-------------------------------------Get Salesman Current Order and Order History Api-----------------------------------*/
+    Route::get('get-current-order/{customerId}',[OrderController::class,'getCurrentOrder']);
+    Route::get('get-history-order/{customerId}',[OrderController::class,'getHistoryOrder']);
 
     /*-----------------------------------Good Return Routes(Inventory App Api)-----------------------------------*/
     Route::get('good-return-list',[GoodReturnController::class,'index']);
@@ -121,6 +125,12 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*--------------------------------------Get Freight List(Inventory App Api)--------------------------------- */
     Route::get('freight-list',[BillingController::class,'getFreightList']);
     
+    /*--------------------------------------Get State List--------------------------------- */
+    Route::get('state-list',[LoginController::class,'getStates']);
+
+    /*--------------------------------------Get City List--------------------------------- */
+    Route::get('city-list/{stateId}',[LoginController::class,'getCity']);
+
     /*--------------------------------------Fabric Selling Routes(Inventory App Api)-----------------------------------*/
     Route::get('fabric-order-list',[FabricSellingController::class,'index']);
     Route::get('fabric-order-item-list/{fabricOrderId}',[FabricSellingController::class,'getFabricSellingItem']);
