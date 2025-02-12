@@ -15,6 +15,7 @@ class OrderItemStatus extends Model
                             'item_id',
                             'customer_id',
                             'salesman_id',
+                            'item_qr',
                             'measurement_status',
                             'inventory_status',
                             'fabric_collector_status',

@@ -138,7 +138,7 @@ class InventoryController extends Controller
                                         'item_id'           => $request->item_id ??'',
                                         'mfid'              => 'MF_'.str_pad($this->inventory->count()+1, 3, '0', STR_PAD_LEFT) ??'',
                                         'article_no'        => $request->article_no ??'',
-                                        'qr_code'           => $this->slugServices->smallSlug() ??'',
+                                        'qr_code'           => $this->slugServices->largeSlug() ??'',
                                         'qty'               => $request->qty ??'',
                                         'alert_level'       => $request->alert_level ??'',
                                         'alert_status'      => $request->alert_status ??'',
