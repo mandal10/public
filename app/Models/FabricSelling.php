@@ -22,6 +22,7 @@ class FabricSelling extends Model
                            'discount',
                            'total_amount',
                            'status',
+                           'payment_status',
                            'added_by',
                            'updated_by',
                            'deleted_by',
