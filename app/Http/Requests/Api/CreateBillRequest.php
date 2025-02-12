@@ -39,6 +39,8 @@ class CreateBillRequest extends FormRequest
                 'discount'                        => 'required|numeric|min:0',
                 'tax_amount'                      => 'required|numeric|min:0',
                 'freight_amt'                     => 'required|numeric|min:0',
+                'freight_id'                      => 'required',
+                'total_freight_amt'               => 'required|numeric|min:0',
                 'other_charges'                   => 'required|numeric|min:1',
                 'net_amount'                      => 'required|numeric|min:0',
                 'article.*.artical_no'            => 'required',
@@ -61,21 +63,24 @@ class CreateBillRequest extends FormRequest
                     'bill_date.required'                       => "Bill date field is required.",
                     'receiving_date.required'                  => "Receiving date field is required.",
                     'gst.required'                             => "Gst field is required. ",
-                    'gst.min'                                  => "Gst must be of atleast 15 digits",
-                    'gst.max'                                  => "Gst must be of atleast 15 digits",
+                    'gst.min'                                  => "Gst must be of at least 15 digits",
+                    'gst.max'                                  => "Gst must be of at least 15 digits",
                     // 'sgst.required'                            => "SGST field is required. ",
                     // 'cgst.required'                            => "CGST field is required. ",
                     'sub_total.required'                       => "Sub-total field is required. ",
                     'sub_total.min'                            => "Sub-total must be of at least 0",
                     'discount.required'                        => "Discount field is required. ",
                     'tax_amount.required'                      => "Total amount field is required.",
-                    'tax_amount.min'                           => "Total amount must be atleast 0",
-                    'freight_amt.required'                  => "Freight amount field is required.",
-                    'freight_amt.min'                       => "Freight amount must be atleast 0",
+                    'tax_amount.min'                           => "Total amount must be at least 0",
+                    'freight_amt.required'                     => "Freight amount field is required.",
+                    'freight_amt.min'                          => "Freight amount must be at least 0",
+                    'freight_id.required'                      => "Freight Hsn  field is required.",
+                    'total_freight_amt.required'               => "Total Freight amount field is required.",
+                    'total_freight_amt.min'                    => "Total Freight amount must be at least 0",
                     'other_charges.required'                   => "Other charges field is required.",
-                    'other_charges.min'                        => "Other charges must be atleast 0",
+                    'other_charges.min'                        => "Other charges must be at least 0",
                     'net_amount.required'                      => "Net amount field is required.",
-                    'net_amount.min'                           => "Net amount must be atleast 0",
+                    'net_amount.min'                           => "Net amount must be at least 0",
                     'article.*.artical_no.required'            => "Article no field is required",
                     'article.*.qty.required'                   => "Qty field is required.",
                     'article.*.buying_price.required'          => "Buying price field is required.",
@@ -93,6 +98,7 @@ class CreateBillRequest extends FormRequest
      */
     protected function failedValidation(Validator $validator)
     {
+        // $errors = $validator->errors()->first();
         $errors = $validator->errors();
         $response = response()->json([
                                         'status_code'  => $this->error_code,
