@@ -91,6 +91,10 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-orders-details/{orderId}',[OrderController::class,'getOrdersDetails']);
 
     Route::post('create-order',[OrderController::class,'createOrder']);
+    
+    /*-------------------------------------Get Salesman Current Order and Order History Api-----------------------------------*/
+    Route::get('get-current-order/{customerId}',[OrderController::class,'getCurrentOrder']);
+    Route::get('get-history-order/{customerId}',[OrderController::class,'getHistoryOrder']);
 
     /*-----------------------------------Good Return Routes(Inventory App Api)-----------------------------------*/
     Route::get('good-return-list',[GoodReturnController::class,'index']);
