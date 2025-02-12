@@ -65,9 +65,15 @@ class InventoryController extends Controller
     public function inventory(Request $request)
     {
         try{
-            $inventory = $this->inventory->with('vendor')->select('id','slug','mfid','article_no','created_at','vendor_id','qty')->orderBy('id','DESC');
+            $inventory = $this->inventory->with('vendor')->select('id','slug','mfid','article_no','created_at','vendor_id','qty','status')->orderBy('id','DESC');
             if ($request->ajax()) {
                 $inventories = DataTables::of($inventory)
+                ->editColumn('status', function($row) {
+                    return '<label class="switch_togal">
+                                       <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
+                                       <span class="slider_togal round"></span>
+                                   </label>';
+                   })
                 ->addColumn ('action',function($row){
                     return '<div class="table_view_icon">
                                 <a class="view_icon_table" href="' . route('inventory-view', ['id' => $row->slug]) . '">
@@ -79,7 +85,7 @@ class InventoryController extends Controller
                             </div>
                         ';
                 })
-                ->rawColumns(['action'])
+                ->rawColumns(['action','status'])
                     ->make(true);
                 return $inventories;
             }
@@ -290,5 +296,37 @@ class InventoryController extends Controller
              ];
              return redirect()->back()->withErrors($notification);
          }
+    }
+
+     /**
+     * @method helps to change inventory status(GET)
+     * @param Request data
+     * @return response in json
+     */
+    public function changeStatus(Request $request)
+    {
+        try{
+            $slug = $request->inventorySlug;
+            if(isset($slug))
+            {
+                $inventory = $this->inventory->firstWhere('slug', $slug);
+                if ($inventory) {
+                                $status = $inventory->status == 0 ? 1 : 0;
+                                $inventory->update(['status' => $status]);
+                                return response()->json(['success' => 'Status updated successfully','status' => true],200);
+                                } else {
+                                    return response()->json(['error' => 'Inventory not found'],404);
+                                }
+            }else{
+                return response()->json(['error' => 'Slug not matched'],404);
+            }
+        }catch(\Exception $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
+            return redirect()->back()->with([
+                'message' => 'An error occurred: ' . $e->getMessage(),
+                'alert-type' => 'error'
+            ], 400);
+        }
     }
 }

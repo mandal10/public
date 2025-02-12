@@ -30,128 +30,6 @@
                                             </thead>
                                             <tbody class="table_tbody">
                                             </tbody>
-                                            {{-- <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td>
-                                                        <div class="Trial_Image">
-                                                            <img class="Design_Image_td"
-                                                                src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                alt="Design Image">
-                                                        </div>
-                                                    </td>
-                                                    <td>Avneesh</td>
-                                                    <td>2</td>
-                                                    <td>20/10/2024</td>
-                                                    <td>
-                                                        <p class="panding_status">Pending</p>
-                                                    </td>
-                                                    <td>
-                                                        <div class="Trial_Image">
-                                                            <img class="Design_Image_td"
-                                                                src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                alt="Design Image">
-                                                            <img class="Design_Image_td"
-                                                                src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                alt="Design Image">
-                                                            <img class="Design_Image_td"
-                                                                src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                alt="Design Image">
-                                                        </div>
-                                                    </td>
-                                                    <td>
-                                                        <div>
-                                                            <audio id="track">
-                                                                <source src="https://cldup.com/qR72ozoaiQ.mp3"
-                                                                    type="audio/mpeg" />
-                                                            </audio>
-                                                            <div id="player-container">
-                                                                <div id="play-pause" class="play">Play</div>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>
-                                                        <div class="Trial_Image">
-                                                            <img class="Design_Image_td"
-                                                                src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                alt="Design Image">
-                                                        </div>
-                                                    </td>
-                                                    <td>Avneesh</td>
-                                                    <td>2</td>
-                                                    <td>20/10/2024</td>
-                                                    <td>
-                                                        <p class="panding_status">Pending</p>
-                                                    </td>
-                                                    <td>
-                                                        <div class="Trial_Image">
-                                                            <img class="Design_Image_td"
-                                                                src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                alt="Design Image">
-                                                            <img class="Design_Image_td"
-                                                                src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                alt="Design Image">
-                                                            <img class="Design_Image_td"
-                                                                src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                alt="Design Image">
-                                                        </div>
-                                                    </td>
-                                                    <td>
-                                                        <div>
-                                                            <audio id="track">
-                                                                <source src="https://cldup.com/qR72ozoaiQ.mp3"
-                                                                    type="audio/mpeg" />
-                                                            </audio>
-                                                            <div id="player-container">
-                                                                <div id="play-pause" class="play">Play</div>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>
-                                                        <div class="Trial_Image">
-                                                            <img class="Design_Image_td"
-                                                                src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                alt="Design Image">
-                                                        </div>
-                                                    </td>
-                                                    <td>Avneesh</td>
-                                                    <td>2</td>
-                                                    <td>20/10/2024</td>
-                                                    <td>
-                                                        <p class="paid_status">Paid</p>
-                                                    </td>
-                                                    <td>
-                                                        <div class="Trial_Image">
-                                                            <img class="Design_Image_td"
-                                                                src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                alt="Design Image">
-                                                            <img class="Design_Image_td"
-                                                                src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                alt="Design Image">
-                                                            <img class="Design_Image_td"
-                                                                src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                alt="Design Image">
-                                                        </div>
-                                                    </td>
-                                                    <td>
-                                                        <div>
-                                                            <audio id="track">
-                                                                <source src="https://cldup.com/qR72ozoaiQ.mp3"
-                                                                    type="audio/mpeg" />
-                                                            </audio>
-                                                            <div id="player-container">
-                                                                <div id="play-pause" class="play">Play</div>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -229,5 +107,34 @@
         track.addEventListener("ended", function() {
             controlBtn.className = "play";
         });
+    </script>
+    <script>
+        function changeStatus(slug)
+        {
+                    toastr.options = {
+                                        "timeOut": "1000" 
+                                    };
+                        $.ajax({
+                            url: "{{ route('change-enquiry-status') }}",
+                            method: "get",
+                            dataType: "json",
+                            data: {
+                                "_token":  "{{ csrf_token() }}",
+                                "enquirySlug": slug,
+                            },
+                            success: function(response) {
+                                if(response.status)
+                                {
+                                    table.draw();
+                                    toastr.success(response.success);
+                                }else{
+                                    toastr.error(response.error || "Something went wrong");
+                                }
+                            },
+                            error: function(xhr, request, status, errorsponse) {
+                                toastr.error(xhr.responseText);
+                            }
+                        });
+            }
     </script>
 @endsection

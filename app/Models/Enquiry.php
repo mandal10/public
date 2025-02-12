@@ -22,6 +22,7 @@ class Enquiry extends Model
                             'res_audio',
                             'res_description',
                             'updated_by',
+                            'status',
                             'deleted_by'
                           ];
     /**
