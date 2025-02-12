@@ -14,7 +14,7 @@ class SlugServices{
      */ 
     public static function smallSlug()
     {
-        return Str::random(10);
+        return Str::random(15);
     }
     
     /**
@@ -24,7 +24,7 @@ class SlugServices{
      */ 
     public static function mediumSlug()
     {
-    	return Str::random(20);
+    	return Str::random(25);
     }
     
     /**
@@ -34,7 +34,7 @@ class SlugServices{
      */ 
     public static function largeSlug()
     {
-        return Str::random(30);
+        return Str::random(35);
     }
     
     /**
@@ -55,7 +55,7 @@ class SlugServices{
      */
     public static function createCompanyKey()
     {
-       return "Health-".Str::random(9);
+       return "MFD-".Str::random(9);
     }
 
     

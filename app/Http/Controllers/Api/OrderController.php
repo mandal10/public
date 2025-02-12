@@ -605,6 +605,117 @@ class OrderController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method Get Salesman Current Order
+     * @param customer id
+     * @return current order List
+     */
+    public function getCurrentOrder($customerId)
+    {
+        try{
+            $getCustomerDetails = $this->customer->select('name','contact','avtar','customer_id')->whereId($customerId)->first();
+            $customerDetail = [
+                                'name'       =>$getCustomerDetails->name ??'',
+                                'contact'    =>$getCustomerDetails->contact ??'',
+                                'avtar'      =>$getCustomerDetails->avtar ??'',
+                                'customer_id'=>$getCustomerDetails->customer_id ??'',
+                              ];
+            $getHistoryOrders = DB::table('orders')->join('order_details', 'orders.id', '=', 'order_details.order_id') 
+                                                   ->select(
+                                                                'orders.id',
+                                                                'order_no',
+                                                                'orders.delivery_date',
+                                                                'orders.created_at',
+                                                                'orders.customer_id',
+                                                                DB::raw('count(order_details.id) as total_items'),  // Count the number of order details (items)
+                                                                DB::raw('count(CASE WHEN order_details.status != 0 THEN 1 END) as pending_items')  // Count the number of order details (items)
+                                                           )->where([
+                                                                        'orders.status'      => 0,
+                                                                        'orders.added_by'    => $this->apiMaskedServices->userId(),
+                                                                        'orders.customer_id' => $customerId
+                                                                    ])->groupBy('orders.id', 'order_no', 'orders.delivery_date', 'orders.created_at', 'orders.customer_id')->get();
+            $orderHistory = [];                                            
+            foreach($getHistoryOrders as $getHistoryOrder){
+                $orderHistory[] = [
+                                    'id'                 =>  $getHistoryOrder->id ??'',
+                                    'order_no'           =>  $getHistoryOrder->order_no ??'',
+                                    'delivery_date'      =>  $getHistoryOrder->delivery_date ??'',
+                                    'order_date'         => carbon::parse($getHistoryOrder->created_at)->format('Y-m-d') ??'',
+                                    'total_items'        =>  $getHistoryOrder->total_items ??'',
+                                    'pending_items'      =>  $getHistoryOrder->pending_items ??'',
+                                  ];
+            }
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Current Order Fetched Successfully !!', 
+                                        'data'               => $orderHistory,
+                                        'customerDetail'     => $customerDetail
+                                    ],$this->success_code); 
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Salesman Current Order Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 
+    /**
+     * @method Get Salesman History Order
+     * @param customer id
+     * @return current order List
+     */
+    public function getHistoryOrder($customerId)
+    {
+        try{
+            $getCustomerDetails = $this->customer->select('name','contact','avtar','customer_id')->whereId($customerId)->first();
+            $customerDetail = [
+                                'name'       =>$getCustomerDetails->name ??'',
+                                'contact'    =>$getCustomerDetails->contact ??'',
+                                'avtar'      =>$getCustomerDetails->avtar ??'',
+                                'customer_id'=>$getCustomerDetails->customer_id ??'',
+                              ];
+            $getHistoryOrders = DB::table('orders')->join('order_details', 'orders.id', '=', 'order_details.order_id') 
+                                                   ->select(
+                                                                'orders.id',
+                                                                'order_no',
+                                                                'orders.delivery_date',
+                                                                'orders.created_at',
+                                                                'orders.customer_id',
+                                                                DB::raw('count(order_details.id) as items')  // Count the number of order details (items)
+                                                            )->where([
+                                                                        'orders.status' => 1,
+                                                                        'orders.added_by' => $this->apiMaskedServices->userId(),
+                                                                        'orders.customer_id' => $customerId
+                                                                    ])->groupBy('orders.id', 'order_no', 'orders.delivery_date', 'orders.created_at', 'orders.customer_id')->get();
+            $orderHistory = [];                                            
+            foreach($getHistoryOrders as $getHistoryOrder){
+                $orderHistory[] = [
+                                    'id'           =>  $getHistoryOrder->id ??'',
+                                    'order_no'     =>  $getHistoryOrder->order_no ??'',
+                                    'delivery_date'=>  $getHistoryOrder->delivery_date ??'',
+                                    'order_date'   => carbon::parse($getHistoryOrder->created_at)->format('Y-m-d') ??'',
+                                    'items'        =>  $getHistoryOrder->items ??'',
+                                  ];
+            }
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'History Order Fetched Successfully !!', 
+                                        'data'               => $orderHistory,
+                                        'customerDetail'     => $customerDetail
+                                    ],$this->success_code); 
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Salesman History Order Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
     
 }

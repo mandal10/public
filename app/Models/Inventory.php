@@ -74,7 +74,7 @@ class Inventory extends Model
     }
 
     /**
-     * @method Get vendor details
+     * @method Get Item details
      * @param
      * @return details
      */

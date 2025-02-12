@@ -42,7 +42,7 @@ class GarmentController extends Controller
     public function index()
     {
         try{
-            $garmentDetails = $this->garments->select('id','name','image','tailor_stiching_price','customer_stiching_price')->get();
+            $garmentDetails = $this->garments->select('id','name','image','tailor_stiching_price','customer_stiching_price')->where('status',1)->get();
             
             $garmentDataDetail = [];
             foreach($garmentDetails as $garmentDetail)
