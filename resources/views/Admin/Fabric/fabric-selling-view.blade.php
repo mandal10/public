@@ -11,11 +11,11 @@
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
-                            <h1>Piyush Singh - Orders</h1>
+                            <h1>{{isset($fabricItems) ? $fabricItems->customer_name : ''}}- Orders</h1>
                             <div class="date_filter_box">
                                 <a class="call_text" href="tel:+91 9696858596">
                                     <img src="{{url('/assets/images/phone-call.svg')}}" alt="call icon">
-                                    +91 9696858596
+                                    +91 {{isset($fabricItems) ? $fabricItems->contact : ''}}
                                 </a>
                                 
                                 <a href="{{route('fabric-selling-bill-history')}}" class="add_btn">
@@ -30,7 +30,7 @@
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Total Amount</p>
-                                        <h4>₹6000.00</h4>
+                                        <h4>₹{{isset($fabricItems) ? $fabricItems->total_amount : ''}}</h4>
                                     </div>
                                 </a>
                             </div>
@@ -40,69 +40,73 @@
                                     <img src="{{ url('/assets/images/outstanding.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Outstanding</p>
-                                        <h4>₹6000.00</h4>
+                                        <h4>₹{{isset($fabricItems) && $fabricItems->payment_status == 0 ? $fabricItems->total_amount : '0' }}</h4>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div id="main">
                             <div class="accordion" id="faqGarment">
+                                @if(sizeof($fabricItems->getFabricSellingItems) > 0 && isset($fabricItems->getFabricSellingItems))
+                                @foreach($fabricItems->getFabricSellingItems as $index => $item)
                                 <div class="card">
-                                    <div class="garment_drop" id="ItemDetails">
+                                    <div class="garment_drop" id="ItemDetails{{$loop->iteration}}">
                                         <a href="#" class="btn Garment_Detail_btn" data-toggle="collapse"
-                                            data-target="#ItemDetail1" aria-expanded="true" aria-controls="ItemDetail1">
+                                            data-target="#ItemDetail1{{$loop->iteration}}" aria-expanded="true" aria-controls="ItemDetail1{{$loop->iteration}}">
                                             <img class="" src="{{ url('/assets/images/garment.png') }}"
                                                 alt="Reports-icon" />
-                                                Item Details (1) 
+                                                Item Details {{$loop->iteration}} 
                                         </a>
                                     </div>
-                                    <div id="ItemDetail1" class="collapse show" aria-labelledby="ItemDetails"
+                                    <div id="ItemDetail1{{$loop->iteration}}" class="collapse show" aria-labelledby="ItemDetails"
                                         data-parent="#faqGarment">
                                         <div class="card-body Garment_Details_box">
                                             <div class="item_name_box">
                                                 <div class="item_name_box1">
                                                     <p class="item_name">MFID*</p>
-                                                    <p class="item_Shirt">01MF29478</p>
+                                                    <p class="item_Shirt">{{ isset($item) ? $item->mfid : 'NA' }}</p>
                                                 </div>
                                                 <div class="item_name_box1">
                                                     <p class="item_name">Article No.*</p>
-                                                    <p class="item_Shirt">29478KT</p>
+                                                    <p class="item_Shirt">{{isset($item) ? $item->article_no : 'NA'}}</p>
                                                 </div>
                                                 <div class="item_name_box1">
                                                     <p class="item_name">Fabric Quantity</p>
-                                                    <p class="item_Shirt">12</p>
+                                                    <p class="item_Shirt">{{isset($item) ? $item->qty : ''}}</p>
                                                 </div>
                                                 <div class="item_name_box1">
                                                     <p class="item_name">Fabric Amount</p>
-                                                    <p class="item_Shirt">6000</p>
+                                                    <p class="item_Shirt">{{isset($item) ? $item->fabric_amt : ''}}</p>
                                                 </div>
                                                 <div class="item_name_box1">
                                                     <p class="item_name">Total Amount</p>
-                                                    <p class="item_Shirt">6000</p>
+                                                    <p class="item_Shirt" style="color:#34C201;">{{isset($item) ? $item->qty * $item->fabric_amt : ''}}</p>
                                                 </div>
-                                                <div class="item_name_box1">
+                                                {{-- <div class="item_name_box1">
                                                     <p class="item_name">Discount</p>
                                                     <p class="item_Shirt">-100</p>
-                                                </div>
-                                                <div class="item_name_box1">
+                                                </div> --}}
+                                                {{-- <div class="item_name_box1">
                                                     <p class="item_name">Total Amount</p>
-                                                    <p class="item_Shirt" style="color:#34C201;">11800.00</p>
-                                                </div>
+                                                    <p class="item_Shirt" >11800.00</p>
+                                                </div> --}}
                                             </div>
                                             <div class=" upload_Garment_image">
                                                 <div class="garment_img_box">
                                                     <div class="item_name_box1 mb-0" style="border-right: none">
                                                         <label for="">Fabric Images</label>
                                                         <div class="upload_Garment_img">
-                                                            <img src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                alt="Images">
-                                                            <img src="{{ url('/assets/images/profile1.jpg') }}"
-                                                                alt="Images">
-                                                            <img src="{{ url('/assets/images/admin-img.png') }}"
-                                                                alt="Images">
-                                                            <img src="{{ url('/assets/images/profile.jpg') }}"
-                                                                alt="Images">
-
+                                                            @if (isset($item->getInventory->images) && !empty($item->getInventory->images))
+                                                            @foreach (json_decode($item->getInventory->images, true) as $image)
+                                                                <div class="edit_image">
+                                                                    <img class="select_image"
+                                                                        src="{{ App\Services\UploadImage::getExistsSignedUrl($image) }}"
+                                                                        alt="Images">
+                                                                </div>
+                                                            @endforeach
+                                                        @else
+                                                            No Images
+                                                        @endif
                                                         </div>
                                                     </div>
                                                 </div>
@@ -111,6 +115,8 @@
                                         </div>
                                     </div>
                                 </div>
+                                @endforeach
+                                @endif
                             </div>
                         </div>
                     </div>

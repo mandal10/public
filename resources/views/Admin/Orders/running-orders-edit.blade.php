@@ -321,7 +321,7 @@
                             <div class="col-md-12">
                                 <div id="main">
                                     <div class="accordion" id="faqGarment">
-                                        @if (sizeof($orderItems) && isset($orderItems))
+                                        @if (sizeof($orderItems) > 0 && isset($orderItems))
                                                 @foreach ($orderItems as $index =>$item)
                                         <div class="card">
                                             <div class="garment_drop" id="GarmentDetails{{$loop->iteration}}">

@@ -13,19 +13,19 @@
                                 <h3>Filter</h3>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="date"
-                                            id="date" placeholder="Form Date">
+                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="fromDate"
+                                        id="fromDate" placeholder="Form Date">
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="date"
-                                            id="date" placeholder="To Date">
+                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="toDate"
+                                        id="toDate" placeholder="To Date">
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
-                                <button type="button" class="add_btn">Submit</button>
+                                <button type="button" id="sendDate" class="add_btn">Submit</button>
                             </div>
                         </div>
 
@@ -33,7 +33,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
@@ -44,6 +44,8 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
+                                            </tbody>
+                                            {{-- <tbody class="table_tbody">
                                                 <tr>
                                                     <td>01</td>
                                                     <td>Shubham</td>
@@ -83,7 +85,7 @@
                                                         </div>
                                                     </td>
                                                 </tr>
-                                            </tbody>
+                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -94,4 +96,56 @@
             </div>
         </div>
     </section>
+    <script>
+        var table;
+        $(document).ready(function() {
+            var fromDate;
+            var toDate;
+            $('#sendDate').on('click', function(e) {
+                e.preventDefault();
+                fromDate = $("#fromDate").val();
+                toDate   = $("#toDate").val();
+                table.draw();
+            });
+        table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "stateSave": true,
+               "bLengthChange": true,
+               "searching": false, 
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: "{{route('salesman-report')}}",
+                   data: function(d) {
+                        d.fromDate = fromDate;
+                        d.toDate   = toDate;
+                    },
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                      {
+                       return meta.settings._iDisplayStart + meta.row + 1;
+                      }
+                   },
+                   {
+                       "data": "name"
+                   },
+                   {
+                       "data": "total_order"
+                   },
+                   {
+                       "data": "amount"
+                   },
+                   {
+                       "data": "action"
+                   },
+               ]
+           });
+        });
+   </script>
 @endsection

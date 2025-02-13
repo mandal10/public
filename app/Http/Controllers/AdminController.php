@@ -92,20 +92,13 @@ class AdminController extends Controller
          'message'    => 'An error occurred. Please try again later.',
          'alert-type' => 'error'
         ];
-         return redirect()->back()->withErrors($notification);
+         return redirect()->back()->with($notification);
      }
     }
  
  
   
-    public function SalesmanReport()
-    {
-        return view('Admin.Reports.salesman-report');
-    }
-    public function SalesmanReportList()
-    {
-        return view('Admin.Reports.salesman-report-list');
-    }
+  
     public function SalesmanIncentiveReport()
     {
         return view('Admin.Reports.salesman-incentive-report');
@@ -194,19 +187,5 @@ class AdminController extends Controller
     {
         return view('Admin.Reports.credit-outstanding-details');
     }
-    public function FabricSelling()
-    {
-        return view('Admin.Fabric.fabric-selling');
-    }
-    public function FabricSellingView()
-    {
-        return view('Admin.Fabric.fabric-selling-view');
-    }
-    public function FabricSellingBillHistory()
-    {
-        return view('Admin.Fabric.fabric-selling-bill-history');
-    }
-   
-   
    
 }

@@ -53,10 +53,10 @@
                                         <label for="">Valid till*</label>
                                         <div class="filter_date mr-0">
                                             <div class="btnCal-wrp add_coupon_input">
-                                                <input class="btnCal-click" type="date" name="valid_at" id="valid_at"
-                                                    placeholder="To Date" required value="{{old('valid_at')}}">
-                                                    @if ($errors->has('valid_at'))
-                                                    <p class="arror_text">{{ $errors->first('valid_at') }}</p>
+                                                <input class="btnCal-click" type="date" name="end_at" id="end_at"
+                                                    placeholder="To Date" required value="{{old('end_at')}}">
+                                                    @if ($errors->has('end_at'))
+                                                    <p class="arror_text">{{ $errors->first('end_at') }}</p>
                                                    @endif
                                             </div>
                                             <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}"
