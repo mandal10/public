@@ -93,8 +93,11 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-orders-details/{orderId}',[OrderController::class,'getOrdersDetails']);
     
     Route::post('create-order',[OrderController::class,'createOrder']);
-    
+
     Route::get('get-order-without-customer',[OrderController::class,'getOrderWithoutCustomer']);
+
+    /*--------------------------------------Get Garment delivery date Routes(Salesman App Api)-----------------------------------*/
+    Route::get('get-garment-delivery-date/{garmentId}',[OrderController::class,'getGarmentDeliveryDate']);
 
     /*-------------------------------------Get Salesman Current Order and Order History Api-----------------------------------*/
     Route::get('get-current-order/{customerId}',[OrderController::class,'getCurrentOrder']);
