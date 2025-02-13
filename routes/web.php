@@ -181,7 +181,7 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
 
     #Advance Customer
     Route::get('/advance-customer', [AdvanceCustomerController::class, 'AdvanceCustomer'])->name('advance-customer');
-    Route::get('/advance-customer-details', [AdvanceCustomerController::class, 'AdvanceCustomerDetails'])->name('advance-customer-details');
+    Route::get('/advance-customer-details/{id}', [AdvanceCustomerController::class, 'AdvanceCustomerDetails'])->name('advance-customer-details');
     Route::get('/billing-history', [AdvanceCustomerController::class, 'BillingHistory'])->name('billing-history');
 
 
