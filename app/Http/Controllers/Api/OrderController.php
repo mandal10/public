@@ -566,11 +566,10 @@ class OrderController extends Controller
                                        'slug'                  => $this->slugServices->mediumSlug() ??"",
                                        'order_id'              => $getOrderDetails->id ??'', 
                                        'vendor_id'             => $item['vendor_id'] ??'', 
-                                       //'item_name'           => $item['??'', 
                                        'inventory_id'          => $item['inventory_id'] ??'', 
                                        'artical_no'            => $item['artical_no'] ??'', 
                                        'mfid'                  => $item['mfid'] ??'', 
-                                       'garment_type'          => $item['garment_id'] ??'', 
+                                       'garment_type'          => $item['garment_type'] ??'', 
                                        'qty'                   => $item['qty'] ?? 0,   
                                        'stitching_amount'      => $item['stitching_amount'] ?? 0, 
                                        'buttons'               => $item['buttons'] ?? 0, 
@@ -581,8 +580,6 @@ class OrderController extends Controller
                                        'total_amount'          => $item['total_amount'] ?? 0, 
                                        'booking_date'          => Carbon::now()->format('Y-m-d') ??'', 
                                        'delivery_date'         => $item['delivery_date'] ?? Carbon::now()->format('Y-m-d'), 
-                                       //'discount_voucher'    => $request->discount_voucher ??'', 
-                                      // 'discount_amount'     => $request->discount_amount'] ??'', 
                                        'garment_photo'         => $item['garment_photo'] ?? null, 
                                        'garment_video'         => $item['garment_video'] ?? null, 
                                        'garment_audio'         => $item['garment_audio'] ?? null, 
@@ -679,18 +676,12 @@ class OrderController extends Controller
                                 'customer_id'=>$getCustomerDetails->customer_id ??'',
                               ];
             $getHistoryOrders = DB::table('orders')->join('order_details', 'orders.id', '=', 'order_details.order_id') 
-                                                   ->select(
-                                                                'orders.id',
-                                                                'order_no',
-                                                                'orders.delivery_date',
-                                                                'orders.created_at',
-                                                                'orders.customer_id',
-                                                                DB::raw('count(order_details.id) as items')  // Count the number of order details (items)
-                                                            )->where([
-                                                                        'orders.status' => 1,
-                                                                        'orders.added_by' => $this->apiMaskedServices->userId(),
-                                                                        'orders.customer_id' => $customerId
-                                                                    ])->groupBy('orders.id', 'order_no', 'orders.delivery_date', 'orders.created_at', 'orders.customer_id')->get();
+                                                   ->select('orders.id','order_no','orders.delivery_date','orders.created_at','orders.customer_id',DB::raw('count(order_details.id) as items'))->where([
+                                                            'orders.status' => 1,
+                                                            'orders.added_by' => $this->apiMaskedServices->userId(),
+                                                            'orders.customer_id' => $customerId
+                                                            ])->groupBy('orders.id', 'order_no', 'orders.delivery_date', 'orders.created_at', 'orders.customer_id')
+                                                              ->get();
             $orderHistory = [];                                            
             foreach($getHistoryOrders as $getHistoryOrder){
                 $orderHistory[] = [
@@ -718,4 +709,31 @@ class OrderController extends Controller
         }
     }
     
+    /**
+     * @method Get Salesman Order without Customer
+     * @param 
+     * @return order witout customer list List
+     */
+    public function getOrderWithoutCustomer()
+    {
+        try{
+            $getOrderList = $this->order->select('id','order_no','total_item')->whereNull('customer_id')->where('added_by',$this->apiMaskedServices->userId())->get();
+
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Order without customer Fetched Successfully !!', 
+                                        'data'               => $getOrderList,
+                                    ],$this->success_code);
+
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Salesman Orders without customer Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
 }

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->integer('customer_id')->nullable()->index();
             $table->string('order_no')->nullable()->index();
-            $table->integer('order_type')->default(1)->comment('1 for stitching and 2 for fabric')->index();
+            $table->integer('order_type')->default(1)->comment('1 for stitching with fabric and 2 for stitching without fabric')->index();
             $table->bigInteger('measurment_assign_to')->comment('measurment assign to master ji')->nullable()->index();
             $table->boolean('measurment_status')->default(0)->comment('1 for done and 0 pending')->index();
             $table->boolean('status')->default(1)->comment('1 for delivered, 0 for pending')->index();
