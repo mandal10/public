@@ -15,6 +15,7 @@ use App\Models\OrderDetail;
 use App\Models\OrderHistory;
 use Carbon\Carbon;
 use App\Models\Inventory;
+use App\Models\GarmentPreparationTime;
 use App\Services\SlugServices;
 use App\Http\Requests\Api\CreateOrderRequest;
 use DB;
@@ -40,6 +41,9 @@ class OrderController extends Controller
     
     #Bind the Model Inventory
     protected $inventory;
+    
+    #Bind Model GarmentPreparationTime
+    protected $garmentPreparationTime;
 
     #Bind Model OrderDetail
     protected $orderDetail;
@@ -58,18 +62,19 @@ class OrderController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order, OrderDetail $orderDetail, OrderHistory $orderHistory)
+    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order, OrderDetail $orderDetail, OrderHistory $orderHistory, GarmentPreparationTime $garmentPreparationTime)
     {
-        $this->user               = $user;
-        $this->role               = $role;
-        $this->order              = $order;
-        $this->inventory          = $inventory;
-        $this->customer           = $customer;
-        $this->orderDetail        = $orderDetail;
-        $this->orderHistory       = $orderHistory;
-        $this->logServices        = $logServices;
-        $this->slugServices       = $slugServices;
-        $this->apiMaskedServices  = $apiMaskedServices;
+        $this->user                   = $user;
+        $this->role                   = $role;
+        $this->order                  = $order;
+        $this->inventory              = $inventory;
+        $this->customer               = $customer;
+        $this->orderDetail            = $orderDetail;
+        $this->orderHistory           = $orderHistory;
+        $this->logServices            = $logServices;
+        $this->slugServices           = $slugServices;
+        $this->apiMaskedServices      = $apiMaskedServices;
+        $this->garmentPreparationTime = $garmentPreparationTime;
     }
     
     /**
@@ -297,54 +302,9 @@ class OrderController extends Controller
         }
     }
     
-    /**
-     * @method Create Order
-     * @param Order Detail
-     * @return response
-     */
-    public function store(CreateOrderRequest $request)
-    {
-        try{
-
-            // $orderDetail= [
-            //                 'slug'                   => $this->slugServices->mediumSlug() ??'',
-            //                 'customer_id'            => ??'',
-            //                 'order_no'               => ??'',
-            //                 'order_type'             => ??'',
-            //                 'status'                 => ??'',
-            //                 'measurment_assign_to'   => ??'',
-            //                 'measurment_status'      => ??'',
-            //                 'total_item'             => ??'',
-            //                 'advance_payment_status' => ??'',
-            //                 'advance_payment'        => ??'',
-            //                 'fabric_amount'          => ??'',
-            //                 'stitching_amount'       => ??'',
-            //                 'discount_coupon'        => ??'',
-            //                 'discount_amount'        => ??'',
-            //                 'delivery_date'          => ??'',
-            //                 'total_payment'          => ??'',
-            //                 'added_by'               => ??'',
-            //               ];
-            // $createOrder = $this->order->create($orderDetails);
-
-            // $orderItemDetail= [
-                                
-            //                   ];
-            // $createOrder = $this->order->create($orderDetails);
-
-        }catch(\Exception $e){
-            $this->logServices->createErrorLog("Create Order Function".$e->getMessage()); 
-            return response()->json([
-                                        'status_code'  => $this->error_code,
-                                        'status'       => $this->error,
-                                        'message'      => 'Something went wrong', 
-                                    ],$this->error_code);
-        }
-    }
-    
 
     /**
-     * @method update Order Receive Status before ge  nerating qr
+     * @method update Order Receive Status before ge  generating qr
      * @param update Order item Receive Status to 1
      * @return response
      */
@@ -354,7 +314,6 @@ class OrderController extends Controller
             $getInventoryDetails = $this->inventory->where('qr_code',$inventoryQrCode)->first();
             if(!empty($getInventoryDetails)){
                 $getOrderItemDetails = $this->orderDetail->whereId($orderItemId)->first();
-                // dd($getOrderItemDetails->artical_no,$getInventoryDetails);
                 if(!empty($getInventoryDetails)){
                     if($getOrderItemDetails->article_no == $getInventoryDetails->artical_no){
                         $getOrderItemDetails->update(['item_receive_status'=>1]);
@@ -404,10 +363,6 @@ class OrderController extends Controller
     public function getOrders()
     {
         try{
-                // $getOrders =$this->order->select('customer_id','created_at')
-                // ->get()
-                // ->groupBy('customer_id');
-
                 $getOrders =$this->order->selectRaw('count(*) as orders, customer_id')->where(['status' => 0, 'added_by' => $this->apiMaskedServices->userId()])->groupBy('customer_id')->get();
 
                 $customerData = [];
@@ -536,6 +491,7 @@ class OrderController extends Controller
         }
     }
     
+
     /**
      * @method Create Order Salesman App
      * @param Order Details
@@ -603,6 +559,41 @@ class OrderController extends Controller
         }
     }
     
+    /**
+     * @method Get Delivery date from garment preparation table
+     * @param  Garment id
+     * @return return delivery date
+     */
+    public function getGarmentDeliveryDate($garmentId)
+    {
+        try{
+            $getGarmentPreparationTime = $this->garmentPreparationTime->whereId($garmentId)->first();
+            if(!empty($getGarmentPreparationTime)){
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Order without customer Fetched Successfully !!', 
+                                            'data'               => $getOrderList,
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Garment Not Found.', 
+                                        ],$this->error_code);
+            } 
+            
+
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get Delivery date from garment date (Delivery date) Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
     /**
      * @method Get Salesman Current Order
      * @param customer id
@@ -735,5 +726,6 @@ class OrderController extends Controller
                                     ],$this->error_code);
         }
     }
+    
 
 }
