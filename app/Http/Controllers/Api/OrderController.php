@@ -541,7 +541,7 @@ class OrderController extends Controller
      * @param Order Details
      * @return  response with order id
      */
-    public function createOrder(Request $request)
+    public function createOrder(CreateOrderRequest $request)
     {
         try{
             $customerOrder = [
