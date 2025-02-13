@@ -58,7 +58,6 @@ class CreateOrderRequest extends FormRequest
                     'fabric_amount.required'            => "Fabric amount field is required.",
                     'stitching_amount.numeric'          => "Stitching amount must be number.",
                     'discount_amount.numeric'           => "Discount amount must be number.",
-                    'delivery_date.required'            => "Delivery date field is required.",
                     'total_payment.required'            => "Total payment field is required.",
                     'item.*.vendor_id.required'         => "Vendor id is required.",
                     'item.*.inventory_id.required'      => "Inventory id is required.",
