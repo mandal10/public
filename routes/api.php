@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\ExtraFabricController;
 use App\Http\Controllers\Api\EnquiryController;
 use App\Http\Controllers\Api\GarmentController;
 use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\DiscountController;
 use App\Http\Controllers\Api\FabricSellingController;
 
 /*
@@ -139,6 +140,9 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('fabric-order-item-list/{fabricOrderId}',[FabricSellingController::class,'getFabricSellingItem']);
     Route::post('create-fabric-order',[FabricSellingController::class,'storeFabricSelling']);
 
+    /*--------------------------------------Apply Coupon Routes(Salesman App Api)-----------------------------------*/
+    Route::post('apply-voucher',[DiscountController::class,'applyVoucher']);
+    
     /*-----------------------------------Profile Routes(Inventory App Api)-----------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);
     Route::post('update-profile',[LoginController::class,'updateProfile']);

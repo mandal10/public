@@ -156,7 +156,7 @@ class EnquiryController extends Controller
     {
         try{
             $videoPath = $this->uploadImage->uploadToS3($request->type,$request->video);
-
+             
             return response()->json([
                                         'status_code'  => $this->success_code,
                                         'status'       => $this->success,
