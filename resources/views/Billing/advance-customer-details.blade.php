@@ -46,25 +46,25 @@
                         <div class="billing_order_details">
                             <h1>Order Details</h1>
                             <div class="row">
-                                <div class="col-md-6 col-sm-6">
+                                <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="billing_order_item_name">
                                         <h3>Order No. <span>:</span></h3>
                                         <p>#0002</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6 col-sm-6">
+                                <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="billing_order_item_name">
                                         <h3>Salesman Name <span>:</span></h3>
                                         <p>Praveen</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6 col-sm-6">
+                                <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="billing_order_item_name">
                                         <h3>Total Item <span>:</span></h3>
                                         <p>04</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6 col-sm-6">
+                                <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="billing_order_item_name">
                                         <h3 class="text_color_green">Delivery Date <span>:</span></h3>
                                         <p class="text_color_green">11-01-2025 </p>
@@ -207,10 +207,10 @@
                                                     </div>
                                                     <div class="grand_total_box">
                                                         <div class="row">
-                                                            <div class="col-md-6">
+                                                            <div class="col-md-6 col-sm-6 col-6">
                                                                 <p>Grand Total</p>
                                                             </div>
-                                                            <div class="col-md-6">
+                                                            <div class="col-md-6 col-sm-6 col-6">
                                                                 <p>5000</p>
                                                             </div>
                                                         </div>
@@ -320,10 +320,10 @@
                                                     </div>
                                                     <div class="grand_total_box">
                                                         <div class="row">
-                                                            <div class="col-md-6">
+                                                            <div class="col-md-6 col-sm-6 col-6">
                                                                 <p>Grand Total</p>
                                                             </div>
-                                                            <div class="col-md-6">
+                                                            <div class="col-md-6 col-sm-6 col-6">
                                                                 <p>5000</p>
                                                             </div>
                                                         </div>
@@ -358,7 +358,7 @@
                                                         <th scope="col">Phone No.</th>
                                                         <th scope="col">Salesman Name</th>
                                                         <th scope="col">Order No.</th>
-                                                        <th scope="col">Total amount</th>
+                                                        <th class="text_color_green" scope="col">Total amount</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="table_tbody">
@@ -520,12 +520,5 @@
             document.querySelector(".add_partial_btn").style.display = "none";
         }
 
-        // function onclickShow() {
-        //     var e = document.getElementById(AddPartial);
-        //     if (e.style.display == 'block')
-        //         e.style.display = 'none';
-        //     else
-        //         e.style.display = 'block';
-        // }
     </script>
 @endsection

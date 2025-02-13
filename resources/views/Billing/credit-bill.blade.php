@@ -9,10 +9,40 @@
                     <div class="content-area">
 
                         <div class="heading_box">
-                            <h1>Credit Bill - <span>Shubham - ( Shub_001 )</span></h1>
+                            <div class="billing_customer_img">
+                                <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
+                                <div>
+                                    <h3>Shubham</h3>
+                                    <p>Shub_001</p>
+                                    <p>9696858596</p>
+                                </div>
+                            </div>
+                            <div class="date_filter_box mobile_responsive">
+                                <a class="Outstanding_btn">
+                                    Outstanding Bal. : 1,00,000
+                                </a>
+                                <a href="{{ route('billing-history') }}" class="add_btn">
+                                    <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
+                                    Bill History
+                                </a>
+    
+                                <div class="dropdown billing_history">
+                                    <button class=" dropdown-toggle" type="button" data-toggle="dropdown">
+                                        <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
+                                    </button>
+                                    <div class="dropdown-menu order_history_drop">
+                                        <a href="{{ route('order-history') }}">
+                                            <img src="{{ url('assets/images/history.svg') }}" alt="history">
+                                            Order History</a>
+                                        <a href="{{ route('credit-bill') }}">
+                                            <img src="{{ url('assets/images/creadit.svg') }}" alt="creadit">
+                                            Credit Bill</a>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="table_main_section">
+                        <div class="table_main_section mt-5">
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
@@ -121,37 +151,37 @@
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 col-6">
-                                        <div class="item_name_box1">
+                                        <div class="item_name_box1 mr_btn">
                                             <p class="item_name">Phone No.</p>
                                             <p class="item_Shirt">9685968596</p>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 col-6">
-                                        <div class="item_name_box1">
+                                        <div class="item_name_box1 mr_btn">
                                             <p class="item_name">Salesman Name</p>
                                             <p class="item_Shirt">Praveen</p>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 col-6">
-                                        <div class="item_name_box1">
+                                        <div class="item_name_box1 mr_btn">
                                             <p class="item_name">Order No.</p>
                                             <p class="item_Shirt">01112</p>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 col-6">
-                                        <div class="item_name_box1">
+                                        <div class="item_name_box1 mr_btn">
                                             <p class="item_name text_color_green">Total amount</p>
                                             <p class="item_Shirt text_color_green">15000</p>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 col-6">
-                                        <div class="item_name_box1">
+                                        <div class="item_name_box1 mr_btn">
                                             <p class="item_name">Pending amount</p>
                                             <p class="item_Shirt">10000</p>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 col-6">
-                                        <div class="item_name_box1">
+                                        <div class="item_name_box1 mr_btn">
                                             <p class="item_name">Advance</p>
                                             <p class="item_Shirt">5000</p>
                                         </div>
