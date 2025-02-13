@@ -18,7 +18,7 @@ class CouponCode extends Model
                             'coupon_code',
                             'discount_percentage',
                             'start_at',
-                            'valid_at',
+                            'end_at',
                             'status',
                             'added_by',
                             'updated_by',
