@@ -47,43 +47,43 @@
                     <div class="billing_order_details">
                         <h1>Order Details</h1>
                         <div class="row">
-                            <div class="col-md-4 col-sm-4">
+                            <div class="col-lg-4 col-md-6 col-sm-6">
                                 <div class="billing_order_item_name">
                                     <h3>Order No. <span>:</span></h3>
                                     <p>#0002</p>
                                 </div>
                             </div>
-                            <div class="col-md-4 col-sm-4">
+                            <div class="col-lg-4 col-md-6 col-sm-6">
                                 <div class="billing_order_item_name">
                                     <h3>Total Item <span>:</span></h3>
                                     <p>4</p>
                                 </div>
                             </div>
-                            <div class="col-md-4 col-sm-4">
+                            <div class="col-lg-4 col-md-6 col-sm-6">
                                 <div class="billing_order_item_name">
                                     <h3>Order Date <span>:</span></h3>
                                     <p class="text_color_green">11-01-2025</p>
                                 </div>
                             </div>
-                            <div class="col-md-4 col-sm-4">
+                            <div class="col-lg-4 col-md-6 col-sm-6">
                                 <div class="billing_order_item_name">
                                     <h3>Salesperson Name <span>:</span></h3>
                                     <p>Praveen</p>
                                 </div>
                             </div>
-                            <div class="col-md-4 col-sm-4">
+                            <div class="col-lg-4 col-md-6 col-sm-6">
                                 <div class="billing_order_item_name">
                                     <h3>Delivered Item <span>:</span></h3>
                                     <p>0</p>
                                 </div>
                             </div>
-                            <div class="col-md-4 col-sm-4">
+                            <div class="col-lg-4 col-md-6 col-sm-6">
                                 <div class="billing_order_item_name">
                                     <h3>Delivery Date <span>:</span></h3>
                                     <p class="text_color_green">11-01-2025 </p>
                                 </div>
                             </div>
-                            <div class="col-md-4 col-sm-4">
+                            <div class="col-lg-4 col-md-6 col-sm-6">
                                 <div class="billing_order_item_name">
                                     <h3>Total for Delivery <span>:</span></h3>
                                     <p>2</p>
@@ -111,7 +111,7 @@
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Advance</p>
-                                        <h4>00</h4>
+                                        <h4>11000</h4>
                                     </div>
                                 </div>
                                 <a class="view_btn" data-toggle="modal" data-target="#PayAdvance"
@@ -233,10 +233,10 @@
                                                 </div>
                                                 <div class="grand_total_box">
                                                     <div class="row">
-                                                        <div class="col-md-6">
+                                                        <div class="col-md-6 col-sm-6 col-6">
                                                             <p>Grand Total</p>
                                                         </div>
-                                                        <div class="col-md-6">
+                                                        <div class="col-md-6 col-sm-6 col-6">
                                                             <p>5000</p>
                                                         </div>
                                                     </div>
@@ -348,10 +348,10 @@
                                                 </div>
                                                 <div class="grand_total_box">
                                                     <div class="row">
-                                                        <div class="col-md-6">
+                                                        <div class="col-md-6 col-sm-6 col-6">
                                                             <p>Grand Total</p>
                                                         </div>
-                                                        <div class="col-md-6">
+                                                        <div class="col-md-6 col-sm-6 col-6">
                                                             <p>5000</p>
                                                         </div>
                                                     </div>

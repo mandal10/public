@@ -11,10 +11,40 @@
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
-                            <h1>Billing History - <span>Shubham - ( Shub_001 )</span></h1>
+                            <div class="billing_customer_img">
+                                <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
+                                <div>
+                                    <h3>Shubham</h3>
+                                    <p>Shub_001</p>
+                                    <p>9696858596</p>
+                                </div>
+                            </div>
+                            <div class="date_filter_box mobile_responsive">
+                                <a class="Outstanding_btn">
+                                    Outstanding Bal. : 1,00,000
+                                </a>
+                                <a href="{{ route('billing-history') }}" class="add_btn">
+                                    <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
+                                    Bill History
+                                </a>
+
+                                <div class="dropdown billing_history">
+                                    <button class=" dropdown-toggle" type="button" data-toggle="dropdown">
+                                        <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
+                                    </button>
+                                    <div class="dropdown-menu order_history_drop">
+                                        <a href="{{ route('order-history') }}">
+                                            <img src="{{ url('assets/images/history.svg') }}" alt="history">
+                                            Order History</a>
+                                        <a href="{{ route('credit-bill') }}">
+                                            <img src="{{ url('assets/images/creadit.svg') }}" alt="creadit">
+                                            Credit Bill</a>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="table_main_section">
+                        <div class="table_main_section mt-5">
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">

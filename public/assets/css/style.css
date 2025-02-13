@@ -2537,6 +2537,16 @@ table.dataTable thead td {
     .menu-icon {
         padding-top: 5px;
     }
+    .date_filter_box.mobile_responsive {
+        margin-bottom: 0px !important;
+        width: 100% !important;
+        justify-content: end !important;
+        flex-direction: initial !important;
+        margin-top: 20px;
+    }
+    .mr_btn{
+        margin-bottom: 15px;
+    }
 }
 
 @media (max-width:600px) {
