@@ -866,9 +866,12 @@ class MeasurementController extends Controller
                 }
             }
         }
-
-        // Return the formatted data as JSON
-        return response()->json($formattedData);
+if(count($formattedData) >= 0){
+    return apiResponse($this->success_code, $this->success, "Data fetch successfully", $formattedData);
+}else{
+    return apiResponse($this->success_code, $this->success, "No data found", $formattedData);
+}
+        
     }
     public function getS3urls($file)
     {
