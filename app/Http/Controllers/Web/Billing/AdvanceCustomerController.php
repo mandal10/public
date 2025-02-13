@@ -101,6 +101,7 @@ class AdvanceCustomerController extends Controller
     {
         try{
             $order = $this->order->with('orderDetail','salesman','customer')->firstWhere('slug', $orderSlug);   
+            // dd($order->orderDetail);
             if(!$order)
             {
                 $notification = [

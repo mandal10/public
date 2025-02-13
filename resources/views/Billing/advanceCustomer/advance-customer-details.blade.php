@@ -132,15 +132,15 @@
                                                     <div class="item_name_box">
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Item Name</p>
-                                                            <p class="item_Shirt">Shirt</p>
+                                                            <p class="item_Shirt">{{isset($item) ? $item->item_name: 'NA'}}</p>
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">MF ID</p>
-                                                            <p class="item_Shirt">01MF29478</p>
+                                                            <p class="item_Shirt">{{isset($item) ? $item->mfid : 'NA'}}</p>
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Item ID</p>
-                                                            <p class="item_Shirt">Sh_001</p>
+                                                            <p class="item_Shirt">{{isset($item) ? $item->item_name . '_' . $loop->iteration: 'NA'}}</p>
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Fabric Amount X Quantity</p>
