@@ -15,7 +15,7 @@ use App\Models\Measurment;
 use App\Models\MeasurmentDetail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
-use App\Models\Orderitemstatus;
+use App\Models\OrderItemStatus;
 
 class Fabriccollectorcontroller extends Controller
 {
@@ -32,7 +32,7 @@ class Fabriccollectorcontroller extends Controller
     {
         $userId = $this->apiMaskedServices->userId();
     
-        $fabricCollecterRequestData = Orderitemstatus::where('fabric_collector_status', '1')
+        $fabricCollecterRequestData = OrderItemStatus::where('fabric_collector_status', '1')
             ->with(['customer', 'salesman', 'item']) // Ensure these relationships exist
             ->get()
             ->map(function ($orderStatus) {
@@ -58,8 +58,8 @@ class Fabriccollectorcontroller extends Controller
     }
     public function recivedOrderList($qr){
         $userId = $this->apiMaskedServices->userId();
-       $updateRecive = Orderitemstatus::where('item_qr',$qr)->update(['fabric_collector_status'=> 2]);
-        $data = Orderitemstatus::where('fabric_collector_status', '2')
+       $updateRecive = OrderItemStatus::where('item_qr',$qr)->update(['fabric_collector_status'=> 2]);
+        $data = OrderItemStatus::where('fabric_collector_status', '2')
     ->with(['customer', 'salesman', 'item']) // Ensure these are correct relationships
     ->get() // Fetch the results first
     ->map(function ($orderStatus) {
