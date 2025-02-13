@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\ExtraFabricController;
 use App\Http\Controllers\Api\EnquiryController;
 use App\Http\Controllers\Api\GarmentController;
 use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\Fabriccollectorcontroller;
 use App\Http\Controllers\Api\FabricSellingController;
 
 /*
@@ -157,4 +158,10 @@ Route::post('add-audio',[MeasurementController::class,'saveAudioNotes']);
 Route::post('all-measurement-data',[MeasurementController::class,'getAllMeasurementData']);
 Route::post('delete-img',[MeasurementController::class,'deleteMeasurementImg']);
 Route::post('delete-audio',[MeasurementController::class,'deleteAudio']);
+
+
+/* ---------------------------------------fabric collector- routes--------------------------------*/
+Route::get('order-item',[Fabriccollectorcontroller::class,'punchOrderList']);
+// Route::get('order-item-reciving-update',[Fabriccollectorcontroller::class,'recivedOrderList']);
+Route::get('order-item-reciving-update-list/{qr}',[Fabriccollectorcontroller::class,'recivedOrderList']);
 });
