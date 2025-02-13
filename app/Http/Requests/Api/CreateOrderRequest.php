@@ -27,19 +27,51 @@ class CreateOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-                'vendor_id'                       => 'required',
-                'bill_no'                         => 'required|min:3|max:60',
-                'bill_date'                       => 'required|date',
-                'receiving_date'                  => 'required|date',
-                'gst'                             => 'required|min:15|max:15',
+                'total_item'                       => 'required|numeric|min:0',
+                'fabric_amount'                    => 'required|numeric|min:0',
+                'stitching_amount'                 => 'required|numeric|min:0',
+                'discount_amount'                  => 'numeric',
+                'delivery_date'                    => 'required|date_format:Y-m-d',
+                'total_payment'                    => 'required|numeric|min:0',
+                'item.*.vendor_id'                 => 'required|numeric|min:0',
+                'item.*.inventory_id'              => 'required|numeric|min:0',
+                'item.*.artical_no'                 => 'required|numeric|min:0',
+                'item.*.mfid'                 => 'required|numeric|min:0',
+                'item.*.garment_id'                 => 'required|numeric|min:0',
+                'item.*.vendor_id'                 => 'required|numeric|min:0',
+                'item.*.vendor_id'                 => 'required|numeric|min:0',
+                'item.*.vendor_id'                 => 'required|numeric|min:0',
+
               ];
     }
     
+    
+    
+    
+    
+    qty
+    stitching_amount
+    buttons
+    quality
+    embroidery_amount
+    extra_amount
+    fabric_amount
+    total_amount
+    delivery_date
+    garment_photo
+    garment_video
+    garment_audio
     public function messages()
     {
-        return [
-                    'vendor_id.required'                       => "Company name field is required.",
-               ];
+        return  [
+                    'total_item.required'              => "Total item field is required.",
+                    'total_item.numeric'               => "Total item field must be number.",
+                    'fabric_amount.required'           => "Fabric amount field is required.",
+                    'stitching_amount.numeric'         => "Stitching amount must be number.",
+                    'discount_amount.numeric'          => "Discount amount must be number.",
+                    'delivery_date.required'           => "Delivery date field is required.",
+                    'total_payment.required'           => "Total payment field is required.",
+                ];
     }
 
     /**
@@ -49,12 +81,13 @@ class CreateOrderRequest extends FormRequest
      */
     protected function failedValidation(Validator $validator)
     {
-        $errors = $validator->errors();
+        $getFirstError = $validator->errors()->first();
+        //$errors = $validator->errors();
         $response = response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
-                                        'message'      => "Validation Error",
-                                        'errors'       => $errors,
+                                        'message'      => $getFirstError,
+                                        'errors'       => $getFirstError,
                                      ],$this->error_code); 
 
         //Throw the validation exception with the custom response
