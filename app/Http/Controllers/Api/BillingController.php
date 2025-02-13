@@ -305,6 +305,12 @@ class BillingController extends Controller
                             'updated_by'     => $this->apiMaskedServices->userId() ??'',
                         ];
             $this->bill->whereId($request->id)->update($billDetail);
+            
+            #If bill discount is greate then 0 update all bill discount 
+            if($request->discount > 0){
+                $this->billDetail->where('bill_id',$request->id)->update(['discount'=>$request->discount]); 
+            }
+
             return response()->json([
                                         'status_code'        => $this->success_code,
                                         'status'             => $this->success,
