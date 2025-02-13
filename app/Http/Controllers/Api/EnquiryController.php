@@ -13,6 +13,7 @@ use App\Services\UploadImage;
 use App\Http\Requests\Api\CreateEnquiryRequest;
 use App\Http\Requests\Api\UploadAudioRequest;
 use Carbon\Carbon;
+use App\Http\Requests\Api\UploadVideoRequest;
 
 class EnquiryController extends Controller
 {
@@ -138,6 +139,34 @@ class EnquiryController extends Controller
 
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Upload audio Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Uplaod Video 
+     * @param 
+     * @return Video response
+     */
+    public function uploadVideo(UploadVideoRequest $request)
+    {
+        try{
+            $videoPath = $this->uploadImage->uploadToS3($request->type,$request->video);
+             
+            return response()->json([
+                                        'status_code'  => $this->success_code,
+                                        'status'       => $this->success,
+                                        'message'      => 'Video Uploded Successfully !!', 
+                                        'data'         => $videoPath,
+                                        'basePath'     => $this->imageBaseurl ??'',
+                                    ],$this->success_code);
+
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Upload Video Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
