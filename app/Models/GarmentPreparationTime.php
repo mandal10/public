@@ -16,6 +16,7 @@ class GarmentPreparationTime extends Model
                             'item_id',
                             'no_item',
                             'till_booked_date',
+                            'status',
                             'added_by',
                             'updated_by',
                             'deleted_by'

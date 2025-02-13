@@ -17,6 +17,7 @@ return new class extends Migration
             $table->integer('item_id')->nullable()->index();
             $table->bigInteger('no_item')->comment('Garment Preparation per day')->nullable()->index();
             $table->date('till_booked_date')->comment('Blocked Booking till date')->nullable()->index();
+            $table->boolean('status')->default(0)->comment('1 for active and 0 for deactive')->index();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
             $table->integer('deleted_by')->nullable()->index();
