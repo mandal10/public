@@ -15,7 +15,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th scope="col">S.No.</th>
@@ -27,6 +27,9 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
+
+                                            </tbody>
+                                            {{-- <tbody class="table_tbody">
                                                 <tr>
                                                     <td>01</td>
                                                     <td>
@@ -74,7 +77,7 @@
                                                     <td>Praveen</td>
                                                     <td>15/10/2024</td>
                                                 </tr>
-                                            </tbody>
+                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -100,7 +103,7 @@
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
-                   url: "{{ route('enquiry') }}",
+                   url: "{{ route('advance-customer') }}",
                },
                "columns": [{
                        "data": "id",
@@ -110,25 +113,19 @@
                       }
                    },
                    {
-                       "data": "avtar"
+                       "data": "customer_name"
                    },
                    {
-                       "data": "name"
+                       "data": "customer_id"
                    },
                    {
-                       "data": "user_role"
+                       "data": "customer_contact"
                    },
                    {
-                       "data": "created_at"
+                       "data": "salesman_name"
                    },
                    {
-                       "data": "status"
-                   },
-                   {
-                       "data": "enq_photo",
-                   },
-                   {
-                       "data": "enq_audio"
+                       "data": "delivery_date"
                    }
                ]
            });

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Billing;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use App\Models\Order;
 use App\Services\LogServices;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
@@ -19,10 +20,14 @@ class AdvanceCustomerController extends Controller
     #Name of Controller
     protected $controller = "AdvanceCustomerController";
 
-    public function __construct(LogServices $logServices,Customer $customer)
+    #Bind Order Model
+    protected $order;
+
+    public function __construct(LogServices $logServices,Customer $customer,Order $order)
     {
         $this->customer    = $customer;
         $this->logServices = $logServices;
+        $this->order       = $order;
     }
     /**
      * @method helps to get All Customers(GET)
@@ -32,13 +37,8 @@ class AdvanceCustomerController extends Controller
     public function AdvanceCustomer(Request $request)
     {
         try{
-            $customers = $this->customer->whereHas('orders', function($query) {
-                $query->where('advance_payment_status', 0);
-            })->with(['orders' => function($query) {
-                $query->where('advance_payment_status', 0);
-            }])->get();
-dd($customers);            
-            if(!$customers)
+            $orders = $this->order->with('orderDetail','salesman','customer')->where('advance_payment_status', 0);       
+            if(!$orders)
             {
                 $notification = [
                     'message'    => 'Data not found',
@@ -48,7 +48,7 @@ dd($customers);
             }
             if($request->ajax())
             {
-                $customersData = DataTables::of($customers)
+                $customersData = DataTables::of($orders)
                 ->addColumn ('action',function($row){
                     return '<div class="table_view_icon">
                                 <a href="' . route('coupon-edit', ['id' => $row->slug]) . '">
