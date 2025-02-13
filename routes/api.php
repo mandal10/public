@@ -89,7 +89,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-orders',[OrderController::class,'getOrders']);
     Route::get('get-orders-list/{customerId}',[OrderController::class,'getOrdersList']);
     Route::get('get-orders-details/{orderId}',[OrderController::class,'getOrdersDetails']);
-
+    
     Route::post('create-order',[OrderController::class,'createOrder']);
     
     /*-------------------------------------Get Salesman Current Order and Order History Api-----------------------------------*/
@@ -122,6 +122,9 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*--------------------------------------Upload audio(Inventory App Api)--------------------------------- */
     Route::post('upload-audio',[EnquiryController::class,'uploadAudio']);
     
+    /*--------------------------------------Upload Video(Salesman App Api)--------------------------------- */
+    Route::post('upload-video',[EnquiryController::class,'uploadVideo']);
+
     /*--------------------------------------Get Freight List(Inventory App Api)--------------------------------- */
     Route::get('freight-list',[BillingController::class,'getFreightList']);
     
@@ -131,7 +134,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*--------------------------------------Get City List--------------------------------- */
     Route::get('city-list/{stateId}',[LoginController::class,'getCity']);
 
-    /*--------------------------------------Fabric Selling Routes(Inventory App Api)-----------------------------------*/
+    /*--------------------------------------Fabric Selling Routes(Salesman App Api)-----------------------------------*/
     Route::get('fabric-order-list',[FabricSellingController::class,'index']);
     Route::get('fabric-order-item-list/{fabricOrderId}',[FabricSellingController::class,'getFabricSellingItem']);
     Route::post('create-fabric-order',[FabricSellingController::class,'storeFabricSelling']);
