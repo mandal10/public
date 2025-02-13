@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use DB;
+use Carbon\Carbon;
 use App\Trait\StatusTrait;
 use App\Services\LogServices;
 use App\Services\ApiMaskedServices;
@@ -13,12 +15,10 @@ use App\Models\Order;
 use App\Models\Customer;
 use App\Models\OrderDetail;
 use App\Models\OrderHistory;
-use Carbon\Carbon;
 use App\Models\Inventory;
-use App\Models\GarmentPreparationTime;
 use App\Services\SlugServices;
+use App\Models\GarmentPreparationTime;
 use App\Http\Requests\Api\CreateOrderRequest;
-use DB;
 
 class OrderController extends Controller
 {
@@ -569,12 +569,30 @@ class OrderController extends Controller
         try{
             $getGarmentPreparationTime = $this->garmentPreparationTime->whereId($garmentId)->first();
             if(!empty($getGarmentPreparationTime)){
-                return response()->json([
-                                            'status_code'        => $this->success_code,
-                                            'status'             => $this->success,
-                                            'message'            => 'Order without customer Fetched Successfully !!', 
-                                            'data'               => $getOrderList,
-                                        ],$this->success_code);
+                if($getGarmentPreparationTime->status == 1){
+                    
+                    return response()->json([
+                                                'status_code'        => $this->success_code,
+                                                'status'             => $this->success,
+                                                'message'            => 'Delivery date fetched successfully.', 
+                                                'data'               => Carbon::parse(Carbon::createFromFormat('Y-m-d',$getGarmentPreparationTime->till_booked_date)->addDay())->format('Y-m-d') ??'',
+                                            ],$this->success_code);
+                }else{
+                
+                    // $getGarmentOrderDetail = $this->orderDetail->where('garment_type',$garmentId)->where('status','!=',0)->count();
+                    // if($getGarmentOrderDetail > 0){
+
+                    // }else{
+                       
+                    // }
+                    return response()->json([
+                                                'status_code'        => $this->success_code,
+                                                'status'             => $this->success,
+                                                'message'            => 'Delivery date fetched successfully.', 
+                                                'data'               => Carbon::parse(Carbon::now()->addDay())->format('Y-m-d'),
+                                            ],$this->success_code);
+                }
+                
             }else{
                 return response()->json([
                                             'status_code'  => $this->error_code,
