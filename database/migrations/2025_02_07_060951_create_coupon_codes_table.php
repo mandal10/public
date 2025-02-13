@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('coupon_code')->nullable()->index();
             $table->integer('discount_percentage')->nullable()->index();
             $table->date('start_at')->nullable()->index();
-            $table->date('valid_at')->nullable()->index();
+            $table->date('end_at')->nullable()->index();
             $table->boolean('status')->default(1)->comment("1 active and 0 for inactive");
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
