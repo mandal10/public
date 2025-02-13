@@ -25,7 +25,7 @@ class AddCouponRequest extends FormRequest
             'coupon_code'         => 'required|unique:coupon_codes,coupon_code|max:100',
             'discount_percentage' => 'required|integer|min:0',
             'start_at'            => 'required|date',
-            'valid_at'            => 'required|date|after:start_at' 
+            'end_at'              => 'required|date|after:start_at' 
         ];
     }
 }

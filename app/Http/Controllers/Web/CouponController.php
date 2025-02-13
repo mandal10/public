@@ -115,7 +115,7 @@ class CouponController extends Controller
                 'coupon_code'             => $request->coupon_code ?? '',
                 'discount_percentage'     => $request->discount_percentage ?? null,
                 'start_at'                => $request->start_at ?? '',
-                'valid_at'                => $request->valid_at ?? '',
+                'end_at'                  => $request->end_at ?? '',
                 'added_by'                => $this->authInfo->getUserId() ?? Auth::user()->id,
             ];
             $couponCreated = $this->coupon->create($data);
@@ -183,8 +183,8 @@ class CouponController extends Controller
                     return redirect()->back()->with($notification);
             }
             $data = [
-                'discount_percentage' => $request->discount_percentage ?? $couponCode->discount_percentage,
-                'valid_at'            => $request->valid_at  ?? $couponCode->valid_at,
+                'discount_percentage'   => $request->discount_percentage ?? $couponCode->discount_percentage,
+                'end_at'                => $request->end_at  ?? $couponCode->end_at,
                 'updated_by'            => $this->authInfo->getUserId() ?? Auth::user()->id,
             ];
            $updateSuccess =  $couponCode->update($data);
