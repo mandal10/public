@@ -31,36 +31,30 @@ class CreateOrderRequest extends FormRequest
                 'fabric_amount'                    => 'required|numeric|min:0',
                 'stitching_amount'                 => 'required|numeric|min:0',
                 'discount_amount'                  => 'numeric',
-                'delivery_date'                    => 'required|date_format:Y-m-d',
+                //'delivery_date'                    => 'required|date_format:Y-m-d',
                 'total_payment'                    => 'required|numeric|min:0',
                 'item.*.vendor_id'                 => 'required|numeric|min:0',
                 'item.*.inventory_id'              => 'required|numeric|min:0',
-                'item.*.artical_no'                 => 'required|numeric|min:0',
-                'item.*.mfid'                 => 'required|numeric|min:0',
-                'item.*.garment_id'                 => 'required|numeric|min:0',
-                'item.*.vendor_id'                 => 'required|numeric|min:0',
-                'item.*.vendor_id'                 => 'required|numeric|min:0',
-                'item.*.vendor_id'                 => 'required|numeric|min:0',
+                'item.*.artical_no'                => 'required|numeric|min:0',
+                'item.*.mfid'                      => 'required|numeric|min:0',
+                'item.*.garment_type'              => 'required|numeric|min:0',
+                'item.*.qty'                       => 'required|numeric|min:0',
+                'item.*.stitching_amount'          => 'required|numeric|min:0',
+                'item.*.buttons'                   => 'required|numeric|min:0',
+                'item.*.quality'                   => 'required|numeric|min:0',
+                'item.*.embroidery_amount'         => 'required|numeric|min:0',
+                'item.*.extra_amount'              => 'required|numeric|min:0',
+                'item.*.fabric_amount'             => 'required|numeric|min:0',
+                'item.*.total_amount'              => 'required|numeric|min:0',
+                'item.*.delivery_date'             => 'required|numeric|min:0',
+                'item.*.garment_photo'             => 'required|numeric|min:0',
+                'item.*.garment_video'             => 'required|numeric|min:0',
+                'item.*.garment_audio'             => 'required|numeric|min:0',
 
               ];
     }
     
-    
-    
-    
-    
-    qty
-    stitching_amount
-    buttons
-    quality
-    embroidery_amount
-    extra_amount
-    fabric_amount
-    total_amount
-    delivery_date
-    garment_photo
-    garment_video
-    garment_audio
+
     public function messages()
     {
         return  [
