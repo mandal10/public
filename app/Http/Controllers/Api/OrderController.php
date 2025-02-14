@@ -19,6 +19,7 @@ use App\Models\Inventory;
 use App\Services\SlugServices;
 use App\Models\GarmentPreparationTime;
 use App\Http\Requests\Api\CreateOrderRequest;
+use App\Models\OrderItemStatus;
 
 class OrderController extends Controller
 {
@@ -62,7 +63,7 @@ class OrderController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order, OrderDetail $orderDetail, OrderHistory $orderHistory, GarmentPreparationTime $garmentPreparationTime)
+    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order,OrderItemStatus $orderItemStatus, OrderDetail $orderDetail, OrderHistory $orderHistory, GarmentPreparationTime $garmentPreparationTime)
     {
         $this->user                   = $user;
         $this->role                   = $role;
@@ -73,6 +74,7 @@ class OrderController extends Controller
         $this->orderHistory           = $orderHistory;
         $this->logServices            = $logServices;
         $this->slugServices           = $slugServices;
+        $this->orderItemStatus        = $orderItemStatus;
         $this->apiMaskedServices      = $apiMaskedServices;
         $this->garmentPreparationTime = $garmentPreparationTime;
     }
@@ -493,55 +495,114 @@ class OrderController extends Controller
     
 
     /**
-     * @method Create Order Salesman App
+     * @method Create Order Salesman & Measurment App
      * @param Order Details
      * @return  response with order id
      */
     public function createOrder(CreateOrderRequest $request)
     {
         try{
-            $customerOrder = [
-                               'slug'              => $this->slugServices->mediumSlug() ??"",
-                               'customer_id'       => $request->customer_id ??"",
-                               'order_no'          => str_pad($this->order->count()+1, 4, '0', STR_PAD_LEFT) ??"",
-                               'order_type'        => 1 ??"",
-                               'status'            => 0 ??"",
-                               'total_item'        => $request->total_item ?? 0,
-                               'fabric_amount'     => $request->fabric_amount ?? 0,
-                               'stitching_amount'  => $request->stitching_amount ?? 0,
-                               'discount_coupon'   => $request->discount_coupon ??"",
-                               'discount_amount'   => $request->discount_amount ?? 0,
-                               'delivery_date'     => $request->delivery_date ??"",
-                               'total_payment'     => $request->total_payment ?? 0,
-                               'added_by'          => $this->apiMaskedServices->userId() ??'',
-                             ];
-            $getOrderDetails =$this->order->create($customerOrder);
+            #1 For order from salesman and 2 for order from measurment
+            if($request->order_type == 1){
+                $customerOrder = [
+                                    'slug'              => $this->slugServices->mediumSlug() ??"",
+                                    'customer_id'       => $request->customer_id ??"",
+                                    'order_no'          => str_pad($this->order->count()+1, 4, '0', STR_PAD_LEFT) ??"",
+                                    'order_type'        => 1 ??"",
+                                    'status'            => 0 ??"",
+                                    'total_item'        => $request->total_item ?? 0,
+                                    'fabric_amount'     => $request->fabric_amount ?? 0,
+                                    'stitching_amount'  => $request->stitching_amount ?? 0,
+                                    'discount_coupon'   => $request->discount_coupon ??"",
+                                    'discount_amount'   => $request->discount_amount ?? 0,
+                                    'delivery_date'     => $request->delivery_date ??"",
+                                    'total_payment'     => $request->total_payment ?? 0,
+                                    'added_by'          => $this->apiMaskedServices->userId() ??'',
+                                 ];
+                $getOrderDetails = $this->order->create($customerOrder);
 
-            foreach($request->item as $item){
-                $customerOrderItem = [
-                                       'slug'                  => $this->slugServices->mediumSlug() ??"",
-                                       'order_id'              => $getOrderDetails->id ??'', 
-                                       'vendor_id'             => $item['vendor_id'] ??'', 
-                                       'inventory_id'          => $item['inventory_id'] ??'', 
-                                       'artical_no'            => $item['artical_no'] ??'', 
-                                       'mfid'                  => $item['mfid'] ??'', 
-                                       'garment_type'          => $item['garment_type'] ??'', 
-                                       'qty'                   => $item['qty'] ?? 0,   
-                                       'stitching_amount'      => $item['stitching_amount'] ?? 0, 
-                                       'buttons'               => $item['buttons'] ?? 0, 
-                                       'quality'               => $item['quality'] ?? 1, 
-                                       'embroidery_amount'     => $item['embroidery_amount'] ??0, 
-                                       'extra_amount'          => $item['extra_amount'] ?? 0, 
-                                       'fabric_amount'         => $item['fabric_amount'] ?? 0, 
-                                       'total_amount'          => $item['total_amount'] ?? 0, 
-                                       'booking_date'          => Carbon::now()->format('Y-m-d') ??'', 
-                                       'delivery_date'         => $item['delivery_date'] ?? Carbon::now()->format('Y-m-d'), 
-                                       'garment_photo'         => $item['garment_photo'] ?? null, 
-                                       'garment_video'         => $item['garment_video'] ?? null, 
-                                       'garment_audio'         => $item['garment_audio'] ?? null, 
-                                       'added_by'              => $this->apiMaskedServices->userId() ??'',
-                                     ];
-                $this->orderDetail->create($customerOrderItem);
+                foreach($request->item as $item){
+                    $customerOrderItem = [
+                                            'slug'                  => $this->slugServices->mediumSlug() ??"",
+                                            'order_id'              => $getOrderDetails->id ??'', 
+                                            'vendor_id'             => $item['vendor_id'] ??'', 
+                                            'inventory_id'          => $item['inventory_id'] ??'', 
+                                            'artical_no'            => $item['artical_no'] ??'', 
+                                            'mfid'                  => $item['mfid'] ??'', 
+                                            'garment_type'          => $item['garment_type'] ??'', 
+                                            'qty'                   => $item['qty'] ?? 0,   
+                                            'stitching_amount'      => $item['stitching_amount'] ?? 0, 
+                                            'buttons'               => $item['buttons'] ?? 0, 
+                                            'quality'               => $item['quality'] ?? 1, 
+                                            'embroidery_amount'     => $item['embroidery_amount'] ??0, 
+                                            'extra_amount'          => $item['extra_amount'] ?? 0, 
+                                            'fabric_amount'         => $item['fabric_amount'] ?? 0, 
+                                            'total_amount'          => $item['total_amount'] ?? 0, 
+                                            'booking_date'          => Carbon::now()->format('Y-m-d') ??'', 
+                                            'delivery_date'         => $item['delivery_date'] ?? Carbon::now()->format('Y-m-d'), 
+                                            'garment_photo'         => $item['garment_photo'] ?? null, 
+                                            'garment_video'         => $item['garment_video'] ?? null, 
+                                            'garment_audio'         => $item['garment_audio'] ?? null, 
+                                            'added_by'              => $this->apiMaskedServices->userId() ??'',
+                                        ];
+                    #Create order item 
+                    $getItemDetail = $this->orderDetail->create($customerOrderItem);
+
+                    #Create order item status
+                    $this->orderItemStatus->create([
+                                                        'order_id'             => $getOrderDetails->id ??'',
+                                                        'item_id'              => $getItemDetail->id??'',
+                                                        'customer_id'          => $request->customer_id??'',
+                                                        'salesman_id'          => $this->apiMaskedServices->userId() ??'',
+                                                   ]);
+                }
+            }else{
+                $customerOrder = [
+                                    'slug'              => $this->slugServices->mediumSlug() ??"",
+                                    'customer_id'       => $request->customer_id ??"",
+                                    'order_no'          => str_pad($this->order->count()+1, 4, '0', STR_PAD_LEFT) ??"",
+                                    'order_type'        => 2 ??"",
+                                    'status'            => 0 ??"",
+                                    'total_item'        => $request->total_item ?? 0,
+                                    'stitching_amount'  => $request->stitching_amount ?? 0,
+                                    'discount_coupon'   => $request->discount_coupon ??"",
+                                    'discount_amount'   => $request->discount_amount ?? 0,
+                                    'delivery_date'     => $request->delivery_date ??"",
+                                    'total_payment'     => $request->total_payment ?? 0,
+                                    'added_by'          => $this->apiMaskedServices->userId() ??'',
+                                 ];
+                $getOrderDetails = $this->order->create($customerOrder);
+
+                foreach($request->item as $item){
+                    $customerOrderItem = [
+                                            'slug'                  => $this->slugServices->mediumSlug() ??"",
+                                            'order_id'              => $getOrderDetails->id ??'', 
+                                            'garment_type'          => $item['garment_type'] ??'', 
+                                            'qty'                   => $item['qty'] ?? 0,   
+                                            'stitching_amount'      => $item['stitching_amount'] ?? 0, 
+                                            'buttons'               => $item['buttons'] ?? 0, 
+                                            'quality'               => $item['quality'] ?? 1, 
+                                            'embroidery_amount'     => $item['embroidery_amount'] ??0, 
+                                            'extra_amount'          => $item['extra_amount'] ?? 0, 
+                                            'total_amount'          => $item['total_amount'] ?? 0, 
+                                            'booking_date'          => Carbon::now()->format('Y-m-d') ??'', 
+                                            'delivery_date'         => $item['delivery_date'] ?? Carbon::now()->format('Y-m-d'), 
+                                            'garment_photo'         => $item['garment_photo'] ?? null, 
+                                            'garment_video'         => $item['garment_video'] ?? null, 
+                                            'garment_audio'         => $item['garment_audio'] ?? null, 
+                                            'added_by'              => $this->apiMaskedServices->userId() ??'',
+                                        ];
+                    #Create order item 
+                    $getItemDetail = $this->orderDetail->create($customerOrderItem);
+
+                    #Create order item status
+                    $this->orderItemStatus->create([
+                                                        'order_id'             => $getOrderDetails->id ??'',
+                                                        'item_id'              => $getItemDetail->id??'',
+                                                        'customer_id'          => $request->customer_id??'',
+                                                        'salesman_id'          => $this->apiMaskedServices->userId() ??'',
+                                                    ]);
+                }
             }
             return response()->json([
                                         'status_code'   => $this->success_code,
@@ -550,7 +611,7 @@ class OrderController extends Controller
                                         'orderId'       => $getOrderDetails->order_no ??'',
                                     ],$this->success_code);
         }catch(\Exception $e){
-            $this->logServices->createErrorLog("Get Order details Salesman App Function".$e->getMessage()); 
+            $this->logServices->createErrorLog("Get Order details Salesman & Measurment App Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
@@ -604,6 +665,25 @@ class OrderController extends Controller
 
         }catch(\Exception $e){
             $this->logServices->createErrorLog("Get Delivery date from garment date (Delivery date) Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Assign To mesurment
+     * @param
+     * @return
+     */
+    public function assignForMeasurment()
+    {
+        try{
+            
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Assign For Measurment Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
