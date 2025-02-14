@@ -22,8 +22,9 @@
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
                                                     <th scope="col">Garment Name</th>
-                                                    <th scope="col">No. of Items Per day</th>
+                                                    <th scope="col">No. of Garment Per day</th>
                                                     <th scope="col">Till Booked date</th>
+                                                    <th scope="col">Status</th>
                                                     <th scope="col">Action</th>
                                                 </tr>
                                             </thead>
@@ -64,13 +65,16 @@
                        }
                    },
                    {
-                       "data": "get_item.name"
+                       "data": "get_garment.name"
                    },
                    {
-                       "data": "no_item"
+                       "data": "total_garment"
                    },
                    {
                        "data": "till_booked_date"
+                   },
+                   {
+                       "data" : "status"
                    },
                    {
                        "data": "action"
@@ -79,4 +83,33 @@
            });
        });
     </script>
+       <script>
+        function changeStatus(slug)
+           {
+                    toastr.options = {
+                                        "timeOut": "1000" 
+                                    };
+                        $.ajax({
+                            url: "{{ route('change-garment-prep-status') }}",
+                            method: "get",
+                            dataType: "json",
+                            data: {
+                                "_token":  "{{ csrf_token() }}",
+                                "garmentPrepSlug": slug,
+                            },
+                            success: function(response) {
+                                if(response.status)
+                                {
+                                    table.draw(false);
+                                    toastr.success(response.success);
+                                }else{
+                                    toastr.error(response.error || "Something went wrong");
+                                }
+                            },
+                            error: function(xhr, request, status, errorsponse) {
+                                toastr.error(xhr.responseText);
+                            }
+                        });
+            }
+            </script>
 @endsection

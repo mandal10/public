@@ -2272,7 +2272,7 @@ table.dataTable thead td {
 .add_partial_btn{
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: end;
 }
 
 #AddPartial{

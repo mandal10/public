@@ -27,8 +27,8 @@ class GarmentPreparationTime extends Model
      * @param
      * @return details
      */
-    public function getItem():HasOne
+    public function getGarment():HasOne
     {
-        return $this->hasOne(Item::class,'id','item_id');
+        return $this->hasOne(Garments::class,'id','garment_id');
     } 
 }
