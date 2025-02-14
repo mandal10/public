@@ -21,6 +21,7 @@
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
+                                                    <th scope="col">Tailor Name</th>
                                                     <th scope="col">Measurement Type</th>
                                                     <th scope="col">Time in minutes</th>
                                                     <th scope="col">Action</th>
@@ -61,6 +62,9 @@
                        {
                         return meta.settings._iDisplayStart + meta.row + 1;
                        }
+                   },
+                   {
+                       "data" : "tailor_name"
                    },
                    {
                        "data": "body_type",

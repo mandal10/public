@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\AddMeasurementTimeRequest;
 use App\Http\Requests\Web\UpdateMeasurementTimeRequest;
 use App\Models\MeasurmentTime;
+use App\Models\Tailor;
 use App\Services\AuthInfo;
 use App\Services\LogServices;
 use Illuminate\Http\Request;
@@ -14,23 +15,27 @@ use Yajra\DataTables\Facades\DataTables;
 
 class MeasurementTimeController extends Controller
 {
-     #Bind Garement prep model
-     protected $measurementTime;
+    #Bind Garement prep model
+    protected $measurementTime;
 
-     # Bind LogServices
-      protected $logServices;
+    #Bind LogServices
+    protected $logServices;
  
-     # Bind LogServices
-     protected $authInfo;
+    # Bind LogServices
+    protected $authInfo;
+
+    #Bind tailor Model
+    protected $tailor;
  
-     # controller name
-     protected $controller = "MeasurementTimeController";
+    # controller name
+    protected $controller = "MeasurementTimeController";
  
-     public function __construct(MeasurmentTime $measurementTime,LogServices $logServices,AuthInfo $authInfo)
+     public function __construct(MeasurmentTime $measurementTime,LogServices $logServices,AuthInfo $authInfo,Tailor $tailor)
      {
          $this->measurementTime  = $measurementTime;
          $this->logServices      = $logServices;
          $this->authInfo         = $authInfo;
+         $this->tailor           = $tailor;
      }
 
      /**
@@ -41,9 +46,12 @@ class MeasurementTimeController extends Controller
      public function Measurement(Request $request)
      {
          try{
-             $measurementTime = $this->measurementTime->orderBy('id','DESC');
+             $measurementTime = $this->measurementTime->with('tailor')->orderBy('id','DESC');
              if ($request->ajax()) {
                  $measurementTime = DataTables::of($measurementTime) 
+                     ->addColumn('tailor_name',function($row){
+                        return isset($row->tailor) ? $row->tailor->name : 'NA';
+                     })
                      ->editColumn('body_type',function($row){
                          return ($row->body_type == "UB") ? "Upper Body" : (($row->body_type == "LB") ? "Lower Body" : "Length");
                      })
@@ -54,7 +62,7 @@ class MeasurementTimeController extends Controller
                                      </a>
                                  </div>';
                      })
-                     ->rawColumns(['status','action'])
+                     ->rawColumns(['status','action','tailor_name'])
                      ->make(true);
                  return $measurementTime;
              }
@@ -76,7 +84,18 @@ class MeasurementTimeController extends Controller
      */
      public function AddMeasurement()
      {
-         return view('Admin.Settings.Measurement.add-measurement');
+        try{
+            $tailorList = $this->tailor->get();
+            return view('Admin.Settings.Measurement.add-measurement')->with(['tailorList' => $tailorList]);
+        }catch(\Throwable $e)
+             {
+                 $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                 $notification = [
+                 'message'    => 'An error occurred. Please try again later.',
+                 'alert-type' => 'error'
+                 ];
+                 return redirect()->back()->with($notification);
+             }
      }
 
     /**
@@ -87,7 +106,8 @@ class MeasurementTimeController extends Controller
      public function EditMeasurement($slug)
      {
          try{
-              $measurementTimeData =  $this->measurementTime->firstWhere(['slug' => $slug]);
+              $tailorList = $this->tailor->get();
+              $measurementTimeData =  $this->measurementTime->with('tailor')->firstWhere(['slug' => $slug]);
               if(!$measurementTimeData)
               {
                   $notification = [
@@ -96,7 +116,7 @@ class MeasurementTimeController extends Controller
                       ];
                       return redirect()->back()->with($notification);
               }
-             return view('Admin.Settings.Measurement.edit-measurement')->with(['measurementTimeData' => $measurementTimeData]);
+             return view('Admin.Settings.Measurement.edit-measurement')->with(['measurementTimeData' => $measurementTimeData,'tailorList' => $tailorList]);
          }catch(\Throwable $e)
              {
                  $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
@@ -116,7 +136,7 @@ class MeasurementTimeController extends Controller
     public function storeMeasurementTime(AddMeasurementTimeRequest $request)
     {
         try{
-            $checkExistence = $this->measurementTime->firstWhere(['body_type'=> $request->body_type]);
+            $checkExistence = $this->measurementTime->firstWhere(['body_type'=> $request->body_type,'tailor_id' => $request->tailor_id]);
             if($checkExistence)
             {
                 $notification = [
@@ -127,6 +147,7 @@ class MeasurementTimeController extends Controller
             }
             $data = [
                 'slug'                 => str()->random(10),
+                'tailor_id'            => $request->tailor_id ?? '',
                 'body_type'            => $request->body_type ?? '',
                 'time'                 => $request->time ?? '',
                 'added_by'             => $this->authInfo->getUserId() ?? Auth::user()->id,
@@ -165,7 +186,6 @@ class MeasurementTimeController extends Controller
                 ], 404);
             }
             $data = [
-                'body_type'            => $request->body_type ?? $getMeasurementTime->body_type,
                 'time'                 => $request->time ?? $getMeasurementTime->time,
                 'added_by'             => $this->authInfo->getUserId() ?? Auth::user()->id,
             ];

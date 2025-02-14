@@ -22,6 +22,7 @@
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
                                                     <th scope="col">Garment Name</th>
+                                                    <th scope="col">Body Type</th>
                                                     <th scope="col">Stitching Price</th>
                                                     <th scope="col">Status</th>
                                                     <th scope="col">Action</th>
@@ -65,6 +66,9 @@
                    },
                    {
                        "data": "name"
+                   },
+                   {
+                        "data" : "body_type"
                    },
                    {
                        "data": "customer_stiching_price"

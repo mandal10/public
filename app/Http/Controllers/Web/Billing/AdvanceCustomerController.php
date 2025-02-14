@@ -6,9 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\CreditCoupon;
 use App\Models\Customer;
 use App\Models\Order;
+use App\Models\OrderItemStatus;
+use App\Services\AuthInfo;
 use App\Services\LogServices;
 use App\Trait\StatusTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
 
 class AdvanceCustomerController extends Controller
@@ -30,12 +33,20 @@ class AdvanceCustomerController extends Controller
     #Bind Credit Coupon Model
     protected $creditCoupon;
 
-    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon)
+    #Bind Order item status
+    protected $orderItemStatus;
+
+    #Bind AuthInfo Service;
+    protected $authInfo;
+
+    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo)
     {
-        $this->customer     = $customer;
-        $this->logServices  = $logServices;
-        $this->order        = $order;
-        $this->creditCoupon = $creditCoupon;
+        $this->customer        = $customer;
+        $this->logServices     = $logServices;
+        $this->order           = $order;
+        $this->creditCoupon    = $creditCoupon;
+        $this->orderItemStatus = $orderItemStatus;
+        $this->authInfo        = $authInfo;
     }
     /**
      * @method helps to get All Customers(GET)
@@ -142,7 +153,7 @@ class AdvanceCustomerController extends Controller
                 if (!$couponCode) {
                     return response()->json(['error' => 'Please provide a coupon code'], 422); 
                 }
-                $crCoupon = $this->creditCoupon->firstWhere('coupon_code', $couponCode);
+                $crCoupon = $this->creditCoupon->firstWhere(['coupon_code' => $couponCode,'customer_id' => $request->customer_id]);
                 if (!$crCoupon) {
                     return response()->json(['error' => 'Coupon code not found'], 404);
                 }
@@ -174,7 +185,7 @@ class AdvanceCustomerController extends Controller
     public function advanceRecieved(Request $request)
     {
         try{
-            $order = $this->order->firstWhere('slug',$request->order_slug);
+            $order = $this->order->firstWhere(['slug' => $request->order_slug,'customer_id' => $request->customer_id]);
             if(!$order)
             {
                 return response()->json(['status' =>false,'error' => "Order not found"],404);
@@ -188,6 +199,31 @@ class AdvanceCustomerController extends Controller
             {
                 return response()->json(['status' =>false,'error' => "Need to Pay Minimum 30% of Total Amount"],400);
             }
+            #now we will make status change in related tables
+            #1. in orders table
+            $data = [
+                        'advance_payment_status' => 1,
+                        'advance_payment'        => $request->advanceAmount,
+                        'credit_coupon'          => null,
+                        'credit_coupon_amount'   => null,
+                        'updated_by'             => $this->authInfo->getUserId() ?? Auth::user()->id
+            ];
+
+            $creditCoupon = $request->coupon_code;
+            if($creditCoupon)
+            {
+                $data['credit_coupon']         = $creditCoupon;
+                $data['credit_coupon_amount']  = $request->advanceAmount;
+            }
+            dd($data);
+            $order->update($data);
+            #2.in order status table
+            $this->orderItemStatus->where('order_id', $order->id)->update([
+                                                                            'item_current_status'  => 1,
+                                                                            'inventory_status'     => 1,
+                                                                         ]);
+
+
             dd("here we are");
         }catch(\Throwable $e)
         {

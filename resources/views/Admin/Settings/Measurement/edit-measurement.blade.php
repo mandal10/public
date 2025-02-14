@@ -22,8 +22,25 @@
 
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
+                                        <label for="">Tailor Name<sup>*<sup></label>
+                                            <select name="tailor_id" id="tailor_id" disabled style="cursor: not-allowed">
+                                                <option value="">Please select tailor</option>
+                                                @if(sizeof($tailorList) > 0 && isset($tailorList))
+                                                @foreach($tailorList as $person)
+                                                <option value="{{$person->id}}" {{isset($measurementTimeData->tailor) && $measurementTimeData->tailor->id == $person->id ? 'selected' : ''}}>{{$person->name}}</option>
+                                                @endforeach
+                                                @endif
+                                            </select>
+                                            @if ($errors->has('tailor_id'))
+                                            <p class="arror_text">{{ $errors->first('tailor_id') }}</p>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
                                         <label for="">Measurement Type<sup>*<sup></label>
-                                            <select name="body_type" id="body_type" disabled>
+                                            <select name="body_type" id="body_type" disabled style="cursor: not-allowed">
                                                 <option value="">Please select item</option>
                                                 <option value="UB" {{isset($measurementTimeData) && $measurementTimeData->body_type == "UB" ? 'selected' : ''}}>Upper Body</option>
                                                 <option value="LB" {{isset($measurementTimeData) && $measurementTimeData->body_type == "LB" ? 'selected' : ''}}>Lower Body</option>

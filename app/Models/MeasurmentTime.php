@@ -4,8 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class MeasurmentTime extends Model
 {
@@ -29,4 +29,14 @@ class MeasurmentTime extends Model
     {
         return $this->belongsTo(User::class,'tailor_id');
     }
+
+      /**
+       * @method helps to define relation between tailor and measurement time
+       * @param nothing
+       * @return relation
+       */
+      public function tailor():BelongsTo
+      {
+        return $this->belongsTo(Tailor::class,'tailor_id');
+      }
 }

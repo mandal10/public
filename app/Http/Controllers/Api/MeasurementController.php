@@ -33,47 +33,62 @@ class MeasurementController extends Controller
     public function mesurementCustomerList()
     {
         $userId = $this->apiMaskedServices->userId();
+
+        $search = request()->input('search'); 
+        $page = request()->input('page', 1); 
+        $pageLength = request()->input('page_length', 10); 
         
-        $allOrder = Order::where('measurment_status', '1')->where('measurment_assign_to',$userId);
-        $orderCount = $allOrder->count();
-        $orders = $allOrder
-            ->with('customer')  
-            ->get();
-           // dd($orders);
-        if ($orders->isNotEmpty()) {
-            $responseData = $orders->groupBy(function ($order) {
-                return $order->customer->id; 
-            })->map(function ($ordersGroup, $customerId) {
+        // Build query with conditions
+        $query = Order::where('measurment_status', '1')
+            ->where('measurment_assign_to', $userId)
+            ->with('customer');
+        if ($search) {
+            $query->whereHas('customer', function ($q) use ($search) {
+                $q->where('id', 'LIKE', "%$search%")
+                  ->orWhere('customer_id', 'LIKE', "%$search%")
+                  ->orWhere('name', 'LIKE', "%$search%")
+                  ->orWhere('contact', 'LIKE', "%$search%");
+            });
+        }
+        
+        // Get paginated results
+        $ordersPaginated = $query->paginate($pageLength, ['*'], 'page', $page);
+        $orderCount = $ordersPaginated->total();
+        
+        if ($ordersPaginated->isNotEmpty()) {
+            $responseData = $ordersPaginated->groupBy(function ($order) {
+                return $order->customer->id;
+            })->map(function ($ordersGroup) {
                 return [
                     'customer_id_primarykey' => $ordersGroup->first()->customer->id,
                     'customer_id' => $ordersGroup->first()->customer->customer_id,
-                    'customer_name' => $ordersGroup->first()->customer->name, 
+                    'customer_name' => $ordersGroup->first()->customer->name,
                     'customer_mob' => $ordersGroup->first()->customer->contact,
                     'orders' => $ordersGroup->map(function ($order) {
                         return [
                             'date_time' => $order->created_at,
                             'order_id' => $order->id,
-                            'selsman_name'=>optional($order->salesman)->name
-                            
+                            'selsman_name' => optional($order->salesman)->name,
                         ];
                     }),
                 ];
             });
         
             $responseData = [
-                'customerData' => $responseData->values()->toArray(), 
+                'customerData' => $responseData->values()->toArray(),
                 'total_order_count' => $orderCount,
-                'user_id'=>$userId,
+                'user_id' => $userId,
+                'current_page' => $ordersPaginated->currentPage(),
+                'total_pages' => $ordersPaginated->lastPage(),
+                'per_page' => $ordersPaginated->perPage(),
             ];
         
             $response = apiResponse($this->success_code, $this->success, "Data retrieved successfully", $responseData);
         } else {
-            $responseData = [];
-            $response = apiResponse($this->success_code, $this->success, "No orders found", $responseData);
+            $response = apiResponse($this->success_code, $this->success, "No orders found", []);
         }
         
         return $response;
-        
     }
     public function customerPicture(Request $request)
     {
@@ -366,8 +381,8 @@ class MeasurementController extends Controller
             'customer_id' => 'required|exists:customers,id',  // customer_id must exist in the customers table
             'user_id' => 'required|exists:users,id',  // user_id must exist in the users table
             'order_id' => 'required|exists:orders,id',  // order_id must exist in the orders table
-            'body_type' => 'required|url',  // body_type must be a valid URL
-            'solder_type' => 'required|url',  // solder_type must be a valid URL
+            'body_type' => 'required',  // body_type must be a valid URL
+            'solder_type' => 'required',  // solder_type must be a valid URL
         ]);
 
         // If validation fails, return the first error message
@@ -578,6 +593,7 @@ class MeasurementController extends Controller
             if ($insertMeasurement) {
                 $url = $this->getS3urls($path);
                 $data = [
+                    'image_id'=>$insertMeasurement->id,
                     "img_url" => $url
                 ];
                 return apiResponse($this->success_code, $this->success, "Data saved successfully", $data);
@@ -669,45 +685,30 @@ class MeasurementController extends Controller
             'customer_id' => 'required|integer|exists:customers,id',  // Ensure customer exists in the database
             'user_id' => 'required|integer|exists:users,id', // Ensure user exists in the database
             'order_id' => 'required|integer|exists:orders,id', // Ensure order exists in the database
-            'audio_file' => 'required|string',  // Validate base64 audio file is provided
+            'audio_file' => 'required',  // Validate base64 audio file is provided
         ]);
-
-        // Check if validation fails
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
 
-        // Get the base64 encoded audio file data from request
-        $file = $request->audio_file;
-        $decodedFile = base64_decode($file);
+        $decodedFile =  $request->file('audio_file');
 
-        // Check if the file was decoded correctly
-        if (!$decodedFile) {
-            return apiResponse($this->error_code, $this->error, 'Invalid audio file data');
-        }
-
-        // Get the MIME type of the decoded file
-        $f = finfo_open();
-        $mimeType = finfo_buffer($f, $decodedFile, FILEINFO_MIME_TYPE);
-        finfo_close($f);
+        $mimeType = $decodedFile->getMimeType();
 
         // Check if the MIME type is valid audio
-        $validAudioMimeTypes = ['audio/mpeg', 'audio/wav', 'audio/ogg'];
+        $validAudioMimeTypes = ['audio/mp3','audio/mpeg', 'audio/wav', 'audio/ogg'];
         if (!in_array($mimeType, $validAudioMimeTypes)) {
             return apiResponse($this->error_code, $this->error, 'Invalid audio file format. Only MP3, WAV, and OGG are allowed.');
         }
 
         // Get the file extension based on MIME type
         $extension = explode('/', $mimeType)[1];
-
         // Generate a unique file name for the audio file
         $fileName = date('mdYHis') . uniqid() . '.' . $extension;
         $path = env('MEASUREMENT_IMAGE_S3_PATH') . $fileName;
-
         // Upload the decoded file to S3
-        $storage_User_profile = Storage::disk('s3')->put($path, $decodedFile);
+        $storage_User_profile = Storage::disk('s3')->put($path, fopen($decodedFile, 'r+'));
 
-        // Check if the upload was successful
         if ($storage_User_profile) {
             // Prepare data to insert into the Measurment table
             $data = [
@@ -726,6 +727,7 @@ class MeasurementController extends Controller
             if ($insertMeasurement) {
                 $url = $this->getS3urls($path);
                 $data = [
+                    "audio_id"=>$insertMeasurement->id,
                     "audio_url" => $url
                 ];
                 $response = apiResponse($this->success_code, $this->success, "Voice note saved successfully", $data);
@@ -866,9 +868,12 @@ class MeasurementController extends Controller
                 }
             }
         }
-
-        // Return the formatted data as JSON
-        return response()->json($formattedData);
+if(count($formattedData) >= 0){
+    return apiResponse($this->success_code, $this->success, "Data fetch successfully", $formattedData);
+}else{
+    return apiResponse($this->success_code, $this->success, "No data found", $formattedData);
+}
+        
     }
     public function getS3urls($file)
     {
