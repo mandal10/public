@@ -22,15 +22,15 @@ class UpdateGarmentPrepRequest extends FormRequest
     public function rules(): array
     {
         return [
-                'no_item'          => 'required|integer|min:0',
+                'total_garment'    => 'required|integer|min:0',
                 'till_booked_date' => 'required', 
                ];
     }
 
     public function messages(){
         return [
-                'no_item.required'          => 'Please fill the no of items per day',
-                'no_item.integer'           => 'Please fill in numbers only',
+                'total_garment.required'    => 'Please fill the total garment field',
+                'total_garment.integer'     => 'Please fill in numbers only',
                 'till_booked_date.required' => "Please select the date",
                ];
     }

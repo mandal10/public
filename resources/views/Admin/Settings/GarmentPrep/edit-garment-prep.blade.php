@@ -23,28 +23,28 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box" class="disabled_input">
                                         <label for="">Garment Name <sup>*</sup></label>
-                                        <select name="item_id" id="item_id" disabled >
+                                        <select name="garment_id" id="garment_id" disabled style="cursor: not-allowed;">
                                          <option value="">Please select item</option>
                                          @if(isset($items) && !empty($items))
                                          @foreach($items as $item)
-                                         <option value="{{$item->id}}" {{$item->id == (isset($garmentPrep) ? $garmentPrep->item_id : '') ? 'selected' : ''}}>{{$item->name}}</option>
+                                         <option value="{{$item->id}}" {{$item->id == (isset($garmentPrep) ? $garmentPrep->garment_id : '') ? 'selected' : ''}}>{{$item->name}}</option>
                                          @endforeach
                                          @endif
                                      </select>
-                                     @if ($errors->has('item_id'))
-                                     <p class="arror_text">{{ $errors->first('item_id') }}</p>
+                                     @if ($errors->has('garment_id'))
+                                     <p class="arror_text">{{ $errors->first('garment_id') }}</p>
                                  @endif
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
 
                                     <div class="input_box">
-                                        <label for="">No. of items per day<sup>*</sup></label>
+                                        <label for="">No. of garment per day<sup>*</sup></label>
                                         <div class="filter_date mr-0">
                                             <div class="btnCal-wrp add_coupon_input">
-                                                <input type="number" min="0" oninput="validity.valid||(value='');" name="no_item" id="no_item" value="{{isset($garmentPrep) ? $garmentPrep->no_item : ''}}" placeholder="No. of Items per day">
-                                                @if ($errors->has('no_item'))
-                                                    <p class="arror_text">{{ $errors->first('no_item') }}</p>
+                                                <input type="number" min="0" oninput="validity.valid||(value='');" name="total_garment" id="total_garment" value="{{isset($garmentPrep) ? $garmentPrep->total_garment : ''}}" placeholder="No. of Items per day">
+                                                @if ($errors->has('total_garment'))
+                                                    <p class="arror_text">{{ $errors->first('total_garment') }}</p>
                                                 @endif
                                             </div>
                                         </div>

@@ -22,17 +22,18 @@ class AddGarmentPrepRequest extends FormRequest
     public function rules(): array
     {
         return [
-                'item_id'          => 'required',
-                'no_item'          => 'required|integer|min:0',
+                'garment_id'       => 'required|unique:garment_preparation_times,garment_id',
+                'total_garment'    => 'required|integer|min:0',
                 'till_booked_date' => 'required', 
                ];
     }
 
     public function messages(){
         return [
-                'item_id.required'          => 'Please select garment name',
-                'no_item.required'          => 'Please fill the no of items per day',
-                'no_item.integer'           => 'Please fill in numbers only',
+                'garment_id.unique'         => 'This garment name has already been taken',
+                'garment_id.required'       => 'Please select garment name',
+                'total_garment.required'    => 'Please fill the total garment field',
+                'total_garment.integer'     => 'Please fill in numbers only',
                 'till_booked_date.required' => "Please select the date",
                ];
     }
