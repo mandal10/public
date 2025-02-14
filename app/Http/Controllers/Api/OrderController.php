@@ -674,6 +674,25 @@ class OrderController extends Controller
     }
 
     /**
+     * @method Assign To mesurment
+     * @param
+     * @return
+     */
+    public function assignForMeasurment()
+    {
+        try{
+            
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Assign For Measurment Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
      * @method Get Salesman Current Order
      * @param customer id
      * @return current order List
