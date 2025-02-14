@@ -12,6 +12,7 @@ class MeasurmentTime extends Model
 
     protected $fillable = [
                             'slug',
+                            'tailor_id',
                             'body_type',
                             'time',
                             'added_by',

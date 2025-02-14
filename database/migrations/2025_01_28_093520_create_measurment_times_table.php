@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('measurment_times', function (Blueprint $table) {
             $table->id();
             $table->string('slug')->nullable()->index();
+            $table->integer('tailor_id')->comment('Measured by a tailor')->nullable()->index();
             $table->string('body_type')->comment('UB For Upper Body, LB For Lower Body, L For Length')->nullable()->index();
             $table->string('time')->nullable()->index();
             $table->integer('added_by')->nullable()->index();
