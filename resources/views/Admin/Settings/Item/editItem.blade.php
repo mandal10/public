@@ -46,8 +46,9 @@
                                                     <h4>Select File</h4>
                                                 </div>
                                             </label>
-                                            <input class="upload-input" id="single-file" name="profile" type="file" aria-hidden="null"
-                                            aria-label="enviar arquivo" onchange="showFileName(this)"/>
+                                            <input onchange="preview(this)" class="upload-input" id="single-file" name="profile" type="file" aria-hidden="null" accept="image/png, image/jpeg, image/jpg"
+                                            aria-label="enviar arquivo" />
+                                            <img id="frame" class="img-preview" src=""/>
                                         <div class="upload-list"></div>
                                         <div id="file-name"></div>
                                             @if(isset($item) && ($item->image == null || $item->image == ''))
@@ -76,11 +77,13 @@
             </div>
         </div>
     </section>
-    <script>
-        function showFileName(that){
-            $("#file-name").text(that.files[0].name);
-        }
-    </script>
+    <script type="text/javascript" charset="utf-8">
+        function preview(that) {
+         $("#frame").css("display", "block");
+          frame.src=URL.createObjectURL(event.target.files[0]);
+          $("#file-name").text(that.files[0].name);
+      }
+      </script>
     <script>
         $(function() {
             $('#edit-item').submit(function(event) {

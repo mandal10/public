@@ -81,6 +81,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::post('store-garment-prep',[GarmentPrepController::class,'storeGarmentPrep'])->name('store-garment-prep');
     Route::get('/edit-garment-prep/{id}', [GarmentPrepController::class, 'EditGarmentPrep'])->name('edit-garment-prep');
     Route::post('update-garment-prep/{id}',[GarmentPrepController::class,'updateGarmentPrepTime'])->name('update-garment-prep');
+    Route::get('change-garment-prep-status',[GarmentPrepController::class,'changeGarmentPrepStatus'])->name('change-garment-prep-status');
      
     #Settings->Garment
     Route::get('/garment', [GarmentController::class, 'Garment'])->name('garment');
