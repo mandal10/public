@@ -20,6 +20,15 @@ class MeasurmentTime extends Model
                             'updated_by',
                             'deleted_by'
                           ];
+    /**
+     * @method Get user details
+     * @param
+     * @return response
+     */
+    public function getUserDetail():BelongsTo
+    {
+        return $this->belongsTo(User::class,'tailor_id');
+    }
 
       /**
        * @method helps to define relation between tailor and measurement time
