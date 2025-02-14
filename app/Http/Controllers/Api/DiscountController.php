@@ -58,23 +58,33 @@ class DiscountController extends Controller
             if(!empty($getCouponDetail)){
                 if($getCouponDetail->status == 1){
 
-                    $getTodatDate = Carbon::now()->format('Y-m-d');
-                    if($getTodatDate->between($getCouponDetail->start_at,$getCouponDetail->valid_at)){
+                    $getTodatDate = Carbon::parse(Carbon::now()->format('Y-m-d'));
+                    if($getTodatDate->between($getCouponDetail->start_at,$getCouponDetail->end_at)){
+
+                        $couponDetails = [
+                                           'id'               =>$getCouponDetail->id ??'',
+                                           'discount_percent' =>$getCouponDetail->discount_percentage ??'',
+                                           'voucher'          =>$getCouponDetail->coupon_code ??'',
+                                         ];
                         return response()->json([
                                                     'status_code'        => $this->success_code,
                                                     'status'             => $this->success,
                                                     'message'            => 'Voucher Applied Successfully.', 
-                                                    'data'               => $getTodatDate,
+                                                    'data'               => $couponDetails,
                                                 ],$this->success_code);
                     }else{
-
+                        return response()->json([
+                                                    'status_code'        => $this->error_code,
+                                                    'status'             => $this->error,
+                                                    'message'            => 'Voucher is not valid.', 
+                                                ],$this->error_code);
                     }
                     
                 }else{
                     return response()->json([
                                                 'status_code'        => $this->error_code,
                                                 'status'             => $this->error,
-                                                'message'            => 'This voucher is not eligible.', 
+                                                'message'            => 'Voucher is not valid.', 
                                             ],$this->error_code);
                 }
                 
@@ -82,7 +92,7 @@ class DiscountController extends Controller
                 return response()->json([
                                             'status_code'        => $this->error_code,
                                             'status'             => $this->error,
-                                            'message'            => 'Voucher is not valid !!', 
+                                            'message'            => 'Voucher is not valid.', 
                                             'data'               => 1,
                                         ],$this->error_code);
             }  

@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\ExtraFabricController;
 use App\Http\Controllers\Api\EnquiryController;
 use App\Http\Controllers\Api\GarmentController;
 use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\Fabriccollectorcontroller;
 use App\Http\Controllers\Api\DiscountController;
 use App\Http\Controllers\Api\FabricSellingController;
 
@@ -92,7 +93,12 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-orders-details/{orderId}',[OrderController::class,'getOrdersDetails']);
     
     Route::post('create-order',[OrderController::class,'createOrder']);
-    
+
+    Route::get('get-order-without-customer',[OrderController::class,'getOrderWithoutCustomer']);
+
+    /*--------------------------------------Get Garment delivery date Routes(Salesman App Api)-----------------------------------*/
+    Route::get('get-garment-delivery-date/{garmentId}',[OrderController::class,'getGarmentDeliveryDate']);
+
     /*-------------------------------------Get Salesman Current Order and Order History Api-----------------------------------*/
     Route::get('get-current-order/{customerId}',[OrderController::class,'getCurrentOrder']);
     Route::get('get-history-order/{customerId}',[OrderController::class,'getHistoryOrder']);
@@ -135,7 +141,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*--------------------------------------Get City List--------------------------------- */
     Route::get('city-list/{stateId}',[LoginController::class,'getCity']);
 
-    /*--------------------------------------Fabric Selling Routes(Salesman App Api)-----------------------------------*/
+    /*--------------------------------------Fabric Selling Routes(Salesman App Api)----------------------------------------*/
     Route::get('fabric-order-list',[FabricSellingController::class,'index']);
     Route::get('fabric-order-item-list/{fabricOrderId}',[FabricSellingController::class,'getFabricSellingItem']);
     Route::post('create-fabric-order',[FabricSellingController::class,'storeFabricSelling']);
@@ -143,13 +149,13 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*--------------------------------------Apply Coupon Routes(Salesman App Api)-----------------------------------*/
     Route::post('apply-voucher',[DiscountController::class,'applyVoucher']);
     
-    /*-----------------------------------Profile Routes(Inventory App Api)-----------------------------------*/
+    /*-----------------------------------Profile Routes(Inventory App Api)------------------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);
     Route::post('update-profile',[LoginController::class,'updateProfile']);
     
     Route::post('logout',[LoginController::class,'logout']);
 
-/* ------------------------------------------------mesurements routes---------------------------------*/ 
+/* ------------------------------------------------mesurements routes----------------------------------------*/ 
 Route::get('mesurement-list',[MeasurementController::class,'mesurementCustomerList']);
 Route::post('customer-picture',[MeasurementController::class,'customerPicture']);
 Route::post('add-length',[MeasurementController::class,'lengthMesurement']);
@@ -161,4 +167,10 @@ Route::post('add-audio',[MeasurementController::class,'saveAudioNotes']);
 Route::post('all-measurement-data',[MeasurementController::class,'getAllMeasurementData']);
 Route::post('delete-img',[MeasurementController::class,'deleteMeasurementImg']);
 Route::post('delete-audio',[MeasurementController::class,'deleteAudio']);
+
+
+/* ---------------------------------------fabric collector- routes--------------------------------*/
+Route::get('order-item',[Fabriccollectorcontroller::class,'punchOrderList']);
+// Route::get('order-item-reciving-update',[Fabriccollectorcontroller::class,'recivedOrderList']);
+Route::get('order-item-reciving-update-list/{qr}',[Fabriccollectorcontroller::class,'recivedOrderList']);
 });

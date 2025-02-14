@@ -13,9 +13,10 @@ class GarmentPreparationTime extends Model
 
     protected $fillable = [
                             'slug',
-                            'item_id',
-                            'no_item',
+                            'garment_id',
+                            'total_garment',
                             'till_booked_date',
+                            'status',
                             'added_by',
                             'updated_by',
                             'deleted_by'
