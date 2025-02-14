@@ -159,6 +159,7 @@ class GarmentController extends Controller
             $data = [
                 'slug'                    => str()->random(10), 
                 'image'                   => $image,
+                'body_type'               => $request->body_type ?? '',
                 'name'                    => $request->name ?? null,
                 'tailor_stiching_price'   => $request->tailor_stiching_price ?? 0,
                 'customer_stiching_price' => $request->customer_stiching_price ?? 0,
@@ -202,6 +203,7 @@ class GarmentController extends Controller
             }
             $data = [
                 'image'                    => $image,
+                'body_type'                => $request->body_type ?? $getGarment->body_type ,
                 'name'                     => $request->name ?? $getGarment->name,
                 'customer_stiching_price'  => $request->customer_stiching_price ?? $getGarment->customer_stiching_price,
                 'tailor_stiching_price'    => $request->tailor_stiching_price ?? $getGarment->tailor_stiching_price,

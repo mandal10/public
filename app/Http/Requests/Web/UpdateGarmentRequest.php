@@ -28,6 +28,7 @@ class UpdateGarmentRequest extends FormRequest
                 'name'                               => 'max:100',
                 'customer_stiching_price'            => 'required|integer',
                 'tailor_stiching_price'              => 'required|integer',
+                'body_type'                          => 'required',
                 'profile'                            =>  $getItem->image ? 'file|image|mimes:jpeg,jpg,png|max:1000' : 'required|file|image|mimes:jpeg,jpg,png|max:1000',
         ];
         if ($getItem && $getItem->name != $request->name && ($getItem->image || !$getItem->image)) {
@@ -38,6 +39,7 @@ class UpdateGarmentRequest extends FormRequest
     public function messages(){
         return [
                 'name.required'                       => "The name field is required",
+                'body_type.required'                  => "Please select body type",
                 'profile.required'                    => "Garment image is required",
                 'profile.max'                         => "The garment image allowed upto 1 MB",
                 'profile.mimes'                       => "The garment image type must be .jpeg.jpg.png",
