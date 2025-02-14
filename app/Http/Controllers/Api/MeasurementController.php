@@ -705,6 +705,7 @@ class MeasurementController extends Controller
         // Get the MIME type of the decoded file
         $f = finfo_open();
         $mimeType = finfo_buffer($f, $decodedFile, FILEINFO_MIME_TYPE);
+        dd($mimeType);
         finfo_close($f);
 
         // Check if the MIME type is valid audio
