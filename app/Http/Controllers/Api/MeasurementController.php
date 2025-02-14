@@ -708,7 +708,7 @@ class MeasurementController extends Controller
         finfo_close($f);
 
         // Check if the MIME type is valid audio
-        $validAudioMimeTypes = ['audio/mpeg', 'audio/wav', 'audio/ogg'];
+        $validAudioMimeTypes = ['audio/mp3','audio/mpeg', 'audio/wav', 'audio/ogg'];
         if (!in_array($mimeType, $validAudioMimeTypes)) {
             return apiResponse($this->error_code, $this->error, 'Invalid audio file format. Only MP3, WAV, and OGG are allowed.');
         }
