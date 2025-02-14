@@ -685,28 +685,15 @@ class MeasurementController extends Controller
             'customer_id' => 'required|integer|exists:customers,id',  // Ensure customer exists in the database
             'user_id' => 'required|integer|exists:users,id', // Ensure user exists in the database
             'order_id' => 'required|integer|exists:orders,id', // Ensure order exists in the database
-            'audio_file' => 'required|string',  // Validate base64 audio file is provided
+            'audio_file' => 'required',  // Validate base64 audio file is provided
         ]);
-
-        // Check if validation fails
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
 
-        // Get the base64 encoded audio file data from request
-        $file = $request->audio_file;
-        $decodedFile = base64_decode($file);
+        $decodedFile =  $request->file('audio_file');
 
-        // Check if the file was decoded correctly
-        if (!$decodedFile) {
-            return apiResponse($this->error_code, $this->error, 'Invalid audio file data');
-        }
-
-        // Get the MIME type of the decoded file
-        $f = finfo_open();
-        $mimeType = finfo_buffer($f, $decodedFile, FILEINFO_MIME_TYPE);
-        return  $mimeType;
-        finfo_close($f);
+        $mimeType = $decodedFile->getMimeType();
 
         // Check if the MIME type is valid audio
         $validAudioMimeTypes = ['audio/mp3','audio/mpeg', 'audio/wav', 'audio/ogg'];
@@ -716,15 +703,12 @@ class MeasurementController extends Controller
 
         // Get the file extension based on MIME type
         $extension = explode('/', $mimeType)[1];
-
         // Generate a unique file name for the audio file
         $fileName = date('mdYHis') . uniqid() . '.' . $extension;
         $path = env('MEASUREMENT_IMAGE_S3_PATH') . $fileName;
-
         // Upload the decoded file to S3
-        $storage_User_profile = Storage::disk('s3')->put($path, $decodedFile);
+        $storage_User_profile = Storage::disk('s3')->put($path, fopen($decodedFile, 'r+'));
 
-        // Check if the upload was successful
         if ($storage_User_profile) {
             // Prepare data to insert into the Measurment table
             $data = [
