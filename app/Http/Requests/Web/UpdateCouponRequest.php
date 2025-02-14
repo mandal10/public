@@ -23,7 +23,7 @@ class UpdateCouponRequest extends FormRequest
     {
         return [
             'discount_percentage' => 'required|integer|min:0',
-            'valid_at'            => 'required|date|after:start_at' 
+            'end_at'              => 'required|date|after:start_at' 
         ];
     }
 }

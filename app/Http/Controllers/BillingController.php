@@ -14,14 +14,7 @@ class BillingController extends Controller
     {
         return view('Billing.cash-listing');
     }
-    public function AdvanceCustomer ()
-    {
-        return view('Billing.advance-customer');
-    }
-    public function AdvanceCustomerDetails ()
-    {
-        return view('Billing.advance-customer-details');
-    }
+   
     public function DeliveryCustomer ()
     {
         return view('Billing.delivery-customer');
@@ -42,10 +35,7 @@ class BillingController extends Controller
     {
         return view('Billing.customer-order-details');
     }
-    public function BillingHistory ()
-    {
-        return view('Billing.billing-history');
-    }
+    
     public function OrderHistory ()
     {
         return view('Billing.order-history');

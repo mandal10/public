@@ -31,29 +31,6 @@
                                             <tbody class="table_tbody">
 
                                             </tbody>
-                                            {{-- <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td>Piyush Singh</td>
-                                                    <td class="code_no">MFD20242</td>
-                                                    <td class="discounts_no">15% off</td>
-                                                    <td>15/10/2024</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>Kuldeep Singh</td>
-                                                    <td class="code_no">MFD20284</td>
-                                                    <td class="discounts_no">15% off</td>
-                                                    <td>15/10/2024</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>Ankul Verma</td>
-                                                    <td class="code_no">MFD20972</td>
-                                                    <td class="discounts_no">15% off</td>
-                                                    <td>15/10/2024</td>
-                                                </tr>
-                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -62,24 +39,6 @@
                     </div>
                 </div>
             </div>
-
-            {{-- <div class="modal" id="orderDeleteModal">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header deleteModalHeader">
-                            <h4 class="modal-title">Delete</h4>
-                            <button type="button" class="close" data-dismiss="modal">&times;</button>
-                        </div>
-                        <div class="modal-body delete_modal_body">
-                            <p>Do you really want to delete these records? This records cannot be undone.</p>
-                        </div>
-                        <div class="modal-footer delete_modal_footer">
-                            <button type="button" class="Confirm_btn">Confirm</button>
-                            <button type="button" class="Cancel_btn" data-dismiss="modal">Cancel</button>
-                        </div>
-                    </div>
-                </div>
-            </div> --}}
         </div>
     </section>
     <script>

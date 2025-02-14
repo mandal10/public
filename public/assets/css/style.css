@@ -2169,6 +2169,12 @@ table.dataTable thead th,
 table.dataTable thead td {
     padding: 10px !important;
 }
+.img-preview{
+    height: 50px;
+    width:50px;
+    margin-bottom:5px;
+    display:none;
+}
 
 .input_box .selectize-input {
     border: 1px solid #202B4726;
@@ -2266,7 +2272,7 @@ table.dataTable thead td {
 .add_partial_btn{
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: end;
 }
 
 #AddPartial{

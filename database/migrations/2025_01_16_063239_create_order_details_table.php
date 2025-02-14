@@ -22,7 +22,7 @@ return new class extends Migration
             $table->bigInteger('stitching_amount')->default(0)->index();
             $table->bigInteger('fabric_amount')->default(0)->comment('fabric selling price')->index();
             $table->integer('buttons')->default(0)->index();
-            $table->boolean('quality')->default(1)->comment('1 for Good quality and 0 for kacha price')->index();
+            $table->boolean('quality')->default(0)->comment('1 for Good quality and 0 for kacha try')->index();
             $table->bigInteger('embroidery_amount')->default(0)->index();
             $table->bigInteger('extra_amount')->default(0)->index();
             $table->bigInteger('total_amount')->default(0)->index();

@@ -81,12 +81,13 @@ class InventoryRestockRequest extends FormRequest
      */
     protected function failedValidation(Validator $validator)
     {
-        $errors = $validator->errors();
+        $getFirstError = $validator->errors()->first();
+        //$errors = $validator->errors();
         $response = response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
-                                        'message'      => "Validation Error",
-                                        'errors'       => $errors,
+                                        'message'      => $getFirstError,
+                                        'errors'       => $getFirstError,
                                      ],$this->error_code); 
 
         //Throw the validation exception with the custom response

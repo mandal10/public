@@ -13,9 +13,10 @@ class GarmentPreparationTime extends Model
 
     protected $fillable = [
                             'slug',
-                            'item_id',
-                            'no_item',
+                            'garment_id',
+                            'total_garment',
                             'till_booked_date',
+                            'status',
                             'added_by',
                             'updated_by',
                             'deleted_by'
@@ -26,8 +27,8 @@ class GarmentPreparationTime extends Model
      * @param
      * @return details
      */
-    public function getItem():HasOne
+    public function getGarment():HasOne
     {
-        return $this->hasOne(Item::class,'id','item_id');
+        return $this->hasOne(Garments::class,'id','garment_id');
     } 
 }

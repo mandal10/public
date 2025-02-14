@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\AddGarmentPrepRequest;
 use App\Http\Requests\Web\UpdateGarmentPrepRequest;
 use App\Models\GarmentPreparationTime;
+use App\Models\Garments;
 use App\Models\Item;
 use App\Services\AuthInfo;
 use App\Services\LogServices;
@@ -25,17 +26,17 @@ class GarmentPrepController extends Controller
     protected $authInfo;
 
     # Bind Item Model
-    protected $item;
+    protected $garment;
 
     # controller name
     protected $controller = "GarmentPrepController";
 
-    public function __construct(GarmentPreparationTime $garmentPrep,LogServices $logServices,AuthInfo $authInfo,Item $item)
+    public function __construct(GarmentPreparationTime $garmentPrep,LogServices $logServices,AuthInfo $authInfo,Garments $garment)
     {
         $this->garmentPrep  = $garmentPrep;
         $this->logServices  = $logServices;
         $this->authInfo     = $authInfo;
-        $this->item         = $item;
+        $this->garment      = $garment;
     }
          /**
          * @method helps to get garment prep time index page(GET)
@@ -45,9 +46,15 @@ class GarmentPrepController extends Controller
         public function GarmentPrepDetails(Request $request)
         {
             try{
-                $garmentPrepTimeData = $this->garmentPrep->with('getItem')->orderBy('id','DESC');
+                $garmentPrepTimeData = $this->garmentPrep->with('getGarment')->orderBy('id','DESC');
                 if ($request->ajax()) {
                     $garmentPrepTimeData = DataTables::of($garmentPrepTimeData) 
+                    ->addColumn('status', function($row) {
+                        return '<label class="switch_togal">
+                                           <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
+                                           <span class="slider_togal round"></span>
+                                       </label>';
+                       })
                         ->addColumn ('action',function($row){
                             return '<div class="table_view_icon">
                                         <a href="' . route('edit-garment-prep', ['id' => $row->slug]) . '">
@@ -55,7 +62,7 @@ class GarmentPrepController extends Controller
                                         </a>
                                     </div>';
                         })
-                        ->rawColumns(['action'])
+                        ->rawColumns(['action','status'])
                         ->make(true);
                     return $garmentPrepTimeData;
                 }
@@ -78,8 +85,8 @@ class GarmentPrepController extends Controller
         public function AddGarmentPrep()
         {
             try{
-                $item = $this->item->get();
-                if(!$item)
+                $garment = $this->garment->get();
+                if(!$garment)
                 {
                     $notification = [
                         'message'    => 'An error occurred. Please try again later.',
@@ -87,7 +94,7 @@ class GarmentPrepController extends Controller
                         ];
                         return redirect()->back()->with($notification);
                 }
-                return view('Admin.Settings.GarmentPrep.add-garment-prep')->with(['items' => $item]);
+                return view('Admin.Settings.GarmentPrep.add-garment-prep')->with(['items' => $garment]);
             }catch(\Throwable $e){
                 $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
                 $notification = [
@@ -106,7 +113,7 @@ class GarmentPrepController extends Controller
         {
             try{
                 $garmentPrep = $this->garmentPrep->firstWhere(['slug'=> $slug]);
-                $items       = $this->item->get();
+                $garments       = $this->garment->get();
                 if(!$garmentPrep)
                 {
                     $notification = [
@@ -115,7 +122,7 @@ class GarmentPrepController extends Controller
                         ];
                         return redirect()->back()->with($notification);
                 }
-                return view('Admin.Settings.GarmentPrep.edit-garment-prep')->with(['garmentPrep' => $garmentPrep,'items' => $items]);
+                return view('Admin.Settings.GarmentPrep.edit-garment-prep')->with(['garmentPrep' => $garmentPrep,'items' => $garments]);
             }catch(\Throwable $e){
                 $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
                 $notification = [
@@ -133,7 +140,7 @@ class GarmentPrepController extends Controller
     public function storeGarmentPrep(AddGarmentPrepRequest $request)
     {
         try{
-            $checkExistence = $this->garmentPrep->firstWhere(['item_id'=> $request->item_id]);
+            $checkExistence = $this->garmentPrep->firstWhere(['garment_id'=> $request->garment_id]);
             if($checkExistence)
             {
                 $notification = [
@@ -144,8 +151,8 @@ class GarmentPrepController extends Controller
             }
             $data = [
                 'slug'                 => str()->random(10),
-                'item_id'              => $request->item_id ?? '',
-                'no_item'              => $request->no_item ?? '',
+                'garment_id'           => $request->garment_id ?? '',
+                'total_garment'        => $request->total_garment ?? '',
                 'till_booked_date'     => $request->till_booked_date ?? '',
                 'added_by'             => $this->authInfo->getUserId() ?? Auth::user()->id,
             ];
@@ -185,8 +192,8 @@ class GarmentPrepController extends Controller
                     return redirect()->back()->with($notification);
             }
             $data = [
-                'item_id'              => $request->item_id ?? $garmentPrepTime->item_id,
-                'no_item'              => $request->no_item ?? $garmentPrepTime->no_item,
+                'garment_id'           => $request->garment_id ?? $garmentPrepTime->garment_id,
+                'total_garment'        => $request->total_garment ?? $garmentPrepTime->total_garment,
                 'till_booked_date'     => $request->till_booked_date ?? $garmentPrepTime->till_booked_date,
                 'added_by'             => $this->authInfo->getUserId() ?? Auth::user()->id,
             ];
@@ -198,6 +205,38 @@ class GarmentPrepController extends Controller
             return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
             
         }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+      /**
+     * @method helps to change Status of garment prep detail
+     * @param 
+     * @return response in json
+     */
+    public function changeGarmentPrepStatus(Request $request)
+    {
+        try{
+            $slug = $request->garmentPrepSlug;
+            if(isset($slug))
+            {
+                $garmentPrep = $this->garmentPrep->where('slug', $slug)->first();
+                if ($garmentPrep) {
+                                $status = $garmentPrep->status == 0 ? 1 : 0;
+                                $garmentPrep->update(['status' => $status]);
+                                return response()->json(['success' => 'Status updated successfully','status' => true],200);
+                                } else {
+                                    return response()->json(['error' => 'Garment prep data not found'],404);
+                                }
+            }
+        }
+        catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
             $notification = [

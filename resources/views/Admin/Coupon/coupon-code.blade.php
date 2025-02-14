@@ -200,7 +200,7 @@
                        "data": "start_at"
                    },
                    {
-                       "data": "valid_at"
+                       "data": "end_at"
                    },
                    {
                        "data": "total_used"

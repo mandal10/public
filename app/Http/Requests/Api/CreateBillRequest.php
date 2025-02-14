@@ -33,8 +33,6 @@ class CreateBillRequest extends FormRequest
                 'bill_date'                       => 'required|date',
                 'receiving_date'                  => 'required|date',
                 'gst'                             => 'required|min:15|max:15',
-                //'sgst'                            => 'required|numeric',
-                //'cgst'                            => 'required|numeric',
                 'sub_total'                       => 'required|numeric|min:0',  
                 'discount'                        => 'required|numeric|min:0',
                 'tax_amount'                      => 'required|numeric|min:0',
@@ -65,8 +63,6 @@ class CreateBillRequest extends FormRequest
                     'gst.required'                             => "Gst field is required. ",
                     'gst.min'                                  => "Gst must be of at least 15 digits",
                     'gst.max'                                  => "Gst must be of at least 15 digits",
-                    // 'sgst.required'                            => "SGST field is required. ",
-                    // 'cgst.required'                            => "CGST field is required. ",
                     'sub_total.required'                       => "Sub-total field is required. ",
                     'sub_total.min'                            => "Sub-total must be of at least 0",
                     'discount.required'                        => "Discount field is required. ",
@@ -98,13 +94,13 @@ class CreateBillRequest extends FormRequest
      */
     protected function failedValidation(Validator $validator)
     {
-        // $errors = $validator->errors()->first();
-        $errors = $validator->errors();
+        $getFirstError = $validator->errors()->first();
+       // $errors = $validator->errors();
         $response = response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
-                                        'message'      => "Validation Error",
-                                        'errors'       => $errors,
+                                        'message'      => $getFirstError,
+                                        'errors'       => $getFirstError,
                                      ],$this->error_code); 
 
         //Throw the validation exception with the custom response

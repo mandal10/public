@@ -12,16 +12,20 @@
                         </a>
                         <div class="heading_box">
                             <div class="billing_customer_img">
+                               @if(isset($order->customer) && ($order->customer->avtar == null || $order->customer->avtar == ''))
                                 <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
+                                @else
+                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($order->customer->avtar)}}"  alt="">
+                                @endif
                                 <div>
-                                    <h3>Shubham</h3>
-                                    <p>Shub_001</p>
-                                    <p>9696858596</p>
+                                    <h3>{{isset($order->customer) ? $order->customer->name : 'Customer'}}</h3>
+                                    <p>{{isset($order->customer) ? $order->customer->customer_id : 'NA'}}</p>
+                                    <p>{{isset($order->customer) ? $order->customer->contact : 'NA'}}</p>
                                 </div>
                             </div>
                             <div class="date_filter_box mobile_responsive">
                                 <a class="Outstanding_btn">
-                                    Outstanding Bal. : 1,00,000
+                                    Outstanding Bal. : ₹{{ isset($order) ?  number_format($order->total_payment, 2) : '0' }}
                                 </a>
                                 <a href="{{ route('billing-history') }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
@@ -43,31 +47,32 @@
                                 </div>
                             </div>
                         </div>
+                        <input type="hidden" id="order_slug" value="{{isset($order) ? $order->slug : ''}}">
                         <div class="billing_order_details">
                             <h1>Order Details</h1>
                             <div class="row">
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="billing_order_item_name">
                                         <h3>Order No. <span>:</span></h3>
-                                        <p>#0002</p>
+                                        <p>#{{isset($order) ? $order->order_no : 'NA'}}</p>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="billing_order_item_name">
                                         <h3>Salesman Name <span>:</span></h3>
-                                        <p>Praveen</p>
+                                        <p>{{isset($order->salesman) ? $order->salesman->name : 'NA'}}</p>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="billing_order_item_name">
                                         <h3>Total Item <span>:</span></h3>
-                                        <p>04</p>
+                                        <p>{{isset($order->orderDetail) ? sizeof($order->orderDetail) : 'NA'}}</p>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="billing_order_item_name">
                                         <h3 class="text_color_green">Delivery Date <span>:</span></h3>
-                                        <p class="text_color_green">11-01-2025 </p>
+                                        <p class="text_color_green">{{isset($order) ? $order->delivery_date : 'NA'}}</p>
                                     </div>
                                 </div>
                             </div>
@@ -81,7 +86,7 @@
                                         <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                         <div>
                                             <p>Total Amount</p>
-                                            <h4>15000 </h4>
+                                            <h4>₹{{isset($order) ? number_format($order->total_payment , 2) : 'NA'}} </h4>
                                         </div>
                                     </div>
                                     <a class="view_btn" href="#">View Breakup</a>
@@ -93,7 +98,7 @@
                                         <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                         <div>
                                             <p>Advance</p>
-                                            <h4>00</h4>
+                                            <h4>₹0</h4>
                                         </div>
                                     </div>
                                     <a class="view_btn" data-toggle="modal" data-target="#PayAdvance"
@@ -107,42 +112,45 @@
 
                         <div id="main">
                             <div class="row">
+                                @if (sizeof($order->orderDetail) > 0 && isset($order->orderDetail))
+                                @foreach ($order->orderDetail as $index =>$item)
                                 <div class="col-md-6 col-sm-12">
                                     <div class="accordion" id="faqGarment">
+                                  
                                         <div class="card">
-                                            <div class="garment_drop" id="ItemDetails">
+                                            <div class="garment_drop" id="ItemDetails{{$loop->iteration}}">
                                                 <a href="#" class="btn Garment_Detail_btn" data-toggle="collapse"
-                                                    data-target="#ItemDetail1" aria-expanded="true"
-                                                    aria-controls="ItemDetail1">
+                                                    data-target="#ItemDetail1{{$loop->iteration}}" aria-expanded="true"
+                                                    aria-controls="ItemDetail1{{$loop->iteration}}">
                                                     <img class="" src="{{ url('/assets/images/garment.png') }}"
                                                         alt="Reports-icon" />
-                                                    Item Details (1)
+                                                    Item Details ({{$loop->iteration}})
                                                 </a>
                                             </div>
-                                            <div id="ItemDetail1" class="collapse show" aria-labelledby="ItemDetails"
+                                            <div id="ItemDetail1{{$loop->iteration}}" class="collapse show" aria-labelledby="ItemDetails"
                                                 data-parent="#faqGarment">
                                                 <div class="card-body Garment_Details_box">
                                                     <div class="item_name_box">
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Item Name</p>
-                                                            <p class="item_Shirt">Shirt</p>
+                                                            <p class="item_Shirt">{{isset($item) ? $item->item_name: 'NA'}}</p>
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">MF ID</p>
-                                                            <p class="item_Shirt">01MF29478</p>
+                                                            <p class="item_Shirt">{{isset($item) ? $item->mfid : 'NA'}}</p>
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Item ID</p>
-                                                            <p class="item_Shirt">Sh_001</p>
+                                                            <p class="item_Shirt">{{isset($item) ? Str::ucfirst($item->item_name . '_' . str()->random(2)): 'NA'}}</p>
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Fabric Amount X Quantity</p>
-                                                            <p class="item_Shirt">5000 X 2m</p>
+                                                            <p class="item_Shirt">{{isset($item) ? '₹'.$item->fabric_amount .' X ' .$item->qty.'m' : 'NA'}}</p>
                                                         </div>
 
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Total Amount</p>
-                                                            <p class="item_Shirt" style="color:#34C201;">11800.00</p>
+                                                            <p class="item_Shirt" style="color:#34C201;">₹{{ isset($item) ?  number_format($item->total_amount , 2) : '0' }}</p>
                                                         </div>
                                                     </div>
                                                     <div class=" upload_Garment_image">
@@ -150,14 +158,17 @@
                                                             <div class="item_name_box1" style="border-right: none">
                                                                 <label for="">Fabric Images</label>
                                                                 <div class="upload_Garment_img">
-                                                                    <img src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                        alt="Images">
-                                                                    <img src="{{ url('/assets/images/profile1.jpg') }}"
-                                                                        alt="Images">
-                                                                    <img src="{{ url('/assets/images/admin-img.png') }}"
-                                                                        alt="Images">
-                                                                    <img src="{{ url('/assets/images/profile.jpg') }}"
-                                                                        alt="Images">
+                                                                    @if (isset($item->getInventory->images) && !empty($item->getInventory->images))
+                                                                    @foreach (json_decode($item->getInventory->images, true) as $image)
+                                                                        <div class="edit_image">
+                                                                            <img class="select_image"
+                                                                                src="{{ App\Services\UploadImage::getExistsSignedUrl($image) }}"
+                                                                                alt="Images">
+                                                                        </div>
+                                                                    @endforeach
+                                                                @else
+                                                                    No Images
+                                                                @endif
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -165,14 +176,17 @@
                                                             <div class="item_name_box1" style="border-right: none">
                                                                 <label for="">Garment Photos</label>
                                                                 <div class="upload_Garment_img">
-                                                                    <img src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                        alt="Images">
-                                                                    <img src="{{ url('/assets/images/profile1.jpg') }}"
-                                                                        alt="Images">
-                                                                    <img src="{{ url('/assets/images/admin-img.png') }}"
-                                                                        alt="Images">
-                                                                    <img src="{{ url('/assets/images/profile.jpg') }}"
-                                                                        alt="Images">
+                                                                    @if (isset($item->garment_photo) && !empty($item->garment_photo))
+                                                                    @foreach (json_decode($item->garment_photo, true) as $image)
+                                                                        <div class="edit_image">
+                                                                            <img class="select_image"
+                                                                                src="{{ App\Services\UploadImage::getExistsSignedUrl($image) }}"
+                                                                                alt="Images">
+                                                                        </div>
+                                                                    @endforeach
+                                                                @else
+                                                                    No Images
+                                                                @endif
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -182,25 +196,25 @@
                                                             <div class="col-md-6">
                                                                 <div class="item_name_box1 mb-3">
                                                                     <p class="item_name">Stitching Amount</p>
-                                                                    <p class="item_Shirt">₹1000</p>
+                                                                    <p class="item_Shirt">₹{{ isset($item) ?  number_format($item->stitching_amount , 2) : '0' }}</p>
                                                                 </div>
                                                             </div>
                                                             <div class="col-md-6">
                                                                 <div class="item_name_box1 mb-3">
                                                                     <p class="item_name">Embroidery Amount</p>
-                                                                    <p class="item_Shirt">₹1000</p>
+                                                                    <p class="item_Shirt">₹{{ isset($item) ?  number_format($item->embroidery_amount  , 2) : '0' }}</p>
                                                                 </div>
                                                             </div>
                                                             <div class="col-md-6">
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Extra Amount</p>
-                                                                    <p class="item_Shirt">₹1000</p>
+                                                                    <p class="item_Shirt">₹{{ isset($item) ?  number_format($item->embroidery_amount  , 2) : '0' }}</p>
                                                                 </div>
                                                             </div>
                                                             <div class="col-md-6">
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Total Amount</p>
-                                                                    <p class="item_Shirt">₹5000</p>
+                                                                    <p class="item_Shirt">₹{{ isset($item) ?  number_format($item->total_amount , 2) : '0' }}</p>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -211,128 +225,18 @@
                                                                 <p>Grand Total</p>
                                                             </div>
                                                             <div class="col-md-6 col-sm-6 col-6">
-                                                                <p>5000</p>
+                                                                <p>₹{{ isset($item) ?  number_format($item->total_amount , 2) : '0' }}</p>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
+                                   
                                     </div>
                                 </div>
-                                <div class="col-md-6 col-sm-12">
-                                    <div class="accordion" id="faqGarment">
-                                        <div class="card">
-                                            <div class="garment_drop" id="ItemDetails2">
-                                                <a href="#" class="btn Garment_Detail_btn" data-toggle="collapse"
-                                                    data-target="#ItemDetail2" aria-expanded="true"
-                                                    aria-controls="ItemDetail2">
-                                                    <img class="" src="{{ url('/assets/images/garment.png') }}"
-                                                        alt="Reports-icon" />
-                                                    Item Details (2)
-                                                </a>
-                                            </div>
-                                            <div id="ItemDetail2" class="collapse show" aria-labelledby="ItemDetails2"
-                                                data-parent="#faqGarment">
-                                                <div class="card-body Garment_Details_box">
-                                                    <div class="item_name_box">
-                                                        <div class="item_name_box1">
-                                                            <p class="item_name">Item Name</p>
-                                                            <p class="item_Shirt">Shirt</p>
-                                                        </div>
-                                                        <div class="item_name_box1">
-                                                            <p class="item_name">MF ID</p>
-                                                            <p class="item_Shirt">01MF29478</p>
-                                                        </div>
-                                                        <div class="item_name_box1">
-                                                            <p class="item_name">Item ID</p>
-                                                            <p class="item_Shirt">Sh_001</p>
-                                                        </div>
-                                                        <div class="item_name_box1">
-                                                            <p class="item_name">Fabric Amount X Quantity</p>
-                                                            <p class="item_Shirt">5000 X 2m</p>
-                                                        </div>
-
-                                                        <div class="item_name_box1">
-                                                            <p class="item_name">Total Amount</p>
-                                                            <p class="item_Shirt" style="color:#34C201;">11800.00</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class=" upload_Garment_image">
-                                                        <div class="garment_img_box">
-                                                            <div class="item_name_box1" style="border-right: none">
-                                                                <label for="">Fabric Images</label>
-                                                                <div class="upload_Garment_img">
-                                                                    <img src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                        alt="Images">
-                                                                    <img src="{{ url('/assets/images/profile1.jpg') }}"
-                                                                        alt="Images">
-                                                                    <img src="{{ url('/assets/images/admin-img.png') }}"
-                                                                        alt="Images">
-                                                                    <img src="{{ url('/assets/images/profile.jpg') }}"
-                                                                        alt="Images">
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="garment_img_box">
-                                                            <div class="item_name_box1" style="border-right: none">
-                                                                <label for="">Garment Photos</label>
-                                                                <div class="upload_Garment_img">
-                                                                    <img src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                        alt="Images">
-                                                                    <img src="{{ url('/assets/images/profile1.jpg') }}"
-                                                                        alt="Images">
-                                                                    <img src="{{ url('/assets/images/admin-img.png') }}"
-                                                                        alt="Images">
-                                                                    <img src="{{ url('/assets/images/profile.jpg') }}"
-                                                                        alt="Images">
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="item_name_box mb-0 pb-3">
-                                                        <div class="row">
-                                                            <div class="col-md-6">
-                                                                <div class="item_name_box1 mb-3">
-                                                                    <p class="item_name">Stitching Amount</p>
-                                                                    <p class="item_Shirt">₹1000</p>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-6">
-                                                                <div class="item_name_box1 mb-3">
-                                                                    <p class="item_name">Embroidery Amount</p>
-                                                                    <p class="item_Shirt">₹1000</p>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-6">
-                                                                <div class="item_name_box1">
-                                                                    <p class="item_name">Extra Amount</p>
-                                                                    <p class="item_Shirt">₹1000</p>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-6">
-                                                                <div class="item_name_box1">
-                                                                    <p class="item_name">Total Amount</p>
-                                                                    <p class="item_Shirt">₹5000</p>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="grand_total_box">
-                                                        <div class="row">
-                                                            <div class="col-md-6 col-sm-6 col-6">
-                                                                <p>Grand Total</p>
-                                                            </div>
-                                                            <div class="col-md-6 col-sm-6 col-6">
-                                                                <p>5000</p>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                                @endforeach
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -363,12 +267,12 @@
                                                 </thead>
                                                 <tbody class="table_tbody">
                                                     <tr>
-                                                        <td>Shubham</td>
-                                                        <td>SHUB_001</td>
-                                                        <td>9685968596</td>
-                                                        <td>Praveen</td>
-                                                        <td>01112</td>
-                                                        <td class="text_green_td">150000</td>
+                                                        <td>{{isset($order->customer) ? $order->customer->name : 'Customer'}}</td>
+                                                        <td>{{isset($order->customer) ? $order->customer->customer_id : 'NA'}}</td>
+                                                        <td>{{isset($order->customer) ? $order->customer->contact : 'NA'}}</td>
+                                                        <td>{{isset($order->salesman) ? $order->salesman->name : 'NA'}}</td>
+                                                        <td>#{{isset($order) ? $order->order_no : 'NA'}}</td>
+                                                        <td class="text_green_td">₹{{isset($order) ?  number_format($order->total_payment , 2) : 'NA'}}</td>
                                                     </tr>
 
                                                 </tbody>
@@ -401,11 +305,21 @@
                                                 <p>UPI</p>
                                             </div>
                                         </div>
-                                        <div class="col-lg-8 col-md-8 col-sm-12 mt-4">
+                                        <div class="col-lg-6 col-md-6 col-sm-12 mt-3">
                                             <div class="input_box">
                                                 <label for="">Advance Amount</label>
-                                                <input type="text" name="customerName" id="customerName"
-                                                    placeholder="Advance Amount">
+                                                <input type="number" min="0"  name="advance_amount" id="advance_amount" value="{{ isset($order) ? $order->total_payment * 0.30 : 'NA' }}" id="customerName"
+                                                    placeholder="Advance Amount" oninput="checkAdvanceAmount(this,'{{$order->total_payment}}')">
+                                                    <span id="pay_amount" class="arror_text"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-6 col-md-6 col-sm-12 mt-3">
+                                            <div class="input_box" id="coupon_div" style="display: none;">
+                                                <label for="">Coupon Code</label>
+                                                <input type="text" name="coupon_code" id="coupon_code" value=""
+                                                    placeholder="Coupon Code" oninput="checkCouponCode(this)" >
+                                                    <span id="cr_coupon_error" class="arror_text"></span>
+                                                    <span id="cr_coupon" class="arror_text" style="color:green !important;"></span>
                                             </div>
                                         </div>
                                     </div>
@@ -413,17 +327,17 @@
                                 <div class="add_partial_btn">
                                     <div class="delete_modal_footer">
                                         <button type="button" class="Confirm_btn mr-0" onclick="onclickShow()">Add
-                                            partial payment </button>
+                                           Credit Coupon </button>
                                     </div>
-                                    <div class="delete_modal_footer">
-                                        <button type="button" class="Confirm_btn mr-0">Received</button>
+                                    <div class="delete_modal_footer pr-0">
+                                        <button type="button" onclick="submitAmount()" class="Confirm_btn mr-0">Received</button>
                                     </div>
                                 </div>
 
                                 <div class="table_main_section mb-0" id="AddPartial" role="tabpanel">
-                                    <h1 class="pay_heading">Payment Mode</h1>
+                                    {{-- <h1 class="pay_heading">Payment Mode</h1> --}}
                                     <div class="row">
-                                        <div class="col-md-4 col-sm-4 col-4">
+                                        {{-- <div class="col-md-4 col-sm-4 col-4">
                                             <div class="payment_box">
                                                 <img src="{{ url('assets/images/rupee.png') }}" alt="Cash">
                                                 <p>Cash</p>
@@ -440,25 +354,19 @@
                                                 <img src="{{ url('assets/images/upi.png') }}" alt="UPI">
                                                 <p>UPI</p>
                                             </div>
-                                        </div>
-                                        <div class="col-lg-6 col-md-6 col-sm-12 mt-4">
+                                        </div> --}}
+                                        {{-- <div class="col-lg-6 col-md-6 col-sm-12 mt-4">
                                             <div class="input_box">
                                                 <label for="">Advance Amount</label>
-                                                <input type="text" name="customerName" id="customerName"
-                                                    placeholder="Advance Amount">
+                                                <input type="text" class="disabled_input" name="partial_advance_amount" id="partial_advance_amount"
+                                                    placeholder="Advance Amount" readonly value="{{ isset($order) ? $order->total_payment * 0.30 : 'NA' }}">
                                             </div>
-                                        </div>
-                                        <div class="col-lg-6 col-md-6 col-sm-12 col-md-mt-4">
-                                            <div class="input_box">
-                                                <label for="">Coupon Code</label>
-                                                <input type="text" name="customerName" id="customerName"
-                                                    placeholder="Coupon Code">
-                                            </div>
-                                        </div>
+                                        </div> --}}
+                                        
                                     </div>
                                     <div class="modal-footer delete_modal_footer"
                                         style="justify-content: right !important">
-                                        <button type="button" class="Confirm_btn mr-0">Received</button>
+                                        <button type="button" onclick="submitAmount()" class="Confirm_btn mr-0">Received</button>
                                     </div>
                                 </div>
                             </div>
@@ -467,55 +375,114 @@
                     </div>
                 </div>
             </div>
-
-            {{-- Outstanding Balance --}}
-            {{-- <div class="modal" id="Outstanding">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header deleteModalHeader">
-                            <h4 class="modal-title">Outstanding Balance</h4>
-                            <button type="button" class="close" data-dismiss="modal">&times;</button>
-                        </div>
-                        <div class="modal-body delete_modal_body">
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <div class="Outstanding_heading">
-                                        <h3>Outstanding Balance</h3>
-                                        <p>1,00,000</p>
-                                    </div>
-
-                                </div>
-                                <div class="col-md-6 col-lg-6">
-                                    <div class="billing_cash_box btn_right">
-                                        <div style="display: flex;align-aitems:center;">
-                                            <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
-                                            <div>
-                                                <p>Current Amount</p>
-                                                <h4>₹15000</h4>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6 col-lg-6">
-                                    <div class="billing_cash_box billing_outstanding_box">
-                                        <img src="{{ url('/assets/images/outstanding.svg') }}" alt="Cash Icon">
-                                        <div>
-                                            <p>Credit Amount</p>
-                                            <h4>₹85000</h4>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div> --}}
         </div>
     </section>
-
+<script>
+   function checkAdvanceAmount(that, total_amount) {
+    let minAmountToPay = total_amount * 0.30;
+    let advanceAmount = parseFloat(that.value);
+    if (advanceAmount < minAmountToPay) {
+        $("#pay_amount").text("Need to Pay Minimum 30% of Total Amount");
+        return false; 
+    }else if(advanceAmount > total_amount)
+    {
+        $("#pay_amount").text("Advance amount is bigger than total amount");
+        return false; 
+    }
+     else {
+        $("#pay_amount").text(""); 
+        return true;
+    }
+}
+</script>
+<script>
+    function checkCouponCode(that)
+    {
+        let couponCode = that.value;
+        toastr.options = {
+                                        "timeOut": "1000" 
+                                    };
+                        $.ajax({
+                            url: "{{ route('check-credit-coupon') }}",
+                            method: "get",
+                            dataType: "json",
+                            data: {
+                                "_token":  "{{ csrf_token() }}",
+                                "coupon_code": couponCode,
+                            },
+                            success: function(response) {
+                                if(response.status)
+                                {
+                                    $("#cr_coupon_error").text("");
+                                    $("#advance_amount").val(response.amount);
+                                    $("#partial_advance_amount").val(response.amount);
+                                    $("#cr_coupon").text("Valid Credit Coupon");
+                                    $("#pay_amount").text(""); 
+                                }
+                            },
+                            error: function(xhr, request, status, errorsponse) {
+                                const response = JSON.parse(xhr.responseText);
+                                if (response.error) {
+                                    errorMessage = response.error;
+                                    $("#cr_coupon").text("");
+                                    $("#cr_coupon_error").text(errorMessage);
+                                }
+                            }
+                        });
+    }   
+</script>
+<script>
+    function submitAmount()
+    {
+        var couponElement = document.getElementById("coupon_code");
+        if(couponElement.value == '')
+        {
+            $("#cr_coupon_error").text("Please fill coupon code");
+         
+        }
+        var element = document.getElementById("advance_amount");
+        let advanceAmount = element.value;
+        let slug = $("#order_slug").val();
+                 toastr.options = {
+                                        "timeOut": "1000" 
+                                    };
+                        $.ajax({
+                            url: "{{ route('submit-advance-payment') }}",
+                            method: "get",
+                            dataType: "json",
+                            data: {
+                                "_token":  "{{ csrf_token() }}",
+                                "advanceAmount": advanceAmount,
+                                "order_slug"   : slug,
+                                "coupon_code"  : couponElement.value
+                            },
+                            success: function(response) {
+                                if(response.status)
+                                {
+                                    table.draw(false);
+                                    toastr.success(response.success);
+                                }
+                            },
+                            error: function(xhr, request, status, errorsponse) {
+                                const response = JSON.parse(xhr.responseText);
+                                if (response.error) {
+                                    errorMessage = response.error;
+                                    $("#pay_amount").text(errorMessage);
+                                }
+                            }
+                        });
+    }
+</script>
     <script>
         function onclickShow() {
+            var element = document.getElementById("advance_amount");
+               element.classList.add("disabled_input");
+               element.readOnly = true;
+            var couponElement = document.getElementById("coupon_code");
+            couponElement.required = true;
+
+            $("#pay_amount").text(""); 
+            document.getElementById("coupon_div").style.display = "block";
             document.getElementById("AddPartial").style.display = "block";
             document.querySelector(".add_partial_btn").style.display = "none";
         }
