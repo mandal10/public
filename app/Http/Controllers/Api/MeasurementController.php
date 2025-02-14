@@ -694,9 +694,8 @@ class MeasurementController extends Controller
         $decodedFile =  $request->file('audio_file');
 
         $mimeType = $decodedFile->getMimeType();
-return response($mimeType);
         // Check if the MIME type is valid audio
-        $validAudioMimeTypes = ['audio/mp3','audio/mpeg', 'audio/wav', 'audio/ogg','audio/aac'];
+        $validAudioMimeTypes = ['audio/mp3','audio/mpeg', 'audio/wav', 'audio/ogg','audio/x-hx-aac-adts'];
         if (!in_array($mimeType, $validAudioMimeTypes)) {
             return apiResponse($this->error_code, $this->error, 'Invalid audio file format. Only MP3, WAV, and OGG are allowed.');
         }
