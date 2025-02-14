@@ -11,24 +11,24 @@ class OrderItemStatus extends Model
   use HasFactory, SoftDeletes;
 
   protected $fillable = [
-    'order_id',
-    'item_id',
-    'customer_id',
-    'salesman_id',
-    'item_qr',
-    'measurement_status',
-    'inventory_status',
-    'fabric_collector_status',
-    'pattern_cutter_status',
-    'trims_status',
-    'factory_head_status',
-    'quality_status',
-    'inhouse_status',
-    'trail_status',
-    'delivery_status',
-    'billing_status',
-    'item_current_status',
-  ];
+                          'order_id',
+                          'item_id',
+                          'customer_id',
+                          'salesman_id',
+                          'item_qr',
+                          'measurement_status',
+                          'inventory_status',
+                          'fabric_collector_status',
+                          'pattern_cutter_status',
+                          'trims_status',
+                          'factory_head_status',
+                          'quality_status',
+                          'inhouse_status',
+                          'trail_status',
+                          'delivery_status',
+                          'billing_status',
+                          'item_current_status',
+                        ];
 
   public function customer()
   {

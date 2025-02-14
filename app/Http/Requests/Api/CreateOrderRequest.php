@@ -6,6 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Validation\ValidationException;
 use App\Trait\StatusTrait;
+use Illuminate\Http\Request;
 
 class CreateOrderRequest extends FormRequest
 {
@@ -24,29 +25,49 @@ class CreateOrderRequest extends FormRequest
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
+    public function rules(Request $request): array
     {
-        return [
-                'total_item'                       => 'required|numeric|min:0',
-                'fabric_amount'                    => 'required|numeric|min:0',
-                'stitching_amount'                 => 'required|numeric|min:0',
-                'discount_amount'                  => 'numeric',
-                'total_payment'                    => 'required|numeric',
-                'item.*.vendor_id'                 => 'required',
-                'item.*.inventory_id'              => 'required',
-                'item.*.artical_no'                => 'required',
-                'item.*.mfid'                      => 'required',
-                'item.*.garment_type'              => 'required',
-                'item.*.qty'                       => 'required|numeric',
-                'item.*.stitching_amount'          => 'required|numeric',
-                'item.*.buttons'                   => 'required|numeric',
-                'item.*.quality'                   => 'required',
-                'item.*.embroidery_amount'         => 'required|numeric',
-                'item.*.extra_amount'              => 'required|numeric',
-                'item.*.fabric_amount'             => 'required|numeric',
-                'item.*.total_amount'              => 'required|numeric',
-                'item.*.delivery_date'             => 'required|date_format:Y-m-d',
-               ];
+        #1 For order from salesman and 2 for order from measurment
+        if($request->order_type == 1){
+            return [
+                    'total_item'                       => 'required|numeric|min:0',
+                    'fabric_amount'                    => 'required|numeric|min:0',
+                    'stitching_amount'                 => 'required|numeric|min:0',
+                    'discount_amount'                  => 'numeric',
+                    'total_payment'                    => 'required|numeric',
+                    'item.*.vendor_id'                 => 'required',
+                    'item.*.inventory_id'              => 'required',
+                    'item.*.artical_no'                => 'required',
+                    'item.*.mfid'                      => 'required',
+                    'item.*.garment_type'              => 'required',
+                    'item.*.qty'                       => 'required|numeric',
+                    'item.*.stitching_amount'          => 'required|numeric',
+                    'item.*.buttons'                   => 'required|numeric',
+                    'item.*.quality'                   => 'required',
+                    'item.*.embroidery_amount'         => 'required|numeric',
+                    'item.*.extra_amount'              => 'required|numeric',
+                    'item.*.fabric_amount'             => 'required|numeric',
+                    'item.*.total_amount'              => 'required|numeric',
+                    'item.*.delivery_date'             => 'required|date_format:Y-m-d',
+                  ];
+        }else{
+            return [
+                    'total_item'                       => 'required|numeric|min:0',
+                    'stitching_amount'                 => 'required|numeric|min:0',
+                    'discount_amount'                  => 'numeric',
+                    'total_payment'                    => 'required|numeric',
+                    'item.*.garment_type'              => 'required',
+                    'item.*.qty'                       => 'required|numeric',
+                    'item.*.stitching_amount'          => 'required|numeric',
+                    'item.*.buttons'                   => 'required|numeric',
+                    'item.*.quality'                   => 'required',
+                    'item.*.embroidery_amount'         => 'required|numeric',
+                    'item.*.extra_amount'              => 'required|numeric',
+                    'item.*.total_amount'              => 'required|numeric',
+                    'item.*.delivery_date'             => 'required|date_format:Y-m-d',
+                  ];
+        }
+        
     }
     
 
