@@ -16,6 +16,7 @@ use App\Models\Customer;
 use App\Models\OrderDetail;
 use App\Models\OrderHistory;
 use App\Models\Inventory;
+use App\Models\MeasurmentTime;
 use App\Services\SlugServices;
 use App\Models\GarmentPreparationTime;
 use App\Http\Requests\Api\CreateOrderRequest;
@@ -55,15 +56,18 @@ class OrderController extends Controller
     #Bind ApiMaskedServices 
     protected $apiMaskedServices;
     
-    #Bind the Model SlugServices
+    #Bind the SlugServices
     protected $slugServices;
+    
+    #Bind Model MeasurmentTime
+    protected $measurmentTime;
 
     /**
      * @method
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order,OrderItemStatus $orderItemStatus, OrderDetail $orderDetail, OrderHistory $orderHistory, GarmentPreparationTime $garmentPreparationTime)
+    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order,OrderItemStatus $orderItemStatus, OrderDetail $orderDetail, OrderHistory $orderHistory, GarmentPreparationTime $garmentPreparationTime,MeasurmentTime $measurmentTime)
     {
         $this->user                   = $user;
         $this->role                   = $role;
@@ -75,6 +79,7 @@ class OrderController extends Controller
         $this->logServices            = $logServices;
         $this->slugServices           = $slugServices;
         $this->orderItemStatus        = $orderItemStatus;
+        $this->measurmentTime         = $measurmentTime;
         $this->apiMaskedServices      = $apiMaskedServices;
         $this->garmentPreparationTime = $garmentPreparationTime;
     }
@@ -643,7 +648,7 @@ class OrderController extends Controller
                     // $getGarmentOrderDetail = $this->orderDetail->where('garment_type',$garmentId)->where('status','!=',0)->count();
                     // if($getGarmentOrderDetail > 0){
 
-                    // }else{
+                    // }else{ 
                        
                     // }
                     return response()->json([
@@ -673,17 +678,105 @@ class OrderController extends Controller
         }
     }
 
+    
+    
     /**
-     * @method Assign To mesurment
+     * @method Fetch Tailor Availability For Measurment
      * @param 
-     * @return  
+     * @return tailor list
      */
-    public function getMeasurmentTailorDetail()
+    public function fetchTailorAvailabilityForMeasurment()
     {
         try{
-            
+            $getAllTailorsTakingMeasurements = $this->measurmentTime->select('tailor_id')->groupBy('tailor_id')->get();
+           
+            #store tailor details
+            $tailorDetails = [];
+            if(count($getAllTailorsTakingMeasurements)){
+
+                foreach($getAllTailorsTakingMeasurements as $getAllTailorsTakingMeasurement){
+
+                    $getTailorMeasurmentDetails = $this->measurmentTime->select('time','body_type')->where(['tailor_id'=>$getAllTailorsTakingMeasurement->tailor_id])->get();
+                    #Store tailor measurment time details
+                    $getBodyTypeTime = [];
+                    foreach($getTailorMeasurmentDetails as $getTailorMeasurmentDetail){
+                        $getBodyTypeTime[$getTailorMeasurmentDetail->body_type] = $getTailorMeasurmentDetail->time ?? 0;
+                    }
+
+                    $getOrders = $this->order->select('id')->where(['measurment_assign_to'=>$getAllTailorsTakingMeasurement->tailor_id,'measurment_status'=>0])->get();
+                   
+                    if(count($getOrders)){
+                        
+                        $tailorOccupiedTime = 0; #Tailor occupied time
+                        foreach($getOrders as $getOrder){
+                            #Get order item details
+                            $getOrderItemDetails = $this->orderDetail->select('order_id','garment_type','garment_type')->where(['order_id'=>$getOrder->id])->get();
+                            if(count($getOrderItemDetails)){
+
+                                foreach($getOrderItemDetails as $getOrderItemDetail){
+                                    if($getOrderItemDetail->getGarments->body_type == "UB"){
+                                        $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["UB"];
+                                    }elseif ($getOrderItemDetail->getGarments->body_type == "LB") {
+                                        $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["LB"];
+                                    }  
+                                }
+                                #Add lenth tiem 
+                                $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["L"];
+                            }  
+                        }
+                        $tailorDetails[] = [
+                                                'tailor_id'      => $getAllTailorsTakingMeasurement->tailor_id ??'',
+                                                'tailor_name'    => $getAllTailorsTakingMeasurement->getUserDetail->name ??'',
+                                                'occupuied_time' =>  $tailorOccupiedTime ??'',
+                                            ];
+
+                    }else{
+                        $tailorDetails[] = [
+                                                'tailor_id'      => $getAllTailorsTakingMeasurement->tailor_id ??'',
+                                                'tailor_name'    => $getAllTailorsTakingMeasurement->getUserDetail->name ??'',
+                                                'occupuied_time' => 0 ??'',
+                                            ];
+                    }
+                    
+                }
+
+                return ['status'=>true,'data'=>$tailorDetails];
+            }else{
+                return ['status'=>false,'data'=>$tailorDetails];
+            }
         }catch(\Exception $e){
-            $this->logServices->createErrorLog("Assign For Measurment Function".$e->getMessage()); 
+            $this->logServices->createErrorLog("Fetch Tailor Availability For Measurment Function".$e->getMessage()); 
+            return ['status'=>false,'data'=>[]];
+        }
+    }
+    
+    /**
+     * @method Get All tailor taking measurment
+     * @param 
+     * @return tailor list
+     */
+    public function getAllTailorTakingMeasurment()
+    {
+        try{
+            #Get tailor availability
+            $getTailorData = $this->fetchTailorAvailabilityForMeasurment();
+            
+            if($getTailorData['status']){
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Tailors Details Fetched Successfully.', 
+                                            'data'               => $getTailorData['data'],
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Oops Tailors Not Found.', 
+                                        ],$this->error_code);
+            }
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Get All tailor taking measurment Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
@@ -691,6 +784,65 @@ class OrderController extends Controller
                                     ],$this->error_code);
         }
     }
+
+
+    /**
+     * @method Assign tailor for measurment
+     * @param tailor id, order id, type(1 for Mannual/ 2 for Auto)
+     * @return current order List
+     */
+    public function assignTailorForMeasurment(Request $request)
+    {
+        try{
+            if($request->type == 1){
+                $this->order->where(['id'=>$request->orderId])->update(['measurment_assign_to'=>$request->tailorId]);
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Tailors Assigned For Measurment.', 
+                                        ],$this->success_code);
+            }else{  
+                #Get tailor availability
+                $getTailorData = $this->fetchTailorAvailabilityForMeasurment();
+                if($getTailorData['status']){
+                    #Get the tailor getting least time
+                    $smallestOccupiedTime = min(array_column($getTailorData['data'], 'occupuied_time'));
+                    
+                    // $smallestTimeTailor = array_filter($getTailorData['data'], function($item) use ($smallestOccupiedTime) {
+                    //                                     return $item['occupuied_time'] === $smallestOccupiedTime;
+                    //                                     });
+                    
+                    foreach($getTailorData['data'] as $data){
+                        if($data['occupuied_time'] == $smallestOccupiedTime){
+                            $this->order->where(['id'=>$request->orderId])->update(['measurment_assign_to'=>$data['tailor_id']]);
+                            return response()->json([
+                                                        'status_code'        => $this->success_code,
+                                                        'status'             => $this->success,
+                                                        'message'            => 'Tailors Assigned For Measurment Successfully.', 
+                                                    ],$this->success_code);
+                        }
+                    }
+                    
+                    
+                }else{
+                    return response()->json([
+                                                'status_code'        => $this->error_code,
+                                                'status'             => $this->error,
+                                                'message'            => 'Tailor Not Found.', 
+                                            ],$this->error_code);
+                }
+            }
+            
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Assign tailor for measurment Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
 
     /**
      * @method Get Salesman Current Order
