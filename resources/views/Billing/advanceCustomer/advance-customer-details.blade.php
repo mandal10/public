@@ -17,6 +17,7 @@
                                 @else
                                 <img src="{{App\Services\UploadImage::getExistsSignedUrl($order->customer->avtar)}}"  alt="">
                                 @endif
+                                <input type="hidden" id="customer_id" value="{{isset($order->customer) ? $order->customer->id : ''}}">
                                 <div>
                                     <h3>{{isset($order->customer) ? $order->customer->name : 'Customer'}}</h3>
                                     <p>{{isset($order->customer) ? $order->customer->customer_id : 'NA'}}</p>
@@ -399,6 +400,7 @@
     function checkCouponCode(that)
     {
         let couponCode = that.value;
+        let customerId = $("#customer_id").val();
         toastr.options = {
                                         "timeOut": "1000" 
                                     };
@@ -409,6 +411,7 @@
                             data: {
                                 "_token":  "{{ csrf_token() }}",
                                 "coupon_code": couponCode,
+                                "customer_id" : customerId,
                             },
                             success: function(response) {
                                 if(response.status)
@@ -434,6 +437,7 @@
 <script>
     function submitAmount()
     {
+        let customerId    = $("#customer_id").val();
         var couponElement = document.getElementById("coupon_code");
         if(couponElement.value == '')
         {
@@ -454,7 +458,8 @@
                                 "_token":  "{{ csrf_token() }}",
                                 "advanceAmount": advanceAmount,
                                 "order_slug"   : slug,
-                                "coupon_code"  : couponElement.value
+                                "coupon_code"  : couponElement.value,
+                                "customer_id"  : customerId,
                             },
                             success: function(response) {
                                 if(response.status)

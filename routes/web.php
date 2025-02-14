@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\Web\Billing\AdvanceCustomerController;
 use App\Http\Controllers\Web\CouponController;

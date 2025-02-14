@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Web;
 
+use App\Rules\Web\UniqueBodyTypePerTailor;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Request;
 
 class AddMeasurementTimeRequest extends FormRequest
 {
@@ -19,15 +21,18 @@ class AddMeasurementTimeRequest extends FormRequest
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
+    public function rules(Request $request): array
     {
         return [
-                'body_type'           => 'required',
-                'time'                => 'required|integer|min:0',
-               ];
+            'tailor_id' => 'required',
+            'body_type' => 'required',
+            'time'      => 'required|integer|min:0',
+        ];
     }
+    
     public function messages(){
         return [
+                'tailor_id.required'         => 'Please select tailor name', 
                 'body_type.required'         => 'Please select measurment type',
                 'time.required'              => 'Please fill the no. of minutes',
                 'time.integer'               => 'Please fill in numbers only',

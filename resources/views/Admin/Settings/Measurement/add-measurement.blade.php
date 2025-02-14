@@ -22,6 +22,23 @@
 
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
+                                        <label for="">Tailor Name<sup>*<sup></label>
+                                            <select name="tailor_id" id="tailor_id" >
+                                                <option value="">Please select tailor</option>
+                                                @if(sizeof($tailorList) > 0 && isset($tailorList))
+                                                @foreach($tailorList as $person)
+                                                <option value="{{$person->id}}">{{$person->name}}</option>
+                                                @endforeach
+                                                @endif
+                                            </select>
+                                            @if ($errors->has('tailor_id'))
+                                            <p class="arror_text">{{ $errors->first('tailor_id') }}</p>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="input_box">
                                         <label for="">Measurement Type<sup>*<sup></label>
                                             <select name="body_type" id="body_type" >
                                                 <option value="">Please select item</option>
