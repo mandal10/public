@@ -183,6 +183,8 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/advance-customer', [AdvanceCustomerController::class, 'AdvanceCustomer'])->name('advance-customer');
     Route::get('/advance-customer-details/{id}', [AdvanceCustomerController::class, 'AdvanceCustomerDetails'])->name('advance-customer-details');
     Route::get('/billing-history', [AdvanceCustomerController::class, 'BillingHistory'])->name('billing-history');
+    Route::get('check-credit-coupon',[AdvanceCustomerController::class,'checkCreditCoupon'])->name('check-credit-coupon');
+    Route::get('submit-advance-payment',[AdvanceCustomerController::class,'advanceRecieved'])->name('submit-advance-payment');
 
 
     Route::get('/dashboard', [BillingController::class, 'Dashboard'])->name('dashboard');

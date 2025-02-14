@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web\Billing;
 
 use App\Http\Controllers\Controller;
+use App\Models\CreditCoupon;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Services\LogServices;
@@ -26,11 +27,15 @@ class AdvanceCustomerController extends Controller
     #Bind Order Model
     protected $order;
 
-    public function __construct(LogServices $logServices,Customer $customer,Order $order)
+    #Bind Credit Coupon Model
+    protected $creditCoupon;
+
+    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon)
     {
-        $this->customer    = $customer;
-        $this->logServices = $logServices;
-        $this->order       = $order;
+        $this->customer     = $customer;
+        $this->logServices  = $logServices;
+        $this->order        = $order;
+        $this->creditCoupon = $creditCoupon;
     }
     /**
      * @method helps to get All Customers(GET)
@@ -97,11 +102,10 @@ class AdvanceCustomerController extends Controller
      * @param slug of order
      * @return 
      */
-    public function AdvanceCustomerDetails($orderSlug,Request $request)
+    public function AdvanceCustomerDetails($orderSlug)
     {
         try{
-            $order = $this->order->with('orderDetail','salesman','customer')->firstWhere('slug', $orderSlug);   
-            // dd($order->orderDetail);
+            $order = $this->order->with('orderDetail','orderDetail.getInventory','salesman','customer')->firstWhere('slug', $orderSlug);   
             if(!$order)
             {
                 $notification = [
@@ -124,5 +128,75 @@ class AdvanceCustomerController extends Controller
     public function BillingHistory()
     {
         return view('Billing.advanceCustomer.billing-history');
+    }
+
+    /**
+     * @method helps to check credit coupon(GET)
+     * @param request
+     * @return 
+     */
+    public function checkCreditCoupon(Request $request)
+    {
+        try{
+            $couponCode = $request->coupon_code;
+                if (!$couponCode) {
+                    return response()->json(['error' => 'Please provide a coupon code'], 422); 
+                }
+                $crCoupon = $this->creditCoupon->firstWhere('coupon_code', $couponCode);
+                if (!$crCoupon) {
+                    return response()->json(['error' => 'Coupon code not found'], 404);
+                }
+                $crCouponStatus = $crCoupon->status;
+                if (!$crCouponStatus) {
+                    return response()->json(['error' => 'Coupon code is inactive or invalid'], 400); 
+                }
+                $crCouponAmount = $crCoupon->credit_amount;
+                if ($crCouponAmount <= 0) {
+                    return response()->json(['error' => 'Coupon amount is invalid or zero'], 400); 
+                }
+                return response()->json(['status' => true, 'amount' => $crCouponAmount], 200);
+        }
+        catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+     /**
+     * @method helps to submit advance payment(GET)
+     * @param request
+     * @return 
+     */
+    public function advanceRecieved(Request $request)
+    {
+        try{
+            $order = $this->order->firstWhere('slug',$request->order_slug);
+            if(!$order)
+            {
+                return response()->json(['status' =>false,'error' => "Order not found"],404);
+            }
+            $orderTotalAmount = $order->total_payment;
+            if($request->advanceAmount > $orderTotalAmount)
+            {
+                return response()->json(['status' =>false,'error' => "Advance amount is bigger than total amount"],400);
+            }
+            if($request->advanceAmount < ($orderTotalAmount * 0.3))
+            {
+                return response()->json(['status' =>false,'error' => "Need to Pay Minimum 30% of Total Amount"],400);
+            }
+            dd("here we are");
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
 }
