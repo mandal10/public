@@ -14,6 +14,7 @@ class Garments extends Model
                             'slug',
                             'image',
                             'name',
+                            'body_type',
                             'customer_stiching_price',
                             'tailor_stiching_price',
                             'status',

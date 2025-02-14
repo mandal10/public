@@ -675,10 +675,10 @@ class OrderController extends Controller
 
     /**
      * @method Assign To mesurment
-     * @param
-     * @return
+     * @param 
+     * @return  
      */
-    public function assignForMeasurment()
+    public function getMeasurmentTailorDetail()
     {
         try{
             
