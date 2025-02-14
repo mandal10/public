@@ -694,7 +694,7 @@ class MeasurementController extends Controller
         $decodedFile =  $request->file('audio_file');
 
         $mimeType = $decodedFile->getMimeType();
-
+return response($mimeType);
         // Check if the MIME type is valid audio
         $validAudioMimeTypes = ['audio/mp3','audio/mpeg', 'audio/wav', 'audio/ogg','audio/aac'];
         if (!in_array($mimeType, $validAudioMimeTypes)) {
