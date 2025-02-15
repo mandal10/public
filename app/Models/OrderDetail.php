@@ -71,10 +71,6 @@ class OrderDetail extends Model
     {
         return $this->hasOne(MeasurmentDetail::class, 'key', 'item_name');
     }
-  public function Garmentsdetil(){
-    return $this->belongsTo(Garments::class,'garment_type');
-  }
-    
     /**                    
      * @method Get Garment details from grament table
      * @param

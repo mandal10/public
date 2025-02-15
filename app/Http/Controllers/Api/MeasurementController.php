@@ -895,7 +895,6 @@ class MeasurementController extends Controller
     public function checkMeasurement(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'customer_id' => 'required|exists:customers,id',
             'order_id' => 'required|exists:orders,id',
         ]);
 
@@ -905,20 +904,20 @@ class MeasurementController extends Controller
         $orderId = $request->order_id;
 
         $details = OrderDetail::where('order_id', $orderId)
-            ->with(['Garmentsdetil' => function ($query) {
+            ->with(['getGarments' => function ($query) {
                 $query->select('id', 'name', 'body_type', 'image'); // 'image_url' bhi include kiya
             }])
             ->get();
         if ($details) {
             $garmentData = $details->map(function ($detail) {
                 return [
-                    'name' => $detail->Garmentsdetil->name ?? null,
-                    'image_url' => url($detail->Garmentsdetil->image) ?? null
+                    'name' => $detail->getGarments->name ?? null,
+                    'image_url' => isset($detail->getGarments->image) ? url($detail->getGarments->image) : null
                 ];
             })->unique(); // Duplicate hataane ke liye
 
             // Body types collect karne ke liye
-            $bodyTypes = $details->pluck('Garmentsdetil.body_type')->unique();
+            $bodyTypes = $details->pluck('getGarments.body_type')->unique();
 
             $hasUB = $bodyTypes->contains('UB');
             $hasLB = $bodyTypes->contains('LB');
@@ -936,7 +935,8 @@ class MeasurementController extends Controller
     public function reassingMaster(){
         $anotherController = app(OrderController::class);
      $trailerAvilebel= $anotherController->fetchTailorAvailabilityForMeasurment();
-     dd($trailerAvilebel);
+     return apiResponse($this->success_code, $this->success, "Data fetch successfully",  $trailerAvilebel['data']);
+
     }
     public function postReassingMaster(){
         

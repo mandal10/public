@@ -712,21 +712,17 @@ class OrderController extends Controller
                             if(count($getOrderItemDetails)){
                 
                                 foreach($getOrderItemDetails as $getOrderItemDetail){
-                                    dd($getOrderItemDetail->getGarments);
                                     if($getOrderItemDetail->getGarments->body_type == "UB"){
                                         $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["UB"];
-                                        dd($tailorOccupiedTime);
                                     }elseif ($getOrderItemDetail->getGarments->body_type == "LB") {
                                         $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["LB"];
                                     }  
                                 }
                                 #Add lenth tiem 
                                 $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["L"];
-                               dd($tailorOccupiedTime) ;
                             }  
                            
                         }
-                        dd('2');
                         $tailorDetails[] = [
                                                 'tailor_id'      => $getAllTailorsTakingMeasurement->tailor_id ??'',
                                                 'tailor_name'    => $getAllTailorsTakingMeasurement->getUserDetail->name ??'',
