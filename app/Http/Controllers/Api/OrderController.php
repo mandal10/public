@@ -978,5 +978,31 @@ class OrderController extends Controller
         }
     }
     
+    /**
+     * @method Get Salesman Order without Customer
+     * @param 
+     * @return order witout customer list List
+     */
+    public function updateOrderStatus($orderId)
+    {
+        try{
+            $getOrderList = $this->order->whereId($orderId)->first();
+            $getOrderList->update(['status'=>1]);
+            $this->logServices->createErrorLog("Order Status Updated Successfully Function".$orderId); 
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Order Status Updated Successfully !!', 
+                                        'data'               => $getOrderList,
+                                    ],$this->success_code);
 
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Order Status Updated Successfully Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }
