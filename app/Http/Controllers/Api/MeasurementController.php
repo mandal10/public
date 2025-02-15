@@ -954,7 +954,7 @@ class MeasurementController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'order_id' => 'required|exists:orders,id',
-            'tailor_id' => 'required|exists:user,id',
+            'tailor_id' => 'required|exists:users,id',
         ]);
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
