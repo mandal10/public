@@ -15,12 +15,14 @@ return new class extends Migration
             $table->id();
             $table->string('slug')->nullable()->index();
             $table->bigInteger('type')->comment('1 for Tailor, 2 for Salesman')->nullable()->index();
+            $table->bigInteger('order_type')->comment('1 for Noramal Order, 2 for Fabric selling')->nullable()->index();
             $table->bigInteger('beneficiary_id')->comment('beneficiary_id can be salesman id from user table or tailor id from tailor table based on type')->nullable()->index();
             $table->bigInteger('order_id')->nullable()->index();
             $table->bigInteger('order_detail_id')->comment('order detail id show order item')->nullable()->index();
             $table->longText('comment')->nullable()->index();
             $table->bigInteger('transaction_type')->comment('1 for credit, 2 for debit')->nullable()->index();
             $table->string('amount')->nullable()->index();
+            $table->boolean('status')->default(0)->comment("1 Paid and 0 for Pending");
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
             $table->integer('deleted_by')->nullable()->index();

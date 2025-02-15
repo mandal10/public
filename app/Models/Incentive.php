@@ -14,12 +14,14 @@ class Incentive extends Model
     protected $fillable = [
                             'slug',
                             'type',
+                            'order_type',
                             'beneficiary_id',
                             'order_id',
                             'order_detail_id',
                             'comment',
                             'transaction_type',
                             'amount',
+                            'status',
                             'added_by',
                             'updated_by',
                             'deleted_by'
