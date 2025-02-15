@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Incentive extends Model
+{
+    use HasFactory, SoftDeletes;
+    
+    protected $fillable = [
+                            'slug',
+                            'type',
+                            'beneficiary_id',
+                            'order_id',
+                            'order_detail_id',
+                            'comment',
+                            'transaction_type',
+                            'amount',
+                            'added_by',
+                            'updated_by',
+                            'deleted_by'
+                          ];
+}
