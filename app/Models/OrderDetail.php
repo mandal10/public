@@ -73,7 +73,7 @@ class OrderDetail extends Model
     }
     
     /**                    
-     * @method Get Garment details
+     * @method Get Garment details from grament table
      * @param
      * @return detail
      */
