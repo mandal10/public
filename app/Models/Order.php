@@ -65,7 +65,7 @@ class Order extends Model
         return Carbon::parse($date)->format('Y-m-d');
     }
  
-       /**
+    /**
      * @method helps to define relation between added_by with user
      * @param
      * @return relation
