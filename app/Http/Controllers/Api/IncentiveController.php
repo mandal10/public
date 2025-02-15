@@ -9,7 +9,7 @@ use App\Services\LogServices;
 use App\Services\SlugServices;
 use App\Services\ApiMaskedServices;
 use App\Models\Incentive;
-
+use Carbon\Carbon;
 class IncentiveController extends Controller
 {
     use StatusTrait;
@@ -41,26 +41,38 @@ class IncentiveController extends Controller
     
     /**
      * @method Get incentive of salesman
-     * @param
-     * @return
+     * @param date, status, per_page, page_no
+     * @return incentive list
      */
-    public function index($status)
+    public function index(Request $request)
     {
         try{
-            $getIncentive = $this->incentive->where(['beneficiary_id'=>$this->apiMaskedServices->userId(),'type'=>2,'order_type'=>1,'status'=>$status])->get();
-            if(count($getIncentive)){
+            
+            $getIncentiveQuery = $this->incentive->where(['beneficiary_id'=>$this->apiMaskedServices->userId(),'type'=>2,'order_type'=>1,'status'=>$request->status])->latest();
+                $search = $request->date;
+                if($search){
+                    $searchDate = Carbon::parse($search);
+                    
+                    $getIncentiveQuery->where(function($getIncentiveQuery) use ($searchDate){
+                        $getIncentiveQuery->whereYear('created_at', $searchDate->year) // Filter by year
+                                        ->whereMonth('created_at', $searchDate->month); // Filter by month
+                    });
+                }
+            
+                $getIncentive = $getIncentiveQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+           
                 $incentiveDetail = [];
                 foreach($getIncentive as $incentive){
                     $incentiveDetail[] = [
-                                          'order_no'        => $incentive->getOrderDetails->order_no ??'',
-                                          'customer_no'     => $incentive->getOrderDetails->getCustomer->customer_id ??'',
-                                          'customer_name'   => $incentive->getOrderDetails->getCustomer->name ??'',
-                                          'total_item'      => $incentive->getOrderDetails->total_item ??'',
-                                          'total_amount'    => $incentive->getOrderDetails->total_payment ??'',
-                                          'amount_received' => $incentive->getOrderDetails->advance_payment ??'',
-                                          'delivered_date'  => $incentive->getOrderDetails->delivery_date ??'',
-                                          'status'          => ($status == 1)?"Paid" : "Pending"??'',
-                                          'incentive_amonut'=> $incentive->amount ??'',
+                                           'order_no'        => $incentive->getOrderDetails->order_no ??'',
+                                           'customer_no'     => $incentive->getOrderDetails->getCustomer->customer_id ??'',
+                                           'customer_name'   => $incentive->getOrderDetails->getCustomer->name ??'',
+                                           'total_item'      => $incentive->getOrderDetails->total_item ??'',
+                                           'total_amount'    => $incentive->getOrderDetails->total_payment ??'',
+                                           'amount_received' => $incentive->getOrderDetails->advance_payment ??'',
+                                           'delivered_date'  => $incentive->getOrderDetails->delivery_date ??'',
+                                           'status'          => ($request->status == 1)?"Paid" : "Pending"??'',
+                                           'incentive_amonut'=> $incentive->amount ??'',
                                          ];
                 }
                 return response()->json([
@@ -69,14 +81,7 @@ class IncentiveController extends Controller
                                             'message'            => 'Incentive Fetched Successfully !!', 
                                             'data'               => $incentiveDetail,
                                         ],$this->success_code);
-            }else{
-                return response()->json([
-                                            'status_code'        => $this->error_code,
-                                            'status'             => $this->error,
-                                            'message'            => 'Incentive Not Found.', 
-                                            'data'               => $getOrderList,
-                                        ],$this->error_code);
-            }
+            
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Salesman Incentive  Function".$e->getMessage()); 
             return response()->json([

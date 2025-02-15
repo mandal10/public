@@ -108,7 +108,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     #Route::get('update-Order-Status/{orderId}',[OrderController::class,'updateOrderStatus']);
     
     /*--------------------Get Incentive Routes(Salesman App Api)-------------------------*/
-    Route::get('get-incentive/{status}',[IncentiveController::class,'index']);
+    Route::get('get-incentive',[IncentiveController::class,'index']);
 
     /*--------------------------------------Get Garment delivery date Routes(Salesman App Api)-----------------------------------*/
     Route::get('get-garment-delivery-date/{garmentId}',[OrderController::class,'getGarmentDeliveryDate']);
