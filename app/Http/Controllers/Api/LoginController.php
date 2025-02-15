@@ -233,6 +233,7 @@ class LoginController extends Controller
             $notificationLists=[];
             foreach($getNotifications as $getNotification){
                 $notificationLists[] = [
+                                         'inventory_id'=>$getNotification->inventory_id ??"",
                                          'notification'=>$getNotification->description ??"",
                                          'is_read'     =>$getNotification->is_read ??"",
                                          'created_at'  =>Carbon::parse($getNotification->created_at ??"")->format('Y-m-d H:i') ??"",
