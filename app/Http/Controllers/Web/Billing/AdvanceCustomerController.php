@@ -190,6 +190,11 @@ class AdvanceCustomerController extends Controller
             {
                 return response()->json(['status' =>false,'error' => "Order not found"],404);
             }
+            $orderAdvancepaymentStatus = $order->advance_payment_status;
+            if($orderAdvancepaymentStatus)
+            {
+                return response()->json(['status' =>false,'error' => "Advance payment has been already paid"],400);
+            }
             $orderTotalAmount = $order->total_payment;
             if($request->advanceAmount > $orderTotalAmount)
             {
@@ -199,6 +204,7 @@ class AdvanceCustomerController extends Controller
             {
                 return response()->json(['status' =>false,'error' => "Need to Pay Minimum 30% of Total Amount"],400);
             }
+
             #now we will make status change in related tables
             #1. in orders table
             $data = [
@@ -214,17 +220,28 @@ class AdvanceCustomerController extends Controller
             {
                 $data['credit_coupon']         = $creditCoupon;
                 $data['credit_coupon_amount']  = $request->advanceAmount;
+
+                 #2 make credit coupon inactive
+                    $creditCouponData = [
+                              'status'    => 0,
+                              'order_id'  => $order->id, 
+                    ];
+                    $this->creditCoupon->where([
+                                                'coupon_code' => $creditCoupon,
+                                                'customer_id' => $request->customer_id
+                                               ])
+                                               ->update($creditCouponData);
             }
-            dd($data);
             $order->update($data);
-            #2.in order status table
-            $this->orderItemStatus->where('order_id', $order->id)->update([
-                                                                            'item_current_status'  => 1,
-                                                                            'inventory_status'     => 1,
-                                                                         ]);
 
+            #3.in order item status table
+            $orderItemStatusData = [
+                                        'item_current_status'  => 1,
+                                        'inventory_status'     => 1,
+            ];
+            $this->orderItemStatus->where('order_id', $order->id)->update($orderItemStatusData);
+            return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully"],200);
 
-            dd("here we are");
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');

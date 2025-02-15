@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\AddMeasurementTimeRequest;
 use App\Http\Requests\Web\UpdateMeasurementTimeRequest;
 use App\Models\MeasurmentTime;
+use App\Models\Role;
 use App\Models\Tailor;
+use App\Models\User;
 use App\Services\AuthInfo;
 use App\Services\LogServices;
 use Illuminate\Http\Request;
@@ -24,18 +26,22 @@ class MeasurementTimeController extends Controller
     # Bind LogServices
     protected $authInfo;
 
-    #Bind tailor Model
-    protected $tailor;
+    #Bind user Model
+    protected $user;
+
+    #Bind user Model
+    protected $role;
  
     # controller name
     protected $controller = "MeasurementTimeController";
  
-     public function __construct(MeasurmentTime $measurementTime,LogServices $logServices,AuthInfo $authInfo,Tailor $tailor)
+     public function __construct(MeasurmentTime $measurementTime,LogServices $logServices,AuthInfo $authInfo,User $user,Role $role)
      {
          $this->measurementTime  = $measurementTime;
          $this->logServices      = $logServices;
          $this->authInfo         = $authInfo;
-         $this->tailor           = $tailor;
+         $this->user             = $user;
+         $this->role             = $role;
      }
 
      /**
@@ -46,11 +52,11 @@ class MeasurementTimeController extends Controller
      public function Measurement(Request $request)
      {
          try{
-             $measurementTime = $this->measurementTime->with('tailor')->orderBy('id','DESC');
+             $measurementTime = $this->measurementTime->with('measurmentPerson')->orderBy('id','DESC');
              if ($request->ajax()) {
                  $measurementTime = DataTables::of($measurementTime) 
-                     ->addColumn('tailor_name',function($row){
-                        return isset($row->tailor) ? $row->tailor->name : 'NA';
+                     ->addColumn('measurement_person',function($row){
+                        return isset($row->measurmentPerson) ? $row->measurmentPerson->name : 'NA';
                      })
                      ->editColumn('body_type',function($row){
                          return ($row->body_type == "UB") ? "Upper Body" : (($row->body_type == "LB") ? "Lower Body" : "Length");
@@ -84,8 +90,10 @@ class MeasurementTimeController extends Controller
      */
      public function AddMeasurement()
      {
+        #tailor list is basically consisting the measurement persons names
         try{
-            $tailorList = $this->tailor->get();
+            $measurementRoleId = $this->role->whereRaw('LOWER(name) = ?', ['measurement'])->value('id');
+            $tailorList        = $this->user->where('role_id',$measurementRoleId)->get();
             return view('Admin.Settings.Measurement.add-measurement')->with(['tailorList' => $tailorList]);
         }catch(\Throwable $e)
              {
@@ -105,9 +113,11 @@ class MeasurementTimeController extends Controller
      */
      public function EditMeasurement($slug)
      {
+             #tailor list is basically consisting the measurement persons names
          try{
-              $tailorList = $this->tailor->get();
-              $measurementTimeData =  $this->measurementTime->with('tailor')->firstWhere(['slug' => $slug]);
+              $measurementRoleId   =  $this->role->whereRaw('LOWER(name) = ?', ['measurement'])->value('id');
+              $tailorList          =  $this->user->where('role_id',$measurementRoleId)->get();
+              $measurementTimeData =  $this->measurementTime->with('measurmentPerson')->firstWhere(['slug' => $slug]);
               if(!$measurementTimeData)
               {
                   $notification = [

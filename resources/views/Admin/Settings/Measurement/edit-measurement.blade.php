@@ -27,7 +27,7 @@
                                                 <option value="">Please select tailor</option>
                                                 @if(sizeof($tailorList) > 0 && isset($tailorList))
                                                 @foreach($tailorList as $person)
-                                                <option value="{{$person->id}}" {{isset($measurementTimeData->tailor) && $measurementTimeData->tailor->id == $person->id ? 'selected' : ''}}>{{$person->name}}</option>
+                                                <option value="{{$person->id}}" {{isset($measurementTimeData->measurmentPerson) && $measurementTimeData->measurmentPerson->id == $person->id ? 'selected' : ''}}>{{$person->name}}</option>
                                                 @endforeach
                                                 @endif
                                             </select>

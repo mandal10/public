@@ -17,7 +17,10 @@
                                 @else
                                 <img src="{{App\Services\UploadImage::getExistsSignedUrl($order->customer->avtar)}}"  alt="">
                                 @endif
+
                                 <input type="hidden" id="customer_id" value="{{isset($order->customer) ? $order->customer->id : ''}}">
+                                <input type="hidden" id="order_slug" value="{{isset($order) ? $order->slug : ''}}">
+                                <input type="hidden" id="total_payment_of_order" value="{{isset($order) ? $order->total_payment : '0'}}">
                                 <div>
                                     <h3>{{isset($order->customer) ? $order->customer->name : 'Customer'}}</h3>
                                     <p>{{isset($order->customer) ? $order->customer->customer_id : 'NA'}}</p>
@@ -25,9 +28,15 @@
                                 </div>
                             </div>
                             <div class="date_filter_box mobile_responsive">
-                                <a class="Outstanding_btn">
-                                    Outstanding Bal. : ₹{{ isset($order) ?  number_format($order->total_payment, 2) : '0' }}
+                                <a class="Outstanding_btn" id="outstanding_bal">
+                                    Outstanding Bal. : ₹{{ isset($order) ? ($order->advance_payment_status == 1 ? ($order->total_payment - $order->advance_payment) : number_format($order->total_payment, 2))  : '0' }}
                                 </a>
+
+                                {{-- <a class="Outstanding_btn" id="outstanding_bal_after_pay"  @if(isset($order) && $order->advance_payment_status == 1) style="display:block;" @else style="display:none;" @endif>
+                                   
+                                </a> --}}
+
+
                                 <a href="{{ route('billing-history') }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                     Bill History
@@ -48,7 +57,7 @@
                                 </div>
                             </div>
                         </div>
-                        <input type="hidden" id="order_slug" value="{{isset($order) ? $order->slug : ''}}">
+        
                         <div class="billing_order_details">
                             <h1>Order Details</h1>
                             <div class="row">
@@ -93,22 +102,99 @@
                                     <a class="view_btn" href="#">View Breakup</a>
                                 </div>
                             </div>
-                            <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4">
+                            <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4" id="pay_advance_div" 
+                            @if(isset($order) && $order->advance_payment_status == 0) style="display:block;" @else style="display:none;" @endif>
                                 <div class="billing_cash_box btn_right">
                                     <div style="display: flex;align-aitems:center;">
                                         <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                         <div>
                                             <p>Advance</p>
-                                            <h4>₹0</h4>
+                                            <h4>₹{{isset($order) && $order->advance_payment_status == 1 ? $order->advance_payment : '0'}}</h4>
                                         </div>
                                     </div>
                                     <a class="view_btn" data-toggle="modal" data-target="#PayAdvance"
-                                        style="background-color: #44A53B">Pay advance</a>
+                                        style="background-color: #44A53B;">Pay advance</a>
+                                </div>
+                            </div>
+
+                            {{-- <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4" id="pay_advance_div" @if(isset($order) && $order->advance_payment_status == 1) style="display:block;" @endif> --}}
+                                <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4" id="paid_advance_div" 
+                                  @if(isset($order) && $order->advance_payment_status == 1) style="display:block;" @else style="display:none;" @endif>
+                                <div class="billing_cash_box btn_right">
+                                    <div style="display: flex;align-aitems:center;">
+                                        <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
+                                        <div>
+                                            <p>Advance Paid</p>
+                                            <h4 style="color:#44A53B" id="paid_advance_h4">₹{{isset($order) && $order->advance_payment_status == 1 ? $order->advance_payment : '0'}}</h4>
+                                        </div>
+                                    </div>
+                                    {{-- <a class="view_btn" style="background-color: #44A53B;">Advance Paid</a> --}}
                                 </div>
                             </div>
 
 
                         </div>
+                        {{-- start --}}
+                            {{-- Advance received successfully ***************--}}
+       <button id="open_success_modal" data-toggle="modal" data-target="#successfullyModal"></button>
+       <div class="modal" id="successfullyModal">
+         <div class="modal-dialog modal-dialog-centered">
+             <div class="modal-content">
+                 <div class="modal-header deleteModalHeader">
+                     <h4 class="modal-title">Advance Recieved</h4>
+                     <button type="button" class="close" data-dismiss="modal">&times;</button>
+                 </div>
+                 <div class="modal-body pb-0">
+                     <div class="successfully_img">
+                         <img src="{{url('assets/images/successfully.png')}}" alt="successfully image">
+                         <h3>Advance received successfully</h3>
+                     </div>
+                     <div class="item_name_box">
+                         <div class="row">
+                             <div class="col-md-4 col-sm-4 col-6">
+                                 <div class="item_name_box1 mb-3">
+                                     <p class="item_name">Customer Name</p>
+                                     <p class="item_Shirt">{{isset($order->customer) ? $order->customer->name : 'Customer'}}</p>
+                                 </div>
+                             </div>
+                             <div class="col-md-4 col-sm-4 col-6">
+                                 <div class="item_name_box1 mb-3">
+                                     <p class="item_name">Customer ID</p>
+                                     <p class="item_Shirt">{{isset($order->customer) ? $order->customer->customer_id : 'NA'}}</p>
+                                 </div>
+                             </div>
+                             <div class="col-md-4 col-sm-4 col-6">
+                                 <div class="item_name_box1 mr_btn">
+                                     <p class="item_name">Phone No.</p>
+                                     <p class="item_Shirt">{{isset($order->customer) ? $order->customer->contact : 'NA'}}</p>
+                                 </div>
+                             </div>
+                             <div class="col-md-4 col-sm-4 col-6">
+                                 <div class="item_name_box1 mr_btn">
+                                     <p class="item_name">Salesman Name</p>
+                                     <p class="item_Shirt">{{isset($order->salesman) ? $order->salesman->name : 'NA'}}</p>
+                                 </div>
+                             </div>
+                             <div class="col-md-4 col-sm-4 col-6">
+                                 <div class="item_name_box1 mr_btn">
+                                     <p class="item_name">Order No.</p>
+                                     <p class="item_Shirt">#{{isset($order) ? $order->order_no : 'NA'}}</p>
+                                 </div>
+                             </div>
+                             <div class="col-md-4 col-sm-4 col-6">
+                                 <div class="item_name_box1 mr_btn">
+                                     <p class="item_name text_color_green">Advance Amount Paid</p>
+                                     <span class="item_Shirt text_color_green" id="paid_advance"></span>
+                                 </div>
+                             </div>
+                            
+                         </div>
+                     </div>
+                 </div>
+             </div>
+         </div>
+     </div>
+                        {{-- end --}}
                         <h1>Garment Details</h1>
 
                         <div id="main">
@@ -248,7 +334,7 @@
                     <div class="modal-content">
                         <div class="modal-header deleteModalHeader">
                             <h4 class="modal-title">Pay Advance</h4>
-                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            <button type="button" id="pay_advance_modal" class="close" data-dismiss="modal">&times;</button>
                         </div>
                         <div class="modal-body delete_modal_body pb-0">
                             <div class="table_main_section">
@@ -377,6 +463,7 @@
                 </div>
             </div>
         </div>
+      
     </section>
 <script>
    function checkAdvanceAmount(that, total_amount) {
@@ -464,8 +551,22 @@
                             success: function(response) {
                                 if(response.status)
                                 {
-                                    table.draw(false);
                                     toastr.success(response.success);
+                                    if(response.data_saved)
+                                        {   
+                                            let totalAmount  = $("#total_payment_of_order").val();
+                                            let dueAmount = parseInt(totalAmount) - parseInt(advanceAmount);
+                                            console.log(dueAmount,totalAmount);
+                                            // document.querySelector("#outstanding_bal").style.display = "none";
+                                            // document.querySelector("#outstanding_bal_after_pay").style.display = "block";
+                                            $("#outstanding_bal").html("Outstanding Bal.: ₹" + dueAmount);
+                                            $("#paid_advance_h4").html("₹" + advanceAmount);
+                                            $("#pay_advance_modal").click();
+                                            $("#paid_advance").text(advanceAmount);
+                                            $("#open_success_modal").click();
+                                            document.querySelector("#pay_advance_div").style.display = "none";
+                                            document.querySelector("#paid_advance_div").style.display = "block";
+                                        }
                                 }
                             },
                             error: function(xhr, request, status, errorsponse) {
