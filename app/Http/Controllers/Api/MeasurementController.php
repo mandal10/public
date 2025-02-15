@@ -455,7 +455,7 @@ class MeasurementController extends Controller
 
         // Based on whether all data was saved successfully, return the response
         if ($allSaved) {
-            $response = apiResponse($this->success_code, $this->success, "All data saved successfully",$data);
+            $response = apiResponse($this->success_code, $this->success, "All data saved successfully", $data);
         } else {
             $response = apiResponse($this->error_code, $this->error, "Some data not saved successfully", $results);
         }
@@ -950,10 +950,20 @@ class MeasurementController extends Controller
             return apiResponse($this->success_code, $this->success, "No data found");
         }
     }
-    public function postReassingMaster(Request $request) {
+    public function postReassingMaster(Request $request)
+    {
         $validator = Validator::make($request->all(), [
             'order_id' => 'required|exists:orders,id',
-            'order_id' => 'required|exists:orders,id',
+            'tailor_id' => 'required|exists:user,id',
         ]);
+        if ($validator->fails()) {
+            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+        }
+        $update = Order::where('id', $request->order_id)->update(['measurment_assign_to', $request->tailor_id]);
+        if ($update) {
+            return apiResponse($this->success_code, $this->success, "Measurement reassing successfully");
+        } else {
+            return apiResponse($this->error_code, $this->error, "Measurement reassing successfullyplease try again");
+        }
     }
 }
