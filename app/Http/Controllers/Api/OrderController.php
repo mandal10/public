@@ -710,7 +710,7 @@ class OrderController extends Controller
                         $tailorOccupiedTime = 0; #Tailor occupied time
                         foreach($getOrders as $getOrder){
                             #Get order item details
-                            $getOrderItemDetails = $this->orderDetail->select('order_id','garment_type','garment_type')->where(['order_id'=>$getOrder->id])->get();
+                            $getOrderItemDetails = $this->orderDetail->select('order_id','garment_type')->where(['order_id'=>$getOrder->id])->get();
                             if(count($getOrderItemDetails)){
 
                                 foreach($getOrderItemDetails as $getOrderItemDetail){
