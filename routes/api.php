@@ -95,7 +95,14 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::post('create-order',[OrderController::class,'createOrder']);
 
     Route::get('get-order-without-customer',[OrderController::class,'getOrderWithoutCustomer']);
+    
+    /*--------------------Get available Tailor taking measurment Routes(Salesman App Api)-------------------------*/
+    Route::get('get-tailor-taking-measurment',[OrderController::class,'getAllTailorTakingMeasurment']);
 
+    /*--------------------Assign order to  Tailor for taking measurment Routes(Salesman App Api)-------------------------*/
+    Route::post('assign-tailor-for-measurment',[OrderController::class,'assignTailorForMeasurment']);
+    
+    
     /*--------------------------------------Get Garment delivery date Routes(Salesman App Api)-----------------------------------*/
     Route::get('get-garment-delivery-date/{garmentId}',[OrderController::class,'getGarmentDeliveryDate']);
 

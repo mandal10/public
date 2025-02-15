@@ -26,6 +26,7 @@ class AddGarmentRequest extends FormRequest
                 'name'                               => 'required|unique:garments,name|max:100',
                 'customer_stiching_price'            => 'required|integer',
                 'tailor_stiching_price'              => 'required|integer',
+                'body_type'                          => 'required',
                 'profile'                            => 'required|file|image|mimes:jpeg,jpg,png|max:1000',
         ];
         return $rules;
@@ -34,6 +35,7 @@ class AddGarmentRequest extends FormRequest
         return [
                 'name.required'                       => "The name field is required",
                 'profile.required'                    => "Garment image is required",
+                'body_type'                           => "Please select body type",
                 'profile.max'                         => "The garment image allowed upto 1 MB",
                 'profile.mimes'                       => "The garment image type must be .jpeg.jpg.png",
                 'profile.image'                       => "The garment image type must be .jpeg.jpg.png",
