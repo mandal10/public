@@ -66,7 +66,7 @@ class MeasurementController extends Controller
                     'customer_id' => $ordersGroup->first()->customer->customer_id,
                     'customer_name' => $ordersGroup->first()->customer->name,
                     'customer_mob' => $ordersGroup->first()->customer->contact,
-                    'profile_picture' =>$this->getS3urls($ordersGroup->first()->customer->avtar)  ,
+                    'profile_picture' => $this->getS3urls($ordersGroup->first()->customer->avtar),
                     'orders' => $ordersGroup->map(function ($order) {
                         return [
                             'date_time' => $order->created_at,
@@ -698,7 +698,7 @@ class MeasurementController extends Controller
 
         $mimeType = $decodedFile->getMimeType();
         // Check if the MIME type is valid audio
-        $validAudioMimeTypes = ['audio/mp3', 'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/aac','audio/x-hx-aac-adts'];
+        $validAudioMimeTypes = ['audio/mp3', 'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/aac', 'audio/x-hx-aac-adts'];
         if (!in_array($mimeType, $validAudioMimeTypes)) {
             return apiResponse($this->error_code, $this->error, 'Invalid audio file format. Only MP3, WAV, and OGG are allowed.');
         }
@@ -833,9 +833,13 @@ class MeasurementController extends Controller
             'upper_body' => [],
             'lower_body' => [],
             'length' => [],
-            'length_measurement_compleated'=>false,
-            'upper_body_compleated'=>false,
-            'lower_body_compleated'=>false,
+            'length_measurement_compleated' => false,
+            'upper_body_compleated' => false,
+            'lower_body_compleated' => false,
+            'Solder_measurement_compleated' => false,
+            'body_measurement_compleated' => false,
+            'image_compleated' => false,
+            'voice_note_compleated' => false,
         ];
 
         // Loop through each measurement and its associated details
@@ -850,28 +854,32 @@ class MeasurementController extends Controller
 
             // Process measurement data based on 'value'
             if ($measurement->value == '1') {
+                $formattedData['body_measurement_compleated'] = true;
                 $formattedData['body_type']["url"] = $measurement->file;
             } elseif ($measurement->value == '2') {
-                $formattedData['solder_type']["url"] = $measurement->file;
+                $formattedData['length_measurement_compleated'] = true;
+                $formattedData['Solder_measurement_compleated']["url"] = $measurement->file;
             } elseif ($measurement->value == '3') {
+                $formattedData['image_compleated'] = true;
                 $formattedData['image']["url"][] = $this->getS3urls($measurement->file);
             } elseif ($measurement->value == '4') {
+                $formattedData['voice_note_compleated'] = true;
                 $formattedData['voice_notes']["url"] = $this->getS3urls($measurement->file);
             }
 
             // Process measurement types and their details
             if ($measurement->measurment_type == "1") {
-                $formattedData['length_measurement_compleated']= true;
+                $formattedData['length_measurement_compleated'] = true;
                 foreach ($measurement->details as $detail) {
                     $formattedData['length'][$detail->key] = $detail->value;
                 }
             } elseif ($measurement->measurment_type == "2") {
-                $formattedData['upper_body_compleated']= true;
+                $formattedData['upper_body_compleated'] = true;
                 foreach ($measurement->details as $detail) {
                     $formattedData['upper_body'][$detail->key] = $detail->value;
                 }
             } elseif ($measurement->measurment_type == "3") {
-                $formattedData['lower_body_compleated']= true;
+                $formattedData['lower_body_compleated'] = true;
                 foreach ($measurement->details as $detail) {
                     $formattedData['lower_body'][$detail->key] = $detail->value;
                 }
@@ -912,7 +920,7 @@ class MeasurementController extends Controller
             $garmentData = $details->map(function ($detail) {
                 return [
                     'name' => $detail->getGarments->name ?? null,
-                    'image_url' => isset($detail->getGarments->image) ? url($detail->getGarments->image) : null
+                    'image_url' => $detail->getGarments?->image ? $this->getS3urls($detail->getGarments->image) : null
                 ];
             })->unique(); // Duplicate hataane ke liye
 
@@ -932,13 +940,15 @@ class MeasurementController extends Controller
             return apiResponse($this->success_code, $this->success, "No data found");
         }
     }
-    public function reassingMaster(){
+    public function reassingMaster()
+    {
         $anotherController = app(OrderController::class);
-     $trailerAvilebel= $anotherController->fetchTailorAvailabilityForMeasurment();
-     return apiResponse($this->success_code, $this->success, "Data fetch successfully",  $trailerAvilebel['data']);
-
+        $trailerAvilebel = $anotherController->fetchTailorAvailabilityForMeasurment();
+        if (count($trailerAvilebel['data']) >= 0) {
+            return apiResponse($this->success_code, $this->success, "Data fetch successfully",  $trailerAvilebel['data']);
+        } else {
+            return apiResponse($this->success_code, $this->success, "No data found");
+        }
     }
-    public function postReassingMaster(){
-        
-    }
+    public function postReassingMaster() {}
 }
