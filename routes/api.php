@@ -184,6 +184,7 @@ Route::post('delete-audio',[MeasurementController::class,'deleteAudio']);
 Route::post('check-measurement',[MeasurementController::class,'checkMeasurement']);
 Route::get('reassing-master',[MeasurementController::class,'reassingMaster']);
 Route::post('reassing-master',[MeasurementController::class,'postReassingMaster']);
+Route::post('measurement-compleate',[MeasurementController::class,'measurementCompleate']);
 
 
 /* ---------------------------------------fabric collector- routes--------------------------------*/

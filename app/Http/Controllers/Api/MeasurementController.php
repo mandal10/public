@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
 use App\Models\OrderDetail;
 use App\Http\Controllers\Api\OrderController;
+use App\Models\OrderItemStatus;
 
 
 class MeasurementController extends Controller
@@ -954,16 +955,32 @@ class MeasurementController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'order_id' => 'required|exists:orders,id',
-            'tailor_id' => 'required|exists:user,id',
+            'tailor_id' => 'required|exists:users,id',
         ]);
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
-        $update = Order::where('id', $request->order_id)->update(['measurment_assign_to', $request->tailor_id]);
+        $update = Order::where('id', $request->order_id)->update(['measurment_assign_to'=>$request->tailor_id]);
         if ($update) {
             return apiResponse($this->success_code, $this->success, "Measurement reassing successfully");
         } else {
             return apiResponse($this->error_code, $this->error, "Measurement reassing successfullyplease try again");
+        }
+    }
+    public function measurementCompleate(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'order_id' => 'required|exists:orders,id',
+        ]);
+        if ($validator->fails()) {
+            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+        }
+        $updateOrder = Order::where('id', $request->order_id)->update(['measurment_status'=>'1']);
+        $updateItemStatue = OrderItemStatus::where('order_id', $request->order_id)->update(['measurement_status'=>'2']);
+        if ($updateOrder && $updateItemStatue) {
+            return apiResponse($this->success_code, $this->success, "Measurement upadate forward for next step");
+        } else {
+            return apiResponse($this->error_code, $this->error, "Measurement not update please try again");
         }
     }
 }
