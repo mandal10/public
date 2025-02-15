@@ -135,7 +135,7 @@ class OrderController extends Controller
                                         'totalOrder'         => $this->order->count(),
                                         'totalSalesman'      => $users->total(),
                                     ],$this->success_code); 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Salesman Order Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -186,7 +186,7 @@ class OrderController extends Controller
                                         'data'               => $customerOrderData,
                                         'totalOrders'        => $getOrders->total(),
                                     ],$this->success_code); 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Salesman Customer Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -249,7 +249,7 @@ class OrderController extends Controller
                                         ],$this->error_code);
             }
             
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Customer Order Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -299,7 +299,7 @@ class OrderController extends Controller
                                             'message'      => 'Order Details Not Found', 
                                         ],$this->error_code); 
             }
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Generate order item qr code Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -352,7 +352,7 @@ class OrderController extends Controller
                                         ],$this->error_code); 
             }
 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Create Order Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -392,7 +392,7 @@ class OrderController extends Controller
                                             'message'               => 'Salesman Customer Order Successfully !!', 
                                             'data'                  => $customerData ??"",
                                         ],$this->success_code); 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Salesman Customer Order Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -442,7 +442,7 @@ class OrderController extends Controller
                                         'data'                  => $orderList ??"",
                                         'customer'              => $customerDetail ??"",
                                     ],$this->success_code); 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Order List Salesman App Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -488,7 +488,7 @@ class OrderController extends Controller
                                         'customer_name'         => $getOrderDetails->getCustomer->name ??"",
                                         'customer_id'           => $getOrderDetails->getCustomer->customer_id ??"",
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Order details Salesman App Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -615,7 +615,7 @@ class OrderController extends Controller
                                         'message'       => 'Order Created Successfully !!', 
                                         'orderId'       => $getOrderDetails->order_no ??'',
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Order details Salesman & Measurment App Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -668,7 +668,7 @@ class OrderController extends Controller
             } 
             
 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Delivery date from garment date (Delivery date) Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -743,7 +743,7 @@ class OrderController extends Controller
             }else{
                 return ['status'=>false,'data'=>$tailorDetails];
             }
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Fetch Tailor Availability For Measurment Function".$e->getMessage()); 
             return ['status'=>false,'data'=>[]];
         }
@@ -774,7 +774,7 @@ class OrderController extends Controller
                                             'message'      => 'Oops Tailors Not Found.', 
                                         ],$this->error_code);
             }
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get All tailor taking measurment Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -832,7 +832,7 @@ class OrderController extends Controller
                 }
             }
             
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Assign tailor for measurment Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -890,7 +890,7 @@ class OrderController extends Controller
                                         'data'               => $orderHistory,
                                         'customerDetail'     => $customerDetail
                                     ],$this->success_code); 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Salesman Current Order Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -939,7 +939,7 @@ class OrderController extends Controller
                                         'data'               => $orderHistory,
                                         'customerDetail'     => $customerDetail
                                     ],$this->success_code); 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Salesman History Order Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -966,7 +966,7 @@ class OrderController extends Controller
                                         'data'               => $getOrderList,
                                     ],$this->success_code);
 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Salesman Orders without customer Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -981,26 +981,26 @@ class OrderController extends Controller
      * @param 
      * @return order witout customer list List
      */
-    public function updateOrderStatus($orderId)
-    {
-        try{
-            $getOrderList = $this->order->whereId($orderId)->first();
-            $getOrderList->update(['status'=>1]);
-            $this->logServices->createErrorLog("Order Status Updated Successfully Function".$orderId); 
-            return response()->json([
-                                        'status_code'        => $this->success_code,
-                                        'status'             => $this->success,
-                                        'message'            => 'Order Status Updated Successfully !!', 
-                                        'data'               => $getOrderList,
-                                    ],$this->success_code);
+    // public function updateOrderStatus($orderId)
+    // {
+    //     try{
+    //         $getOrderList = $this->order->whereId($orderId)->first();
+    //         $getOrderList->update(['status'=>1]);
+    //         $this->logServices->createErrorLog("Order Status Updated Successfully Function".$orderId); 
+    //         return response()->json([
+    //                                     'status_code'        => $this->success_code,
+    //                                     'status'             => $this->success,
+    //                                     'message'            => 'Order Status Updated Successfully !!', 
+    //                                     'data'               => $getOrderList,
+    //                                 ],$this->success_code);
 
-        }catch(\Exception $e){
-            $this->logServices->createErrorLog("Order Status Updated Successfully Function".$e->getMessage()); 
-            return response()->json([
-                                        'status_code'  => $this->error_code,
-                                        'status'       => $this->error,
-                                        'message'      => 'Something went wrong', 
-                                    ],$this->error_code);
-        }
-    }
+    //     }catch(\Throwable $e){
+    //         $this->logServices->createErrorLog("Order Status Updated Successfully Function".$e->getMessage()); 
+    //         return response()->json([
+    //                                     'status_code'  => $this->error_code,
+    //                                     'status'       => $this->error,
+    //                                     'message'      => 'Something went wrong', 
+    //                                 ],$this->error_code);
+    //     }
+    // }
 }

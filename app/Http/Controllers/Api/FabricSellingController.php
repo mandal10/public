@@ -82,7 +82,7 @@ class FabricSellingController extends Controller
                                         'message'            => 'Fabric Order Fetched Successfully !!', 
                                         'data'               => $fabricSellingItemDetail,
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Fabric Order List Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -145,7 +145,7 @@ class FabricSellingController extends Controller
                                             'message'      => 'Fabric Item Not Found !!', 
                                         ],$this->error_code);
             }
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Fabric Selling Item List Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -199,7 +199,7 @@ class FabricSellingController extends Controller
                                         'message'            => 'Order Created Successfully !!', 
                                     ],$this->success_code);
 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Create Fabric Selling Order Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
