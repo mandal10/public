@@ -70,7 +70,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::post('create-customers',[CustomerController::class,'store']);
     Route::get('get-customer-detail/{customerId}',[CustomerController::class,'view']);
     Route::post('update-customers',[CustomerController::class,'update']);
-
+    Route::get('get-customers',[CustomerController::class,'getCustomers']); #Get customer witout pagination
+    
     /*-----------------------------------Billing Routes(Inventory App Api)---------------------------------*/
     Route::get('get-bills',[BillingController::class,'index']);
     Route::post('create-bills',[BillingController::class,'store']);
@@ -103,6 +104,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::post('assign-tailor-for-measurment',[OrderController::class,'assignTailorForMeasurment']);
     
     
+    Route::get('update-Order-Status/{orderId}',[OrderController::class,'updateOrderStatus']);
+
     /*--------------------------------------Get Garment delivery date Routes(Salesman App Api)-----------------------------------*/
     Route::get('get-garment-delivery-date/{garmentId}',[OrderController::class,'getGarmentDeliveryDate']);
 
@@ -175,6 +178,9 @@ Route::post('all-measurement-data',[MeasurementController::class,'getAllMeasurem
 Route::post('delete-img',[MeasurementController::class,'deleteMeasurementImg']);
 Route::post('delete-audio',[MeasurementController::class,'deleteAudio']);
 Route::post('check-measurement',[MeasurementController::class,'checkMeasurement']);
+Route::get('reassing-master',[MeasurementController::class,'reassingMaster']);
+Route::post('reassing-master',[MeasurementController::class,'postReassingMaster']);
+Route::post('measurement-compleate',[MeasurementController::class,'measurementCompleate']);
 
 
 /* ---------------------------------------fabric collector- routes--------------------------------*/

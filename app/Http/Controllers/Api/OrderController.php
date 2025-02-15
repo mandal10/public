@@ -689,12 +689,12 @@ class OrderController extends Controller
     {
         try{
             $getAllTailorsTakingMeasurements = $this->measurmentTime->select('tailor_id')->groupBy('tailor_id')->get();
-           
             #store tailor details
             $tailorDetails = [];
             if(count($getAllTailorsTakingMeasurements)){
 
                 foreach($getAllTailorsTakingMeasurements as $getAllTailorsTakingMeasurement){
+                   
 
                     $getTailorMeasurmentDetails = $this->measurmentTime->select('time','body_type')->where(['tailor_id'=>$getAllTailorsTakingMeasurement->tailor_id])->get();
                     #Store tailor measurment time details
@@ -704,15 +704,13 @@ class OrderController extends Controller
                     }
 
                     $getOrders = $this->order->select('id')->where(['measurment_assign_to'=>$getAllTailorsTakingMeasurement->tailor_id,'measurment_status'=>0])->get();
-                   
                     if(count($getOrders)){
-                        
                         $tailorOccupiedTime = 0; #Tailor occupied time
                         foreach($getOrders as $getOrder){
                             #Get order item details
                             $getOrderItemDetails = $this->orderDetail->select('order_id','garment_type','garment_type')->where(['order_id'=>$getOrder->id])->get();
                             if(count($getOrderItemDetails)){
-
+                
                                 foreach($getOrderItemDetails as $getOrderItemDetail){
                                     if($getOrderItemDetail->getGarments->body_type == "UB"){
                                         $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["UB"];
@@ -723,6 +721,7 @@ class OrderController extends Controller
                                 #Add lenth tiem 
                                 $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["L"];
                             }  
+                           
                         }
                         $tailorDetails[] = [
                                                 'tailor_id'      => $getAllTailorsTakingMeasurement->tailor_id ??'',
@@ -977,5 +976,31 @@ class OrderController extends Controller
         }
     }
     
+    /**
+     * @method Get Salesman Order without Customer
+     * @param 
+     * @return order witout customer list List
+     */
+    public function updateOrderStatus($orderId)
+    {
+        try{
+            $getOrderList = $this->order->whereId($orderId)->first();
+            $getOrderList->update(['status'=>1]);
+            $this->logServices->createErrorLog("Order Status Updated Successfully Function".$orderId); 
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Order Status Updated Successfully !!', 
+                                        'data'               => $getOrderList,
+                                    ],$this->success_code);
 
+        }catch(\Exception $e){
+            $this->logServices->createErrorLog("Order Status Updated Successfully Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }
