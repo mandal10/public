@@ -16,6 +16,7 @@ use App\Models\MeasurmentDetail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
 use App\Models\OrderDetail;
+use App\Http\Controllers\Api\OrderController;
 
 
 class MeasurementController extends Controller
@@ -65,6 +66,7 @@ class MeasurementController extends Controller
                     'customer_id' => $ordersGroup->first()->customer->customer_id,
                     'customer_name' => $ordersGroup->first()->customer->name,
                     'customer_mob' => $ordersGroup->first()->customer->contact,
+                    'profile_picture' =>$this->getS3urls($ordersGroup->first()->customer->avtar)  ,
                     'orders' => $ordersGroup->map(function ($order) {
                         return [
                             'date_time' => $order->created_at,
@@ -930,5 +932,13 @@ class MeasurementController extends Controller
         } else {
             return apiResponse($this->success_code, $this->success, "No data found");
         }
+    }
+    public function reassingMaster(){
+        $anotherController = app(OrderController::class);
+     $trailerAvilebel= $anotherController->fetchTailorAvailabilityForMeasurment();
+     dd($trailerAvilebel);
+    }
+    public function postReassingMaster(){
+        
     }
 }

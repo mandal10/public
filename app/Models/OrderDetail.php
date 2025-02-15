@@ -13,61 +13,61 @@ class OrderDetail extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillable= [
-                           'slug',
-                           'order_id',
-                           'vendor_id',
-                           'item_name',
-                           'inventory_id',
-                           'artical_no',
-                           'mfid',
-                           'garment_type',
-                           'qty',
-                           'stitching_amount',
-                           'fabric_amount',
-                           'buttons',
-                           'quality',
-                           'embroidery_amount',
-                           'extra_amount',
-                           'total_amount',
-                           'booking_date',
-                           'delivery_date',
-                           'item_qr',
-                           'item_receive_status',
-                           'tailor_amount',
-                           'assign_to',
-                           'assign_by',
-                           'status',
-                           'discount_voucher',
-                           'discount_amount',
-                           'garment_photo',
-                           'garment_video',
-                           'garment_audio',
-                           'added_by',
-                           'updated_by'
-                        ];
-    
+    protected $fillable = [
+        'slug',
+        'order_id',
+        'vendor_id',
+        'item_name',
+        'inventory_id',
+        'artical_no',
+        'mfid',
+        'garment_type',
+        'qty',
+        'stitching_amount',
+        'fabric_amount',
+        'buttons',
+        'quality',
+        'embroidery_amount',
+        'extra_amount',
+        'total_amount',
+        'booking_date',
+        'delivery_date',
+        'item_qr',
+        'item_receive_status',
+        'tailor_amount',
+        'assign_to',
+        'assign_by',
+        'status',
+        'discount_voucher',
+        'discount_amount',
+        'garment_photo',
+        'garment_video',
+        'garment_audio',
+        'added_by',
+        'updated_by'
+    ];
+
     /**                    
      * @method Get Inventory details
      * @param
      * @return detail
      */
-    public function getInventory():BelongsTo
+    public function getInventory(): BelongsTo
     {
-        return $this->belongsTo(Inventory::class,'inventory_id');
-    } 
+        return $this->belongsTo(Inventory::class, 'inventory_id');
+    }
 
     /**                    
      * @method Get Order details
      * @param
      * @return detail
      */
-    public function getOrder():BelongsTo
+    public function getOrder(): BelongsTo
     {
         return $this->belongsTo(Order::class, 'order_id');
-    } 
+    }
 
-    public function lengthMeasurement():HasOne
+    public function lengthMeasurement(): HasOne
     {
         return $this->hasOne(MeasurmentDetail::class, 'key', 'item_name');
     }
@@ -86,13 +86,3 @@ class OrderDetail extends Model
     } 
 
 }
-
-
-
-
-
-
-
-
-
-

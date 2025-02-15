@@ -689,12 +689,12 @@ class OrderController extends Controller
     {
         try{
             $getAllTailorsTakingMeasurements = $this->measurmentTime->select('tailor_id')->groupBy('tailor_id')->get();
-           
             #store tailor details
             $tailorDetails = [];
             if(count($getAllTailorsTakingMeasurements)){
 
                 foreach($getAllTailorsTakingMeasurements as $getAllTailorsTakingMeasurement){
+                   
 
                     $getTailorMeasurmentDetails = $this->measurmentTime->select('time','body_type')->where(['tailor_id'=>$getAllTailorsTakingMeasurement->tailor_id])->get();
                     #Store tailor measurment time details
@@ -704,27 +704,29 @@ class OrderController extends Controller
                     }
 
                     $getOrders = $this->order->select('id')->where(['measurment_assign_to'=>$getAllTailorsTakingMeasurement->tailor_id,'measurment_status'=>0])->get();
-                   
                     if(count($getOrders)){
-                        
                         $tailorOccupiedTime = 0; #Tailor occupied time
                         foreach($getOrders as $getOrder){
                             #Get order item details
                             $getOrderItemDetails = $this->orderDetail->select('order_id','garment_type','garment_type')->where(['order_id'=>$getOrder->id])->get();
                             if(count($getOrderItemDetails)){
-
+                
                                 foreach($getOrderItemDetails as $getOrderItemDetail){
-                                    dd($getOrderItemDetail->getGarments->body_type);
+                                    dd($getOrderItemDetail->getGarments);
                                     if($getOrderItemDetail->getGarments->body_type == "UB"){
                                         $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["UB"];
+                                        dd($tailorOccupiedTime);
                                     }elseif ($getOrderItemDetail->getGarments->body_type == "LB") {
                                         $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["LB"];
                                     }  
                                 }
                                 #Add lenth tiem 
                                 $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["L"];
+                               dd($tailorOccupiedTime) ;
                             }  
+                           
                         }
+                        dd('2');
                         $tailorDetails[] = [
                                                 'tailor_id'      => $getAllTailorsTakingMeasurement->tailor_id ??'',
                                                 'tailor_name'    => $getAllTailorsTakingMeasurement->getUserDetail->name ??'',

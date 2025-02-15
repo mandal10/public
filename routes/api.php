@@ -175,6 +175,8 @@ Route::post('all-measurement-data',[MeasurementController::class,'getAllMeasurem
 Route::post('delete-img',[MeasurementController::class,'deleteMeasurementImg']);
 Route::post('delete-audio',[MeasurementController::class,'deleteAudio']);
 Route::post('check-measurement',[MeasurementController::class,'checkMeasurement']);
+Route::get('reassing-master',[MeasurementController::class,'reassingMaster']);
+Route::post('reassing-master',[MeasurementController::class,'postReassingMaster']);
 
 
 /* ---------------------------------------fabric collector- routes--------------------------------*/
