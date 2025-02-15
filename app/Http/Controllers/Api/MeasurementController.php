@@ -41,7 +41,7 @@ class MeasurementController extends Controller
         $pageLength = request()->input('page_length', 10);
 
         // Build query with conditions
-        $query = Order::where('measurment_status', '1')
+        $query = Order::where('measurment_status', '0')
             ->where('measurment_assign_to', $userId)
             ->with('customer');
         if ($search) {
@@ -455,7 +455,7 @@ class MeasurementController extends Controller
 
         // Based on whether all data was saved successfully, return the response
         if ($allSaved) {
-            $response = apiResponse($this->success_code, $this->success, "All data saved successfully");
+            $response = apiResponse($this->success_code, $this->success, "All data saved successfully", $data);
         } else {
             $response = apiResponse($this->error_code, $this->error, "Some data not saved successfully", $results);
         }
@@ -857,8 +857,8 @@ class MeasurementController extends Controller
                 $formattedData['body_measurement_compleated'] = true;
                 $formattedData['body_type']["url"] = $measurement->file;
             } elseif ($measurement->value == '2') {
-                $formattedData['length_measurement_compleated'] = true;
-                $formattedData['Solder_measurement_compleated']["url"] = $measurement->file;
+                $formattedData['Solder_measurement_compleated'] = true;
+                $formattedData['solder_type']["url"] = $measurement->file;
             } elseif ($measurement->value == '3') {
                 $formattedData['image_compleated'] = true;
                 $formattedData['image']["url"][] = $this->getS3urls($measurement->file);
@@ -950,5 +950,20 @@ class MeasurementController extends Controller
             return apiResponse($this->success_code, $this->success, "No data found");
         }
     }
-    public function postReassingMaster() {}
+    public function postReassingMaster(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'order_id' => 'required|exists:orders,id',
+            'tailor_id' => 'required|exists:user,id',
+        ]);
+        if ($validator->fails()) {
+            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+        }
+        $update = Order::where('id', $request->order_id)->update(['measurment_assign_to', $request->tailor_id]);
+        if ($update) {
+            return apiResponse($this->success_code, $this->success, "Measurement reassing successfully");
+        } else {
+            return apiResponse($this->error_code, $this->error, "Measurement reassing successfullyplease try again");
+        }
+    }
 }
