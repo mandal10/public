@@ -151,7 +151,7 @@ class AdvanceCustomerController extends Controller
         try{
             $couponCode = $request->coupon_code;
                 if (!$couponCode) {
-                    return response()->json(['error' => 'Please provide a coupon code'], 422); 
+                    return response()->json(['error' => 'Please provide a coupon code, if having'], 422); 
                 }
                 $crCoupon = $this->creditCoupon->firstWhere(['coupon_code' => $couponCode,'customer_id' => $request->customer_id]);
                 if (!$crCoupon) {
@@ -185,31 +185,39 @@ class AdvanceCustomerController extends Controller
     public function advanceRecieved(Request $request)
     {
         try{
-            $order = $this->order->firstWhere(['slug' => $request->order_slug,'customer_id' => $request->customer_id]);
-            if(!$order)
-            {
-                return response()->json(['status' =>false,'error' => "Order not found"],404);
+            $order = $this->order->firstWhere(['slug' => $request->order_slug, 'customer_id' => $request->customer_id]);
+            if (!$order) {
+                return response()->json(['status' => false, 'error' => "Order not found"], 404);
             }
             $orderAdvancepaymentStatus = $order->advance_payment_status;
-            if($orderAdvancepaymentStatus)
-            {
-                return response()->json(['status' =>false,'error' => "Advance payment has been already paid"],400);
-            }
             $orderTotalAmount = $order->total_payment;
-            if($request->advanceAmount > $orderTotalAmount)
-            {
-                return response()->json(['status' =>false,'error' => "Advance amount is bigger than total amount"],400);
+            if ($orderAdvancepaymentStatus) {
+                return response()->json(['status' => false, 'error' => "Advance payment has been already paid"], 400);
             }
-            if($request->advanceAmount < ($orderTotalAmount * 0.3))
-            {
-                return response()->json(['status' =>false,'error' => "Need to Pay Minimum 30% of Total Amount"],400);
+            $advanceAmount = $request->advanceAmount;
+            $creditCouponAmount = $request->creditCouponAmount;
+
+            if (!$advanceAmount) {
+                return response()->json(['status' => false, 'error' => "Fill the advance amount"], 400);
             }
+            if ($advanceAmount > $orderTotalAmount) {
+                return response()->json(['status' => false, 'error' => "Advance amount is bigger than total amount"], 400);
+            }
+            $totalPaidAmount = $advanceAmount + ($creditCouponAmount ?? 0);
+            $minAdvanceRequired = $orderTotalAmount * 0.3;
+            if ($totalPaidAmount < $minAdvanceRequired) {
+                return response()->json(['status' => false, 'error' => "Need to Pay Minimum 30% of Total Amount"], 400);
+            }
+            if ($totalPaidAmount > $orderTotalAmount) {
+                return response()->json(['status' => false, 'error' => "Total of coupon amount and cash amount is bigger than order total payment"], 400);
+            }
+            dd($advanceAmount);
 
             #now we will make status change in related tables
             #1. in orders table
             $data = [
                         'advance_payment_status' => 1,
-                        'advance_payment'        => $request->advanceAmount,
+                        'advance_payment'        => $advanceAmount,
                         'credit_coupon'          => null,
                         'credit_coupon_amount'   => null,
                         'updated_by'             => $this->authInfo->getUserId() ?? Auth::user()->id
@@ -219,7 +227,7 @@ class AdvanceCustomerController extends Controller
             if($creditCoupon)
             {
                 $data['credit_coupon']         = $creditCoupon;
-                $data['credit_coupon_amount']  = $request->advanceAmount;
+                $data['credit_coupon_amount']  = $advanceAmount;
 
                  #2 make credit coupon inactive
                     $creditCouponData = [
