@@ -455,7 +455,7 @@ class MeasurementController extends Controller
 
         // Based on whether all data was saved successfully, return the response
         if ($allSaved) {
-            $response = apiResponse($this->success_code, $this->success, "All data saved successfully");
+            $response = apiResponse($this->success_code, $this->success, "All data saved successfully",$data);
         } else {
             $response = apiResponse($this->error_code, $this->error, "Some data not saved successfully", $results);
         }
@@ -857,8 +857,8 @@ class MeasurementController extends Controller
                 $formattedData['body_measurement_compleated'] = true;
                 $formattedData['body_type']["url"] = $measurement->file;
             } elseif ($measurement->value == '2') {
-                $formattedData['length_measurement_compleated'] = true;
-                $formattedData['Solder_measurement_compleated']["url"] = $measurement->file;
+                $formattedData['Solder_measurement_compleated'] = true;
+                $formattedData['solder_type']["url"] = $measurement->file;
             } elseif ($measurement->value == '3') {
                 $formattedData['image_compleated'] = true;
                 $formattedData['image']["url"][] = $this->getS3urls($measurement->file);
