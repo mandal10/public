@@ -174,6 +174,7 @@ Route::post('add-audio',[MeasurementController::class,'saveAudioNotes']);
 Route::post('all-measurement-data',[MeasurementController::class,'getAllMeasurementData']);
 Route::post('delete-img',[MeasurementController::class,'deleteMeasurementImg']);
 Route::post('delete-audio',[MeasurementController::class,'deleteAudio']);
+Route::post('check-measurement',[MeasurementController::class,'checkMeasurement']);
 
 
 /* ---------------------------------------fabric collector- routes--------------------------------*/

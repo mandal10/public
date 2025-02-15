@@ -64,7 +64,7 @@
                        }
                    },
                    {
-                       "data" : "tailor_name"
+                       "data" : "measurement_person"
                    },
                    {
                        "data": "body_type",

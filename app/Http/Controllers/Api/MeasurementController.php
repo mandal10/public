@@ -15,6 +15,7 @@ use App\Models\Measurment;
 use App\Models\MeasurmentDetail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
+use App\Models\OrderDetail;
 
 
 class MeasurementController extends Controller
@@ -34,10 +35,10 @@ class MeasurementController extends Controller
     {
         $userId = $this->apiMaskedServices->userId();
 
-        $search = request()->input('search'); 
-        $page = request()->input('page', 1); 
-        $pageLength = request()->input('page_length', 10); 
-        
+        $search = request()->input('search');
+        $page = request()->input('page', 1);
+        $pageLength = request()->input('page_length', 10);
+
         // Build query with conditions
         $query = Order::where('measurment_status', '1')
             ->where('measurment_assign_to', $userId)
@@ -45,16 +46,16 @@ class MeasurementController extends Controller
         if ($search) {
             $query->whereHas('customer', function ($q) use ($search) {
                 $q->where('id', 'LIKE', "%$search%")
-                  ->orWhere('customer_id', 'LIKE', "%$search%")
-                  ->orWhere('name', 'LIKE', "%$search%")
-                  ->orWhere('contact', 'LIKE', "%$search%");
+                    ->orWhere('customer_id', 'LIKE', "%$search%")
+                    ->orWhere('name', 'LIKE', "%$search%")
+                    ->orWhere('contact', 'LIKE', "%$search%");
             });
         }
-        
+
         // Get paginated results
         $ordersPaginated = $query->paginate($pageLength, ['*'], 'page', $page);
         $orderCount = $ordersPaginated->total();
-        
+
         if ($ordersPaginated->isNotEmpty()) {
             $responseData = $ordersPaginated->groupBy(function ($order) {
                 return $order->customer->id;
@@ -73,7 +74,7 @@ class MeasurementController extends Controller
                     }),
                 ];
             });
-        
+
             $responseData = [
                 'customerData' => $responseData->values()->toArray(),
                 'total_order_count' => $orderCount,
@@ -82,12 +83,12 @@ class MeasurementController extends Controller
                 'total_pages' => $ordersPaginated->lastPage(),
                 'per_page' => $ordersPaginated->perPage(),
             ];
-        
+
             $response = apiResponse($this->success_code, $this->success, "Data retrieved successfully", $responseData);
         } else {
             $response = apiResponse($this->success_code, $this->success, "No orders found", []);
         }
-        
+
         return $response;
     }
     public function customerPicture(Request $request)
@@ -593,7 +594,7 @@ class MeasurementController extends Controller
             if ($insertMeasurement) {
                 $url = $this->getS3urls($path);
                 $data = [
-                    'image_id'=>$insertMeasurement->id,
+                    'image_id' => $insertMeasurement->id,
                     "img_url" => $url
                 ];
                 return apiResponse($this->success_code, $this->success, "Data saved successfully", $data);
@@ -694,9 +695,8 @@ class MeasurementController extends Controller
         $decodedFile =  $request->file('audio_file');
 
         $mimeType = $decodedFile->getMimeType();
-
         // Check if the MIME type is valid audio
-        $validAudioMimeTypes = ['audio/mp3','audio/mpeg', 'audio/wav', 'audio/ogg'];
+        $validAudioMimeTypes = ['audio/mp3', 'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/aac'];
         if (!in_array($mimeType, $validAudioMimeTypes)) {
             return apiResponse($this->error_code, $this->error, 'Invalid audio file format. Only MP3, WAV, and OGG are allowed.');
         }
@@ -727,7 +727,7 @@ class MeasurementController extends Controller
             if ($insertMeasurement) {
                 $url = $this->getS3urls($path);
                 $data = [
-                    "audio_id"=>$insertMeasurement->id,
+                    "audio_id" => $insertMeasurement->id,
                     "audio_url" => $url
                 ];
                 $response = apiResponse($this->success_code, $this->success, "Voice note saved successfully", $data);
@@ -823,6 +823,7 @@ class MeasurementController extends Controller
 
         // Initialize categories for the formatted data
         $formattedData = [
+
             'body_type' => [],
             'solder_type' => [],
             'image' => [],
@@ -830,6 +831,9 @@ class MeasurementController extends Controller
             'upper_body' => [],
             'lower_body' => [],
             'length' => [],
+            'length_measurement_compleated'=>false,
+            'upper_body_compleated'=>false,
+            'lower_body_compleated'=>false,
         ];
 
         // Loop through each measurement and its associated details
@@ -855,25 +859,27 @@ class MeasurementController extends Controller
 
             // Process measurement types and their details
             if ($measurement->measurment_type == "1") {
+                $formattedData['length_measurement_compleated']= true;
                 foreach ($measurement->details as $detail) {
                     $formattedData['length'][$detail->key] = $detail->value;
                 }
             } elseif ($measurement->measurment_type == "2") {
+                $formattedData['upper_body_compleated']= true;
                 foreach ($measurement->details as $detail) {
                     $formattedData['upper_body'][$detail->key] = $detail->value;
                 }
             } elseif ($measurement->measurment_type == "3") {
+                $formattedData['lower_body_compleated']= true;
                 foreach ($measurement->details as $detail) {
                     $formattedData['lower_body'][$detail->key] = $detail->value;
                 }
             }
         }
-if(count($formattedData) >= 0){
-    return apiResponse($this->success_code, $this->success, "Data fetch successfully", $formattedData);
-}else{
-    return apiResponse($this->success_code, $this->success, "No data found", $formattedData);
-}
-        
+        if (count($formattedData) >= 0) {
+            return apiResponse($this->success_code, $this->success, "Data fetch successfully", $formattedData);
+        } else {
+            return apiResponse($this->success_code, $this->success, "No data found", $formattedData);
+        }
     }
     public function getS3urls($file)
     {
@@ -883,5 +889,46 @@ if(count($formattedData) >= 0){
             $url = null;
         }
         return $url;
+    }
+    public function checkMeasurement(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'customer_id' => 'required|exists:customers,id',
+            'order_id' => 'required|exists:orders,id',
+        ]);
+
+        if ($validator->fails()) {
+            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+        }
+        $orderId = $request->order_id;
+
+        $details = OrderDetail::where('order_id', $orderId)
+            ->with(['Garmentsdetil' => function ($query) {
+                $query->select('id', 'name', 'body_type', 'image'); // 'image_url' bhi include kiya
+            }])
+            ->get();
+        if ($details) {
+            $garmentData = $details->map(function ($detail) {
+                return [
+                    'name' => $detail->Garmentsdetil->name ?? null,
+                    'image_url' => url($detail->Garmentsdetil->image) ?? null
+                ];
+            })->unique(); // Duplicate hataane ke liye
+
+            // Body types collect karne ke liye
+            $bodyTypes = $details->pluck('Garmentsdetil.body_type')->unique();
+
+            $hasUB = $bodyTypes->contains('UB');
+            $hasLB = $bodyTypes->contains('LB');
+
+            $data = [
+                'garments' => $garmentData, // Har ek garment ka name + image_url
+                'Upper_body' => $hasUB, // true ya false
+                'Lower_body' => $hasLB  // true ya false
+            ];
+            return apiResponse($this->success_code, $this->success, "Data fetch successfully",  $data);
+        } else {
+            return apiResponse($this->success_code, $this->success, "No data found");
+        }
     }
 }

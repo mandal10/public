@@ -71,17 +71,9 @@ class OrderDetail extends Model
     {
         return $this->hasOne(MeasurmentDetail::class, 'key', 'item_name');
     }
-    
-    /**                    
-     * @method Get Garment details
-     * @param
-     * @return detail
-     */
-    public function getGarments():BelongsTo
-    {
-        return $this->belongsTo(Garments::class, 'garment_type');
-    } 
-
+  public function Garmentsdetil(){
+    return $this->belongsTo(Garments::class,'garment_type');
+  }
 }
 
 
