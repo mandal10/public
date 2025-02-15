@@ -325,26 +325,7 @@ class InventoryController extends Controller
         }
     }
 
-    /**
-     * @method Store Inventory 
-     * @param inventory details
-     * @return add new inventory
-     */
-    public function create(Request $request)
-    {
-        try{
-            
-        }catch(\Exception $e){
-            $this->logServices->createErrorLog("Store Inventory Function".$e->getMessage()); 
-            return response()->json([
-                                        'status_code'  => $this->error_code,
-                                        'status'       => $this->error,
-                                        'message'      => 'Something went wrong', 
-                                    ],$this->error_code);
-        }
-    }
-
-
+    
     
     /**
      * @method Edit Inventory 

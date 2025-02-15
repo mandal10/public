@@ -74,6 +74,17 @@ class OrderDetail extends Model
   public function Garmentsdetil(){
     return $this->belongsTo(Garments::class,'garment_type');
   }
+    
+    /**                    
+     * @method Get Garment details from grament table
+     * @param
+     * @return detail
+     */
+    public function getGarments():BelongsTo
+    {
+        return $this->belongsTo(Garments::class, 'garment_type');
+    } 
+
 }
 
 
