@@ -35,8 +35,8 @@ class MeasurmentTime extends Model
        * @param nothing
        * @return relation
        */
-      public function tailor():BelongsTo
+      public function measurmentPerson():BelongsTo
       {
-        return $this->belongsTo(Tailor::class,'tailor_id');
+        return $this->belongsTo(User::class,'tailor_id');
       }
 }
