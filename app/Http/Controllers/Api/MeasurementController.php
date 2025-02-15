@@ -41,7 +41,7 @@ class MeasurementController extends Controller
         $pageLength = request()->input('page_length', 10);
 
         // Build query with conditions
-        $query = Order::where('measurment_status', '1')
+        $query = Order::where('measurment_status', '0')
             ->where('measurment_assign_to', $userId)
             ->with('customer');
         if ($search) {
@@ -950,5 +950,10 @@ class MeasurementController extends Controller
             return apiResponse($this->success_code, $this->success, "No data found");
         }
     }
-    public function postReassingMaster() {}
+    public function postReassingMaster(Request $request) {
+        $validator = Validator::make($request->all(), [
+            'order_id' => 'required|exists:orders,id',
+            'order_id' => 'required|exists:orders,id',
+        ]);
+    }
 }
