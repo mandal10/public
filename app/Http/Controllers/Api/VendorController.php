@@ -76,7 +76,7 @@ class VendorController extends Controller
                                         'totalVendors' => $vendors->total() ??0,
                                         'data'         => $vendorDetails,
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Vendor Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -86,19 +86,7 @@ class VendorController extends Controller
         }
     }
 
-    /**
-     * @method
-     * @param
-     * @return
-     */
-    public function create()
-    {
-        try{
-
-        }catch(\Exception $e){
-
-        }
-    }
+    
 
     /**
      * @method Create new vendor
@@ -129,7 +117,7 @@ class VendorController extends Controller
                                         'message'      => 'Vendor Created Successfully !!', 
                                     ],$this->success_code);
 
-        }catch(\Exception $e){ 
+        }catch(\Throwable $e){ 
             $this->logServices->createErrorLog("Create Vendor Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -176,7 +164,7 @@ class VendorController extends Controller
                                         ],$this->error_code);
             }
             
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Edit Vendor Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -214,7 +202,7 @@ class VendorController extends Controller
                                         'status'       => $this->success,
                                         'message'      => 'Vendor Updated Successfully !!', 
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Update Vendor Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -224,19 +212,7 @@ class VendorController extends Controller
         }
     }
 
-    /**
-     * @method
-     * @param
-     * @return
-     */
-    public function view()
-    {
-        try{
-
-        }catch(\Exception $e){
-
-        }
-    }
+    
 
     /**
      * @method Delete Vendor
@@ -263,7 +239,7 @@ class VendorController extends Controller
                                         ],$this->error_code);
             }
             
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Delete Vendor Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -301,7 +277,7 @@ class VendorController extends Controller
                                         ],$this->error_code);
             }
              
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Update Vendor Status Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -337,7 +313,7 @@ class VendorController extends Controller
                                         'totalVendors' => count($vendors) ??0,
                                         'data'         => $vendorDetails,
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Vendor List Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,

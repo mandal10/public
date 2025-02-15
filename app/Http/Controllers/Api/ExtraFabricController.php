@@ -79,7 +79,7 @@ class ExtraFabricController extends Controller
                                         'message'      => 'Extra Fabric List Fetched Successfully !!', 
                                         'data'         => $extraFabricData,
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Extra Fabric List Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -144,7 +144,7 @@ class ExtraFabricController extends Controller
                                         ],$this->error_code);
             }
                 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Store Extra Fabric Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -188,7 +188,7 @@ class ExtraFabricController extends Controller
                                         ],$this->error_code);
             }
                 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Extra Fabric Details Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -249,7 +249,7 @@ class ExtraFabricController extends Controller
                                         ],$this->error_code);
             }
 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Update Extra Fabric Details Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,

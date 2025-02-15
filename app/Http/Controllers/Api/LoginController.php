@@ -103,7 +103,7 @@ class LoginController extends Controller
                                          ],$this->error_code);
     
             } 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Login Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -150,7 +150,7 @@ class LoginController extends Controller
                                         'orderSummary'           => $orderSummary,
                                         'inventoryItemDetails'   => $inventoryItemDetails,
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get dashboard Detail Function -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -181,7 +181,7 @@ class LoginController extends Controller
                                         'message'      => 'Details Fetched Successfully',
                                         'data'         => $userDetails, 
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get user Detail Function -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -211,7 +211,7 @@ class LoginController extends Controller
                                         'status'       => $this->success,
                                         'message'      => 'Profile Updated Successfully',
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Update user profile function -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -247,7 +247,7 @@ class LoginController extends Controller
                                         'unread'       => $this->notification->where('is_read', 0)->count(),
                                     ],$this->success_code);
 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Notification list Function -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -271,7 +271,7 @@ class LoginController extends Controller
                                         'status'       => $this->success,
                                         'message'      => 'Notifications Updated!!',
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Update notification is_read to 1 Function -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -297,7 +297,7 @@ class LoginController extends Controller
                                         'status'       => $this->success,
                                         'message'      =>'Logout successfully.'
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Logout Function -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -322,7 +322,7 @@ class LoginController extends Controller
                                         'message'      =>'State List Fetched successfully.',
                                         'data'         =>$stateList
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get state list Function -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -348,7 +348,7 @@ class LoginController extends Controller
                                         'message'      =>'City List Fetched successfully.',
                                         'data'         =>$cityList
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get City List Function -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,

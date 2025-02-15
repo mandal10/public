@@ -89,7 +89,7 @@ class BillingController extends Controller
                                         'totalBill'          => $billDetails->total(),
                                         'data'               => $billItemDetail,
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Bill List  Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -153,7 +153,7 @@ class BillingController extends Controller
                                         'status'             => $this->success,
                                         'message'            => 'Bill Created Successfully !!', 
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Store Bill Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -229,7 +229,7 @@ class BillingController extends Controller
                                         ],$this->error_code);
             }
             
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Bill List  Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -268,7 +268,7 @@ class BillingController extends Controller
                                         'message'            => 'Bill Article Details Updated Successfully !!', 
                                         'billItemData'       => $billItemData
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Update Bill Article Details Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -316,7 +316,7 @@ class BillingController extends Controller
                                         'status'             => $this->success,
                                         'message'            => 'Bill Updated Successfully !!', 
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Update Bill Details Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -363,7 +363,7 @@ class BillingController extends Controller
                                             'message'      => 'Bill Details Not Found !!', 
                                         ],$this->error_code);
             }
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Bill list Of Vendors".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -414,7 +414,7 @@ class BillingController extends Controller
                                         ],$this->error_code);
             }
             
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Bill Article list Of Vendors".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -455,7 +455,7 @@ class BillingController extends Controller
                                             'message'      => 'Freight Details Not Found !!', 
                                         ],$this->error_code);
             }
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Freight list ".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,

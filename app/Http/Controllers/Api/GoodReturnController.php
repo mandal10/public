@@ -79,7 +79,7 @@ class GoodReturnController extends Controller
                                         'message'            => 'Good Return List Fetched Successfully !!', 
                                         'data'               => $getGoodReturnsList,
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Good Return List Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -158,7 +158,7 @@ class GoodReturnController extends Controller
                                             'message'      => 'Inavlid Article No.', 
                                         ],$this->error_code);
             }
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Store Good Return Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -210,7 +210,7 @@ class GoodReturnController extends Controller
                                             'message'      => 'Good Return Not Found !!', 
                                         ],$this->error_code);
             }
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Edit Good Return Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -283,7 +283,7 @@ class GoodReturnController extends Controller
                                         ],$this->error_code);
             }      
             
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Update Good Return Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
