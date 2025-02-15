@@ -959,11 +959,12 @@ class MeasurementController extends Controller
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
-        $update = Order::where('id', $request->order_id)->update(['measurment_assign_to', $request->tailor_id]);
-        if ($update) {
-            return apiResponse($this->success_code, $this->success, "Measurement reassing successfully");
-        } else {
-            return apiResponse($this->error_code, $this->error, "Measurement reassing successfullyplease try again");
-        }
+            $update = Order::where('id', $request->order_id)->update(['measurment_assign_to'=> $request->tailor_id]);
+            if ($update) {
+                return apiResponse($this->success_code, $this->success, "Measurement reassing successfully");
+            } else {
+                return apiResponse($this->error_code, $this->error, "Measurement reassing successfullyplease try again");
+            }
+        
     }
 }
