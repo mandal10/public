@@ -110,7 +110,7 @@ class InventoryController extends Controller
                                         'data'               => $inventoryItemDetail,
                                         'basePath'           => $this->imageBaseurl ??'',
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Inventory Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -262,7 +262,7 @@ class InventoryController extends Controller
                                         ],$this->success_code);
                 
             }
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Create Inventory Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -315,7 +315,7 @@ class InventoryController extends Controller
                                             'message'      => 'Article Not Found !!', 
                                         ],$this->error_code);
             }
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Article details Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -372,7 +372,7 @@ class InventoryController extends Controller
                                     ],$this->success_code);
 
 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Edit Inventory Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -440,7 +440,7 @@ class InventoryController extends Controller
                                         'message'      => 'Inventory Updated Successfully !!', 
                                     ],$this->success_code);
             
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Update Inventory Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -493,7 +493,7 @@ class InventoryController extends Controller
                                             'message'      => 'Article Not Found !!', 
                                         ],$this->error_code);
             }
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Restock Article details Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -576,7 +576,7 @@ class InventoryController extends Controller
                                             'message'      => 'Inventory Not Found!!', 
                                         ],$this->error_code);
             }
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Restock Inventory Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -604,7 +604,7 @@ class InventoryController extends Controller
                                         'data'         => $imagePath,
                                         'basePath'     => $this->imageBaseurl ??'',
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Upload Image Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -642,7 +642,7 @@ class InventoryController extends Controller
                                         ],$this->error_code);
             }
             
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Update Inventory Status Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -688,7 +688,7 @@ class InventoryController extends Controller
                                             'message'      => 'Inventory History Not Found !!', 
                                         ],$this->error_code);
             }
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Inventory History Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -725,7 +725,7 @@ class InventoryController extends Controller
                                         'data'         => $lowStock
                                     ],$this->success_code);  
         
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Low Inventory Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -765,7 +765,7 @@ class InventoryController extends Controller
                                         'data'         => $inventoryHistory
                                     ],$this->success_code);  
 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("In Out Inventory Transaction  Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -801,7 +801,7 @@ class InventoryController extends Controller
                                         'message'            => 'Inventory Fetched Successfully !!', 
                                         'data'               => $inventoryItemDetail,
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Inventory Qr List Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
