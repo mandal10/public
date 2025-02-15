@@ -8,6 +8,8 @@ use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvi
 use Illuminate\Support\Facades\Event;
 use App\Observers\InventoryObserver;
 use App\Models\Inventory;
+use App\Observers\OrderObserver;
+use App\Models\Order;
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -28,6 +30,7 @@ class EventServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Inventory::observe(InventoryObserver::class);
+        Order::observe(OrderObserver::class);
     }
 
     /**

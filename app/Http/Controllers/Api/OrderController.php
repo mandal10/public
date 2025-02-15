@@ -714,6 +714,7 @@ class OrderController extends Controller
                             if(count($getOrderItemDetails)){
 
                                 foreach($getOrderItemDetails as $getOrderItemDetail){
+                                    dd($getOrderItemDetail->getGarments->body_type);
                                     if($getOrderItemDetail->getGarments->body_type == "UB"){
                                         $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["UB"];
                                     }elseif ($getOrderItemDetail->getGarments->body_type == "LB") {
