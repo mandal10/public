@@ -80,5 +80,9 @@ class OrderDetail extends Model
     {
         return $this->belongsTo(Garments::class, 'garment_type');
     } 
+    public function measurementData():BelongsTo
+    {
+        return $this->belongsTo(MeasurmentDetail::class, 'order_id');
+    } 
 
 }
