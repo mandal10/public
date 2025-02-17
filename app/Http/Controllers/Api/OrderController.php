@@ -370,7 +370,7 @@ class OrderController extends Controller
     public function getOrders()
     {
         try{
-                $getOrders =$this->order->selectRaw('count(*) as orders, customer_id')->where(['status' => 0, 'added_by' => $this->apiMaskedServices->userId()])->groupBy('customer_id')->get();
+                $getOrders =$this->order->select('customer_id',DB::raw('count(orders.id) as orders'))->where(['status' => 0, 'added_by' => $this->apiMaskedServices->userId()])->groupBy('customer_id')->get();
 
                 $customerData = [];
                 foreach($getOrders as $orderData){
@@ -382,7 +382,7 @@ class OrderController extends Controller
                                             'contact'           =>$getCustomerDetails->contact ??'',
                                             'avtar'             =>$getCustomerDetails->avtar ??'',
                                             'customer_id'       =>$getCustomerDetails->customer_id ??'',
-                                            'total_Order'       => $orderData->customer_id ??"",
+                                            'total_Order'       => $orderData->orders ??"",
                                             'latest_order_date' => Carbon::parse($getOrders->created_at)->format('Y-m-d') ??"",
                                       ];
                 }
