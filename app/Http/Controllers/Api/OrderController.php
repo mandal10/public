@@ -670,7 +670,7 @@ class OrderController extends Controller
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
-                                            'message'      => 'Garment Not Found.', 
+                                            'message'      => 'Garment Preparation Time Not Found.', 
                                         ],$this->error_code);
             } 
             
