@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\Fabriccollectorcontroller;
 use App\Http\Controllers\Api\DiscountController;
 use App\Http\Controllers\Api\FabricSellingController;
+use App\Http\Controllers\Api\IncentiveController;
 
 /*
 |--------------------------------------------------------------------------
@@ -104,7 +105,10 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::post('assign-tailor-for-measurment',[OrderController::class,'assignTailorForMeasurment']);
     
     
-    Route::get('update-Order-Status/{orderId}',[OrderController::class,'updateOrderStatus']);
+    #Route::get('update-Order-Status/{orderId}',[OrderController::class,'updateOrderStatus']);
+    
+    /*--------------------Get Incentive Routes(Salesman App Api)-------------------------*/
+    Route::get('get-incentive',[IncentiveController::class,'index']);
 
     /*--------------------------------------Get Garment delivery date Routes(Salesman App Api)-----------------------------------*/
     Route::get('get-garment-delivery-date/{garmentId}',[OrderController::class,'getGarmentDeliveryDate']);
@@ -187,4 +191,5 @@ Route::post('measurement-compleate',[MeasurementController::class,'measurementCo
 Route::get('order-item',[Fabriccollectorcontroller::class,'punchOrderList']);
 // Route::get('order-item-reciving-update',[Fabriccollectorcontroller::class,'recivedOrderList']);
 Route::get('order-item-reciving-update-list/{qr}',[Fabriccollectorcontroller::class,'recivedOrderList']);
+Route::post('patterncutter-assing',[Fabriccollectorcontroller::class,'patternCutterAssign']);
 });

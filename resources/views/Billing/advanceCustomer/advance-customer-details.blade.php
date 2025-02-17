@@ -375,73 +375,106 @@
                                 <div class="table_main_section mb-0" role="tabpanel">
                                     <div class="row">
                                         <div class="col-md-4 col-sm-4 col-4">
-                                            <div class="payment_box activePayment">
+                                            <div class="payment_box activePayment" id="cash_pay" onclick="makeActive(this,'1')">
                                                 <img src="{{ url('assets/images/rupee.png') }}" alt="Cash">
                                                 <p>Cash</p>
                                             </div>
                                         </div>
                                         <div class="col-md-4 col-sm-4 col-4">
-                                            <div class="payment_box">
+                                            <div class="payment_box" id="card_pay" onclick="makeActive(this,'1')">
                                                 <img src="{{ url('assets/images/atm-card.png') }}" alt="Card">
                                                 <p>Card</p>
                                             </div>
                                         </div>
                                         <div class="col-md-4 col-sm-4 col-4">
-                                            <div class="payment_box">
+                                            <div class="payment_box" id="upi_pay" onclick="makeActive(this,'1')">
                                                 <img src="{{ url('assets/images/upi.png') }}" alt="UPI">
                                                 <p>UPI</p>
                                             </div>
                                         </div>
-                                        <div class="col-lg-6 col-md-6 col-sm-12 mt-3">
+                                        <div class="col-lg-12 col-md-12 col-sm-12 mt-3 text-center">
                                             <div class="input_box">
                                                 <label for="">Advance Amount</label>
                                                 <input type="number" min="0"  name="advance_amount" id="advance_amount" value="{{ isset($order) ? $order->total_payment * 0.30 : 'NA' }}" id="customerName"
-                                                    placeholder="Advance Amount" oninput="checkAdvanceAmount(this,'{{$order->total_payment}}')">
+                                                    placeholder="Advance Amount" oninput="checkAdvanceAmount(this,'{{$order->total_payment}}','1')">
                                                     <span id="pay_amount" class="arror_text"></span>
                                             </div>
                                         </div>
-                                        <div class="col-lg-6 col-md-6 col-sm-12 mt-3">
+                                        {{-- <div class="col-lg-4 col-md-4 col-sm-12 mt-3" id="credit_coupon_amount_div" style="display: none;">
+                                            <div class="input_box">
+                                                <label for="">Credit Coupon Amount</label>
+                                                <input type="number" min="0" readonly name="credit_coupon_amount" id="credit_coupon_amount" value="" id="customerName"
+                                                    placeholder="Credit Coupon Amount" class="disabled_input">
+                                                    <span id="pay_amount" class="arror_text"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-sm-12 mt-3">
                                             <div class="input_box" id="coupon_div" style="display: none;">
-                                                <label for="">Coupon Code</label>
+                                                <label for="">Credit Coupon Code</label>
+                                                <input type="text" name="coupon_code" id="coupon_code" value=""
+                                                    placeholder="Coupon Code" oninput="checkCouponCode(this)" >
+                                                    <span id="cr_coupon_error" class="arror_text"></span>
+                                                    <span id="cr_coupon" class="arror_text" style="color:green !important;"></span>
+                                            </div>
+                                        </div> --}}
+                                    </div>
+                                </div>
+                                <div class="add_partial_btn">
+                                    <div class="delete_modal_footer">
+                                        <button type="button" class="Confirm_btn mr-0" onclick="onclickShow()">Add Partial Payment </button>
+                                    </div>
+                                    <div class="delete_modal_footer pr-0">
+                                        <button type="button" id="1" onclick="submitAmount(this)" class="Confirm_btn mr-0">Received</button>
+                                    </div>
+                                </div>
+
+                                <div class="table_main_section mb-0" id="AddPartial" role="tabpanel">
+                                    <h1 class="pay_heading">Payment Mode</h1>
+                                    <div class="row">
+                                        <div class="col-md-4 col-sm-4 col-4">
+                                            <div class="payment_box activePayment" id="cash_pay_partial" onclick="makeActive(this,'2')">
+                                                <img src="{{ url('assets/images/rupee.png') }}" alt="Cash">
+                                                <p>Cash</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-4 col-4">
+                                            <div class="payment_box" id="card_pay_partial" onclick="makeActive(this,'2')">
+                                                <img src="{{ url('assets/images/atm-card.png') }}" alt="Card">
+                                                <p>Card</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-4 col-4">
+                                            <div class="payment_box" id="upi_pay_partial" onclick="makeActive(this,'2')">
+                                                <img src="{{ url('assets/images/upi.png') }}" alt="UPI">
+                                                <p>UPI</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-12 col-md-12 col-sm-12 mt-3 text-center">
+                                            <div class="input_box input_width">
+                                                <label for="">Cash Amount</label>
+                                                <input type="number" min="0"  name="advance_amount_partial" id="advance_amount_partial" value="{{ isset($order) ? $order->total_payment * 0.30 : 'NA' }}" id="customerName"
+                                                    placeholder="Advance Amount" oninput="checkAdvanceAmount(this,'{{$order->total_payment}}','2')">
+                                                    <span id="pay_amount_2" class="arror_text"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-12 col-md-12 col-sm-12 mt-3 text-center">
+                                            <div class="input_box input_width" id="coupon_div" style="display: none;">
+                                                <label for="">Credit Coupon Code</label>
                                                 <input type="text" name="coupon_code" id="coupon_code" value=""
                                                     placeholder="Coupon Code" oninput="checkCouponCode(this)" >
                                                     <span id="cr_coupon_error" class="arror_text"></span>
                                                     <span id="cr_coupon" class="arror_text" style="color:green !important;"></span>
                                             </div>
                                         </div>
-                                    </div>
-                                </div>
-                                <div class="add_partial_btn">
-                                    <div class="delete_modal_footer">
-                                        <button type="button" class="Confirm_btn mr-0" onclick="onclickShow()">Add
-                                           Credit Coupon </button>
-                                    </div>
-                                    <div class="delete_modal_footer pr-0">
-                                        <button type="button" onclick="submitAmount()" class="Confirm_btn mr-0">Received</button>
-                                    </div>
-                                </div>
-
-                                <div class="table_main_section mb-0" id="AddPartial" role="tabpanel">
-                                    {{-- <h1 class="pay_heading">Payment Mode</h1> --}}
-                                    <div class="row">
-                                        {{-- <div class="col-md-4 col-sm-4 col-4">
-                                            <div class="payment_box">
-                                                <img src="{{ url('assets/images/rupee.png') }}" alt="Cash">
-                                                <p>Cash</p>
+                                        <div class="col-lg-12 col-md-12 col-sm-12 mt-3 text-center" id="credit_coupon_amount_div" style="display: none;">
+                                            <div class="input_box input_width">
+                                                <label for="">Credit Coupon Amount</label>
+                                                <input type="number" min="0" readonly name="credit_coupon_amount" id="credit_coupon_amount" value="" id="customerName"
+                                                    placeholder="Credit Coupon Amount" class="disabled_input">
+                                                    <span id="pay_amount" class="arror_text"></span>
                                             </div>
                                         </div>
-                                        <div class="col-md-4 col-sm-4 col-4">
-                                            <div class="payment_box">
-                                                <img src="{{ url('assets/images/atm-card.png') }}" alt="Card">
-                                                <p>Card</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-4 col-sm-4 col-4">
-                                            <div class="payment_box activePayment">
-                                                <img src="{{ url('assets/images/upi.png') }}" alt="UPI">
-                                                <p>UPI</p>
-                                            </div>
-                                        </div> --}}
+                                      
                                         {{-- <div class="col-lg-6 col-md-6 col-sm-12 mt-4">
                                             <div class="input_box">
                                                 <label for="">Advance Amount</label>
@@ -453,7 +486,7 @@
                                     </div>
                                     <div class="modal-footer delete_modal_footer"
                                         style="justify-content: right !important">
-                                        <button type="button" onclick="submitAmount()" class="Confirm_btn mr-0">Received</button>
+                                        <button type="button" id="2" onclick="submitAmount(this)" class="Confirm_btn mr-0">Received</button>
                                     </div>
                                 </div>
                             </div>
@@ -466,20 +499,37 @@
       
     </section>
 <script>
-   function checkAdvanceAmount(that, total_amount) {
-    let minAmountToPay = total_amount * 0.30;
-    let advanceAmount = parseFloat(that.value);
-    if (advanceAmount < minAmountToPay) {
-        $("#pay_amount").text("Need to Pay Minimum 30% of Total Amount");
-        return false; 
-    }else if(advanceAmount > total_amount)
-    {
-        $("#pay_amount").text("Advance amount is bigger than total amount");
-        return false; 
+   function checkAdvanceAmount(that, total_amount,id) {
+    let creditCouponAmountElement = document.getElementById("credit_coupon_amount");
+    let creditCouponAmount        = parseInt(creditCouponAmountElement.value);
+    let minAmountToPay            = total_amount * 0.30;
+    let advanceAmount             = parseFloat(that.value);
+    
+    if (creditCouponAmount && advanceAmount) {
+            const totalAmount = advanceAmount + creditCouponAmount;
+            const messageSelector = (id === '1') ? "#pay_amount" : "#pay_amount_2";
+            
+            if (totalAmount < minAmountToPay) {
+                $(messageSelector).text("Total of Coupon amount and cash amount is still lower than 30% of total payment");
+                return false;
+            } else {
+                $(messageSelector).text("");
+                return true;
+            }
     }
-     else {
-        $("#pay_amount").text(""); 
-        return true;
+    else{
+        if (advanceAmount < minAmountToPay) {
+            $("#pay_amount").text("Need to Pay Minimum 30% of Total Amount");
+            return false; 
+        }else if(advanceAmount > total_amount)
+        {
+            $("#pay_amount").text("Advance amount is bigger than total amount");
+            return false; 
+        }
+        else {
+            $("#pay_amount").text(""); 
+            return true;
+        }
     }
 }
 </script>
@@ -504,8 +554,9 @@
                                 if(response.status)
                                 {
                                     $("#cr_coupon_error").text("");
-                                    $("#advance_amount").val(response.amount);
-                                    $("#partial_advance_amount").val(response.amount);
+                                    $("#credit_coupon_amount").val(response.amount);
+                                    // $("#advance_amount").val(response.amount);
+                                    // $("#partial_advance_amount").val(response.amount);
                                     $("#cr_coupon").text("Valid Credit Coupon");
                                     $("#pay_amount").text(""); 
                                 }
@@ -514,6 +565,7 @@
                                 const response = JSON.parse(xhr.responseText);
                                 if (response.error) {
                                     errorMessage = response.error;
+                                    $("#credit_coupon_amount").val('');
                                     $("#cr_coupon").text("");
                                     $("#cr_coupon_error").text(errorMessage);
                                 }
@@ -522,16 +574,14 @@
     }   
 </script>
 <script>
-    function submitAmount()
+    function submitAmount(that)
     {
-        let customerId    = $("#customer_id").val();
-        var couponElement = document.getElementById("coupon_code");
-        if(couponElement.value == '')
-        {
-            $("#cr_coupon_error").text("Please fill coupon code");
-         
-        }
-        var element = document.getElementById("advance_amount");
+        const messageSelector = (that.id === '1') ? "#pay_amount" : "#pay_amount_2";
+        let customerId         = $("#customer_id").val();
+        var couponElement      = document.getElementById("coupon_code");
+        var creditCouponAmount = document.getElementById("credit_coupon_amount");
+       
+        var element = (that.id === '2') ? document.getElementById("advance_amount_partial") : document.getElementById("advance_amount");
         let advanceAmount = element.value;
         let slug = $("#order_slug").val();
                  toastr.options = {
@@ -542,11 +592,12 @@
                             method: "get",
                             dataType: "json",
                             data: {
-                                "_token":  "{{ csrf_token() }}",
-                                "advanceAmount": advanceAmount,
-                                "order_slug"   : slug,
-                                "coupon_code"  : couponElement.value,
-                                "customer_id"  : customerId,
+                                "_token"             :  "{{ csrf_token() }}",
+                                "advanceAmount"      : advanceAmount,
+                                "creditCouponAmount" : creditCouponAmount.value,
+                                "order_slug"         : slug,
+                                "coupon_code"        : couponElement.value,
+                                "customer_id"        : customerId,
                             },
                             success: function(response) {
                                 if(response.status)
@@ -573,7 +624,7 @@
                                 const response = JSON.parse(xhr.responseText);
                                 if (response.error) {
                                     errorMessage = response.error;
-                                    $("#pay_amount").text(errorMessage);
+                                    $(messageSelector).text(errorMessage);
                                 }
                             }
                         });
@@ -582,16 +633,45 @@
     <script>
         function onclickShow() {
             var element = document.getElementById("advance_amount");
-               element.classList.add("disabled_input");
-               element.readOnly = true;
+            //    element.classList.add("disabled_input");
+            //    element.readOnly = true;
+            document.getElementById("credit_coupon_amount_div").style.display = "block";
             var couponElement = document.getElementById("coupon_code");
             couponElement.required = true;
 
             $("#pay_amount").text(""); 
             document.getElementById("coupon_div").style.display = "block";
             document.getElementById("AddPartial").style.display = "block";
-            document.querySelector(".add_partial_btn").style.display = "none";
+            // document.querySelector(".add_partial_btn").style.display = "none";
         }
 
+    </script>
+    <script>
+       // Get all divs with the class 'btn'
+       function makeActive(that,cateId)
+       {
+        let cashDiv =  (cateId === '2') ? "cash_pay_partial" : "cash_pay";
+        let cardDiv =  (cateId === '2') ? "card_pay_partial" : "card_pay";
+        let upiDiv  =  (cateId === '2') ? "upi_pay_partial"  : "upi_pay";
+        var cardPayElement =  document.getElementById(cardDiv);
+        var cashPayElement = document.getElementById(cashDiv);
+        var upiPayElement  = document.getElementById(upiDiv);
+           if(that.id === "cash_pay" || that.id === "cash_pay_partial")
+           {
+               cardPayElement.classList.remove("activePayment");
+               upiPayElement.classList.remove("activePayment");
+               that.classList.add("activePayment");
+           }else if(that.id === "upi_pay" || that.id === "upi_pay_partial")
+           {
+               cardPayElement.classList.remove("activePayment");
+               cashPayElement.classList.remove("activePayment");
+               that.classList.add("activePayment");
+           }else if(that.id === "card_pay" || that.id === "card_pay_partial"){
+               upiPayElement.classList.remove("activePayment");
+               cashPayElement.classList.remove("activePayment");
+               that.classList.add("activePayment");
+           }
+           return true;
+       }
     </script>
 @endsection

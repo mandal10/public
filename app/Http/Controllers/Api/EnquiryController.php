@@ -77,7 +77,7 @@ class EnquiryController extends Controller
                                         'data'               => $enquiryList,
                                         'basepath'           => $this->imageBaseurl,
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Enquiry List  Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -108,7 +108,7 @@ class EnquiryController extends Controller
                                         'status'             => $this->success,
                                         'message'            => 'Enquiry Added Successfully !!', 
                                     ],$this->success_code); 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Create Enquiry Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -137,7 +137,7 @@ class EnquiryController extends Controller
                                         'basePath'     => $this->imageBaseurl ??'',
                                     ],$this->success_code);
 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Upload audio Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -165,7 +165,7 @@ class EnquiryController extends Controller
                                         'basePath'     => $this->imageBaseurl ??'',
                                     ],$this->success_code);
 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Upload Video Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,

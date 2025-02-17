@@ -97,7 +97,7 @@ class DiscountController extends Controller
                                         ],$this->error_code);
             }  
             
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Voucher Applied Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,

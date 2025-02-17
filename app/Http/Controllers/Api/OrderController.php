@@ -135,7 +135,7 @@ class OrderController extends Controller
                                         'totalOrder'         => $this->order->count(),
                                         'totalSalesman'      => $users->total(),
                                     ],$this->success_code); 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Salesman Order Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -186,7 +186,7 @@ class OrderController extends Controller
                                         'data'               => $customerOrderData,
                                         'totalOrders'        => $getOrders->total(),
                                     ],$this->success_code); 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Salesman Customer Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -249,7 +249,7 @@ class OrderController extends Controller
                                         ],$this->error_code);
             }
             
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Customer Order Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -299,7 +299,7 @@ class OrderController extends Controller
                                             'message'      => 'Order Details Not Found', 
                                         ],$this->error_code); 
             }
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Generate order item qr code Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -352,7 +352,7 @@ class OrderController extends Controller
                                         ],$this->error_code); 
             }
 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Create Order Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -370,7 +370,7 @@ class OrderController extends Controller
     public function getOrders()
     {
         try{
-                $getOrders =$this->order->selectRaw('count(*) as orders, customer_id')->where(['status' => 0, 'added_by' => $this->apiMaskedServices->userId()])->groupBy('customer_id')->get();
+                $getOrders =$this->order->select('customer_id',DB::raw('count(orders.id) as orders'))->where(['status' => 0, 'added_by' => $this->apiMaskedServices->userId()])->groupBy('customer_id')->get();
 
                 $customerData = [];
                 foreach($getOrders as $orderData){
@@ -382,7 +382,7 @@ class OrderController extends Controller
                                             'contact'           =>$getCustomerDetails->contact ??'',
                                             'avtar'             =>$getCustomerDetails->avtar ??'',
                                             'customer_id'       =>$getCustomerDetails->customer_id ??'',
-                                            'total_Order'       => $orderData->customer_id ??"",
+                                            'total_Order'       => $orderData->orders ??"",
                                             'latest_order_date' => Carbon::parse($getOrders->created_at)->format('Y-m-d') ??"",
                                       ];
                 }
@@ -392,7 +392,7 @@ class OrderController extends Controller
                                             'message'               => 'Salesman Customer Order Successfully !!', 
                                             'data'                  => $customerData ??"",
                                         ],$this->success_code); 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Salesman Customer Order Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -411,7 +411,7 @@ class OrderController extends Controller
     {
         try{
 
-            $getOrderLists =$this->order->where(['customer_id'=>$customerId,'status'=>0])->get(); 
+            $getOrderLists =$this->order->where(['customer_id'=>$customerId,'status'=>0])->latest()->get(); 
             $getCustomerDetails = $this->customer->select('id','name','contact','avtar','customer_id')->whereId($customerId)->first();
             $customerDetail = [
                                 'id'         =>$getCustomerDetails->id ??'',
@@ -442,7 +442,7 @@ class OrderController extends Controller
                                         'data'                  => $orderList ??"",
                                         'customer'              => $customerDetail ??"",
                                     ],$this->success_code); 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Order List Salesman App Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -488,7 +488,7 @@ class OrderController extends Controller
                                         'customer_name'         => $getOrderDetails->getCustomer->name ??"",
                                         'customer_id'           => $getOrderDetails->getCustomer->customer_id ??"",
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Order details Salesman App Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -507,6 +507,9 @@ class OrderController extends Controller
     public function createOrder(CreateOrderRequest $request)
     {
         try{
+            DB::beginTransaction();
+            $getFinalDeliveryDate= null; #Final order delivery date
+
             #1 For order from salesman and 2 for order from measurment
             if($request->order_type == 1){
                 $customerOrder = [
@@ -525,7 +528,7 @@ class OrderController extends Controller
                                     'added_by'          => $this->apiMaskedServices->userId() ??'',
                                  ];
                 $getOrderDetails = $this->order->create($customerOrder);
-
+                
                 foreach($request->item as $item){
                     $customerOrderItem = [
                                             'slug'                  => $this->slugServices->mediumSlug() ??"",
@@ -560,7 +563,16 @@ class OrderController extends Controller
                                                         'customer_id'          => $request->customer_id??'',
                                                         'salesman_id'          => $this->apiMaskedServices->userId() ??'',
                                                    ]);
+
+                    #Get final delivery date for order
+                    if($getFinalDeliveryDate == null){
+                        $getFinalDeliveryDate = Carbon::parse($item['delivery_date']);
+                    }else{
+                        $getFinalDeliveryDate = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? $getFinalDeliveryDate : Carbon::parse($item['delivery_date']);
+                    }
                 }
+                #Update final delivery date
+                $getOrderDetails->update(['delivery_date'=>$getFinalDeliveryDate]);
             }else{
                 $customerOrder = [
                                     'slug'              => $this->slugServices->mediumSlug() ??"",
@@ -607,16 +619,28 @@ class OrderController extends Controller
                                                         'customer_id'          => $request->customer_id??'',
                                                         'salesman_id'          => $this->apiMaskedServices->userId() ??'',
                                                     ]);
+
+                    #Get final delivery date for order
+                    if($getFinalDeliveryDate == null){
+                        $getFinalDeliveryDate = Carbon::parse($item['delivery_date']);
+                    }else{
+                        $getFinalDeliveryDate = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? $getFinalDeliveryDate : Carbon::parse($item['delivery_date']);
+                    }
                 }
+                #Update final delivery date
+                $getOrderDetails->update(['delivery_date'=>$getFinalDeliveryDate]);
             }
+
+            DB::commit();
             return response()->json([
                                         'status_code'   => $this->success_code,
                                         'status'        => $this->success,
                                         'message'       => 'Order Created Successfully !!', 
                                         'orderId'       => $getOrderDetails->order_no ??'',
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Order details Salesman & Measurment App Function".$e->getMessage()); 
+            DB::rollBack();
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
@@ -645,17 +669,24 @@ class OrderController extends Controller
                                             ],$this->success_code);
                 }else{
                 
-                    // $getGarmentOrderDetail = $this->orderDetail->where('garment_type',$garmentId)->where('status','!=',0)->count();
-                    // if($getGarmentOrderDetail > 0){
-
-                    // }else{ 
-                       
-                    // }
+                    $getGarmentOrderDetail = $this->orderDetail->where('garment_type',$garmentId)->where('status','!=',0)->count();
+                    
+                    $getGarmentPrepartionPerDay = $getGarmentPreparationTime->total_garment ?? 1;
+                    
+                    
+                    #If no. of order is less then per day preparation
+                    if($getGarmentPrepartionPerDay > $getGarmentOrderDetail){
+                       $deliveryDate = Carbon::parse(Carbon::now())->format('Y-m-d');
+                    }else{
+                        $perDayOrder = $getGarmentOrderDetail/$getGarmentPrepartionPerDay ?? 1;
+                        $deliveryDate = Carbon::parse(Carbon::now()->addDay(floor($perDayOrder)))->format('Y-m-d');
+                    }
+                    
                     return response()->json([
                                                 'status_code'        => $this->success_code,
                                                 'status'             => $this->success,
                                                 'message'            => 'Delivery date fetched successfully.', 
-                                                'data'               => Carbon::parse(Carbon::now()->addDay())->format('Y-m-d'),
+                                                'data'               => $deliveryDate,
                                             ],$this->success_code);
                 }
                 
@@ -663,12 +694,12 @@ class OrderController extends Controller
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
-                                            'message'      => 'Garment Not Found.', 
+                                            'message'      => 'Garment Preparation Time Not Found.', 
                                         ],$this->error_code);
             } 
             
 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Delivery date from garment date (Delivery date) Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -708,7 +739,7 @@ class OrderController extends Controller
                         $tailorOccupiedTime = 0; #Tailor occupied time
                         foreach($getOrders as $getOrder){
                             #Get order item details
-                            $getOrderItemDetails = $this->orderDetail->select('order_id','garment_type','garment_type')->where(['order_id'=>$getOrder->id])->get();
+                            $getOrderItemDetails = $this->orderDetail->select('order_id','garment_type')->where(['order_id'=>$getOrder->id])->get();
                             if(count($getOrderItemDetails)){
                 
                                 foreach($getOrderItemDetails as $getOrderItemDetail){
@@ -743,7 +774,7 @@ class OrderController extends Controller
             }else{
                 return ['status'=>false,'data'=>$tailorDetails];
             }
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Fetch Tailor Availability For Measurment Function".$e->getMessage()); 
             return ['status'=>false,'data'=>[]];
         }
@@ -774,7 +805,7 @@ class OrderController extends Controller
                                             'message'      => 'Oops Tailors Not Found.', 
                                         ],$this->error_code);
             }
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get All tailor taking measurment Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -832,7 +863,7 @@ class OrderController extends Controller
                 }
             }
             
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Assign tailor for measurment Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -890,7 +921,7 @@ class OrderController extends Controller
                                         'data'               => $orderHistory,
                                         'customerDetail'     => $customerDetail
                                     ],$this->success_code); 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Salesman Current Order Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -939,7 +970,7 @@ class OrderController extends Controller
                                         'data'               => $orderHistory,
                                         'customerDetail'     => $customerDetail
                                     ],$this->success_code); 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Salesman History Order Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -966,7 +997,7 @@ class OrderController extends Controller
                                         'data'               => $getOrderList,
                                     ],$this->success_code);
 
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Salesman Orders without customer Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -981,26 +1012,26 @@ class OrderController extends Controller
      * @param 
      * @return order witout customer list List
      */
-    public function updateOrderStatus($orderId)
-    {
-        try{
-            $getOrderList = $this->order->whereId($orderId)->first();
-            $getOrderList->update(['status'=>1]);
-            $this->logServices->createErrorLog("Order Status Updated Successfully Function".$orderId); 
-            return response()->json([
-                                        'status_code'        => $this->success_code,
-                                        'status'             => $this->success,
-                                        'message'            => 'Order Status Updated Successfully !!', 
-                                        'data'               => $getOrderList,
-                                    ],$this->success_code);
+    // public function updateOrderStatus($orderId)
+    // {
+    //     try{
+    //         $getOrderList = $this->order->whereId($orderId)->first();
+    //         $getOrderList->update(['status'=>1]);
+    //         $this->logServices->createErrorLog("Order Status Updated Successfully Function".$orderId); 
+    //         return response()->json([
+    //                                     'status_code'        => $this->success_code,
+    //                                     'status'             => $this->success,
+    //                                     'message'            => 'Order Status Updated Successfully !!', 
+    //                                     'data'               => $getOrderList,
+    //                                 ],$this->success_code);
 
-        }catch(\Exception $e){
-            $this->logServices->createErrorLog("Order Status Updated Successfully Function".$e->getMessage()); 
-            return response()->json([
-                                        'status_code'  => $this->error_code,
-                                        'status'       => $this->error,
-                                        'message'      => 'Something went wrong', 
-                                    ],$this->error_code);
-        }
-    }
+    //     }catch(\Throwable $e){
+    //         $this->logServices->createErrorLog("Order Status Updated Successfully Function".$e->getMessage()); 
+    //         return response()->json([
+    //                                     'status_code'  => $this->error_code,
+    //                                     'status'       => $this->error,
+    //                                     'message'      => 'Something went wrong', 
+    //                                 ],$this->error_code);
+    //     }
+    // }
 }
