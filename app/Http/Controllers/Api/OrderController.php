@@ -566,9 +566,9 @@ class OrderController extends Controller
 
                     #Get final delivery date for order
                     if($getFinalDeliveryDate == null){
-                        $getFinalDeliveryDate = $item['delivery_date'];
+                        $getFinalDeliveryDate = Carbon::parse($item['delivery_date']);
                     }else{
-                        $getFinalDeliveryDate = $getFinalDeliveryDate->gt($item['delivery_date']) ? $getFinalDeliveryDate : $item['delivery_date'];
+                        $getFinalDeliveryDate = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? $getFinalDeliveryDate : Carbon::parse($item['delivery_date']);
                     }
                 }
                 #Update final delivery date
@@ -622,9 +622,9 @@ class OrderController extends Controller
 
                     #Get final delivery date for order
                     if($getFinalDeliveryDate == null){
-                        $getFinalDeliveryDate = $item['delivery_date'];
+                        $getFinalDeliveryDate = Carbon::parse($item['delivery_date']);
                     }else{
-                        $getFinalDeliveryDate = $getFinalDeliveryDate->gt($item['delivery_date']) ? $getFinalDeliveryDate : $item['delivery_date'];
+                        $getFinalDeliveryDate = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? $getFinalDeliveryDate : Carbon::parse($item['delivery_date']);
                     }
                 }
                 #Update final delivery date
