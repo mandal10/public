@@ -411,7 +411,7 @@ class OrderController extends Controller
     {
         try{
 
-            $getOrderLists =$this->order->where(['customer_id'=>$customerId,'status'=>0])->get(); 
+            $getOrderLists =$this->order->where(['customer_id'=>$customerId,'status'=>0])->latest()->get(); 
             $getCustomerDetails = $this->customer->select('id','name','contact','avtar','customer_id')->whereId($customerId)->first();
             $customerDetail = [
                                 'id'         =>$getCustomerDetails->id ??'',
