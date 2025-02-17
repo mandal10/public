@@ -10,7 +10,10 @@ class Notification extends Model
     use HasFactory;
 
     protected $fillable = [
+                            'type',
                             'inventory_id',
+                            'order_id',
+                            'assign_to',
                             'description',
                             'is_read',
                           ];
