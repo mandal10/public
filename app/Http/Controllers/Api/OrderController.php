@@ -389,7 +389,7 @@ class OrderController extends Controller
                 return response()->json([
                                             'status_code'           => $this->success_code,
                                             'status'                => $this->success,
-                                            'message'               => 'Salesman Customer Order Successfully !!', 
+                                            'message'               => 'Salesman Customers Order Fetched Successfully.', 
                                             'data'                  => $customerData ??"",
                                         ],$this->success_code); 
         }catch(\Throwable $e){

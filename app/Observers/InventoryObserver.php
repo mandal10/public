@@ -16,8 +16,9 @@ class InventoryObserver
         if ($inventory->qty <= $inventory->alert_level) {  
            
             Notification::create([
-                                    'inventory_id'        => $inventory->id ??"",
-                                    'description'         => "Alert: Low Stock on Fabric (".$inventory->mfid.") action required to replenish inventory" ??'',
+                                    'type'           => 1 ??"",
+                                    'inventory_id'   => $inventory->id ??"",
+                                    'description'    => "Alert: Low Stock on Fabric (".$inventory->mfid.") action required to replenish inventory" ??'',
                                  ]);
         }
     }
@@ -29,8 +30,9 @@ class InventoryObserver
     {
         if ($inventory->qty <= $inventory->alert_level) {  
             Notification::create([
-                                  'inventory_id'        => $inventory->id ??"",
-                                  'description' => "Alert: Low Stock on Fabric (".$inventory->mfid.") action required to replenish inventory" ??'',
+                                    'type'            => 1 ??"",
+                                    'inventory_id'    => $inventory->id ??"",
+                                    'description'     => "Alert: Low Stock on Fabric (".$inventory->mfid.") action required to replenish inventory" ??'',
                                  ]);
         }
     }
