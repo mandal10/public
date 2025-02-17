@@ -191,4 +191,5 @@ Route::post('measurement-compleate',[MeasurementController::class,'measurementCo
 Route::get('order-item',[Fabriccollectorcontroller::class,'punchOrderList']);
 // Route::get('order-item-reciving-update',[Fabriccollectorcontroller::class,'recivedOrderList']);
 Route::get('order-item-reciving-update-list/{qr}',[Fabriccollectorcontroller::class,'recivedOrderList']);
+Route::post('patterncutter-assing',[Fabriccollectorcontroller::class,'patternCutterAssign']);
 });
