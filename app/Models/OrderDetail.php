@@ -37,6 +37,8 @@ class OrderDetail extends Model
                            'tailor_amount',
                            'assign_to',
                            'assign_by',
+                           'pattern_cutter_assign_to',
+                           'trim_assign_to',
                            'status',
                            'discount_voucher',
                            'discount_amount',
@@ -46,7 +48,8 @@ class OrderDetail extends Model
                            'added_by',
                            'updated_by'
                         ];
-    
+
+
     /**                    
      * @method Get Inventory details
      * @param
