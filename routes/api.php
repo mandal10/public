@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\Fabriccollectorcontroller;
 use App\Http\Controllers\Api\DiscountController;
 use App\Http\Controllers\Api\FabricSellingController;
+use App\Http\Controllers\Api\IncentiveController;
 
 /*
 |--------------------------------------------------------------------------
@@ -70,7 +71,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::post('create-customers',[CustomerController::class,'store']);
     Route::get('get-customer-detail/{customerId}',[CustomerController::class,'view']);
     Route::post('update-customers',[CustomerController::class,'update']);
-
+    Route::get('get-customers',[CustomerController::class,'getCustomers']); #Get customer witout pagination
+    
     /*-----------------------------------Billing Routes(Inventory App Api)---------------------------------*/
     Route::get('get-bills',[BillingController::class,'index']);
     Route::post('create-bills',[BillingController::class,'store']);
@@ -103,6 +105,11 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::post('assign-tailor-for-measurment',[OrderController::class,'assignTailorForMeasurment']);
     
     
+    #Route::get('update-Order-Status/{orderId}',[OrderController::class,'updateOrderStatus']);
+    
+    /*--------------------Get Incentive Routes(Salesman App Api)-------------------------*/
+    Route::get('get-incentive',[IncentiveController::class,'index']);
+
     /*--------------------------------------Get Garment delivery date Routes(Salesman App Api)-----------------------------------*/
     Route::get('get-garment-delivery-date/{garmentId}',[OrderController::class,'getGarmentDeliveryDate']);
 

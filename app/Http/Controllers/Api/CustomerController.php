@@ -75,7 +75,7 @@ class CustomerController extends Controller
                                         'data'          => $customerDetailList,
                                         'totalCustomer'=>$customerDetails->count(),
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Customer List Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -113,7 +113,7 @@ class CustomerController extends Controller
                                         'status'        => $this->success,
                                         'message'       => 'Customer Created Successfully !!', 
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Create Customer Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -158,7 +158,7 @@ class CustomerController extends Controller
             
         
             
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Customer Details Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
@@ -192,8 +192,45 @@ class CustomerController extends Controller
                                         'status'        => $this->success,
                                         'message'       => 'Customer Updated Successfully !!', 
                                     ],$this->success_code);
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Update Customer Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Get Customer List witout pagination
+     * @param
+     * @return Customer list
+     */
+    public function getCustomers()
+    {
+        try{
+            $customerDetails = $this->customer->select('id','name','customer_id')->where('added_by',$this->apiMaskedServices->userId())->get();
+            
+            $customerDetailList = [];
+            foreach($customerDetails as $customerDetail)
+            {
+              $customerDetailList[] = [
+                                        'id'                         => $customerDetail->id ??'',
+                                        'name'                       => $customerDetail->name ??'',
+                                        'customer_id'                => $customerDetail->customer_id ??'',
+                                        'avtar'                      => $customerDetail->avtar ??'',
+                                      ];
+            }
+            return response()->json([
+                                        'status_code'   => $this->success_code,
+                                        'status'        => $this->success,
+                                        'message'       => 'Customer List Fetched Successfully !!', 
+                                        'data'          => $customerDetailList,
+                                        'totalCustomer' => $customerDetails->count(),
+                                    ],$this->success_code);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Customer List Without Pagination Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
