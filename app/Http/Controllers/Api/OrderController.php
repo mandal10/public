@@ -507,6 +507,9 @@ class OrderController extends Controller
     public function createOrder(CreateOrderRequest $request)
     {
         try{
+            DB::beginTransaction();
+            $getFinalDeliveryDate= null; #Final order delivery date
+
             #1 For order from salesman and 2 for order from measurment
             if($request->order_type == 1){
                 $customerOrder = [
@@ -525,7 +528,7 @@ class OrderController extends Controller
                                     'added_by'          => $this->apiMaskedServices->userId() ??'',
                                  ];
                 $getOrderDetails = $this->order->create($customerOrder);
-
+                
                 foreach($request->item as $item){
                     $customerOrderItem = [
                                             'slug'                  => $this->slugServices->mediumSlug() ??"",
@@ -560,7 +563,16 @@ class OrderController extends Controller
                                                         'customer_id'          => $request->customer_id??'',
                                                         'salesman_id'          => $this->apiMaskedServices->userId() ??'',
                                                    ]);
+
+                    #Get final delivery date for order
+                    if($getFinalDeliveryDate == null){
+                        $getFinalDeliveryDate = $item['delivery_date'];
+                    }else{
+                        $getFinalDeliveryDate = $getFinalDeliveryDate->gt($item['delivery_date']) ? $getFinalDeliveryDate : $item['delivery_date'];
+                    }
                 }
+                #Update final delivery date
+                $getOrderDetails->update(['delivery_date'=>$getFinalDeliveryDate]);
             }else{
                 $customerOrder = [
                                     'slug'              => $this->slugServices->mediumSlug() ??"",
@@ -607,8 +619,19 @@ class OrderController extends Controller
                                                         'customer_id'          => $request->customer_id??'',
                                                         'salesman_id'          => $this->apiMaskedServices->userId() ??'',
                                                     ]);
+
+                    #Get final delivery date for order
+                    if($getFinalDeliveryDate == null){
+                        $getFinalDeliveryDate = $item['delivery_date'];
+                    }else{
+                        $getFinalDeliveryDate = $getFinalDeliveryDate->gt($item['delivery_date']) ? $getFinalDeliveryDate : $item['delivery_date'];
+                    }
                 }
+                #Update final delivery date
+                $getOrderDetails->update(['delivery_date'=>$getFinalDeliveryDate]);
             }
+
+            DB::commit();
             return response()->json([
                                         'status_code'   => $this->success_code,
                                         'status'        => $this->success,
@@ -617,6 +640,7 @@ class OrderController extends Controller
                                     ],$this->success_code);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Order details Salesman & Measurment App Function".$e->getMessage()); 
+            DB::rollBack();
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
