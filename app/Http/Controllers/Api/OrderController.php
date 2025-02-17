@@ -645,17 +645,24 @@ class OrderController extends Controller
                                             ],$this->success_code);
                 }else{
                 
-                    // $getGarmentOrderDetail = $this->orderDetail->where('garment_type',$garmentId)->where('status','!=',0)->count();
-                    // if($getGarmentOrderDetail > 0){
-
-                    // }else{ 
-                       
-                    // }
+                    $getGarmentOrderDetail = $this->orderDetail->where('garment_type',$garmentId)->where('status','!=',0)->count();
+                    
+                    $getGarmentPrepartionPerDay = $getGarmentPreparationTime->total_garment ?? 1;
+                    
+                    
+                    #If no. of order is less then per day preparation
+                    if($getGarmentPrepartionPerDay > $getGarmentOrderDetail){
+                       $deliveryDate = Carbon::parse(Carbon::now())->format('Y-m-d');
+                    }else{
+                        $perDayOrder = $getGarmentOrderDetail/$getGarmentPrepartionPerDay ?? 1;
+                        $deliveryDate = Carbon::parse(Carbon::now()->addDay(floor($perDayOrder)))->format('Y-m-d');
+                    }
+                    
                     return response()->json([
                                                 'status_code'        => $this->success_code,
                                                 'status'             => $this->success,
                                                 'message'            => 'Delivery date fetched successfully.', 
-                                                'data'               => Carbon::parse(Carbon::now()->addDay())->format('Y-m-d'),
+                                                'data'               => $deliveryDate,
                                             ],$this->success_code);
                 }
                 
