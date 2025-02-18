@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\OrderDetail;
 use App\Http\Controllers\Api\OrderController;
 use App\Models\OrderItemStatus;
+use Illuminate\Validation\Rule;
 
 
 class MeasurementController extends Controller
@@ -977,14 +978,18 @@ class MeasurementController extends Controller
     public function measurementCompleate(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'order_id' => 'required|exists:orders,id',
+            'order_id' => [
+                'required',
+                Rule::exists('orders', 'id'),
+                Rule::exists('order_item_statuses', 'order_id'),
+            ],
         ]);
+        
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
         $updateOrder = Order::where('id', $request->order_id)->update(['measurment_status' => '1']);
         $updateItemStatue = OrderItemStatus::where('order_id', $request->order_id)->update(['measurement_status' => '2']);
-        dd($updateOrder,$updateItemStatue);
         if ($updateOrder && $updateItemStatue) {
             return apiResponse($this->success_code, $this->success, "Measurement upadate forward for next step");
         } else {
