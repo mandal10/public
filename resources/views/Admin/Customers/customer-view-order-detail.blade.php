@@ -86,7 +86,7 @@
                                     <div class="input_box">
                                         <label for="">Booking Date</label>
                                         <input type="text" name="bookingDate" id="bookingDate" placeholder="Booking Date"
-                                            class="disabled_input" value="{{ isset($order) ? $order->created_at : '' }}">
+                                            class="disabled_input" value="{{ isset($order) ? date('d-m-Y',strtotime($order->created_at )) : '' }}">
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -253,7 +253,7 @@
                                                             <img class=""
                                                                 src="{{ url('/assets/images/garment.png') }}"
                                                                 alt="Reports-icon" />
-                                                                {{ isset($item) ? $item->item_name : ('Item'.$loop->iteration) }}
+                                                                {{ isset($item) ? $item->getGarments->name : ('Item'.$loop->iteration) }}
                                                         </a>
                                                     </div>
                                                     <div id="Garment{{$loop->iteration}}" class="collapse"
@@ -263,7 +263,7 @@
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Item name</p>
                                                                     <p class="item_Shirt">
-                                                                        {{ isset($item) ? $item->item_name : '' }}</p>
+                                                                        {{ isset($item) ? $item->getGarments->name : '' }}</p>
                                                                 </div>
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Fabric ID</p>
