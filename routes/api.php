@@ -152,7 +152,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*--------------------------------------Get State List--------------------------------- */
     Route::get('state-list',[LoginController::class,'getStates']);
 
-    /*--------------------------------------Get City List--------------------------------- */
+    /*--------------------------------------Get City List---------------------------------*/
     Route::get('city-list/{stateId}',[LoginController::class,'getCity']);
 
     /*--------------------------------------Fabric Selling Routes(Salesman App Api)----------------------------------------*/
