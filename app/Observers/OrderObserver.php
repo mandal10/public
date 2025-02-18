@@ -29,7 +29,7 @@ class OrderObserver
                             'added_by'        => Auth::guard('api')->user()->id ??''
                           ]); 
         #Create Notification for order create
-        Notification::create(['type' => 2 ??'','order_id' => $order->id ??'','description'  => $order->order_no."Order Created Successfully." ??'']);                  
+        Notification::create(['type' => 2 ??'','order_id' => $order->id ??'','description'  => $order->order_no."-Order Created Successfully." ??'']);                  
     }
     
     /**
