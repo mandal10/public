@@ -829,7 +829,7 @@ class OrderController extends Controller
                 $getOrderDetail = $this->order->where(['id'=>$request->orderId])->first();
                 $getOrderDetail->update(['measurment_assign_to'=>$request->tailorId]);
 
-                #Create notification on assign for measurmnet
+                #Create notification on assign for measurment
                 Notification::create(['type' => 2 ??'','order_id' => $request->orderId ??'','description'  => $getOrderDetail->order_no."-Order assigned for measurment." ??'','assign_to'=>$request->tailorId]);
 
                 return response()->json([
@@ -841,6 +841,7 @@ class OrderController extends Controller
                 #Get tailor availability
                 $getTailorData = $this->fetchTailorAvailabilityForMeasurment();
                 if($getTailorData['status']){
+                    
                     #Get the tailor getting least time
                     $smallestOccupiedTime = min(array_column($getTailorData['data'], 'occupuied_time'));
                     
@@ -853,7 +854,7 @@ class OrderController extends Controller
                             $getOrderDetail = $this->order->where(['id'=>$request->orderId])->first();
                             $getOrderDetail->update(['measurment_assign_to'=>$data['tailor_id']]);
 
-                            #Create notification on assign for measurmnet
+                            #Create notification on assign for measurment
                             Notification::create(['type' => 2 ??'','order_id' => $request->orderId ??'','description'  => $getOrderDetail->order_no."-Order assigned for measurment." ??'','assign_to'=>$data['tailor_id']]);
                             return response()->json([
                                                         'status_code'        => $this->success_code,
