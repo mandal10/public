@@ -5,6 +5,7 @@ namespace App\Observers;
 use Log;
 use App\Models\Order;
 use App\Models\Incentive;
+use App\Models\Notification;
 use App\Services\SlugServices;
 use Illuminate\Support\Facades\Auth;
 
@@ -26,11 +27,13 @@ class OrderObserver
                             'status'          => 0 ??'', #Pending
                             'amount'          => 0 ??'', 
                             'added_by'        => Auth::guard('api')->user()->id ??''
-                         ]); 
+                          ]); 
+        #Create Notification for order create
+        Notification::create(['type' => 2 ??'','order_id' => $order->id ??'','description'  => $order->order_no."-Order Created Successfully." ??'']);                  
     }
-
+    
     /**
-     * Handle the Order "updated" event.
+     * Handle the Order "updating" event.
      */
     public function updating(Order $order): void
     {
@@ -42,10 +45,12 @@ class OrderObserver
                                                                                                                     'updated_by' => Auth::guard('api')->user()->id ??''
                                                                                                                 ]); 
             } 
+            
+
         
     }
-
-
+   
+    
     /**
      * Handle the Order "deleted" event.
      */
