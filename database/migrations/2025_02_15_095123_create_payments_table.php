@@ -18,10 +18,10 @@ return new class extends Migration
             $table->string('customer_id')->nullable()->index();
             $table->string('credit_coupon_id')->nullable()->index();
             $table->string('bill_no')->nullable()->index();
-            $table->string('gst_no')->nullable()->index();
-            $table->string('paid_amount')->nullable()->index();
+            $table->string('gst_amount')->nullable()->index();
+            $table->string('paid_amount')->comment('For payment_type 4 amount will be zero')->nullable()->index();
             $table->integer('payment_status')->comment('1 for paid, 2 for pending, 3 for failed')->nullable()->index();
-            $table->integer('payment_type')->comment('1 for cash, 2 for card, 3 for upi')->nullable()->index();
+            $table->integer('payment_type')->comment('1 for cash, 2 for card, 3 for upi, 4 for credit coupon')->nullable()->index();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
             $table->integer('deleted_by')->nullable()->index();

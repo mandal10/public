@@ -17,7 +17,7 @@ class Payment extends Model
                             'customer_id',
                             'credit_coupon_id',
                             'bill_no',
-                            'gst_no',
+                            'gst_amount',
                             'paid_amount',
                             'payment_status',
                             'payment_type',
