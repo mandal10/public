@@ -47,7 +47,7 @@ class IncentiveController extends Controller
     public function index(Request $request)
     {
         try{
-            
+            #type(1 for Tailor, 2 for Salesman), order_type(1 for Noramal Order, 2 for Fabric selling), status(1 Paid and 0 for Pending)
             $getIncentiveQuery = $this->incentive->where(['beneficiary_id'=>$this->apiMaskedServices->userId(),'type'=>2,'order_type'=>1,'status'=>$request->status])->latest();
                 $search = $request->date;
                 if($search){
@@ -55,7 +55,8 @@ class IncentiveController extends Controller
                     
                     $getIncentiveQuery->where(function($getIncentiveQuery) use ($searchDate){
                         $getIncentiveQuery->whereYear('created_at', $searchDate->year) // Filter by year
-                                        ->whereMonth('created_at', $searchDate->month); // Filter by month
+                                          ->whereMonth('created_at', $searchDate->month) // Filter by month
+                                          ->whereDay('created_at', $searchDate->day); // Filter by day
                     });
                 }
             
