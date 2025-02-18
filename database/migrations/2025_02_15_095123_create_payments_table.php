@@ -16,6 +16,9 @@ return new class extends Migration
             $table->string('slug')->nullable()->index();
             $table->string('order_id')->nullable()->index();
             $table->string('customer_id')->nullable()->index();
+            $table->string('credit_coupon_id')->nullable()->index();
+            $table->string('bill_no')->nullable()->index();
+            $table->string('gst_no')->nullable()->index();
             $table->string('paid_amount')->nullable()->index();
             $table->integer('payment_status')->comment('1 for paid, 2 for pending, 3 for failed')->nullable()->index();
             $table->integer('payment_type')->comment('1 for cash, 2 for card, 3 for upi')->nullable()->index();
