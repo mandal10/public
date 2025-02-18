@@ -862,10 +862,16 @@ class MeasurementController extends Controller
                 $formattedData['solder_type']["url"] = $measurement->file;
             } elseif ($measurement->value == '3') {
                 $formattedData['image_compleated'] = true;
-                $formattedData['image']["url"][] = $this->getS3urls($measurement->file);
+                $formattedData['image'] = [
+                    "img_url" => $this->getS3urls($measurement->file),
+                    "image_id" => $measurement->id
+                ];
             } elseif ($measurement->value == '4') {
                 $formattedData['voice_note_compleated'] = true;
-                $formattedData['voice_notes']["url"] = $this->getS3urls($measurement->file);
+                $formattedData['voice_notes'] = [
+                    "audio_url" => $this->getS3urls($measurement->file),
+                    "audio_id" => $measurement->id
+                ];
             }
 
             // Process measurement types and their details
@@ -961,13 +967,12 @@ class MeasurementController extends Controller
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
-            $update = Order::where('id', $request->order_id)->update(['measurment_assign_to'=> $request->tailor_id]);
-            if ($update) {
-                return apiResponse($this->success_code, $this->success, "Measurement reassing successfully");
-            } else {
-                return apiResponse($this->error_code, $this->error, "Measurement reassing successfullyplease try again");
-            }
-        
+        $update = Order::where('id', $request->order_id)->update(['measurment_assign_to' => $request->tailor_id]);
+        if ($update) {
+            return apiResponse($this->success_code, $this->success, "Measurement reassing successfully");
+        } else {
+            return apiResponse($this->error_code, $this->error, "Measurement reassing successfullyplease try again");
+        }
     }
     public function measurementCompleate(Request $request)
     {
@@ -977,8 +982,8 @@ class MeasurementController extends Controller
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
-        $updateOrder = Order::where('id', $request->order_id)->update(['measurment_status'=>'1']);
-        $updateItemStatue = OrderItemStatus::where('order_id', $request->order_id)->update(['measurement_status'=>'2']);
+        $updateOrder = Order::where('id', $request->order_id)->update(['measurment_status' => '1']);
+        $updateItemStatue = OrderItemStatus::where('order_id', $request->order_id)->update(['measurement_status' => '2']);
         if ($updateOrder && $updateItemStatue) {
             return apiResponse($this->success_code, $this->success, "Measurement upadate forward for next step");
         } else {
