@@ -425,7 +425,7 @@ class CustomerController extends Controller
                                                                                  
                 $salesman                = $this->user->firstWhere('id' ,$order->added_by); 
 
-                $orderDetails            = $this->orderDetail->with('lengthMeasurement')->where(['order_id' => $order->id])->get();
+                $orderDetails            = $this->orderDetail->with('lengthMeasurement','getGarments')->where(['order_id' => $order->id])->get();
                 $measurements            = $this->measurement->with('measurementDetail')
                                                                                     ->where('order_id', $order->id)
                                                                                     ->whereIn('measurment_type', [1, 2, 3])

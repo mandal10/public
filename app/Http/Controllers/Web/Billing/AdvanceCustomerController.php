@@ -141,9 +141,25 @@ class AdvanceCustomerController extends Controller
             return redirect()->back()->with($notification);
         }
     }
-    public function BillingHistory()
+    /**
+     * @method helpd to get billingHistory of customers'every order
+     * @param request
+     * @return bill data
+     */
+    public function BillingHistory(Request $request,$slug)
     {
-        return view('Billing.advanceCustomer.billing-history');
+        try{
+            // $this->payment->where('')
+            return view('Billing.advanceCustomer.billing-history');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+            return redirect()->back()->with($notification);
+        }
     }
 
     /**
@@ -246,15 +262,11 @@ class AdvanceCustomerController extends Controller
                               'status'    => 0,
                               'order_id'  => $order1->id, 
                     ];
-                    $this->creditCoupon->where([
-                                                'coupon_code' => $creditCoupon,
-                                                'customer_id' => $request->customer_id
-                                               ])
-                                               ->update($creditCouponData);
+                   $credit_coupon =  $this->creditCoupon->where(['coupon_code' => $creditCoupon,'customer_id' => $request->customer_id]);
+                                     $credit_coupon->update($creditCouponData);
             }
             $this->order->where('slug',$request->order_slug)->update($data);
             #3.in order item status table
-            // dd($data,$order);
             $orderItemStatusData = [
                                         'item_current_status'  => 1,
                                         'inventory_status'     => 1,
@@ -271,9 +283,11 @@ class AdvanceCustomerController extends Controller
                 'customer_id'        => $request->customer_id,
                 'paid_amount'        => (int)($paidAmount) ?? 0 ,
                 'payment_type'       => (int)$paymentMode ?? 1,
-                'payment_status'     =>  1,
-                'added_by'           => $this->authInfo->getUserId() ?? Auth::user()->id
-
+                'payment_status'     =>  2,
+                'bill_no'            => 'BILL'.rand(2,50),
+                'gst_no'             => 'GST_NO'.rand(2,50),
+                'added_by'           => $this->authInfo->getUserId() ?? Auth::user()->id,
+                'credit_coupon'      => $creditCoupon ? $credit_coupon->id : null,
             ];
              $this->payment->create($paymentData);
             return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => $paidAmount],200);

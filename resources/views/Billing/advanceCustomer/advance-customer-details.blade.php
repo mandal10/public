@@ -37,7 +37,7 @@
                                 </a> --}}
 
 
-                                <a href="{{ route('billing-history') }}" class="add_btn">
+                                <a href="{{ route('billing-history',['id' => $order->slug]) }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                     Bill History
                                 </a>
@@ -361,7 +361,6 @@
                                                         <td>#{{isset($order) ? $order->order_no : 'NA'}}</td>
                                                         <td class="text_green_td">₹{{isset($order) ?  number_format($order->total_payment , 2) : 'NA'}}</td>
                                                     </tr>
-
                                                 </tbody>
                                             </table>
                                         </div>
@@ -369,7 +368,6 @@
                                 </div>
                             </div>
                             
-
                             <div class="pay_tab_content">
                                 <h1 class="pay_heading">Payment Mode</h1>
                                 <div class="table_main_section mb-0" role="tabpanel">
