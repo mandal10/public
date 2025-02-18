@@ -862,13 +862,13 @@ class MeasurementController extends Controller
                 $formattedData['solder_type']["url"] = $measurement->file;
             } elseif ($measurement->value == '3') {
                 $formattedData['image_compleated'] = true;
-                $formattedData['image'] = [
+                $formattedData['image'][] = [
                     "img_url" => $this->getS3urls($measurement->file),
                     "image_id" => $measurement->id
                 ];
             } elseif ($measurement->value == '4') {
                 $formattedData['voice_note_compleated'] = true;
-                $formattedData['voice_notes'] = [
+                $formattedData['voice_notes'] []= [
                     "audio_url" => $this->getS3urls($measurement->file),
                     "audio_id" => $measurement->id
                 ];
