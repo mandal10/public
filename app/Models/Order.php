@@ -31,6 +31,8 @@ class Order extends Model
         'discount_amount',
         'delivery_date',
         'total_payment',
+        'credit_coupon',
+        'credit_coupon_amount',
         'added_by',
         'updated_by',
         'deleted_by'
