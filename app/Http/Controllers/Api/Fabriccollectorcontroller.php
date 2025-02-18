@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\OrderItemStatus;
 use App\Models\User;
 use App\Models\OrderDetail;
+use Carbon\Carbon;
 
 class Fabriccollectorcontroller extends Controller
 {
@@ -252,6 +253,78 @@ class Fabriccollectorcontroller extends Controller
         }else{
             $response = apiResponse($this->error_code, $this->error, "Pattern cutter not assigned  successfully");
         }
+        return $response;
+    }
+    public function getHistoryOrder() {
+        $search = request()->input('search');
+        $page = request()->input('page', 1);
+        $pageLength = request()->input('page_length', 10);
+
+        $today = Carbon::now();
+      //  dd($today);
+        if($search){
+            $query = OrderItemStatus::where('fabric_collector_status', '4')
+            ->with(['customer', 'salesman.role', 'item.getInventory']);
+        }else{
+            $query = OrderItemStatus::where('fabric_collector_status', '4')->whereDate('updated_at', $today)
+            ->with(['customer', 'salesman.role', 'item.getInventory']);
+        }
+
+        if ($search) {
+            $query->whereHas('customer', function ($q) use ($search) {
+                $q->where('id', 'LIKE', "%$search%")
+                    ->orWhere('customer_id', 'LIKE', "%$search%")
+                    ->orWhere('name', 'LIKE', "%$search%")
+                    ->orWhere('contact', 'LIKE', "%$search%");
+            });
+        }
+
+        // Get paginated results
+        $fabricCollecterRequestData = $query->paginate($pageLength, ['*'], 'page', $page);
+
+        if ($fabricCollecterRequestData->isNotEmpty()) {
+            $data = $fabricCollecterRequestData->getCollection()->transform(function ($orderStatus) {
+                $images = optional($orderStatus->item->getInventory)->images ?? '[]';
+                $imagesArray = is_string($images) ? json_decode($images, true) : $images;
+
+                if (json_last_error() !== JSON_ERROR_NONE) {
+                    $imagesArray = [];
+                }
+
+                $firstImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray[0] : null;
+                $imageUrl = isset($firstImage) ? $this->getS3urls($firstImage) : null;
+
+                return [
+                    'item_received'  => $orderStatus->fabric_collector_status == '1' ? false : true,
+                    'item_name'      => optional($orderStatus->item)->item_name ?? 'N/A',
+                    'item_id'        => optional($orderStatus->item)->id ?? 'N/A',
+                    'salesman_name'  => optional($orderStatus->salesman)->name ?? 'N/A',
+                    'role'  => optional($orderStatus->salesman->role)->name ?? 'N/A',
+                    'customer_id'    => optional($orderStatus->customer)->customer_id ?? 'N/A',
+                    'customer_name'  => optional($orderStatus->customer)->name ?? 'N/A',
+                    'delivery_date'  => optional($orderStatus->item)->delivery_date ?? 'N/A',
+                    'mf_id'          => optional($orderStatus->item)->mfid ?? 'N/A',
+                    'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
+                    'fabric_image'   => $imageUrl ?? 'N/A',
+                ];
+            });
+            $responseData = [
+                'item_data' => $data, // Correct way to get paginated items
+                'current_page' => $fabricCollecterRequestData->currentPage(),
+                'total_pages' => $fabricCollecterRequestData->lastPage(),
+                'per_page' => $fabricCollecterRequestData->perPage()
+            ];
+            // Return API response
+            $response =  apiResponse(
+                $this->success_code,
+                $this->success,
+                $data->isNotEmpty() ? "Data retrieved successfully" : "No data found",
+                $responseData
+            );
+        } else {
+            $response = apiResponse($this->success_code, $this->success, "No orders found", []);
+        }
+
         return $response;
     }
     public function getS3urls($file)

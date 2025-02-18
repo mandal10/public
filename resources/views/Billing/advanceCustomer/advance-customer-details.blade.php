@@ -392,31 +392,15 @@
                                                 <p>UPI</p>
                                             </div>
                                         </div>
-                                        <div class="col-lg-12 col-md-12 col-sm-12 mt-3 text-center">
-                                            <div class="input_box">
+                                        <div class="col-lg-12 col-md-12 col-sm-12 mt-3 mb-3 text-center">
+                                            <div class="input_box input_width">
                                                 <label for="">Advance Amount</label>
                                                 <input type="number" min="0"  name="advance_amount" id="advance_amount" value="{{ isset($order) ? $order->total_payment * 0.30 : 'NA' }}" id="customerName"
                                                     placeholder="Advance Amount" oninput="checkAdvanceAmount(this,'{{$order->total_payment}}','1')">
                                                     <span id="pay_amount" class="arror_text"></span>
                                             </div>
                                         </div>
-                                        {{-- <div class="col-lg-4 col-md-4 col-sm-12 mt-3" id="credit_coupon_amount_div" style="display: none;">
-                                            <div class="input_box">
-                                                <label for="">Credit Coupon Amount</label>
-                                                <input type="number" min="0" readonly name="credit_coupon_amount" id="credit_coupon_amount" value="" id="customerName"
-                                                    placeholder="Credit Coupon Amount" class="disabled_input">
-                                                    <span id="pay_amount" class="arror_text"></span>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-4 col-sm-12 mt-3">
-                                            <div class="input_box" id="coupon_div" style="display: none;">
-                                                <label for="">Credit Coupon Code</label>
-                                                <input type="text" name="coupon_code" id="coupon_code" value=""
-                                                    placeholder="Coupon Code" oninput="checkCouponCode(this)" >
-                                                    <span id="cr_coupon_error" class="arror_text"></span>
-                                                    <span id="cr_coupon" class="arror_text" style="color:green !important;"></span>
-                                            </div>
-                                        </div> --}}
+                                      
                                     </div>
                                 </div>
                                 <div class="add_partial_btn">
@@ -555,8 +539,6 @@
                                 {
                                     $("#cr_coupon_error").text("");
                                     $("#credit_coupon_amount").val(response.amount);
-                                    // $("#advance_amount").val(response.amount);
-                                    // $("#partial_advance_amount").val(response.amount);
                                     $("#cr_coupon").text("Valid Credit Coupon");
                                     $("#pay_amount").text(""); 
                                 }
@@ -598,6 +580,7 @@
                                 "order_slug"         : slug,
                                 "coupon_code"        : couponElement.value,
                                 "customer_id"        : customerId,
+                                "paymentMode"        : paymentMode,
                             },
                             success: function(response) {
                                 if(response.status)
@@ -608,8 +591,6 @@
                                             let totalAmount  = $("#total_payment_of_order").val();
                                             let dueAmount = parseInt(totalAmount) - parseInt(advanceAmount);
                                             console.log(dueAmount,totalAmount);
-                                            // document.querySelector("#outstanding_bal").style.display = "none";
-                                            // document.querySelector("#outstanding_bal_after_pay").style.display = "block";
                                             $("#outstanding_bal").html("Outstanding Bal.: ₹" + dueAmount);
                                             $("#paid_advance_h4").html("₹" + advanceAmount);
                                             $("#pay_advance_modal").click();
@@ -633,8 +614,6 @@
     <script>
         function onclickShow() {
             var element = document.getElementById("advance_amount");
-            //    element.classList.add("disabled_input");
-            //    element.readOnly = true;
             document.getElementById("credit_coupon_amount_div").style.display = "block";
             var couponElement = document.getElementById("coupon_code");
             couponElement.required = true;
@@ -647,12 +626,13 @@
 
     </script>
     <script>
-       // Get all divs with the class 'btn'
+        var paymentMode = '1';
        function makeActive(that,cateId)
        {
         let cashDiv =  (cateId === '2') ? "cash_pay_partial" : "cash_pay";
         let cardDiv =  (cateId === '2') ? "card_pay_partial" : "card_pay";
         let upiDiv  =  (cateId === '2') ? "upi_pay_partial"  : "upi_pay";
+
         var cardPayElement =  document.getElementById(cardDiv);
         var cashPayElement = document.getElementById(cashDiv);
         var upiPayElement  = document.getElementById(upiDiv);
@@ -661,15 +641,18 @@
                cardPayElement.classList.remove("activePayment");
                upiPayElement.classList.remove("activePayment");
                that.classList.add("activePayment");
+               paymentMode = "1";
            }else if(that.id === "upi_pay" || that.id === "upi_pay_partial")
            {
                cardPayElement.classList.remove("activePayment");
                cashPayElement.classList.remove("activePayment");
                that.classList.add("activePayment");
+               paymentMode = "3";
            }else if(that.id === "card_pay" || that.id === "card_pay_partial"){
                upiPayElement.classList.remove("activePayment");
                cashPayElement.classList.remove("activePayment");
                that.classList.add("activePayment");
+               paymentMode = "2";
            }
            return true;
        }
