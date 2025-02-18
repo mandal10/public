@@ -52,7 +52,7 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
-                        <a href="{{ route('order')}}" class="back_arrow">
+                        <a href="{{ route('customer-all-order', ['id' => $customer->slug]) }}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
@@ -93,7 +93,7 @@
                                     <div class="input_box">
                                         <label for="">Booking Date</label>
                                         <input type="text" class="disabled_input" name="bookingDate" id="bookingDate"
-                                            placeholder="Booking Date" readonly value="{{ isset($order) ? $order->created_at : '' }}">
+                                            placeholder="Booking Date" readonly value="{{ isset($order) ? date('d-m-Y',strtotime($order->created_at )): '' }}">
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -331,7 +331,7 @@
                                                     <img class=""
                                                         src="{{ url('/assets/images/garment.png') }}"
                                                         alt="Reports-icon" />
-                                                        {{ isset($item) ? $item->item_name : ('Item'.$loop->iteration) }}
+                                                        {{ isset($item) ? $item->getGarments->name : ('Item'.$loop->iteration) }}
                                                 </a>
                                             </div>
                                             <div id="Garment{{$loop->iteration}}"   class="collapse @if($errors->any()) show @endif" aria-labelledby="GarmentDetails{{$loop->iteration}}"
@@ -342,7 +342,7 @@
                                                             <p class="item_name">Item name</p>
                                                             {{-- <input class="item_Shirt" type="text" name="" id="" placeholder="Item Name"> --}}
                                                             <p class="item_Shirt">
-                                                                {{ isset($item) ? $item->item_name : 'Item Name' }}</p>
+                                                                {{ isset($item) ? $item->getGarments->name : 'Item Name' }}</p>
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Fabric ID</p>
@@ -588,6 +588,7 @@
   
                                   <img class="QR_img" src="" id="qr_img" alt="QR Code">
                                   <h2 class="heading qrAssetIdd">Order Item QR</h2>
+                                  <p>Order ID : {{isset($order) ? $order->order_no : 'NA'}}</p>
                               </div>
                           </div>
                       </div>
