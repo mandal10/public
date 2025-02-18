@@ -229,22 +229,57 @@ class LoginController extends Controller
     public function notification()
     {
         try{
-            $getNotifications = $this->notification->latest()->get();
-            $notificationLists=[];
-            foreach($getNotifications as $getNotification){
-                $notificationLists[] = [
-                                         'inventory_id'=>$getNotification->inventory_id ??"",
-                                         'notification'=>$getNotification->description ??"",
-                                         'is_read'     =>$getNotification->is_read ??"",
-                                         'created_at'  =>Carbon::parse($getNotification->created_at ??"")->format('Y-m-d H:i') ??"",
-                                       ];
+
+            if($this->apiMaskedServices->getUserRole() == "Inventory"){
+               
+                $getNotifications = $this->notification->whereNull('assign_to')->latest()->get();
+                $notificationLists=[];
+                foreach($getNotifications as $getNotification){
+                    $notificationLists[] =  [
+                                              'type'        =>$getNotification->type ??"",
+                                              'inventory_id'=>$getNotification->inventory_id ??"",
+                                              'order_id'    =>$getNotification->order_id ??"",
+                                              'notification'=>$getNotification->description ??"",
+                                              'is_read'     =>$getNotification->is_read ??"",
+                                              'created_at'  =>Carbon::parse($getNotification->created_at ??"")->format('Y-m-d H:i') ??"",
+                                            ];
+                }
+                $isRead = $getNotifications->where('is_read', 0)->count();
+            }elseif($this->apiMaskedServices->getUserRole() == "Measurement"){
+                $getNotifications = $this->notification->where('assign_to',$this->apiMaskedServices->userId())->latest()->get();
+                $notificationLists=[];
+                foreach($getNotifications as $getNotification){
+                    $notificationLists[] =  [
+                                               'type'        =>$getNotification->type ??"",
+                                               'order_id'    =>$getNotification->order_id ??"",
+                                               'notification'=>$getNotification->description ??"",
+                                               'is_read'     =>$getNotification->is_read ??"",
+                                               'created_at'  =>Carbon::parse($getNotification->created_at ??"")->format('Y-m-d H:i') ??"",
+                                            ];
+                }
+                $isRead = $getNotifications->where('is_read', 0)->count();
+            }else{
+                $getNotifications = $this->notification->where(['type'=>1])->latest()->get();
+
+                $notificationLists=[];
+                foreach($getNotifications as $getNotification){
+                    $notificationLists[] = [
+                                             'type'        =>$getNotification->type ??"",
+                                             'inventory_id'=>$getNotification->inventory_id ??"",
+                                             'notification'=>$getNotification->description ??"",
+                                             'is_read'     =>$getNotification->is_read ??"",
+                                             'created_at'  =>Carbon::parse($getNotification->created_at ??"")->format('Y-m-d H:i') ??"",
+                                           ];
+                }
+                $isRead = $getNotifications->where('is_read', 0)->count();
             }
+            
             return response()->json([
                                         'status_code'  => $this->success_code,
                                         'status'       => $this->success,
                                         'message'      => 'Notifications !!',
                                         'data'         => $notificationLists,
-                                        'unread'       => $this->notification->where('is_read', 0)->count(),
+                                        'unread'       => $isRead,
                                     ],$this->success_code);
 
         }catch(\Throwable $e){

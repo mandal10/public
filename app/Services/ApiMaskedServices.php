@@ -74,15 +74,28 @@ class ApiMaskedServices{
        return Auth::guard('api')->user()->avtar;
     }
 
-    /**
-     * @method Get login user created At
-     * @param
-     * @return created at
-     */
-    public static function userCreatedAt()
-    {
-       return Auth::guard('api')->user()->created_at;
-    }
+   /**
+    * @method Get login user created At
+    * @param
+    * @return created at
+    */
+   public static function userCreatedAt()
+   {
+      return Auth::guard('api')->user()->created_at;
+   }
+
+   /**
+    * @method Get login user role
+    * @param
+    * @return role
+    */
+   public static function getUserRole()
+   {
+      $user = Auth::guard('api')->user();
+      return $user->getRole->name;
+   }
+
+
 }
 
 ?>

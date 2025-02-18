@@ -21,6 +21,7 @@ use App\Services\SlugServices;
 use App\Models\GarmentPreparationTime;
 use App\Http\Requests\Api\CreateOrderRequest;
 use App\Models\OrderItemStatus;
+use App\Models\Notification;
 
 class OrderController extends Controller
 {
@@ -826,10 +827,13 @@ class OrderController extends Controller
         try{
             if($request->type == 1){
                 $this->order->where(['id'=>$request->orderId])->update(['measurment_assign_to'=>$request->tailorId]);
+                #Create notification on assign for measurmnet
+                Notification::create(['type' => 2 ??'','order_id' => $request->orderId ??'','description'  => "Order assigned for measurment." ??'','assign_to'=>$request->tailorId]);
+
                 return response()->json([
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
-                                            'message'            => 'Tailors Assigned For Measurment.', 
+                                            'message'            => 'Tailor Assigned For Measurment.', 
                                         ],$this->success_code);
             }else{  
                 #Get tailor availability
@@ -845,10 +849,13 @@ class OrderController extends Controller
                     foreach($getTailorData['data'] as $data){
                         if($data['occupuied_time'] == $smallestOccupiedTime){
                             $this->order->where(['id'=>$request->orderId])->update(['measurment_assign_to'=>$data['tailor_id']]);
+
+                            #Create notification on assign for measurmnet
+                            Notification::create(['type' => 2 ??'','order_id' => $request->orderId ??'','description'  => "Order assigned for measurment." ??'','assign_to'=>$data['tailor_id']]);
                             return response()->json([
                                                         'status_code'        => $this->success_code,
                                                         'status'             => $this->success,
-                                                        'message'            => 'Tailors Assigned For Measurment Successfully.', 
+                                                        'message'            => 'Tailor Assigned For Measurment.', 
                                                     ],$this->success_code);
                         }
                     }
