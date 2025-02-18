@@ -424,11 +424,12 @@ class OrderController extends Controller
             $getOrderLists =$this->order->where(['customer_id'=>$customerId,'status'=>0])->latest()->get(); 
             $getCustomerDetails = $this->customer->select('id','name','contact','avtar','customer_id')->whereId($customerId)->first();
             $customerDetail = [
-                                'id'         =>$getCustomerDetails->id ??'',
-                                'name'       =>$getCustomerDetails->name ??'',
-                                'contact'    =>$getCustomerDetails->contact ??'',
-                                'avtar'      =>$getCustomerDetails->avtar ??'',
-                                'customer_id'=>$getCustomerDetails->customer_id ??'',
+                                'id'             =>$getCustomerDetails->id ??'',
+                                'name'           =>$getCustomerDetails->name ??'',
+                                'contact'        =>$getCustomerDetails->contact ??'',
+                                'avtar'          =>$getCustomerDetails->avtar ??'',
+                                'customer_id'    =>$getCustomerDetails->customer_id ??'',
+                                'physique_image' =>json_decode($getCustomerDetails->physique_image) ??'',
                               ];
 
             $orderList = [];
