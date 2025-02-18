@@ -368,11 +368,20 @@ class OrderController extends Controller
      * @param  only pending orders
      * @return response
      */
-    public function getOrders()
+    public function getOrders(Request $request)
     {
         try{
-                $getOrders =$this->order->select('customer_id',DB::raw('count(orders.id) as orders'))->where(['status' => 0, 'added_by' => $this->apiMaskedServices->userId()])->groupBy('customer_id')->get();
-
+                $getOrdersQuery =DB::table('orders')->select('orders.customer_id',DB::raw('count(orders.id) as orders'))->where(['orders.status' => 0, 'orders.added_by' => $this->apiMaskedServices->userId()]);
+                $serachKey = $request->search;
+                if($serachKey){
+                    $getOrdersQuery->join('customers','customers.id','=','orders.customer_id')->where(function($getOrdersQuery)  use($serachKey){
+                          $getOrdersQuery->where('customers.contact','like','%' . $serachKey . '%')
+                                        ->orWhere('customers.customer_id','like','%' . $serachKey . '%')
+                                        ->orWhere('customers.name','like','%' . $serachKey . '%');
+                    });
+                }
+                $getOrdersQuery = $getOrdersQuery->groupBy('orders.customer_id');
+                $getOrders = $getOrdersQuery->paginate($request->per_page,['*'],'page',$request->page_no);
                 $customerData = [];
                 foreach($getOrders as $orderData){
                     $getCustomerDetails = $this->customer->select('id','name','contact','avtar','customer_id')->whereId($orderData->customer_id)->first();
