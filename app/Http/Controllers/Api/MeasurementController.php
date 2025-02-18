@@ -984,6 +984,7 @@ class MeasurementController extends Controller
         }
         $updateOrder = Order::where('id', $request->order_id)->update(['measurment_status' => '1']);
         $updateItemStatue = OrderItemStatus::where('order_id', $request->order_id)->update(['measurement_status' => '2']);
+        dd($updateOrder,$updateItemStatue);
         if ($updateOrder && $updateItemStatue) {
             return apiResponse($this->success_code, $this->success, "Measurement upadate forward for next step");
         } else {
