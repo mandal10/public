@@ -136,7 +136,7 @@
                         </div>
                         {{-- start --}}
                             {{-- Advance received successfully ***************--}}
-       <button id="open_success_modal" data-toggle="modal" data-target="#successfullyModal"></button>
+       <button id="open_success_modal" data-toggle="modal" data-target="#successfullyModal" class="d-none"></button>
        <div class="modal" id="successfullyModal">
          <div class="modal-dialog modal-dialog-centered">
              <div class="modal-content">
@@ -488,11 +488,10 @@
     let creditCouponAmount        = parseInt(creditCouponAmountElement.value);
     let minAmountToPay            = total_amount * 0.30;
     let advanceAmount             = parseFloat(that.value);
+    const messageSelector = (id === '1') ? "#pay_amount" : "#pay_amount_2";
     
     if (creditCouponAmount && advanceAmount) {
             const totalAmount = advanceAmount + creditCouponAmount;
-            const messageSelector = (id === '1') ? "#pay_amount" : "#pay_amount_2";
-            
             if (totalAmount < minAmountToPay) {
                 $(messageSelector).text("Total of Coupon amount and cash amount is still lower than 30% of total payment");
                 return false;
@@ -503,15 +502,15 @@
     }
     else{
         if (advanceAmount < minAmountToPay) {
-            $("#pay_amount").text("Need to Pay Minimum 30% of Total Amount");
+            $(messageSelector).text("Need to Pay Minimum 30% of Total Amount");
             return false; 
         }else if(advanceAmount > total_amount)
         {
-            $("#pay_amount").text("Advance amount is bigger than total amount");
+            $(messageSelector).text("Advance amount is bigger than total amount");
             return false; 
         }
         else {
-            $("#pay_amount").text(""); 
+            $(messageSelector).text(""); 
             return true;
         }
     }
@@ -589,12 +588,11 @@
                                     if(response.data_saved)
                                         {   
                                             let totalAmount  = $("#total_payment_of_order").val();
-                                            let dueAmount = parseInt(totalAmount) - parseInt(advanceAmount);
-                                            console.log(dueAmount,totalAmount);
+                                            let dueAmount = parseInt(totalAmount) - parseInt(response.totalAmountPaid);
                                             $("#outstanding_bal").html("Outstanding Bal.: ₹" + dueAmount);
-                                            $("#paid_advance_h4").html("₹" + advanceAmount);
+                                            $("#paid_advance_h4").html("₹" + response.totalAmountPaid);
                                             $("#pay_advance_modal").click();
-                                            $("#paid_advance").text(advanceAmount);
+                                            $("#paid_advance").text(response.totalAmountPaid);
                                             $("#open_success_modal").click();
                                             document.querySelector("#pay_advance_div").style.display = "none";
                                             document.querySelector("#paid_advance_div").style.display = "block";
