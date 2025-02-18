@@ -26,4 +26,13 @@ class Incentive extends Model
                             'updated_by',
                             'deleted_by'
                           ];
+    /**
+     * @method Get order details
+     * @param
+     * @return relation
+     */
+    public function getOrderDetails():BelongsTo
+    {
+        return $this->belongsTo(Order::class,'order_id');
+    }
 }

@@ -26,7 +26,7 @@ class OrderObserver
                             'status'          => 0 ??'', #Pending
                             'amount'          => 0 ??'', 
                             'added_by'        => Auth::guard('api')->user()->id ??''
-                        ]); 
+                         ]); 
     }
 
     /**
