@@ -7,7 +7,7 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
-                        <a href="{{ route('delivery-customer-details') }}" class="back_arrow">
+                        <a href="{{ route('advance-customer-details',['id' => $slug]) }}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
@@ -23,10 +23,10 @@
                                 <a class="Outstanding_btn">
                                     Outstanding Bal. : 1,00,000
                                 </a>
-                                <a href="{{ route('billing-history') }}" class="add_btn">
+                                {{-- <a href="{{ route('billing-history',['id' => $slug]) }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                     Bill History
-                                </a>
+                                </a> --}}
 
                                 <div class="dropdown billing_history">
                                     <button class=" dropdown-toggle" type="button" data-toggle="dropdown">
@@ -48,9 +48,10 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
+                                                    <th scope="col">#S.No.</th>
                                                     <th scope="col">Order ID</th>
                                                     <th scope="col">Bill No.</th>
                                                     <th scope="col">Pay. Mode</th>
@@ -58,7 +59,7 @@
                                                     <th scope="col">GST</th>
                                                     <th scope="col">Grand Total</th>
                                                     <th scope="col">Total item</th>
-                                                    <th scope="col">Item delivered</th>
+                                                    <th scope="col">Order delivered</th>
                                                     <th scope="col">Created at</th>
                                                     <th scope="col">Action</th>
                                                 </tr>
@@ -154,9 +155,11 @@
                 </div>
             </div>
         </div>
-    </section>
-    <script>
-        var table;
+        <script>
+            var table;
+            let currentUrl        = window.location.href;
+            let slug              = currentUrl.split("/").pop();
+            let url       = `{{ url('billing/billing-history') }}/${slug}`;    
        $(document).ready(function() {
            table = new $('.data-table').DataTable({
                "processing": true,
@@ -170,7 +173,7 @@
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
-                   url: "{{ route('billing-history') }}",
+                   url: url,
                },
                "columns": [{
                        "data": "id",
@@ -186,22 +189,33 @@
                        "data": "bill_no"
                    },
                    {
-                       "data": "Pay.Mode"
+                       "data": "payment_type"
                    },
                    {
                        "data": "total_amount"
                    },
                    {
-                       "data": "gst"
+                       "data": "gst_no"
                    },
                    {
-                        "data" : "status"
+                        "data" : "grand_total"
                    },
                    {
-                       "data": "action"
+                       "data": "total_item",
                    },
+                   {
+                       "data" : "order_delivered"
+                   },
+                   {
+                       "data" : "created_at"
+                   },
+                   {
+                       "data" : "action"
+                   }
                ]
            });
        });
    </script>
+    </section>
+
 @endsection
