@@ -1036,6 +1036,9 @@ class MeasurementController extends Controller
                         return [
                             'date_time' => $order->created_at,
                             'order_id' => $order->id,
+                            'order_no' => $order->order_no,
+                            'total_item' => $order->total_item,
+                            'delivery_date' => $order->delivery_date,
                             'selsman_name' => optional($order->salesman)->name,
                         ];
                     }),
