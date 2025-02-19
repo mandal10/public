@@ -64,6 +64,8 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
+                                            </tbody>
+                                            {{-- <tbody class="table_tbody">
                                                 <tr>
                                                     <td>#0002</td>
                                                     <td>000001234</td>
@@ -142,7 +144,7 @@
                                                         </div>
                                                     </td>
                                                 </tr>
-                                            </tbody>
+                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -153,4 +155,53 @@
             </div>
         </div>
     </section>
+    <script>
+        var table;
+       $(document).ready(function() {
+           table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "bLengthChange": true,
+               "stateSave": true,
+               "searching": false, 
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: "{{ route('billing-history') }}",
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                       {
+                        return meta.settings._iDisplayStart + meta.row + 1;
+                       }
+                   },
+                   {
+                       "data": "order_id"
+                   },
+                   {
+                       "data": "bill_no"
+                   },
+                   {
+                       "data": "Pay.Mode"
+                   },
+                   {
+                       "data": "total_amount"
+                   },
+                   {
+                       "data": "gst"
+                   },
+                   {
+                        "data" : "status"
+                   },
+                   {
+                       "data": "action"
+                   },
+               ]
+           });
+       });
+   </script>
 @endsection
