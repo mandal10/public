@@ -45,6 +45,7 @@ class OrderDetail extends Model
                            'garment_photo',
                            'garment_video',
                            'garment_audio',
+                           'fabric_image',
                            'added_by',
                            'updated_by'
                         ];
