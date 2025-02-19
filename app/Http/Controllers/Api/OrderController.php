@@ -620,9 +620,10 @@ class OrderController extends Controller
                                             'delivery_date'         => $item['delivery_date'] ?? Carbon::now()->format('Y-m-d'), 
                                             'garment_photo'         => $item['garment_photo'] ?? null, 
                                             'garment_video'         => $item['garment_video'] ?? null, 
-                                            'garment_audio'         => $item['garment_audio'] ?? null, 
+                                            'garment_audio'         => $item['garment_audio'] ?? null,
+                                            'fabric_image'          => $item['fabric_image'] ?? null,  
                                             'added_by'              => $this->apiMaskedServices->userId() ??'',
-                                        ];
+                                         ];
                     #Create order item 
                     $getItemDetail = $this->orderDetail->create($customerOrderItem);
 
