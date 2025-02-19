@@ -112,9 +112,10 @@ class MeasurementController extends Controller
             if ($orderData) {
                 $orData = [
                     "date_time" => $orderData->created_at,
-                    "order_id" => $orderId,
+                    "order_no" => $orderId,
                     "selsman_name" => $orderData->salesman->name,
-                    "delivery_date" => $orderData->delivery_date
+                    "delivery_date" => $orderData->delivery_date,
+                    "total_item" => $orderData->total_item
                 ];
             } else {
                 $orData = [];
@@ -145,7 +146,7 @@ class MeasurementController extends Controller
                 'customer_id' => $custPicture->customer_id,
                 'customer_mob' => $custPicture->contact,
                 'customer_name' => $custPicture->name,
-                'profile_picture' => $custPicture->avtar,
+                'profile_picture' => $this->getS3urls($custPicture->avtar),
                 'order'=>$orData
             ];
 
