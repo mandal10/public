@@ -165,6 +165,9 @@ class AdvanceCustomerController extends Controller
                        $paymentMode =  $row->payment_type == '1' ? "Cash Payment" : ($row->payment_type == '2' ? "Card Payment" : ($row->payment_type == '3' ? "Upi Payment" : "Credit Coupon payment"));
                         return $paymentMode;
                    })
+                   ->editColumn('order_id',function($row){
+                        return $row->getOrder->order_no;
+                   })
                    ->editColumn('total_amount',function($row){
                       return $row->getOrder->total_payment;
                    })
@@ -176,7 +179,10 @@ class AdvanceCustomerController extends Controller
                    })
                    ->editColumn('total_item',function($row){
                     return $row->getOrder->total_item;
-               })
+                  })
+                  ->editcolumn('credit_coupon_id',function($row){
+                    return $row->credit_coupon_id ? $row->getOrder->credit_coupon_amount : '0';
+                  })
                    ->editColumn('created_at',function($row){
                     return date('d-m-Y',strtotime($row->created_at));
                    })
@@ -194,7 +200,8 @@ class AdvanceCustomerController extends Controller
                                 </a>
                           </div>';
                     })
-                    ->rawColumns(['action','payment_type','total_amount','grand_total','total_item','created_at'])
+                    ->with(['outStandingBalance' => isset($getItem) ? $getItem->name : 'Item'])
+                    ->rawColumns(['action','payment_type','total_amount','grand_total','total_item','created_at','order_id',])
                     ->make(true);
                 return $bills;
             }
@@ -254,6 +261,7 @@ class AdvanceCustomerController extends Controller
     public function advanceRecieved(Request $request)
     {
         try{
+ 
             $paymentMode = $request->paymentMode;
             if(!$paymentMode)
             {
@@ -310,8 +318,8 @@ class AdvanceCustomerController extends Controller
                               'status'    => 0,
                               'order_id'  => $order1->id, 
                     ];
-                   $credit_coupon =  $this->creditCoupon->where(['coupon_code' => $creditCoupon,'customer_id' => $request->customer_id]);
-                                     $credit_coupon->update($creditCouponData);
+                   $firstCreditCoupon =  $this->creditCoupon->firstWhere(['coupon_code' => $creditCoupon,'customer_id' => $request->customer_id]);
+                                            $firstCreditCoupon->update($creditCouponData);
             }
             $this->order->where('slug',$request->order_slug)->update($data);
             #3.in order item status table
@@ -320,30 +328,41 @@ class AdvanceCustomerController extends Controller
                                         'inventory_status'     => 1,
             ];
            $orderItemStatus   =  $this->orderItemStatus->firstWhere('order_id', $order1->id);
+      
            if($orderItemStatus)
            {
-                $orderItemStatus->update($orderItemStatusData);
+                $this->orderItemStatus->where('order_id', $order1->id)->update($orderItemStatusData);
            }
             #4 . in payment table add payment data
+            if($creditCoupon && !$advanceAmount)
+            {
+                $paymentType = 4;
+            }elseif(!$creditCoupon && $advanceAmount)
+            {
+                $paymentType = (int)$paymentMode;
+            }elseif($creditCoupon && $advanceAmount)
+            {
+                $paymentType = (int)$paymentMode + 4;
+            }else{
+                $paymentType = 1;
+            }
             $paymentData = [
                 'slug'               => str()->random(10),
                 'order_id'           => $order1->id,
                 'customer_id'        => $request->customer_id,
                 'paid_amount'        => (int)($paidAmount) ?? 0 ,
-                'payment_type'       => (int)$paymentMode ?? 1,
+                'payment_type'       => $paymentType,
                 'payment_status'     =>  2,
                 'bill_no'            => 'BILL'.rand(2,50),
-                'gst_amount'         => (int)($paidAmount) * 0.5 ?? 0,
-                'added_by'           => $this->authInfo->getUserId() ?? Auth::user()->id,
-                'credit_coupon'      => $creditCoupon ? $credit_coupon->id : null,
+                // 'gst_amount'         =>  $paidAmount * 0.5 ?? 0,
+                'gst_amount'         =>  0,
+                'added_by'           =>  $this->authInfo->getUserId() ?? Auth::user()->id,
+                'credit_coupon_id'   =>  $creditCoupon ? $firstCreditCoupon->id : null,
             ];
              $this->payment->create($paymentData);
             return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => $paidAmount],200);
-          
-
         }catch(\Throwable $e)
         {
-            // dd($e->getFile());
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' advanceRecieved() function','MFD_Web');
             $notification = [
             'message'    => 'An error occurred. Please try again later.',
