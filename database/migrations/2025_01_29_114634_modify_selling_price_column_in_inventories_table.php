@@ -28,8 +28,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('inventories', function (Blueprint $table) {
-            $table->bigInteger('qty')->default(0)->index();
-            $table->bigInteger('alert_level')->default(0)->index();
+            $table->bigInteger('qty')->default(0)->change();
+            $table->bigInteger('alert_level')->default(0)->change();
             $table->bigInteger('buying_price')->default(0)->change();
             $table->bigInteger('selling_price')->default(0)->change();
             $table->bigInteger('margin_by_time')->default(0)->change();
