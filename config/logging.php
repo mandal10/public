@@ -73,10 +73,10 @@ return [
             'replace_placeholders' => true,
         ],
         'MFD_Api' => [
-                        'driver' => 'daily',
-                        'path' => storage_path('logs/Api/MFD_Api.log'),
-                        'level' => 'info',
-                        'days' => 28,
+            'driver' => 'daily',
+            'path' => storage_path('logs/Api/MFD_Api.log'),
+            'level' => 'info',
+            'days' => 28,
         ],
         'slack' => [
             'driver' => 'slack',
@@ -94,7 +94,7 @@ return [
             'handler_with' => [
                 'host' => env('PAPERTRAIL_URL'),
                 'port' => env('PAPERTRAIL_PORT'),
-                'connectionString' => 'tls://'.env('PAPERTRAIL_URL').':'.env('PAPERTRAIL_PORT'),
+                'connectionString' => 'tls://' . env('PAPERTRAIL_URL') . ':' . env('PAPERTRAIL_PORT'),
             ],
             'processors' => [PsrLogMessageProcessor::class],
         ],
@@ -136,7 +136,25 @@ return [
             'path' => storage_path('logs/Web/MFD_Web.log'),
             'level' => 'info',
             'days' => 28,
-            ],
+        ],
+        'Measurement' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/Measurement/measurement.log'),
+            'level' => 'info',
+            'days' => 28,
+        ],
+        'Fabric_Collector' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/FabricCollector/fabriccollector.log'),
+            'level' => 'info',
+            'days' => 28,
+        ],
+        'Exception' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/exception/exception.log'),
+            'level' => 'info',
+            'days' => 28,
+        ],
     ],
 
 ];
