@@ -527,7 +527,8 @@ class OrderController extends Controller
                                     'slug'              => $this->slugServices->mediumSlug() ??"",
                                     'customer_id'       => $request->customer_id ??"",
                                     'order_no'          => str_pad($this->order->count()+1, 4, '0', STR_PAD_LEFT) ??"",
-                                    'order_type'        => 1 ??"",
+                                    'order_type'        => 1 ??"", #Here order_type represent noral order by salesman or fabric selling
+                                    'order_add_from'    => $request->order_type ??"", #Here order_type represent order added by salesman or measurment
                                     'status'            => 0 ??"",
                                     'total_item'        => $request->total_item ?? 0,
                                     'fabric_amount'     => $request->fabric_amount ?? 0,
@@ -589,7 +590,8 @@ class OrderController extends Controller
                                     'slug'              => $this->slugServices->mediumSlug() ??"",
                                     'customer_id'       => $request->customer_id ??"",
                                     'order_no'          => str_pad($this->order->count()+1, 4, '0', STR_PAD_LEFT) ??"",
-                                    'order_type'        => 2 ??"",
+                                    'order_type'        => 2 ??"", #Here order_type represent noral order by salesman or fabric selling
+                                    'order_add_from'    => $request->order_type ??"", #here order_type represent order added by salesman or measurment
                                     'status'            => 0 ??"",
                                     'total_item'        => $request->total_item ?? 0,
                                     'stitching_amount'  => $request->stitching_amount ?? 0,
