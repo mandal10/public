@@ -334,12 +334,24 @@ class AdvanceCustomerController extends Controller
                 $this->orderItemStatus->where('order_id', $order1->id)->update($orderItemStatusData);
            }
             #4 . in payment table add payment data
+            if($creditCoupon && !$advanceAmount)
+            {
+                $paymentType = 4;
+            }elseif(!$creditCoupon && $advanceAmount)
+            {
+                $paymentType = (int)$paymentMode;
+            }elseif($creditCoupon && $advanceAmount)
+            {
+                $paymentType = (int)$paymentMode + 4;
+            }else{
+                $paymentType = 1;
+            }
             $paymentData = [
                 'slug'               => str()->random(10),
                 'order_id'           => $order1->id,
                 'customer_id'        => $request->customer_id,
                 'paid_amount'        => (int)($paidAmount) ?? 0 ,
-                'payment_type'       => $creditCoupon ? (int)$paymentMode + 4 : 1,
+                'payment_type'       => $paymentType,
                 'payment_status'     =>  2,
                 'bill_no'            => 'BILL'.rand(2,50),
                 // 'gst_amount'         =>  $paidAmount * 0.5 ?? 0,
