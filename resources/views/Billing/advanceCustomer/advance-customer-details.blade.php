@@ -37,7 +37,7 @@
                                 </a> --}}
 
 
-                                <a href="{{ route('billing-history',['id' => $order->slug]) }}" class="add_btn">
+                                <a href="{{ route('billing-history',['id' => $order->customer->slug]) }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                     Bill History
                                 </a>
@@ -220,7 +220,7 @@
                                                     <div class="item_name_box">
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Item Name</p>
-                                                            <p class="item_Shirt">{{isset($item) ? $item->item_name: 'NA'}}</p>
+                                                            <p class="item_Shirt">{{isset($item) ? $item->getGarments->name: 'NA'}}</p>
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">MF ID</p>

@@ -121,7 +121,7 @@ class AdvanceCustomerController extends Controller
     public function AdvanceCustomerDetails($orderSlug)
     {
         try{
-            $order = $this->order->with('orderDetail','orderDetail.getInventory','salesman','customer')->firstWhere('slug', $orderSlug);   
+            $order = $this->order->with('orderDetail','orderDetail.getInventory','salesman','customer','orderDetail.getGarments')->firstWhere('slug', $orderSlug);   
             if(!$order)
             {
                 $notification = [
@@ -149,8 +149,56 @@ class AdvanceCustomerController extends Controller
     public function BillingHistory(Request $request,$slug)
     {
         try{
-            // $this->payment->where('')
-            return view('Billing.advanceCustomer.billing-history');
+            $customer     = $this->customer->whereSlug($slug)->first();
+            if(!$customer)
+            {
+                $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                    ];
+                return redirect()->back()->with($notification);
+            }
+             $paymentList =  $this->payment->with('getOrder')->where('customer_id',$customer->id);
+             if ($request->ajax()) {
+                $bills = DataTables::of($paymentList)
+                   ->editColumn('payment_type',function($row){
+                       $paymentMode =  $row->payment_type == '1' ? "Cash Payment" : ($row->payment_type == '2' ? "Card Payment" : ($row->payment_type == '3' ? "Upi Payment" : "Credit Coupon payment"));
+                        return $paymentMode;
+                   })
+                   ->editColumn('total_amount',function($row){
+                      return $row->getOrder->total_payment;
+                   })
+                   ->editColumn('grand_total',function($row){
+                        return $row->getOrder->total_payment + $row->gst_amount;
+                   })
+                   ->editColumn('order_delivered',function($row){
+                        return $row->getOrder->status == 1 ? "Delivered" : "Pending";
+                   })
+                   ->editColumn('total_item',function($row){
+                    return $row->getOrder->total_item;
+               })
+                   ->editColumn('created_at',function($row){
+                    return date('d-m-Y',strtotime($row->created_at));
+                   })
+                    ->addColumn ('action',function($row){
+                        return  '<div class="table_view_icon">
+                                <a class="view_icon_table"
+                                    href="#">
+                                    <img src="'. url('/assets/images/printer.svg') .'"
+                                        alt="view-icon">
+                                </a>
+                                <a class="view_icon_table"
+                                    href="#">
+                                    <img src="'. url('/assets/images/view-icon.svg') .'"
+                                        alt="view-icon">
+                                </a>
+                          </div>';
+                    })
+                    ->rawColumns(['action','payment_type','total_amount','grand_total','total_item','created_at'])
+                    ->make(true);
+                return $bills;
+            }
+            return view('Billing.advanceCustomer.billing-history')->with(['slug' => $slug]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
@@ -285,7 +333,7 @@ class AdvanceCustomerController extends Controller
                 'payment_type'       => (int)$paymentMode ?? 1,
                 'payment_status'     =>  2,
                 'bill_no'            => 'BILL'.rand(2,50),
-                'gst_no'             => 'GST_NO'.rand(2,50),
+                'gst_amount'         => (int)($paidAmount) * 0.5 ?? 0,
                 'added_by'           => $this->authInfo->getUserId() ?? Auth::user()->id,
                 'credit_coupon'      => $creditCoupon ? $credit_coupon->id : null,
             ];
