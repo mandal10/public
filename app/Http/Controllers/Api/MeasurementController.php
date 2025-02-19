@@ -108,7 +108,7 @@ class MeasurementController extends Controller
         }
         if ($request->order_id) {
             $orderId = $request->order_id;
-            $orderData =  Order::where('id', $orderId)->with('salesman')->first();
+            $orderData =  Order::where('order_id', $orderId)->with('salesman')->first();
             if ($orderData) {
                 $orData = [
                     "date_time" => $orderData->created_at,
