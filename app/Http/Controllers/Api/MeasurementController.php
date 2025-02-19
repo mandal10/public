@@ -112,8 +112,9 @@ class MeasurementController extends Controller
             if ($orderData) {
                 $orData = [
                     "date_time" => $orderData->created_at,
-                    "order_id" => $orderData->$orderId,
+                    "order_id" => $orderId,
                     "selsman_name" => $orderData->salesman->name,
+                    "delivery_date" => $orderData->delivery_date
                 ];
             } else {
                 $orData = [];
