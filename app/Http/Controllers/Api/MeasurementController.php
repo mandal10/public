@@ -45,6 +45,7 @@ class MeasurementController extends Controller
         // Build query with conditions
         $query = Order::where('measurment_status', '0')
             ->where('measurment_assign_to', $userId)
+            ->where('order_add_from','1')
             ->with('customer');
         if ($search) {
             $query->whereHas('customer', function ($q) use ($search) {
@@ -995,5 +996,66 @@ class MeasurementController extends Controller
         } else {
             return apiResponse($this->error_code, $this->error, "Measurement not update please try again");
         }
+    }
+    public function mesurementCustomerListMeasurementOrder(){
+        $userId = $this->apiMaskedServices->userId();
+
+        $search = request()->input('search');
+        $page = request()->input('page', 1);
+        $pageLength = request()->input('page_length', 10);
+
+        // Build query with conditions
+        $query = Order::where('measurment_status', '0')
+            ->where('measurment_assign_to', $userId)
+            ->where('order_add_from','2')
+            ->with('customer');
+        if ($search) {
+            $query->whereHas('customer', function ($q) use ($search) {
+                $q->where('id', 'LIKE', "%$search%")
+                    ->orWhere('customer_id', 'LIKE', "%$search%")
+                    ->orWhere('name', 'LIKE', "%$search%")
+                    ->orWhere('contact', 'LIKE', "%$search%");
+            });
+        }
+
+        // Get paginated results
+        $ordersPaginated = $query->paginate($pageLength, ['*'], 'page', $page);
+        $orderCount = $ordersPaginated->total();
+
+        if ($ordersPaginated->isNotEmpty()) {
+            $responseData = $ordersPaginated->groupBy(function ($order) {
+                return $order->customer->id;
+            })->map(function ($ordersGroup) {
+                return [
+                    'customer_id_primarykey' => $ordersGroup->first()->customer->id,
+                    'customer_id' => $ordersGroup->first()->customer->customer_id,
+                    'customer_name' => $ordersGroup->first()->customer->name,
+                    'customer_mob' => $ordersGroup->first()->customer->contact,
+                    'profile_picture' => $this->getS3urls($ordersGroup->first()->customer->avtar),
+                    'orders' => $ordersGroup->map(function ($order) {
+                        return [
+                            'date_time' => $order->created_at,
+                            'order_id' => $order->id,
+                            'selsman_name' => optional($order->salesman)->name,
+                        ];
+                    }),
+                ];
+            });
+
+            $responseData = [
+                'customerData' => $responseData->values()->toArray(),
+                'total_order_count' => $orderCount,
+                'user_id' => $userId,
+                'current_page' => $ordersPaginated->currentPage(),
+                'total_pages' => $ordersPaginated->lastPage(),
+                'per_page' => $ordersPaginated->perPage(),
+            ];
+
+            $response = apiResponse($this->success_code, $this->success, "Data retrieved successfully", $responseData);
+        } else {
+            $response = apiResponse($this->success_code, $this->success, "No orders found", []);
+        }
+
+        return $response;
     }
 }

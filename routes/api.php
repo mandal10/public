@@ -185,6 +185,7 @@ Route::post('check-measurement',[MeasurementController::class,'checkMeasurement'
 Route::get('reassing-master',[MeasurementController::class,'reassingMaster']);
 Route::post('reassing-master',[MeasurementController::class,'postReassingMaster']);
 Route::post('measurement-compleate',[MeasurementController::class,'measurementCompleate']);
+Route::get('mesurement-list-from-measurement-order',[MeasurementController::class,'mesurementCustomerListMeasurementOrder']);
 
 
 /* ---------------------------------------fabric collector- routes--------------------------------*/
