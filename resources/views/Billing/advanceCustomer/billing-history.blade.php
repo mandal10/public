@@ -58,6 +58,8 @@
                                                     <th scope="col">Total Amount</th>
                                                     <th scope="col">GST</th>
                                                     <th scope="col">Grand Total</th>
+                                                    <th scope="col">Paid Amount</th>
+                                                    <th scope="col">Credit Amount</th>
                                                     <th scope="col">Total item</th>
                                                     <th scope="col">Order delivered</th>
                                                     <th scope="col">Created at</th>
@@ -195,10 +197,16 @@
                        "data": "total_amount"
                    },
                    {
-                       "data": "gst_no"
+                       "data": "gst_amount"
                    },
                    {
                         "data" : "grand_total"
+                   },
+                   {
+                        "data" : "paid_amount"
+                   },
+                   {
+                        "data" : "credit_coupon_id"
                    },
                    {
                        "data": "total_item",
