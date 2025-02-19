@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Payment extends Model
@@ -24,5 +25,14 @@ class Payment extends Model
                             'updated_by',
                             'deleted_by'
                           ];
+                          /**                    
+     * @method Get Order details
+     * @param
+     * @return detail
+     */
+    public function getOrder(): BelongsTo
+    {
+        return $this->belongsTo(Order::class, 'order_id');
+    }
 
 }
