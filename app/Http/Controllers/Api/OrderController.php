@@ -573,7 +573,7 @@ class OrderController extends Controller
                     $this->orderItemStatus->create([
                                                         'order_id'             => $getOrderDetails->id ??'',
                                                         'item_id'              => $getItemDetail->id??'',
-                                                        'customer_id'          => $request->customer_id??'',
+                                                        'customer_id'          => $request->customer_id ?? null,
                                                         'salesman_id'          => $this->apiMaskedServices->userId() ??'',
                                                    ]);
 
@@ -630,7 +630,7 @@ class OrderController extends Controller
                     $this->orderItemStatus->create([
                                                         'order_id'             => $getOrderDetails->id ??'',
                                                         'item_id'              => $getItemDetail->id??'',
-                                                        'customer_id'          => $request->customer_id??'',
+                                                        'customer_id'          => $request->customer_id ?? null,
                                                         'salesman_id'          => $this->apiMaskedServices->userId() ??'',
                                                     ]);
 
