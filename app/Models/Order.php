@@ -15,26 +15,31 @@ class Order extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable= [
-        'slug',
-        'customer_id',
-        'order_no',
-        'order_type',
-        'status',
-        'measurment_assign_to',
-        'measurment_status',
-        'total_item',
-        'advance_payment_status',
-        'advance_payment',
-        'fabric_amount',
-        'stitching_amount',
-        'discount_coupon',
-        'discount_amount',
-        'delivery_date',
-        'total_payment',
-        'added_by',
-        'updated_by',
-        'deleted_by'
-    ];
+                            'slug',
+                            'customer_id',
+                            'order_no',
+                            'order_type',
+                            'order_add_from',
+                            'status',
+                            'measurment_assign_to',
+                            'measurment_status',
+                            'total_item',
+                            'advance_payment_status',
+                            'advance_payment',
+                            'fabric_amount',
+                            'stitching_amount',
+                            'discount_coupon',
+                            'discount_amount',
+                            'credit_coupon',
+                            'credit_coupon_amount',
+                            'delivery_date',
+                            'total_payment',
+                            'added_by',
+                            'updated_by',
+                            'deleted_by'
+                        ];
+
+
      /**
      * @method get Customer detail
      * @param

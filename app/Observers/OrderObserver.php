@@ -26,7 +26,7 @@ class OrderObserver
                             'transaction_type'=> 1 ??'', #Credit
                             'status'          => 0 ??'', #Pending
                             'amount'          => 0 ??'', 
-                            'added_by'        => Auth::guard('api')->user()->id ??''
+                            'added_by'        => Auth::guard('api')->user()->id ?? 1,
                           ]); 
         #Create Notification for order create
         Notification::create(['type' => 2 ??'','order_id' => $order->id ??'','description'  => $order->order_no."-Order Created Successfully." ??'']);                  
