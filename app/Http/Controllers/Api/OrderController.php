@@ -22,6 +22,7 @@ use App\Models\GarmentPreparationTime;
 use App\Http\Requests\Api\CreateOrderRequest;
 use App\Models\OrderItemStatus;
 use App\Models\Notification;
+use App\Services\OrderActivity;
 
 class OrderController extends Controller
 {
@@ -50,7 +51,7 @@ class OrderController extends Controller
 
     #Bind Model OrderDetail
     protected $orderDetail;
-
+   
     #Bind Model OrderHistory
     protected $orderHistory;
 
@@ -62,7 +63,7 @@ class OrderController extends Controller
     
     #Bind Model MeasurmentTime
     protected $measurmentTime;
-
+    
     /**
      * @method
      * @param
@@ -525,9 +526,10 @@ class OrderController extends Controller
             if($request->order_type == 1){
                 $customerOrder = [
                                     'slug'              => $this->slugServices->mediumSlug() ??"",
-                                    'customer_id'       => $request->customer_id ??"",
+                                    'customer_id'       => $request->customer_id ?? null,
                                     'order_no'          => str_pad($this->order->count()+1, 4, '0', STR_PAD_LEFT) ??"",
-                                    'order_type'        => 1 ??"",
+                                    'order_type'        => 1 ??"", #Here order_type represent normal order by salesman(1) or fabric selling(2)
+                                    'order_add_from'    => $request->order_type ??"", #Here order_type represent order added by salesman or measurment
                                     'status'            => 0 ??"",
                                     'total_item'        => $request->total_item ?? 0,
                                     'fabric_amount'     => $request->fabric_amount ?? 0,
@@ -571,7 +573,7 @@ class OrderController extends Controller
                     $this->orderItemStatus->create([
                                                         'order_id'             => $getOrderDetails->id ??'',
                                                         'item_id'              => $getItemDetail->id??'',
-                                                        'customer_id'          => $request->customer_id??'',
+                                                        'customer_id'          => $request->customer_id ?? null,
                                                         'salesman_id'          => $this->apiMaskedServices->userId() ??'',
                                                    ]);
 
@@ -587,9 +589,10 @@ class OrderController extends Controller
             }else{
                 $customerOrder = [
                                     'slug'              => $this->slugServices->mediumSlug() ??"",
-                                    'customer_id'       => $request->customer_id ??"",
+                                    'customer_id'       => $request->customer_id ?? null,
                                     'order_no'          => str_pad($this->order->count()+1, 4, '0', STR_PAD_LEFT) ??"",
-                                    'order_type'        => 2 ??"",
+                                    'order_type'        => 1 ??"", #Here order_type represent normal order by salesman(1) or fabric selling(2)
+                                    'order_add_from'    => $request->order_type ??"", #here order_type represent order added by salesman or measurment
                                     'status'            => 0 ??"",
                                     'total_item'        => $request->total_item ?? 0,
                                     'stitching_amount'  => $request->stitching_amount ?? 0,
@@ -627,7 +630,7 @@ class OrderController extends Controller
                     $this->orderItemStatus->create([
                                                         'order_id'             => $getOrderDetails->id ??'',
                                                         'item_id'              => $getItemDetail->id??'',
-                                                        'customer_id'          => $request->customer_id??'',
+                                                        'customer_id'          => $request->customer_id ?? null,
                                                         'salesman_id'          => $this->apiMaskedServices->userId() ??'',
                                                     ]);
 
