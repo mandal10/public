@@ -108,12 +108,15 @@ class MeasurementController extends Controller
         }
         if ($request->order_id) {
             $orderId = $request->order_id;
-            $orderData =  Order::where('id', $orderId)->with('salesman')->first();
+            $orderData =  Order::where('order_no', $orderId)->with('salesman')->first();
             if ($orderData) {
                 $orData = [
                     "date_time" => $orderData->created_at,
-                    "order_id" => $orderData->$orderId,
+                    "order_no" => $orderId,
                     "selsman_name" => $orderData->salesman->name,
+                    "delivery_date" => $orderData->delivery_date,
+                    "total_item" => $orderData->total_item,
+                    "order_id"   => $orderData->id
                 ];
             } else {
                 $orData = [];
@@ -144,7 +147,7 @@ class MeasurementController extends Controller
                 'customer_id' => $custPicture->customer_id,
                 'customer_mob' => $custPicture->contact,
                 'customer_name' => $custPicture->name,
-                'profile_img' => $custPicture->avtar,
+                'profile_picture' => $this->getS3urls($custPicture->avtar),
                 'order'=>$orData
             ];
 

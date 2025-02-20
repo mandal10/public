@@ -285,8 +285,8 @@ class OrderController extends Controller
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
                                             'message'            => 'QR Generated Successfully !!', 
-                                            'name'               => $getOrderDetails->item_name ??"",
-                                            'article_no'         => $getOrderDetails->getInventory->article_no ??'',
+                                            'name'               => $getOrderDetails->getGarments->name ?? "",
+                                            'article_no'         => $getOrderDetails->getInventory->article_no ?? '',
                                             'mfid'               => $getOrderDetails->getInventory->mfid ??'',
                                             'customer_id'        => $getOrders->getCustomer->customer_id ??'',
                                             'embroidery'         => ($getOrderDetails->embroidery_amount > 0) ? 1 : 0,
@@ -478,27 +478,29 @@ class OrderController extends Controller
             $getOrderItems = [];
             foreach($orderItems as $orderItem){
                $getOrderItems [] = [
-                                    'id'               => $orderItem->id??'',
-                                    'item_name'        => $orderItem->item_name??'',
-                                    'artical_no'       => $orderItem->artical_no??'',
-                                    'mfid'             => $orderItem->getInventory->mfid??'',
-                                    'fabric_amount'    => $orderItem->fabric_amount??'',
-                                    'embroidery_amount'=> $orderItem->embroidery_amount??'',
-                                    'stitching_amount' => $orderItem->stitching_amount??'',
-                                    'current_status'   => ($orderItem->status)??'',
-                                    'delivery_date'    => $orderItem->delivery_date ??'',
-                                    'total_amount'     => $orderItem->total_amount ??'',
-                                    'images'           => $orderItem->getInventory->images??'',
+                                        'id'               => $orderItem->id??'',
+                                        'item_name'        => $orderItem->getGarments->name??'',
+                                        'artical_no'       => $orderItem->artical_no??'',
+                                        'mfid'             => $orderItem->getInventory->mfid??'',
+                                        'fabric_amount'    => $orderItem->fabric_amount??'',
+                                        'embroidery_amount'=> $orderItem->embroidery_amount??'',
+                                        'stitching_amount' => $orderItem->stitching_amount??'',
+                                        'current_status'   => ($orderItem->status)??'',
+                                        'delivery_date'    => $orderItem->delivery_date ??'',
+                                        'total_amount'     => $orderItem->total_amount ??'',
+                                        'images'           => $orderItem->getInventory->images??'',
+                                        'fabric_image'     => $orderItem->fabric_image ??'', #in case of order created from measurement
                                    ];
             }
             return response()->json([
-                                        'status_code'           => $this->success_code,
-                                        'status'                => $this->success,
-                                        'message'               => 'Order List Details !!', 
-                                        'data'                  => $getOrderItems ??"",
-                                        'order_no'              => $getOrderDetails->order_no ??"",
-                                        'customer_name'         => $getOrderDetails->getCustomer->name ??"",
-                                        'customer_id'           => $getOrderDetails->getCustomer->customer_id ??"",
+                                        'status_code'             => $this->success_code,
+                                        'status'                  => $this->success,
+                                        'message'                 => 'Order List Details !!', 
+                                        'data'                    => $getOrderItems ??"",
+                                        'order_no'                => $getOrderDetails->order_no ??"",
+                                        'customer_name'           => $getOrderDetails->getCustomer->name ??"",
+                                        'customer_id'             => $getOrderDetails->getCustomer->customer_id ??"",
+                                        'adavance_payment_status' => $getOrderDetails->advance_payment_status ?? 0,
                                     ],$this->success_code);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Order details Salesman App Function".$e->getMessage()); 
@@ -583,6 +585,11 @@ class OrderController extends Controller
                     }else{
                         $getFinalDeliveryDate = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? $getFinalDeliveryDate : Carbon::parse($item['delivery_date']);
                     }
+
+                    #Create order history activity
+                    OrderActivity::createOrderActivity($getOrderDetails->id,$getItemDetail->id,$this->apiMaskedServices->userId(),$request->customer_id);
+                    
+
                 }
                 #Update final delivery date
                 $getOrderDetails->update(['delivery_date'=>$getFinalDeliveryDate]);
@@ -620,9 +627,10 @@ class OrderController extends Controller
                                             'delivery_date'         => $item['delivery_date'] ?? Carbon::now()->format('Y-m-d'), 
                                             'garment_photo'         => $item['garment_photo'] ?? null, 
                                             'garment_video'         => $item['garment_video'] ?? null, 
-                                            'garment_audio'         => $item['garment_audio'] ?? null, 
+                                            'garment_audio'         => $item['garment_audio'] ?? null,
+                                            'fabric_image'          => $item['fabric_image'] ?? null,  
                                             'added_by'              => $this->apiMaskedServices->userId() ??'',
-                                        ];
+                                         ];
                     #Create order item 
                     $getItemDetail = $this->orderDetail->create($customerOrderItem);
 
@@ -640,9 +648,14 @@ class OrderController extends Controller
                     }else{
                         $getFinalDeliveryDate = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? $getFinalDeliveryDate : Carbon::parse($item['delivery_date']);
                     }
+
+                    #Create order history activity
+                    OrderActivity::createOrderActivity($getOrderDetails->id,$getItemDetail->id,$this->apiMaskedServices->userId(),$request->customer_id);
+
                 }
                 #Update final delivery date
                 $getOrderDetails->update(['delivery_date'=>$getFinalDeliveryDate]);
+
             }
 
             DB::commit();
