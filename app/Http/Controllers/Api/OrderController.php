@@ -478,17 +478,18 @@ class OrderController extends Controller
             $getOrderItems = [];
             foreach($orderItems as $orderItem){
                $getOrderItems [] = [
-                                    'id'               => $orderItem->id??'',
-                                    'item_name'        => $orderItem->getGarments->name??'',
-                                    'artical_no'       => $orderItem->artical_no??'',
-                                    'mfid'             => $orderItem->getInventory->mfid??'',
-                                    'fabric_amount'    => $orderItem->fabric_amount??'',
-                                    'embroidery_amount'=> $orderItem->embroidery_amount??'',
-                                    'stitching_amount' => $orderItem->stitching_amount??'',
-                                    'current_status'   => ($orderItem->status)??'',
-                                    'delivery_date'    => $orderItem->delivery_date ??'',
-                                    'total_amount'     => $orderItem->total_amount ??'',
-                                    'images'           => $orderItem->getInventory->images??'',
+                                        'id'               => $orderItem->id??'',
+                                        'item_name'        => $orderItem->getGarments->name??'',
+                                        'artical_no'       => $orderItem->artical_no??'',
+                                        'mfid'             => $orderItem->getInventory->mfid??'',
+                                        'fabric_amount'    => $orderItem->fabric_amount??'',
+                                        'embroidery_amount'=> $orderItem->embroidery_amount??'',
+                                        'stitching_amount' => $orderItem->stitching_amount??'',
+                                        'current_status'   => ($orderItem->status)??'',
+                                        'delivery_date'    => $orderItem->delivery_date ??'',
+                                        'total_amount'     => $orderItem->total_amount ??'',
+                                        'images'           => $orderItem->getInventory->images??'',
+                                        'fabric_image'     => $orderItem->fabric_image ??'', #in case of order created from measurement
                                    ];
             }
             return response()->json([
