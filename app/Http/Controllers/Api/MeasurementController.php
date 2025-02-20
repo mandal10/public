@@ -45,7 +45,7 @@ class MeasurementController extends Controller
         // Build query with conditions
         $query = Order::where('measurment_status', '0')
             ->where('measurment_assign_to', $userId)
-            ->where('order_add_from','1')
+            ->where('order_add_from', '1')
             ->with('customer');
         if ($search) {
             $query->whereHas('customer', function ($q) use ($search) {
@@ -106,14 +106,27 @@ class MeasurementController extends Controller
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
-
-        // Extract customer_id from the validated request
+        if ($request->order_id) {
+            $orderId = $request->order_id;
+            $orderData =  Order::where('order_no', $orderId)->with('salesman')->first();
+            if ($orderData) {
+                $orData = [
+                    "date_time" => $orderData->created_at,
+                    "order_no" => $orderId,
+                    "selsman_name" => $orderData->salesman->name,
+                    "delivery_date" => $orderData->delivery_date,
+                    "total_item" => $orderData->total_item,
+                    "order_id"   => $orderData->id
+                ];
+            } else {
+                $orData = [];
+            }
+        } else {
+            $orData = [];
+        }
         $custId = $request->custumer_id;
-
-        // Retrieve the customer's physique image if they are active
         $custPicture = Customer::where('id', $custId)
             ->where('status', '1') // Ensure the customer is active
-            ->select('physique_image')
             ->first();
 
         // Check if the customer has a physique image
@@ -123,14 +136,19 @@ class MeasurementController extends Controller
 
             // Convert JSON string to an array
             $imageArray = json_decode($physiqueImage, true);
-
             // Generate S3 URLs for each image
             $imageUrls = array_map(function ($imagePath) {
                 return $this->getS3urls($imagePath);
             }, $imageArray);
 
             $responseData = [
-                'physique_image' => $imageUrls
+                'physique_image' => $imageUrls,
+                'customer_id_primarykey' => $custPicture->id,
+                'customer_id' => $custPicture->customer_id,
+                'customer_mob' => $custPicture->contact,
+                'customer_name' => $custPicture->name,
+                'profile_picture' => $this->getS3urls($custPicture->avtar),
+                'order'=>$orData
             ];
 
             // Return a successful response with the physique image data
@@ -870,7 +888,7 @@ class MeasurementController extends Controller
                 ];
             } elseif ($measurement->value == '4') {
                 $formattedData['voice_note_compleated'] = true;
-                $formattedData['voice_notes'] []= [
+                $formattedData['voice_notes'][] = [
                     "audio_url" => $this->getS3urls($measurement->file),
                     "audio_id" => $measurement->id
                 ];
@@ -985,7 +1003,7 @@ class MeasurementController extends Controller
                 Rule::exists('order_item_statuses', 'order_id'),
             ],
         ]);
-        
+
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
@@ -997,7 +1015,8 @@ class MeasurementController extends Controller
             return apiResponse($this->error_code, $this->error, "Measurement not update please try again");
         }
     }
-    public function mesurementCustomerListMeasurementOrder(){
+    public function mesurementCustomerListMeasurementOrder()
+    {
         $userId = $this->apiMaskedServices->userId();
 
         $search = request()->input('search');
@@ -1007,7 +1026,7 @@ class MeasurementController extends Controller
         // Build query with conditions
         $query = Order::where('measurment_status', '0')
             ->where('measurment_assign_to', $userId)
-            ->where('order_add_from','2')
+            ->where('order_add_from', '2')
             ->with('customer');
         if ($search) {
             $query->whereHas('customer', function ($q) use ($search) {
@@ -1036,6 +1055,9 @@ class MeasurementController extends Controller
                         return [
                             'date_time' => $order->created_at,
                             'order_id' => $order->id,
+                            'order_no' => $order->order_no,
+                            'total_item' => $order->total_item,
+                            'delivery_date' => $order->delivery_date,
                             'selsman_name' => optional($order->salesman)->name,
                         ];
                     }),

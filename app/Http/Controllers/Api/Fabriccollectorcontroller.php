@@ -78,6 +78,7 @@ class Fabriccollectorcontroller extends Controller
                     'mf_id'          => optional($orderStatus->item)->mfid ?? 'N/A',
                     'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                     'fabric_image'   => $imageUrl ?? 'N/A',
+                    'order_by'       => ($orderStatus->item->getOrder->order_add_from == 1) ?"Salesman ":"Measurment"  ?? 'N/A',
                 ];
             });
             $responseData = [
@@ -194,7 +195,7 @@ class Fabriccollectorcontroller extends Controller
                 $upper_body[$da->key] = $da->value;
             }
             $data = [
-                'order-id'=>$query->order_id,
+                'order_id'=>$query->order_id,
                 'fabric_id' => optional($query->item->getInventory)->article_no,
                 'garment_icon'=>isset(optional($query->item->getGarments)->image) ? $this->getS3urls(optional($query->item->getGarments)->image) : null,
                 'fabric_img' => $fabricImage,

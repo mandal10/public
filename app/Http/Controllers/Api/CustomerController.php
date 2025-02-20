@@ -48,7 +48,7 @@ class CustomerController extends Controller
     public function index(Request $request)
     {
         try{
-            $customerQuery = $this->customer->select('id','name','customer_id')->where('added_by',$this->apiMaskedServices->userId())->latest();
+            $customerQuery = $this->customer->select('id','name','customer_id','avtar')->where('added_by',$this->apiMaskedServices->userId())->latest();
             $serachKey = $request->search;
             if($serachKey){
                 $customerQuery->where(function($customerQuery) use ($serachKey){
