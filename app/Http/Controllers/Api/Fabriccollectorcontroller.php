@@ -194,7 +194,7 @@ class Fabriccollectorcontroller extends Controller
                 $upper_body[$da->key] = $da->value;
             }
             $data = [
-                'order-id'=>$query->order_id,
+                'order_id'=>$query->order_id,
                 'fabric_id' => optional($query->item->getInventory)->article_no,
                 'garment_icon'=>isset(optional($query->item->getGarments)->image) ? $this->getS3urls(optional($query->item->getGarments)->image) : null,
                 'fabric_img' => $fabricImage,
