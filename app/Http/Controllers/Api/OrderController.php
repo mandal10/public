@@ -285,8 +285,8 @@ class OrderController extends Controller
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
                                             'message'            => 'QR Generated Successfully !!', 
-                                            'name'               => $getOrderDetails->item_name ??"",
-                                            'article_no'         => $getOrderDetails->getInventory->article_no ??'',
+                                            'name'               => $getOrderDetails->getGarments->name ?? "",
+                                            'article_no'         => $getOrderDetails->getInventory->article_no ?? '',
                                             'mfid'               => $getOrderDetails->getInventory->mfid ??'',
                                             'customer_id'        => $getOrders->getCustomer->customer_id ??'',
                                             'embroidery'         => ($getOrderDetails->embroidery_amount > 0) ? 1 : 0,
@@ -479,7 +479,7 @@ class OrderController extends Controller
             foreach($orderItems as $orderItem){
                $getOrderItems [] = [
                                     'id'               => $orderItem->id??'',
-                                    'item_name'        => $orderItem->item_name??'',
+                                    'item_name'        => $orderItem->getGarments->name??'',
                                     'artical_no'       => $orderItem->artical_no??'',
                                     'mfid'             => $orderItem->getInventory->mfid??'',
                                     'fabric_amount'    => $orderItem->fabric_amount??'',
