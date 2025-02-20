@@ -78,6 +78,7 @@ class Fabriccollectorcontroller extends Controller
                     'mf_id'          => optional($orderStatus->item)->mfid ?? 'N/A',
                     'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                     'fabric_image'   => $imageUrl ?? 'N/A',
+                    'order_by'       => ($orderStatus->item->getOrder->order_add_from == 1) ?"Salesman ":"Measurment"  ?? 'N/A',
                 ];
             });
             $responseData = [
