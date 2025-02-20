@@ -3,46 +3,67 @@ namespace App\Services;
 
 use App\Models\OrderHistory;
 use App\Services\LogServices;
+use App\Services\ApiMaskedServices;
+use Carbon\Carbon;
 
 class OrderActivity{
-    
-    #Bind the log services
-    protected $logServices;
-
-    #Bind model OrderHistory 
-    protected $orderHistory;
-
-    /**
-     * @method
-     * @param
-     * @return
-     */
-    public function __construct(LogServices $logServices,OrderHistory $orderHistory)
-    {
-        $this->logServices    = $logServices;
-        $this->orderHistory   = $orderHistory;
-    }
 
     /**
      * @method Create order Activity
      * @param 
      * @return response
      */
-    public function createActivity($orderId,$itemId,$userId,$customerId,$description,$assignBy)
+    public static function createOrderActivity($orderId,$itemId,$userId,$customerId=null)
     {
         try{
-            $this->orderHistory->create([
-                                            'order_id'    => $orderId ??'',
-                                            'item_id'     => $itemId ??'',
-                                            'user_id'     => $userId ??'',
-                                            'customer_id' => $customerId ??'',
-                                            'descriptio'  => $description ??'',
-                                            'assign_by'   => $assignBy ??'',
-                                        ]);
+        
+            if(!empty($customerId)){
+                #Customer create history
+                OrderHistory::create([
+                                        'order_id'    => $orderId ??'',
+                                        'item_id'     => $itemId ??'',
+                                        'user_id'     => $userId ??'',
+                                        'customer_id' => $customerId ?? null ,
+                                        'description' => "Customer created by ".ApiMaskedServices::userName()." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??''
+                                    ]);
+            }
+            #Order create history
+            OrderHistory::create([
+                                   'order_id'     => $orderId ??'',
+                                   'item_id'      => $itemId ??'',
+                                   'user_id'      => $userId ??'',
+                                   'customer_id'  => $customerId ?? null ,
+                                   'description'  => "Order created by ".ApiMaskedServices::userName()." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??''
+                                 ]);
+            
         }catch(\Throwable $e){
-            $this->logServices->createErrorLog("Create Order(".$orderId.") Activity description -".$description.'-'.$e->getMessage()); 
+            LogServices::createErrorLog("Create Order(".$orderId.") Activity description -".$e->getMessage()); 
         }
     }
+    
+    /**
+     * @method Order assign For  measurment
+     * @param 
+     * @return response
+     */
+    public static function measurmentAssignActivity($orderId,$userId,$customerId=null)
+    {
+        try{
+            #Order create history
+            OrderHistory::create([
+                                    'order_id'    => $orderId ??'',
+                                    'item_id'     => $itemId ??'',
+                                    'user_id'     => $userId ??'',
+                                    'customer_id' => $customerId ?? null ,
+                                    'description' => "Order created by ".ApiMaskedServices::userName()." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??''
+                                ]);
+            
+        }catch(\Throwable $e){
+            LogServices::createErrorLog("Measurment assignment for Order(".$orderId.") Activity description -".$e->getMessage()); 
+        }
+    }
+
+
 }  
 
 ?>
