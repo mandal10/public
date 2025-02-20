@@ -115,7 +115,8 @@ class MeasurementController extends Controller
                     "order_no" => $orderId,
                     "selsman_name" => $orderData->salesman->name,
                     "delivery_date" => $orderData->delivery_date,
-                    "total_item" => $orderData->total_item
+                    "total_item" => $orderData->total_item,
+                    "order_id"   => $orderData->id
                 ];
             } else {
                 $orData = [];
