@@ -23,27 +23,14 @@ class BillingController extends Controller
     {
         return view('Billing.delivery-customer-details');
     }
-    public function AllCustomer ()
-    {
-        return view('Billing.all-customer');
-    }
-    public function CustomerOrderList ()
-    {
-        return view('Billing.customer-order-list');
-    }
+    
+    
     public function CustomerOrderDetails ()
     {
         return view('Billing.customer-order-details');
     }
     
-    public function OrderHistory ()
-    {
-        return view('Billing.order-history');
-    }
-    public function OrderHistoryDetails ()
-    {
-        return view('Billing.order-history-details');
-    }
+   
     public function CreditBill ()
     {
         return view('Billing.credit-bill');
@@ -60,8 +47,5 @@ class BillingController extends Controller
     {
         return view('Billing.fabric-selling-details');
     }
-    public function CreditList ()
-    {
-        return view('Billing.credit-list');
-    }
+ 
 }

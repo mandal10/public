@@ -14,16 +14,16 @@
                             <div class="billing_customer_img">
                                 <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
                                 <div>
-                                    <h3>Shubham</h3>
-                                    <p>Shub_001</p>
-                                    <p>9696858596</p>
+                                    <h3>{{isset($customer) ? $customer->name : 'Customer'}}</h3>
+                                    <p>{{isset($customer) ? $customer->customer_id : 'NA'}}</p>
+                                    <p>{{isset($customer) ? $customer->contact : 'NA'}}</p>
                                 </div>
                             </div>
                             <div class="date_filter_box mobile_responsive">
                                 <a class="Outstanding_btn">
-                                    Outstanding Bal. : 1,00,000
+                                    Outstanding Bal. : ₹{{number_format(isset($totalOutstandingBalance) ? $totalOutstandingBalance : 0)}}
                                 </a>
-                                <a href="{{ route('billing-history') }}" class="add_btn">
+                                <a href="{{ route('billing-history',['id' => $customer->slug]) }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                     Bill History
                                 </a>
@@ -33,7 +33,7 @@
                                         <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
                                     </button>
                                     <div class="dropdown-menu order_history_drop">
-                                        <a href="{{ route('order-history') }}">
+                                        <a href="{{ route('order-history',['id' => $customer->slug]) }}">
                                             <img src="{{ url('assets/images/history.svg') }}" alt="history">
                                             Order History</a>
                                         <a href="{{ route('credit-bill') }}">
@@ -48,9 +48,10 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
+                                                    <th scope="col">#S.NO.</th>
                                                     <th scope="col">Order ID</th>
                                                     <th scope="col">Order Date</th>
                                                     <th scope="col">Delivery Date</th>
@@ -62,6 +63,8 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
+                                            </tbody>
+                                            {{-- <tbody class="table_tbody">
                                                 <tr>
                                                     <td>
                                                         <a class="user_link" href="{{route('customer-order-details')}}">  #0002</a>
@@ -101,7 +104,7 @@
                                                     </td>
                                                     <td>Avneesh Kumar</td>
                                                 </tr>
-                                            </tbody>
+                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -112,4 +115,59 @@
             </div>
         </div>
     </section>
+    <script>
+        var table;
+        let currentUrl        = window.location.href;
+        let slug              = currentUrl.split("/").pop();
+        let url               = `{{ url('billing/customer-order-list') }}/${slug}`;    
+   $(document).ready(function() {
+       table = new $('.data-table').DataTable({
+           "processing": true,
+           "serverSide": true,
+           "ordering": false,
+           "bLengthChange": true,
+           "stateSave": true,
+           "searching": false, 
+           "info": true,
+           "language": {
+               "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+           },
+           ajax: {
+               url: url,
+           },
+           "columns": [{
+                   "data": "id",
+                   "render":function(data, type, row, meta)
+                   {
+                    return meta.settings._iDisplayStart + meta.row + 1;
+                   }
+               },
+               {
+                   "data": "order_no"
+               },
+               {
+                   "data": "created_at"
+               },
+               {
+                   "data": "delivery_date"
+               },
+               {
+                   "data": "total_payment"
+               },
+               {
+                   "data": "advance_payment"
+               },
+               {
+                    "data" : "pending_amount"
+               },
+               {
+                    "data" : "status"
+               },
+               {
+                    "data" : "added_by"
+               }
+           ]
+       });
+   });
+</script>
 @endsection

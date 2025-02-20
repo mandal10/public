@@ -23,7 +23,7 @@
                                 <a class="Outstanding_btn" data-toggle="modal" data-target="#Outstanding">
                                     Outstanding Bal. : 1,00,000
                                 </a>
-                                <a href="{{ route('billing-history') }}" class="add_btn">
+                                <a href="{{ route('billing-history',['id' => 'eEPLLurz7E']) }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                     Bill History
                                 </a>
@@ -33,7 +33,7 @@
                                         <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
                                     </button>
                                     <div class="dropdown-menu order_history_drop">
-                                        <a href="{{ route('order-history') }}">
+                                        <a href="">
                                             <img src="{{ url('assets/images/history.svg') }}" alt="history">
                                             Order History</a>
                                         <a href="{{ route('credit-bill') }}">

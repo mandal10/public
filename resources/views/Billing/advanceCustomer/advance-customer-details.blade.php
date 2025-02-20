@@ -47,7 +47,7 @@
                                         <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
                                     </button>
                                     <div class="dropdown-menu order_history_drop">
-                                        <a href="{{ route('order-history') }}">
+                                        <a href="{{ route('order-history',['id' => $order->customer->slug]) }}">
                                             <img src="{{ url('assets/images/history.svg') }}" alt="history">
                                             Order History</a>
                                         <a href="{{ route('credit-bill') }}">
@@ -220,7 +220,7 @@
                                                     <div class="item_name_box">
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Item Name</p>
-                                                            <p class="item_Shirt">{{isset($item) ? $item->getGarments->name: 'NA'}}</p>
+                                                            <p class="item_Shirt">{{isset($item->getGarments) ? $item->getGarments->name: 'NA'}}</p>
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">MF ID</p>

@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Http\Controllers\Web\Billing;
+
+use App\Http\Controllers\Controller;
+use App\Models\CreditCoupon;
+use App\Models\Customer;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Services\AuthInfo;
+use App\Services\LogServices;
+use App\Trait\StatusTrait;
+use Illuminate\Http\Request;
+use Yajra\DataTables\Facades\DataTables;
+
+class CreditListController extends Controller
+{
+
+    use StatusTrait;
+
+    #Bind Customer model
+    protected $customer;
+
+    #Bind AuthInfo Service;
+    protected $authInfo;
+
+    #Bind Payment Model
+    protected $payment;
+
+    #Bind Order Model
+    protected $order;
+
+    #Bind LogServices 
+    protected $logServices;
+
+    #Bind Credit Coupon Model
+    protected $creditCoupon;
+
+    #Bind Controller name
+    protected $controller = "CreditListController";
+    
+    public function __construct(LogServices $logServices,Customer $customer,AuthInfo $authInfo,Payment $payment,CreditCoupon $creditCoupon,Order $order)
+    {
+        $this->customer        = $customer;
+        $this->logServices     = $logServices;
+        $this->order           = $order;
+        $this->creditCoupon    = $creditCoupon;
+        $this->authInfo        = $authInfo;
+        $this->payment         = $payment;
+    }
+    /**
+     * @method helps to get credit List
+     * @param request
+     * @return response in json
+     */
+    public function CreditList(Request $request)
+    {
+        try{
+            $customers = $this->customer->whereHas('orders', function ($query) {
+                                  $query->whereNotNull('credit_coupon_amount');
+                            })->withSum(['orders as t_credit' => function ($query) {
+                                $query->whereNotNull('credit_coupon_amount');
+                            }], 'credit_coupon_amount');
+                            
+            if(!$customers)
+            {
+                $notification = [
+                    'message'    => 'Data not found',
+                    'alert-type' => 'error'
+                    ];
+                return redirect()->back()->with($notification);
+            }
+            if($request->ajax())
+            {
+                $customersData = DataTables::of($customers)
+                ->addColumn('customer_name',function($row){
+                    return  '<div class="Trial_Image">
+                                <img class="Design_Image_td"
+                                    src="'. (isset($row->avtar) ?  $this->imageBaseurl.$row->avtar : url('/assets/images/profile2.jpg')) .'"
+                                    alt="Customer Image">
+                                '.$row->name.'
+                            </div>';
+                })
+                ->addColumn('total_credit',function($row){
+                    return isset($row->t_credit) ? $row->t_credit : '0';
+                })
+                ->addColumn('pending_credit',function($row){
+                    return '0';
+                })
+                ->rawColumns(['customer_name','total_credit','pending_credit'])
+                    ->make(true);
+                return $customersData;
+            }
+            return view('Billing.creditList.credit-list');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+          return redirect()->back()->with($notification);
+        }
+    }
+}
