@@ -128,7 +128,7 @@
                                 <img src="{{ url('/assets/images/card.svg') }}" alt="Cash Icon">
                                 <div>
                                     <p>Pending Amount</p>
-                                    <h4>₹4000.00</h4>
+                                    <h4>₹{{isset($order) ? number_format(($order->total_payment - $order->advance_payment),2) : 0}}</h4>
                                 </div>
                             </div>
                         </div>
