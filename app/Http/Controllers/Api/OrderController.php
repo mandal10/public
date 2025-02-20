@@ -492,13 +492,14 @@ class OrderController extends Controller
                                    ];
             }
             return response()->json([
-                                        'status_code'           => $this->success_code,
-                                        'status'                => $this->success,
-                                        'message'               => 'Order List Details !!', 
-                                        'data'                  => $getOrderItems ??"",
-                                        'order_no'              => $getOrderDetails->order_no ??"",
-                                        'customer_name'         => $getOrderDetails->getCustomer->name ??"",
-                                        'customer_id'           => $getOrderDetails->getCustomer->customer_id ??"",
+                                        'status_code'             => $this->success_code,
+                                        'status'                  => $this->success,
+                                        'message'                 => 'Order List Details !!', 
+                                        'data'                    => $getOrderItems ??"",
+                                        'order_no'                => $getOrderDetails->order_no ??"",
+                                        'customer_name'           => $getOrderDetails->getCustomer->name ??"",
+                                        'customer_id'             => $getOrderDetails->getCustomer->customer_id ??"",
+                                        'adavance_payment_status' => $getOrderDetails->advance_payment_status ?? 0,
                                     ],$this->success_code);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Order details Salesman App Function".$e->getMessage()); 
@@ -583,6 +584,11 @@ class OrderController extends Controller
                     }else{
                         $getFinalDeliveryDate = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? $getFinalDeliveryDate : Carbon::parse($item['delivery_date']);
                     }
+
+                    #Create order history activity
+                    OrderActivity::createOrderActivity($getOrderDetails->id,$getItemDetail->id,$this->apiMaskedServices->userId(),$request->customer_id);
+                    
+
                 }
                 #Update final delivery date
                 $getOrderDetails->update(['delivery_date'=>$getFinalDeliveryDate]);
@@ -641,9 +647,14 @@ class OrderController extends Controller
                     }else{
                         $getFinalDeliveryDate = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? $getFinalDeliveryDate : Carbon::parse($item['delivery_date']);
                     }
+
+                    #Create order history activity
+                    OrderActivity::createOrderActivity($getOrderDetails->id,$getItemDetail->id,$this->apiMaskedServices->userId(),$request->customer_id);
+
                 }
                 #Update final delivery date
                 $getOrderDetails->update(['delivery_date'=>$getFinalDeliveryDate]);
+
             }
 
             DB::commit();
