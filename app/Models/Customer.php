@@ -47,4 +47,23 @@ class Customer extends Model
     {
         return $this->hasMany(Order::class,'customer_id','id');
     }
+
+    /**
+     * @method helps to define relation between customer and payment
+     * @param nothing
+     * @return relation
+     */
+    public function getPayments():HasMany
+    {
+        return $this->hasMany(Payment::class,'customer_id','id');
+    }
+      /**
+     * @method helps to define relation between customer and credit coupon
+     * @param nothing
+     * @return relation
+     */
+    public function getCreditCoupon():HasMany
+    {
+        return $this->hasMany(CreditCoupon::class,'customer_id','id');
+    }
 }

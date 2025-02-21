@@ -61,7 +61,7 @@ class AdvanceCustomerController extends Controller
     public function AdvanceCustomer(Request $request)
     {
         try{
-            $orders = $this->order->with('orderDetail','salesman','customer')->select('slug','delivery_date','customer_id','added_by')->where('advance_payment_status', 0);       
+            $orders = $this->order->with('orderDetail','salesman','customer')->select('slug','delivery_date','customer_id','added_by')->where('advance_payment_status', 0);      
             if(!$orders)
             {
                 $notification = [
@@ -149,7 +149,14 @@ class AdvanceCustomerController extends Controller
     public function BillingHistory(Request $request,$slug)
     {
         try{
-            $customer     = $this->customer->whereSlug($slug)->first();
+            $backUrlReferer                     = $request->header('referer');
+            $customer                           = $this->customer
+                                                                 ->withSum('orders as all_orders_total_amount','total_payment')
+                                                                 ->withSum('getPayments as t_paid_amount' ,'paid_amount')
+                                                                 ->whereSlug($slug)->first();
+            $orderTotalPaymentRelatedToCustomer = $customer->all_orders_total_amount;
+            $actualPaymentDoneWithoutCoupon     = $customer->t_paid_amount;
+            $totalOutstandingBalance            = $orderTotalPaymentRelatedToCustomer - $actualPaymentDoneWithoutCoupon;
             if(!$customer)
             {
                 $notification = [
@@ -200,12 +207,12 @@ class AdvanceCustomerController extends Controller
                                 </a>
                           </div>';
                     })
-                    ->with(['outStandingBalance' => isset($getItem) ? $getItem->name : 'Item'])
+                    ->with(['customer' => $customer,'slug' => $customer->slug])
                     ->rawColumns(['action','payment_type','total_amount','grand_total','total_item','created_at','order_id',])
                     ->make(true);
                 return $bills;
             }
-            return view('Billing.advanceCustomer.billing-history')->with(['slug' => $slug]);
+            return view('Billing.advanceCustomer.billing-history')->with(['slug' => $slug,'totalOutstandingBalance' => $totalOutstandingBalance,'referer' => $backUrlReferer]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
@@ -237,6 +244,10 @@ class AdvanceCustomerController extends Controller
                 if (!$crCouponStatus) {
                     return response()->json(['error' => 'Coupon code is inactive or invalid'], 400); 
                 }
+                if($crCoupon->order_id)
+                {
+                    return response()->json(['error' => 'This coupon code has been already used'],400);
+                }
                 $crCouponAmount = $crCoupon->credit_amount;
                 if ($crCouponAmount <= 0) {
                     return response()->json(['error' => 'Coupon amount is invalid or zero'], 400); 
@@ -261,7 +272,6 @@ class AdvanceCustomerController extends Controller
     public function advanceRecieved(Request $request)
     {
         try{
- 
             $paymentMode = $request->paymentMode;
             if(!$paymentMode)
             {
@@ -346,6 +356,10 @@ class AdvanceCustomerController extends Controller
             }else{
                 $paymentType = 1;
             }
+
+            $amountWithoutGst = $this->calculateActualAmount($orderTotalAmount);
+            $gstAmountIs      = $orderTotalAmount - (int)$amountWithoutGst;
+    
             $paymentData = [
                 'slug'               => str()->random(10),
                 'order_id'           => $order1->id,
@@ -354,8 +368,7 @@ class AdvanceCustomerController extends Controller
                 'payment_type'       => $paymentType,
                 'payment_status'     =>  2,
                 'bill_no'            => 'BILL'.rand(2,50),
-                // 'gst_amount'         =>  $paidAmount * 0.5 ?? 0,
-                'gst_amount'         =>  0,
+                'gst_amount'         =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                 'added_by'           =>  $this->authInfo->getUserId() ?? Auth::user()->id,
                 'credit_coupon_id'   =>  $creditCoupon ? $firstCreditCoupon->id : null,
             ];
@@ -370,5 +383,16 @@ class AdvanceCustomerController extends Controller
             ];
             return redirect()->back()->with($notification);
         }
+    }
+
+    /**
+     * @method helps to get actual amount from amountwithGst
+     * @param totalAmountWithGst
+     * @return actual amount without gst
+     */
+    public function calculateActualAmount($amountWithGst)
+    {
+        $x = ($amountWithGst * 100)/105;
+        return $x;
     }
 }

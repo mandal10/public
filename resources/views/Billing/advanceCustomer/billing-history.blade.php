@@ -7,21 +7,22 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
-                        <a href="{{ route('advance-customer-details',['id' => $slug]) }}" class="back_arrow">
+                    
+                        <a href="{{$referer}}" id="back_route" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
                             <div class="billing_customer_img">
                                 <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
                                 <div>
-                                    <h3>Shubham</h3>
-                                    <p>Shub_001</p>
-                                    <p>9696858596</p>
+                                    <h3 id="c_name"></h3>
+                                    <p id="c_id"></p>
+                                    <p id="c_contact"></p>
                                 </div>
                             </div>
                             <div class="date_filter_box mobile_responsive">
-                                <a class="Outstanding_btn">
-                                    Outstanding Bal. : 1,00,000
+                                <a class="Outstanding_btn" id="outstanding_bal">
+                                    Outstanding Bal. : ₹{{number_format(isset($totalOutstandingBalance) ? $totalOutstandingBalance : 0)}}
                                 </a>
                                 {{-- <a href="{{ route('billing-history',['id' => $slug]) }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
@@ -33,7 +34,7 @@
                                         <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
                                     </button>
                                     <div class="dropdown-menu order_history_drop">
-                                        <a href="{{ route('order-history') }}">
+                                        <a href="" id="order_history_url">
                                             <img src="{{ url('assets/images/history.svg') }}" alt="history">
                                             Order History</a>
                                         <a href="{{ route('credit-bill') }}">
@@ -68,86 +69,6 @@
                                             </thead>
                                             <tbody class="table_tbody">
                                             </tbody>
-                                            {{-- <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>#0002</td>
-                                                    <td>000001234</td>
-                                                    <td>Cash</td>
-                                                    <td>14000</td>
-                                                    <td>1000</td>
-                                                    <td>15000</td>
-                                                    <td>4</td>
-                                                    <td>2</td>
-                                                    <td>31-12-2024, 14:00:52</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-
-                                                            <a class="view_icon_table"
-                                                                href="#">
-                                                                <img src="{{ url('/assets/images/printer.svg') }}"
-                                                                    alt="view-icon">
-                                                            </a>
-                                                            <a class="view_icon_table"
-                                                                href="#">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>#0003</td>
-                                                    <td>000001234</td>
-                                                    <td>Cash</td>
-                                                    <td>14000</td>
-                                                    <td>1000</td>
-                                                    <td>15000</td>
-                                                    <td>4</td>
-                                                    <td>2</td>
-                                                    <td>31-12-2024, 14:00:52</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-
-                                                            <a class="view_icon_table"
-                                                                href="#">
-                                                                <img src="{{ url('/assets/images/printer.svg') }}"
-                                                                    alt="view-icon">
-                                                            </a>
-                                                            <a class="view_icon_table"
-                                                                href="#">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>#0004</td>
-                                                    <td>000001234</td>
-                                                    <td>Cash</td>
-                                                    <td>14000</td>
-                                                    <td>1000</td>
-                                                    <td>15000</td>
-                                                    <td>4</td>
-                                                    <td>2</td>
-                                                    <td>31-12-2024, 14:00:52</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-
-                                                            <a class="view_icon_table"
-                                                                href="#">
-                                                                <img src="{{ url('/assets/images/printer.svg') }}"
-                                                                    alt="view-icon">
-                                                            </a>
-                                                            <a class="view_icon_table"
-                                                                href="#">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -220,7 +141,30 @@
                    {
                        "data" : "action"
                    }
-               ]
+               ],
+               drawCallback: function(settings) {
+                //    let backRoute = document.getElementById("back_route");
+                //    let url = "{{route('advance-customer-details',['id' => '__slug__'])}}";
+
+                   let orderHistoryRoute = document.getElementById("order_history_url");
+                   let route = "{{route('order-history',['id'=> '__slug__'])}}";
+
+                   route = route.replace('__slug__',settings.json.slug)
+                //    url = url.replace('__slug__',settings.json.slug);
+                //    backRoute.setAttribute("href",url);
+                   orderHistoryRoute.setAttribute("href",route);
+
+                   let h4 = document.getElementById("c_name");
+                   h4.innerHTML  = settings.json.customer.name;
+
+                   let ptag = document.getElementById("c_id");
+                   ptag.innerHTML  = settings.json.customer.customer_id;
+                    
+                   let ptag2 = document.getElementById("c_contact");
+                   ptag2.innerHTML  = settings.json.customer.contact;
+
+
+                }
            });
        });
    </script>
