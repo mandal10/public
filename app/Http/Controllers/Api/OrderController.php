@@ -489,7 +489,7 @@ class OrderController extends Controller
                                         'qty'              => $orderItem->qty ??'',
                                         'delivery_date'    => $orderItem->delivery_date ??'',
                                         'total_amount'     => $orderItem->total_amount ??'',
-                                        'images'           => json_decode($orderItem->getInventory->images) ??'',
+                                        'images'           => json_decode($orderItem->getInventory->images ??'') ??'',
                                         'fabric_image'     => json_decode($orderItem->fabric_image) ??'', #in case of order created from measurement
                                    ];
             }
