@@ -930,7 +930,7 @@ class OrderController extends Controller
             $getHistoryOrders = DB::table('orders')->join('order_details', 'orders.id', '=', 'order_details.order_id') 
                                                    ->select(
                                                                 'orders.id',
-                                                                'order_       no',
+                                                                'order_no',
                                                                 'orders.delivery_date',
                                                                 'orders.created_at',
                                                                 'orders.customer_id',
