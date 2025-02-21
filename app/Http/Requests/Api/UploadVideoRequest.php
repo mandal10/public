@@ -27,7 +27,7 @@ class UploadVideoRequest extends FormRequest
     public function rules(): array
     {
         return [
-                 'video'  => 'required|file|mimes:mp4,avi,mkv,webm,flv,mov|max:10240',
+                 'video'  => 'required|file|mimes:mp4,avi,mkv,webm,flv,mov|max:30240',
                  'type'   => 'required|max:50'
                ];
     }
@@ -36,7 +36,7 @@ class UploadVideoRequest extends FormRequest
     {
         return [
                   'video.required'  => "Video field is required",
-                  'video.max'       => "Video allowed upto 10 MB",
+                  'video.max'       => "Video allowed upto 30 MB",
                   'video.mimes'     => "Video must be mp4, avi, mkv, webm, flv, mov formate",
                   'type.required'   => "Video type is required",
                   'type.max'        => "Video type cant't exceed 50 characters",
