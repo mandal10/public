@@ -486,6 +486,7 @@ class OrderController extends Controller
                                         'embroidery_amount'=> $orderItem->embroidery_amount??'',
                                         'stitching_amount' => $orderItem->stitching_amount??'',
                                         'current_status'   => ($orderItem->status)??'',
+                                        'qty'              => $orderItem->qty ??'',
                                         'delivery_date'    => $orderItem->delivery_date ??'',
                                         'total_amount'     => $orderItem->total_amount ??'',
                                         'images'           => $orderItem->getInventory->images??'',
