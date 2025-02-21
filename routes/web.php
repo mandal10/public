@@ -199,6 +199,7 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/all-customer', [AllCustomersController::class, 'AllCustomer'])->name('all-customer');
     Route::get('/customer-order-list/{id}', [AllCustomersController::class, 'CustomerOrderList'])->name('customer-order-list');
     Route::get('/order-history-details/{id}', [AllCustomersController::class, 'OrderHistoryDetails'])->name('order-history-details');
+    Route::get('submit-advance-payment-again',[AllCustomersController::class,'advanceRecieved'])->name('submit-advance-payment-again');
 
     Route::get('/dashboard', [BillingController::class, 'Dashboard'])->name('dashboard');
     Route::get('/cash-listing', [BillingController::class, 'CashListing'])->name('cash-listing');
