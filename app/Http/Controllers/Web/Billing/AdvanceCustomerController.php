@@ -61,7 +61,7 @@ class AdvanceCustomerController extends Controller
     public function AdvanceCustomer(Request $request)
     {
         try{
-            $orders = $this->order->with('orderDetail','salesman','customer')->select('slug','delivery_date','customer_id','added_by')->where('advance_payment_status', 0);      
+            $orders = $this->order->whereHas('customer')->with('orderDetail','salesman')->select('slug','delivery_date','customer_id','added_by')->where('advance_payment_status', 0); 
             if(!$orders)
             {
                 $notification = [
@@ -80,8 +80,7 @@ class AdvanceCustomerController extends Controller
                     return  '<div class="Trial_Image">
                                 <img class="Design_Image_td"
                                     src="'. (isset($row->customer->avtar) ?  $this->imageBaseurl.$row->customer->avtar : url('/assets/images/profile2.jpg')) .'"
-                                    alt="Customer Image">
-                                '.$row->customer->name.'
+                                    alt="Customer Image">'.$row->customer->name.'
                             </div>';
                 })
                 ->addColumn('salesman_name',function($row){
@@ -273,6 +272,7 @@ class AdvanceCustomerController extends Controller
     {
         try{
             $paymentMode = $request->paymentMode;
+            $couponCode  = $request->couponCode;
             if(!$paymentMode)
             {
                 return response()->json(['status' => false, 'error' => "Please select payment mode"], 400); 
@@ -284,35 +284,65 @@ class AdvanceCustomerController extends Controller
             }
 
             $orderAdvancepaymentStatus = $order1->advance_payment_status;
-            $orderTotalAmount = $order1->total_payment;
+            $orderTotalAmount          = $order1->total_payment;
+            $minAdvanceRequired        = $orderTotalAmount * 0.3;
             if ($orderAdvancepaymentStatus) {
                 return response()->json(['status' => false, 'error' => "Advance payment has been already paid"], 400);
             }
-            $advanceAmount = $request->advanceAmount;
+            $advanceAmount      = $request->advanceAmount;
             $creditCouponAmount = $request->creditCouponAmount;
 
-            if (!$advanceAmount && !$creditCouponAmount) {
+            if (!$advanceAmount && $paymentMode != '4') {
                 return response()->json(['status' => false, 'error' => "Fill the advance amount"], 400);
             }
-            if ($advanceAmount > $orderTotalAmount) {
-                return response()->json(['status' => false, 'error' => "Advance amount is bigger than total amount"], 400);
-            }
-            $totalPaidAmount = ($advanceAmount ?? 0) + ($creditCouponAmount ?? 0);
-            $paidAmount      = !$advanceAmount && $creditCouponAmount ? 0 : $advanceAmount;
-
-            $minAdvanceRequired = $orderTotalAmount * 0.3;
-            if ($totalPaidAmount < $minAdvanceRequired) {
-                return response()->json(['status' => false, 'error' => "Need to Pay Minimum 30% of Total Amount"], 400);
-            }
-            if ($totalPaidAmount > $orderTotalAmount) {
-                return response()->json(['status' => false, 'error' => "Total of coupon amount and cash amount is bigger than order total payment"], 400);
+            
+            if (!$couponCode && $paymentMode == '4') {
+                return response()->json(['status' => false,'payment_type' => 4,'error' => 'Please provide a coupon code, if having'], 422); 
             }
 
+            #if advanvce amount is there
+            if(isset($advanceAmount))
+            {
+                if ($advanceAmount < $minAdvanceRequired && $paymentMode != '4') {
+                    return response()->json(['status' => false, 'error' => "Need to Pay Minimum 30% of Total Amount"], 400);
+                }
+                else if ($advanceAmount > $orderTotalAmount && $paymentMode != '4') {
+                    return response()->json(['status' => false, 'error' => "Advance amount is bigger than order total payment"], 400);
+                }
+            }
+          
+            #if credit coupon is there
+            if(isset($couponCode))
+            {
+                $crCoupon = $this->creditCoupon->firstWhere(['coupon_code' => $couponCode,'customer_id' => $request->customer_id]);
+                if (!$crCoupon &&  $paymentMode == '4') {
+                    return response()->json(['status' => false,'payment_type' => 4,'error' => 'Coupon code not found'], 404);
+                }
+                $crCouponStatus = $crCoupon->status;
+                if (!$crCouponStatus  &&  $paymentMode == '4') {
+                    return response()->json(['status' => false,'payment_type' => 4,'error' => 'Coupon code is inactive or invalid'], 400); 
+                }
+                if($crCoupon->order_id  &&  $paymentMode == '4')
+                {
+                    return response()->json(['status' => false,'payment_type' => 4,'error' => 'This coupon code has been already used'],400);
+                }
+                $crCouponAmount = $crCoupon->credit_amount;
+                if ($crCouponAmount <= 0) {
+                    return response()->json(['status' => false,'payment_type' => 4,'error' => 'Coupon amount is invalid or zero'], 400); 
+                }
+                if($creditCouponAmount < $minAdvanceRequired && $paymentMode == '4' )
+                {
+                    return response()->json(['status' => false,'payment_type' => 4, 'error' => "Need to Pay Minimum 30% of Total Amount"], 400);
+                }else if($creditCouponAmount > $orderTotalAmount && $paymentMode == '4')
+                {
+                    return response()->json(['status' => false, 'error' => "Credit coupon amount is bigger than order total payment"], 400);
+                }
+            }
             #now we will make status change or will add some data in related tables
             #1. in orders table
             $data = [
                         'advance_payment_status' => 1,
-                        'advance_payment'        => (int)($paidAmount) ?? 0 ,
+                        'advance_payment'        => isset($advanceAmount) ? (int)($advanceAmount) : 0 ,
                         'credit_coupon'          => null,
                         'credit_coupon_amount'   => null,
                         'updated_by'             => $this->authInfo->getUserId() ?? Auth::user()->id
@@ -350,9 +380,6 @@ class AdvanceCustomerController extends Controller
             }elseif(!$creditCoupon && $advanceAmount)
             {
                 $paymentType = (int)$paymentMode;
-            }elseif($creditCoupon && $advanceAmount)
-            {
-                $paymentType = (int)$paymentMode + 4;
             }else{
                 $paymentType = 1;
             }
@@ -364,7 +391,7 @@ class AdvanceCustomerController extends Controller
                 'slug'               => str()->random(10),
                 'order_id'           => $order1->id,
                 'customer_id'        => $request->customer_id,
-                'paid_amount'        => (int)($paidAmount) ?? 0 ,
+                'paid_amount'        => isset($advanceAmount) ? (int)($advanceAmount) : 0 ,
                 'payment_type'       => $paymentType,
                 'payment_status'     =>  2,
                 'bill_no'            => 'BILL'.rand(2,50),
@@ -373,7 +400,7 @@ class AdvanceCustomerController extends Controller
                 'credit_coupon_id'   =>  $creditCoupon ? $firstCreditCoupon->id : null,
             ];
              $this->payment->create($paymentData);
-            return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => $paidAmount],200);
+            return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($advanceAmount) ? (int)($advanceAmount) : 0 ],200);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' advanceRecieved() function','MFD_Web');

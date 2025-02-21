@@ -198,4 +198,75 @@ class AllCustomersController extends Controller
            return redirect()->back()->with($notification);
         }
     }
+      /**
+     * @method helps to submit advance payment(GET)
+     * @param request
+     * @return 
+     */
+    public function advanceRecieved(Request $request)
+    {
+        try{
+            $paymentMode = $request->paymentMode;
+            if(!$paymentMode)
+            {
+                return response()->json(['status' => false, 'error' => "Please select payment mode"], 400); 
+            }
+            $order1 = $this->order->firstWhere(['slug' => $request->order_slug, 'customer_id' => $request->customer_id]);
+            
+            if (!$order1) {
+                return response()->json(['status' => false, 'error' => "Order not found"], 404);
+            }
+
+            $orderTotalAmount   = $order1->total_payment;
+            $advanceAmount      = $request->advanceAmount;
+            $minAdvanceRequired = $orderTotalAmount * 0.3;
+
+            if (!$advanceAmount) {
+                return response()->json(['status' => false, 'error' => "Fill the advance amount"], 400);
+            }
+            if ($advanceAmount > $orderTotalAmount) {
+                return response()->json(['status' => false, 'error' => "Advance amount is bigger than total amount"], 400);
+            }
+            if ($advanceAmount < $minAdvanceRequired) {
+                return response()->json(['status' => false, 'error' => "Need to Pay Minimum 30% of Total Amount"], 400);
+            }
+            #now we will make status change or will add some data in related tables
+            #1. in orders table
+            $totalpaidAmount = (int)($advanceAmount) + $order1->advance_payment ?? 0;
+            $pendingAmount   = ($orderTotalAmount - $totalpaidAmount) ?? 0;
+            $data = [
+                        'advance_payment'        => $totalpaidAmount,
+                        'updated_by'             => $this->authInfo->getUserId() ?? Auth::user()->id
+            ];
+           
+            $this->order->where('slug',$request->order_slug)->update($data);
+          
+            #2 . in payment table add payment data
+            $amountWithoutGst = $this->calculateActualAmount($orderTotalAmount);
+            $gstAmountIs      = $orderTotalAmount - (int)$amountWithoutGst;
+    
+            $paymentData = [
+                'slug'               => str()->random(10),
+                'order_id'           => $order1->id,
+                'customer_id'        => $request->customer_id,
+                'paid_amount'        => $totalpaidAmount ?? 0 ,
+                'payment_type'       => $paymentMode,
+                'payment_status'     =>  2,
+                'bill_no'            => 'BILL'.rand(2,50),
+                'gst_amount'         =>  isset($gstAmountIs) ? $gstAmountIs : 0,
+                'added_by'           =>  $this->authInfo->getUserId() ?? Auth::user()->id,
+                'credit_coupon_id'   =>  null,
+            ];
+             $this->payment->create($paymentData);
+            return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => $totalpaidAmount,'pendingAmount' => $pendingAmount],200);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' advanceRecieved() function','MFD_Web');
+            $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
 }
