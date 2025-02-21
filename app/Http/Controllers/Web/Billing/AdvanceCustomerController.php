@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web\Billing;
 use App\Http\Controllers\Controller;
 use App\Models\CreditCoupon;
 use App\Models\Customer;
+use App\Models\Inventory;
 use App\Models\Order;
 use App\Models\OrderItemStatus;
 use App\Models\Payment;
@@ -43,7 +44,10 @@ class AdvanceCustomerController extends Controller
     #Bind Payment Model
     protected $payment;
 
-    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment)
+    #Bind Inventory Model
+    protected $inventory;
+
+    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment,Inventory $inventory)
     {
         $this->customer        = $customer;
         $this->logServices     = $logServices;
@@ -52,6 +56,7 @@ class AdvanceCustomerController extends Controller
         $this->orderItemStatus = $orderItemStatus;
         $this->authInfo        = $authInfo;
         $this->payment         = $payment;
+        $this->inventory       = $inventory;
     }
     /**
      * @method helps to get All Customers(GET)
@@ -61,7 +66,7 @@ class AdvanceCustomerController extends Controller
     public function AdvanceCustomer(Request $request)
     {
         try{
-            $orders = $this->order->whereHas('customer')->with('orderDetail','salesman')->select('slug','delivery_date','customer_id','added_by')->where('advance_payment_status', 0); 
+            $orders = $this->order->whereHas('customer')->with('orderDetail','salesman')->select('slug','delivery_date','customer_id','added_by')->where('advance_payment_status', 0)->orderBy('created_at','DESC'); 
             if(!$orders)
             {
                 $notification = [
@@ -277,7 +282,7 @@ class AdvanceCustomerController extends Controller
             {
                 return response()->json(['status' => false, 'error' => "Please select payment mode"], 400); 
             }
-            $order1 = $this->order->firstWhere(['slug' => $request->order_slug, 'customer_id' => $request->customer_id]);
+            $order1 = $this->order->with('orderDetail')->firstWhere(['slug' => $request->order_slug, 'customer_id' => $request->customer_id]);
             
             if (!$order1) {
                 return response()->json(['status' => false, 'error' => "Order not found"], 404);
@@ -400,6 +405,18 @@ class AdvanceCustomerController extends Controller
                 'credit_coupon_id'   =>  $creditCoupon ? $firstCreditCoupon->id : null,
             ];
              $this->payment->create($paymentData);
+
+             #reduce inventory qty after payment
+             $allItemsRelatedToOrder = $order1->orderDetail;
+             if(isset($allItemsRelatedToOrder) && sizeof($allItemsRelatedToOrder) > 0)
+             {
+                foreach($allItemsRelatedToOrder as $item)
+                {
+                   $relevantInventory =  $this->inventory->firstWhere('id',$item->inventory_id);
+                   $inventoryQuantityToUpdate = $relevantInventory->qty - $item->qty;
+                   $relevantInventory->update(['qty' => $inventoryQuantityToUpdate]);
+                }   
+             }
             return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($advanceAmount) ? (int)($advanceAmount) : 0 ],200);
         }catch(\Throwable $e)
         {
