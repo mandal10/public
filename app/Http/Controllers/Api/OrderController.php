@@ -502,6 +502,7 @@ class OrderController extends Controller
                                         'customer_name'           => $getOrderDetails->getCustomer->name ??"",
                                         'customer_id'             => $getOrderDetails->getCustomer->customer_id ??"",
                                         'adavance_payment_status' => $getOrderDetails->advance_payment_status ?? 0,
+                                        'total_payment'           => $getOrderDetails->total_payment ?? 0,
                                     ],$this->success_code);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Order details Salesman App Function".$e->getMessage()); 
