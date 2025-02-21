@@ -97,6 +97,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::post('create-order',[OrderController::class,'createOrder']);
 
     Route::get('get-order-without-customer',[OrderController::class,'getOrderWithoutCustomer']);
+    Route::get('assign-customer-to-order/{orderId}/{customerId}',[OrderController::class,'assignCustomerToOrder']);
     
     /*--------------------Get available Tailor taking measurment Routes(Salesman App Api)-------------------------*/
     Route::get('get-tailor-taking-measurment',[OrderController::class,'getAllTailorTakingMeasurment']);

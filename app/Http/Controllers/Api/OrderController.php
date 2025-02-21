@@ -372,7 +372,7 @@ class OrderController extends Controller
     public function getOrders(Request $request)
     {
         try{
-                $getOrdersQuery =DB::table('orders')->select('orders.customer_id',DB::raw('count(orders.id) as orders'))->where(['orders.status' => 0, 'orders.added_by' => $this->apiMaskedServices->userId()]);
+                $getOrdersQuery =DB::table('orders')->select('orders.customer_id',DB::raw('count(orders.id) as orders'))->whereNotNull('orders.customer_id')->where(['orders.status' => 0, 'orders.added_by' => $this->apiMaskedServices->userId()]);
                 $serachKey = $request->search;
                 if($serachKey){
                     $getOrdersQuery->join('customers','customers.id','=','orders.customer_id')->where(function($getOrdersQuery)  use($serachKey){
@@ -486,10 +486,11 @@ class OrderController extends Controller
                                         'embroidery_amount'=> $orderItem->embroidery_amount??'',
                                         'stitching_amount' => $orderItem->stitching_amount??'',
                                         'current_status'   => ($orderItem->status)??'',
+                                        'qty'              => $orderItem->qty ??'',
                                         'delivery_date'    => $orderItem->delivery_date ??'',
                                         'total_amount'     => $orderItem->total_amount ??'',
-                                        'images'           => $orderItem->getInventory->images??'',
-                                        'fabric_image'     => $orderItem->fabric_image ??'', #in case of order created from measurement
+                                        'images'           => json_decode($orderItem->getInventory->images ??'') ??'',
+                                        'fabric_image'     => json_decode($orderItem->fabric_image) ??'', #in case of order created from measurement
                                    ];
             }
             return response()->json([
@@ -501,6 +502,7 @@ class OrderController extends Controller
                                         'customer_name'           => $getOrderDetails->getCustomer->name ??"",
                                         'customer_id'             => $getOrderDetails->getCustomer->customer_id ??"",
                                         'adavance_payment_status' => $getOrderDetails->advance_payment_status ?? 0,
+                                        'total_payment'           => $getOrderDetails->total_payment ?? 0,
                                     ],$this->success_code);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Order details Salesman App Function".$e->getMessage()); 
@@ -922,7 +924,7 @@ class OrderController extends Controller
             $getCustomerDetails = $this->customer->select('name','contact','avtar','customer_id')->whereId($customerId)->first();
             $customerDetail = [
                                 'name'       =>$getCustomerDetails->name ??'',
-                                'contact'    =>$getCustomerDetails->contact ??'',
+                                'contact'    =>$getCustomerDetails->contact ??'',   
                                 'avtar'      =>$getCustomerDetails->avtar ??'',
                                 'customer_id'=>$getCustomerDetails->customer_id ??'',
                               ];
@@ -1022,17 +1024,33 @@ class OrderController extends Controller
      * @param 
      * @return order witout customer list List
      */
-    public function getOrderWithoutCustomer()
+    public function getOrderWithoutCustomer(Request $request)
     {
         try{
-            $getOrderList = $this->order->select('id','order_no','total_item')->whereNull('customer_id')->where('added_by',$this->apiMaskedServices->userId())->get();
+            $getOrderListQuery = $this->order->select('id','order_no','total_item','created_at')->whereNull('customer_id')->where('added_by',$this->apiMaskedServices->userId())->latest();
+            $serachKey = $request->search;
+                if($serachKey){
+                    $getOrderListQuery->where(function($getOrderListQuery)  use($serachKey){
+                          $getOrderListQuery->where('order_no','like','%' . $serachKey . '%');
+                    });
+                }
 
-            return response()->json([
-                                        'status_code'        => $this->success_code,
-                                        'status'             => $this->success,
-                                        'message'            => 'Order without customer Fetched Successfully !!', 
-                                        'data'               => $getOrderList,
-                                    ],$this->success_code);
+                $getOrders = $getOrderListQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+                $getOrderList = [];
+                foreach($getOrders as $orderData){
+                    $getOrderList[] = [
+                                        'id'         =>$orderData->id ??'',
+                                        'order_no'   =>$orderData->order_no ??'',
+                                        'total_item' =>$orderData->total_item ??'',
+                                        'created_at' =>$orderData->created_at ??'',
+                                      ];
+                }
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Order without customer Fetched Successfully !!', 
+                                            'data'               => $getOrderList,
+                                        ],$this->success_code);
 
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Salesman Orders without customer Function".$e->getMessage()); 
@@ -1045,30 +1063,48 @@ class OrderController extends Controller
     }
     
     /**
-     * @method Get Salesman Order without Customer
-     * @param 
-     * @return order witout customer list List
+     * @method Assign Customer to order
+     * @param order id and customer id
+     * @return response
      */
-    // public function updateOrderStatus($orderId)
-    // {
-    //     try{
-    //         $getOrderList = $this->order->whereId($orderId)->first();
-    //         $getOrderList->update(['status'=>1]);
-    //         $this->logServices->createErrorLog("Order Status Updated Successfully Function".$orderId); 
-    //         return response()->json([
-    //                                     'status_code'        => $this->success_code,
-    //                                     'status'             => $this->success,
-    //                                     'message'            => 'Order Status Updated Successfully !!', 
-    //                                     'data'               => $getOrderList,
-    //                                 ],$this->success_code);
-
-    //     }catch(\Throwable $e){
-    //         $this->logServices->createErrorLog("Order Status Updated Successfully Function".$e->getMessage()); 
-    //         return response()->json([
-    //                                     'status_code'  => $this->error_code,
-    //                                     'status'       => $this->error,
-    //                                     'message'      => 'Something went wrong', 
-    //                                 ],$this->error_code);
-    //     }
-    // }
+    public function assignCustomerToOrder($orderId,$customerId)
+    {
+        try{
+            $getOrderDetails= $this->order->whereId($orderId)->whereNull('customer_id')->first();
+            if(!empty($getOrderDetails)){
+                $getCustomerDetails = $this->customer->whereId($customerId)->first();
+                if(!empty($getCustomerDetails)){
+                    $this->order->whereId($orderId)->update(['customer_id'=>$customerId]);
+                    $this->orderHistory->where('order_id',$orderId)->update(['customer_id'=>$customerId]);
+                    $this->orderItemStatus->whereId('order_id',$orderId)->update(['customer_id'=>$customerId]);
+                    return response()->json([
+                                                'status_code'        => $this->success_code,
+                                                'status'             => $this->success,
+                                                'message'            => 'Order Updated Successfully !!', 
+                                            ],$this->success_code);
+                }else{
+                    return response()->json([
+                                                'status_code'        => $this->error_code,
+                                                'status'             => $this->error,
+                                                'message'            => 'Customer Details Not Found.', 
+                                            ],$this->error_code);
+                }
+                
+            }else{
+                return response()->json([
+                                            'status_code'        => $this->error_code,
+                                            'status'             => $this->error,
+                                            'message'            => 'Order Details Not Found.', 
+                                        ],$this->error_code);
+            }
+            
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Assign Customer to Order Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }
