@@ -115,12 +115,12 @@
                                     <div style="display: flex;align-aitems:center;">
                                         <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                         <div>
-                                            <p>Advance</p>
+                                            <p>Advance Paid</p>
                                             <h4>₹{{isset($order) && $order->advance_payment_status == 1 ? $order->advance_payment : '0'}}</h4>
                                         </div>
                                     </div>
                                     <a class="view_btn" data-toggle="modal" data-target="#PayAdvance"
-                                        style="background-color: #44A53B;">Pay advance</a>
+                                        style="background-color: #44A53B;">Pay Advance Again</a>
                                 </div>
                             </div>
                         <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4">
@@ -267,7 +267,142 @@
                 </div>
             </div>
         </div>
+    </div>
+       {{-- PayAdvance Modal --}}
 
+       <div class="modal" id="PayAdvance">
+        <div class="modal-dialog modal-dialog-centered PayAdvance">
+            <div class="modal-content">
+                <div class="modal-header deleteModalHeader">
+                    <h4 class="modal-title">Pay for Delivery</h4>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body pb-0">
+                    <div class="item_name_box">
+                        <div class="row">
+                            <div class="col-md-3 col-sm-4 col-6">
+                                <div class="item_name_box1 mb-3">
+                                    <p class="item_name">Customer Name</p>
+                                    <p class="item_Shirt">{{isset($order->customer) ? $order->customer->name : 'Customer'}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-4 col-6">
+                                <div class="item_name_box1 mb-3">
+                                    <p class="item_name">Customer ID</p>
+                                    <p class="item_Shirt">{{isset($order->customer) ? $order->customer->customer_id : 'NA'}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-4 col-6">
+                                <div class="item_name_box1 mr_btn">
+                                    <p class="item_name">Phone No.</p>
+                                    <p class="item_Shirt">{{isset($order->customer) ? $order->customer->contact : 'NA'}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-4 col-6">
+                                <div class="item_name_box1 mr_btn">
+                                    <p class="item_name">Salesman Name</p>
+                                    <p class="item_Shirt">{{isset($order->salesman) ? $order->salesman->name : 'NA'}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-4 col-6">
+                                <div class="item_name_box1 mr_btn">
+                                    <p class="item_name">Order No.</p>
+                                    <p class="item_Shirt">#{{isset($order) ? $order->order_no : 'NA'}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-4 col-6">
+                                <div class="item_name_box1 mr_btn">
+                                    <p class="item_name text_color_green">Total amount</p>
+                                    <p class="item_Shirt text_color_green">₹{{isset($order) ?  number_format($order->total_payment , 2) : 'NA'}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-4 col-6">
+                                <div class="item_name_box1 mr_btn">
+                                    <p class="item_name">Pending amount</p>
+                                    <p class="item_Shirt">₹{{isset($order) ? number_format(($order->total_payment - $order->advance_payment),2) : 0}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-4 col-6">
+                                <div class="item_name_box1 mr_btn">
+                                    <p class="item_name">Advance</p>
+                                    <p class="item_Shirt">₹{{isset($order) && $order->advance_payment_status == 1 ? $order->advance_payment : '0'}}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="tab-content pay_tab_content">
+                        <h1 class="pay_heading">Payment Mode</h1>
+                        <div class="tab-pane active table_main_section mb-0" id="CompleteTab" role="tabpanel">
+                            <div class="row">
+                                <div class="col-md-4 col-sm-4 col-4">
+                                    <div class="payment_box activePayment" id="cash_pay" onclick="makeActive(this,'1')">
+                                        <img src="{{ url('assets/images/rupee.png') }}" alt="Cash">
+                                        <p>Cash</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 col-sm-4 col-4" id="card_pay" onclick="makeActive(this,'1')">
+                                    <div class="payment_box">
+                                        <img src="{{ url('assets/images/atm-card.png') }}" alt="Card">
+                                        <p>Card</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 col-sm-4 col-4" id="upi_pay" onclick="makeActive(this,'1')">
+                                    <div class="payment_box">
+                                        <img src="{{ url('assets/images/upi.png') }}" alt="UPI">
+                                        <p>UPI</p>
+                                    </div>
+                                </div>
+                                <div class="col-lg-12 col-md-12 col-sm-12 mt-4 text-center">
+                                    <div class="input_box input_width">
+                                        <label for="">Advance Amount</label>
+                                        <input type="text" name="customerName" id="customerName"
+                                            placeholder="Advance Amount" class="text-center">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="modal-footer delete_modal_footer" style="justify-content: right !important">
+                    <button type="button" class="Confirm_btn mr-0">Recieved</button>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
+<script>
+      var paymentMode = '1';
+       function makeActive(that,cateId)
+       {
+        let cashDiv =  "cash_pay";
+        let cardDiv =  "card_pay";
+        let upiDiv  =  "upi_pay";
+
+        var cardPayElement =  document.getElementById(cardDiv);
+        var cashPayElement = document.getElementById(cashDiv);
+        var upiPayElement  = document.getElementById(upiDiv);
+           if(that.id === "cash_pay")
+           {
+               cardPayElement.classList.remove("activePayment");
+               upiPayElement.classList.remove("activePayment");
+               that.classList.add("activePayment");
+               paymentMode = "1";
+           }else if(that.id === "upi_pay")
+           {
+               cardPayElement.classList.remove("activePayment");
+               cashPayElement.classList.remove("activePayment");
+               that.classList.add("activePayment");
+               paymentMode = "3";
+           }else if(that.id === "card_pay"){
+               upiPayElement.classList.remove("activePayment");
+               cashPayElement.classList.remove("activePayment");
+               that.classList.add("activePayment");
+               paymentMode = "2";
+           }
+           return true;
+       }
+</script>
 @endsection
