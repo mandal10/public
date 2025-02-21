@@ -1076,7 +1076,7 @@ class OrderController extends Controller
                 if(!empty($getCustomerDetails)){
                     $this->order->whereId($orderId)->update(['customer_id'=>$customerId]);
                     $this->orderHistory->where('order_id',$orderId)->update(['customer_id'=>$customerId]);
-                    $this->orderItemStatus->whereId('order_id',$orderId)->update(['customer_id'=>$customerId]);
+                    $this->orderItemStatus->where('order_id',$orderId)->update(['customer_id'=>$customerId]);
                     return response()->json([
                                                 'status_code'        => $this->success_code,
                                                 'status'             => $this->success,
