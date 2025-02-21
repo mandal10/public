@@ -1023,17 +1023,33 @@ class OrderController extends Controller
      * @param 
      * @return order witout customer list List
      */
-    public function getOrderWithoutCustomer()
+    public function getOrderWithoutCustomer(Request $request)
     {
         try{
-            $getOrderList = $this->order->select('id','order_no','total_item','created_at')->whereNull('customer_id')->where('added_by',$this->apiMaskedServices->userId())->get();
+            $getOrderListQuery = $this->order->select('id','order_no','total_item','created_at')->whereNull('customer_id')->where('added_by',$this->apiMaskedServices->userId())->latest();
+            $serachKey = $request->search;
+                if($serachKey){
+                    $getOrderListQuery->where(function($getOrderListQuery)  use($serachKey){
+                          $getOrderListQuery->where('order_no','like','%' . $serachKey . '%');
+                    });
+                }
 
-            return response()->json([
-                                        'status_code'        => $this->success_code,
-                                        'status'             => $this->success,
-                                        'message'            => 'Order without customer Fetched Successfully !!', 
-                                        'data'               => $getOrderList,
-                                    ],$this->success_code);
+                $getOrders = $getOrderListQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+                $getOrderList = [];
+                foreach($getOrders as $orderData){
+                    $getOrderList[] = [
+                                        'id'         =>$orderData->id ??'',
+                                        'order_no'   =>$orderData->order_no ??'',
+                                        'total_item' =>$orderData->total_item ??'',
+                                        'created_at' =>$orderData->created_at ??'',
+                                      ];
+                }
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Order without customer Fetched Successfully !!', 
+                                            'data'               => $getOrderList,
+                                        ],$this->success_code);
 
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Salesman Orders without customer Function".$e->getMessage()); 
