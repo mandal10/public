@@ -941,7 +941,8 @@ class OrderController extends Controller
                                                                         'orders.status'      => 0,
                                                                         'orders.added_by'    => $this->apiMaskedServices->userId(),
                                                                         'orders.customer_id' => $customerId
-                                                                    ])->groupBy('orders.id', 'order_no', 'orders.delivery_date', 'orders.created_at', 'orders.customer_id')->get();
+                                                                    ])->groupBy('orders.id', 'order_no', 'orders.delivery_date', 'orders.created_at', 'orders.customer_id')
+                                                                      ->latest()->get();
             $orderHistory = [];                                            
             foreach($getHistoryOrders as $getHistoryOrder){
                 $orderHistory[] = [
@@ -991,7 +992,7 @@ class OrderController extends Controller
                                                             'orders.added_by' => $this->apiMaskedServices->userId(),
                                                             'orders.customer_id' => $customerId
                                                             ])->groupBy('orders.id', 'order_no', 'orders.delivery_date', 'orders.created_at', 'orders.customer_id')
-                                                              ->get();
+                                                              ->latest()->get();
             $orderHistory = [];                                            
             foreach($getHistoryOrders as $getHistoryOrder){
                 $orderHistory[] = [
