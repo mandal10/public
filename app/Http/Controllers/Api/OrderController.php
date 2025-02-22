@@ -669,8 +669,8 @@ class OrderController extends Controller
                                         'status_code'   => $this->success_code,
                                         'status'        => $this->success,
                                         'message'       => 'Order Created Successfully !!', 
-                                        'orderId'       => $getOrderDetails->order_no ??'',
-                                        'id'            => $getOrderDetails->id ??'',
+                                        'orderNo'       => $getOrderDetails->order_no ??'',
+                                        'id'            => $getOrderDetails->id ??'',   
                                     ],$this->success_code);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Order details Salesman & Measurment App Function".$e->getMessage()); 
