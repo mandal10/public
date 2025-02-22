@@ -269,7 +269,7 @@ class OrderController extends Controller
     public function generateOrderItmeQr($orderItemId)
     {
         try{
-            $getOrderDetails = $this->orderDetail->with(['getInventory'])->whereId($orderItemId)->first();
+            $getOrderDetails = $this->orderDetail->with(['getInventory'])->whereId($orderItemId)->whereNull('item_qr')->first();
             
             if(!empty($getOrderDetails)){
                 
@@ -278,9 +278,11 @@ class OrderController extends Controller
                                   'item_qr'    => $this->slugServices->smallSlug() ??'',
                                   'updated_by' => $this->apiMaskedServices->userId() ??'',
                                  ];
+                                 
                 #Update order details
                 $this->orderDetail->where('order_id',$orderItemId)->update($qrCodeDetails);
-                
+                $this->orderItemStatus->where('order_id',$orderItemId)->update($qrCodeDetails);
+
                 return response()->json([
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
