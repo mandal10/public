@@ -107,6 +107,7 @@ class MeasurementController extends Controller
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
+        dd($request->all());
         if ($request->order_id) {
             $orderId = $request->order_id;
             $orderData =  Order::where('order_no', $orderId)->with('salesman')->first();
