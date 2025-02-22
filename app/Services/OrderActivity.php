@@ -24,7 +24,7 @@ class OrderActivity{
                                         'item_id'     => $itemId ??'',
                                         'user_id'     => $userId ??'',
                                         'customer_id' => $customerId ?? null ,
-                                        'description' => "Customer created by ".ApiMaskedServices::userName()." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??''
+                                        'description' => "Customer assign by ".ApiMaskedServices::userName()." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??''
                                     ]);
             }
             #Order create history
@@ -62,8 +62,29 @@ class OrderActivity{
             LogServices::createErrorLog("Measurment assignment for Order(".$orderId.") Activity description -".$e->getMessage()); 
         }
     }
-
-
+    
+    /**
+     * @method Order assign For  measurment
+     * @param 
+     * @return response
+     */
+    public static function assignCustomer($orderId,$userId,$customerId=null)
+    {
+        try{
+            #Order create history
+            OrderHistory::create([
+                                    'order_id'    => $orderId ??'',
+                                    'item_id'     => $itemId ??'',
+                                    'user_id'     => $userId ??'',
+                                    'customer_id' => $customerId ?? null ,
+                                    'description' => "Order created by ".ApiMaskedServices::userName()." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??''
+                                ]);
+            
+        }catch(\Throwable $e){
+            LogServices::createErrorLog("Measurment assignment for Order(".$orderId.") Activity description -".$e->getMessage()); 
+        }
+    }
+    
 }  
 
 ?>
