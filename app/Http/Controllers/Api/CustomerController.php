@@ -107,11 +107,12 @@ class CustomerController extends Controller
                             'added_by'=> $this->apiMaskedServices->userId() ??'',
                            ];
 
-           $this->customer->create($customerData);
+            $getCustomer = $this->customer->create($customerData);
            return response()->json([
                                         'status_code'   => $this->success_code,
                                         'status'        => $this->success,
                                         'message'       => 'Customer Created Successfully !!', 
+                                        'customer_id'   => $getCustomer->id ??'',
                                     ],$this->success_code);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Create Customer Function".$e->getMessage()); 
