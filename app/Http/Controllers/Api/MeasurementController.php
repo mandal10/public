@@ -46,6 +46,7 @@ class MeasurementController extends Controller
         $query = Order::where('measurment_status', '0')
             ->where('measurment_assign_to', $userId)
             ->where('order_add_from', '1')
+            ->whereNotNull('customer_id')
             ->with('customer');
         if ($search) {
             $query->whereHas('customer', function ($q) use ($search) {
