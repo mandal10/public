@@ -619,6 +619,11 @@
         function onclickShow() {
            document.getElementById("add_partial_payment_first").style.display = "none";
             document.getElementById("recieved_first").style.display = "none";
+            document.getElementById("credit_pay").onclick = null; 
+            document.getElementById("upi_pay").onclick = null; 
+            document.getElementById("card_pay").onclick = null; 
+            document.getElementById("cash_pay").onclick = null; 
+          
             // var element = document.getElementById("advance_amount");
             // document.getElementById("credit_coupon_amount_div").style.display = "block";
             // var couponElement = document.getElementById("coupon_code");

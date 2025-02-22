@@ -412,7 +412,7 @@ class AdvanceCustomerController extends Controller
              {
                 foreach($allItemsRelatedToOrder as $item)
                 {
-                   $relevantInventory =  $this->inventory->firstWhere('id',$item->inventory_id);
+                   $relevantInventory         =  $this->inventory->firstWhere('id',$item->inventory_id);
                    $inventoryQuantityToUpdate = $relevantInventory->qty - $item->qty;
                    $relevantInventory->update(['qty' => $inventoryQuantityToUpdate]);
                 }   
