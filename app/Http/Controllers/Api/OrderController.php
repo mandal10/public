@@ -299,12 +299,12 @@ class OrderController extends Controller
                                             ],$this->success_code);
                 }else{
                     return response()->json([
-                                                'status_code'  => $this->success_code,
-                                                'status'       => $this->success,
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
                                                 'message'      => 'Qr Code Already Generated.',
                                                 'item_qr'      => $getOrderDetails->item_qr ??'',
 
-                                            ],$this->success_code); 
+                                            ],$this->error_code); 
                 }
                  
             }else{
