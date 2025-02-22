@@ -107,7 +107,6 @@ class MeasurementController extends Controller
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
-        dd($request->all());
         if ($request->order_id) {
             $orderId = $request->order_id;
             $orderData =  Order::where('order_no', $orderId)->with('salesman')->first();
@@ -126,6 +125,7 @@ class MeasurementController extends Controller
         } else {
             $orData = [];
         }
+        dd($orData);
         $custId = $request->custumer_id;
         $custPicture = Customer::where('id', $custId)
             ->where('status', '1') // Ensure the customer is active
