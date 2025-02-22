@@ -134,15 +134,20 @@ class MeasurementController extends Controller
         if ($custPicture) {
 
             $physiqueImage = $custPicture->physique_image;
+            if($physiqueImage){
+                $imageArray = json_decode($physiqueImage, true);
+                // Generate S3 URLs for each image
+                $imageArray = array_filter($imageArray, function ($imagePath) {
+                    return !empty($imagePath);
+                });
+                $imageUrls = array_map(function ($imagePath) {
+                    return $this->getS3urls($imagePath);
+                }, $imageArray);
+            }else{
+                $imageUrls = [];
+            }
             // Convert JSON string to an array
-            $imageArray = json_decode($physiqueImage, true);
-            // Generate S3 URLs for each image
-            $imageArray = array_filter($imageArray, function ($imagePath) {
-                return !empty($imagePath);
-            });
-            $imageUrls = array_map(function ($imagePath) {
-                return $this->getS3urls($imagePath);
-            }, $imageArray);
+           
 
             $responseData = [
                 'physique_image' => $imageUrls,
