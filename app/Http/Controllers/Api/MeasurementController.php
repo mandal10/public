@@ -137,7 +137,9 @@ class MeasurementController extends Controller
             // Convert JSON string to an array
             $imageArray = json_decode($physiqueImage, true);
             // Generate S3 URLs for each image
-            dd($imageArray);
+            $imageArray = array_filter($imageArray, function ($imagePath) {
+                return !empty($imagePath);
+            });
             $imageUrls = array_map(function ($imagePath) {
                 return $this->getS3urls($imagePath);
             }, $imageArray);
