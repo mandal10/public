@@ -134,7 +134,6 @@ class MeasurementController extends Controller
         if ($custPicture) {
 
             $physiqueImage = $custPicture->physique_image;
-dd( $physiqueImage);
             // Convert JSON string to an array
             $imageArray = json_decode($physiqueImage, true);
             // Generate S3 URLs for each image
@@ -151,6 +150,7 @@ dd( $physiqueImage);
                 'profile_picture' => $this->getS3urls($custPicture->avtar),
                 'order'=>$orData
             ];
+            dd($responseData);
 
             // Return a successful response with the physique image data
             $response = apiResponse($this->success_code, $this->success, "Get data successfully", $responseData);
