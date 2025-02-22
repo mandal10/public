@@ -269,34 +269,44 @@ class OrderController extends Controller
     public function generateOrderItmeQr($orderItemId)
     {
         try{
-            $getOrderDetails = $this->orderDetail->with(['getInventory'])->whereId($orderItemId)->whereNull('item_qr')->first();
+            $getOrderDetails = $this->orderDetail->with(['getInventory'])->whereId($orderItemId)->first();
             
             if(!empty($getOrderDetails)){
-                
-                $getOrders = $this->order->whereId($getOrderDetails->order_id)->first();
+                if(empty($getOrderDetails->item_qr)){
+                    $getOrders = $this->order->whereId($getOrderDetails->order_id)->first();
 
-                $getQrCode = $this->slugServices->smallSlug() ??'';
-                $qrCodeDetails = [
-                                  'item_qr'    => $getQrCode ??'',
-                                  'updated_by' => $this->apiMaskedServices->userId() ??'',
-                                 ];
-                                 
-                #Update order details
-                $this->orderDetail->where('order_id',$orderItemId)->update($qrCodeDetails);
-                $this->orderItemStatus->where('order_id',$orderItemId)->update(['item_qr' => $getQrCode ??'']);
+                    $getQrCode = $this->slugServices->smallSlug() ??'';
+                    $qrCodeDetails = [
+                                      'item_qr'    => $getQrCode ??'',
+                                      'updated_by' => $this->apiMaskedServices->userId() ??'',
+                                     ];
+                                     
+                    #Update order details
+                    $this->orderDetail->where('order_id',$orderItemId)->update($qrCodeDetails);
+                    $this->orderItemStatus->where('order_id',$orderItemId)->update(['item_qr' => $getQrCode ??'']);
+    
+                    return response()->json([
+                                                'status_code'        => $this->success_code,
+                                                'status'             => $this->success,
+                                                'message'            => 'QR Generated Successfully !!', 
+                                                'name'               => $getOrderDetails->getGarments->name ?? "",
+                                                'article_no'         => $getOrderDetails->getInventory->article_no ?? '',
+                                                'mfid'               => $getOrderDetails->getInventory->mfid ??'',
+                                                'customer_id'        => $getOrders->getCustomer->customer_id ??'',
+                                                'embroidery'         => ($getOrderDetails->embroidery_amount > 0) ? 1 : 0,
+                                                'item_qr'            => $qrCodeDetails['item_qr'] ??'',
+                                                'delivery_date'      => $getOrderDetails->delivery_date ??'',
+                                            ],$this->success_code);
+                }else{
+                    return response()->json([
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
+                                                'message'      => 'Qr Code Already Generated.',
+                                                'item_qr'      => $getOrderDetails->item_qr ??'',
 
-                return response()->json([
-                                            'status_code'        => $this->success_code,
-                                            'status'             => $this->success,
-                                            'message'            => 'QR Generated Successfully !!', 
-                                            'name'               => $getOrderDetails->getGarments->name ?? "",
-                                            'article_no'         => $getOrderDetails->getInventory->article_no ?? '',
-                                            'mfid'               => $getOrderDetails->getInventory->mfid ??'',
-                                            'customer_id'        => $getOrders->getCustomer->customer_id ??'',
-                                            'embroidery'         => ($getOrderDetails->embroidery_amount > 0) ? 1 : 0,
-                                            'item_qr'            => $qrCodeDetails['item_qr'] ??'',
-                                            'delivery_date'      => $getOrderDetails->delivery_date ??'',
-                                        ],$this->success_code); 
+                                            ],$this->error_code); 
+                }
+                 
             }else{
                 
                 return response()->json([
@@ -491,6 +501,7 @@ class OrderController extends Controller
                                         'stitching_amount' => $orderItem->stitching_amount??'',
                                         'current_status'   => ($orderItem->status)??'',
                                         'qty'              => $orderItem->qty ??'',
+                                        'item_qr'          => $orderItem->item_qr ??'',
                                         'delivery_date'    => $orderItem->delivery_date ??'',
                                         'total_amount'     => $orderItem->total_amount ??'',
                                         'images'           => json_decode($orderItem->getInventory->images ??'') ??'',
@@ -569,9 +580,9 @@ class OrderController extends Controller
                                             'total_amount'          => $item['total_amount'] ?? 0, 
                                             'booking_date'          => Carbon::now()->format('Y-m-d') ??'', 
                                             'delivery_date'         => $item['delivery_date'] ?? Carbon::now()->format('Y-m-d'), 
-                                            'garment_photo'         => $item['garment_photo'] ?? null, 
-                                            'garment_video'         => $item['garment_video'] ?? null, 
-                                            'garment_audio'         => $item['garment_audio'] ?? null, 
+                                            'garment_photo'         => $item['garment_photo'] ?? NULL, 
+                                            'garment_video'         => $item['garment_video'] ?? NULL,
+                                            'garment_audio'         => $item['garment_audio'] ?? NULL,
                                             'added_by'              => $this->apiMaskedServices->userId() ??'',
                                         ];
                     #Create order item 
@@ -631,10 +642,10 @@ class OrderController extends Controller
                                             'total_amount'          => $item['total_amount'] ?? 0, 
                                             'booking_date'          => Carbon::now()->format('Y-m-d') ??'', 
                                             'delivery_date'         => $item['delivery_date'] ?? Carbon::now()->format('Y-m-d'), 
-                                            'garment_photo'         => $item['garment_photo'] ?? null, 
-                                            'garment_video'         => $item['garment_video'] ?? null, 
-                                            'garment_audio'         => $item['garment_audio'] ?? null,
-                                            'fabric_image'          => $item['fabric_image'] ?? null,  
+                                            'garment_photo'         => $item['garment_photo'] ?? NULL, 
+                                            'garment_video'         => $item['garment_video'] ?? NULL, 
+                                            'garment_audio'         => $item['garment_audio'] ?? NULL,
+                                            'fabric_image'          => $item['fabric_image'] ?? NULL,  
                                             'added_by'              => $this->apiMaskedServices->userId() ??'',
                                          ];
                     #Create order item 
