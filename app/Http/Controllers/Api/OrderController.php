@@ -580,9 +580,9 @@ class OrderController extends Controller
                                             'total_amount'          => $item['total_amount'] ?? 0, 
                                             'booking_date'          => Carbon::now()->format('Y-m-d') ??'', 
                                             'delivery_date'         => $item['delivery_date'] ?? Carbon::now()->format('Y-m-d'), 
-                                            'garment_photo'         => $item['garment_photo'] ?? null, 
-                                            'garment_video'         => $item['garment_video'] ?? null, 
-                                            'garment_audio'         => $item['garment_audio'] ?? null, 
+                                            'garment_photo'         => $item['garment_photo'] ?? NULL, 
+                                            'garment_video'         => $item['garment_video'] ?? NULL,
+                                            'garment_audio'         => $item['garment_audio'] ?? NULL,
                                             'added_by'              => $this->apiMaskedServices->userId() ??'',
                                         ];
                     #Create order item 
@@ -642,10 +642,10 @@ class OrderController extends Controller
                                             'total_amount'          => $item['total_amount'] ?? 0, 
                                             'booking_date'          => Carbon::now()->format('Y-m-d') ??'', 
                                             'delivery_date'         => $item['delivery_date'] ?? Carbon::now()->format('Y-m-d'), 
-                                            'garment_photo'         => $item['garment_photo'] ?? null, 
-                                            'garment_video'         => $item['garment_video'] ?? null, 
-                                            'garment_audio'         => $item['garment_audio'] ?? null,
-                                            'fabric_image'          => $item['fabric_image'] ?? null,  
+                                            'garment_photo'         => $item['garment_photo'] ?? NULL, 
+                                            'garment_video'         => $item['garment_video'] ?? NULL, 
+                                            'garment_audio'         => $item['garment_audio'] ?? NULL,
+                                            'fabric_image'          => $item['fabric_image'] ?? NULL,  
                                             'added_by'              => $this->apiMaskedServices->userId() ??'',
                                          ];
                     #Create order item 
