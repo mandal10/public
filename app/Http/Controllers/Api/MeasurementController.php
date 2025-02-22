@@ -125,7 +125,6 @@ class MeasurementController extends Controller
         } else {
             $orData = [];
         }
-        dd($orData);
         $custId = $request->custumer_id;
         $custPicture = Customer::where('id', $custId)
             ->where('status', '1') // Ensure the customer is active
@@ -134,8 +133,8 @@ class MeasurementController extends Controller
         // Check if the customer has a physique image
         if ($custPicture) {
 
-            $physiqueImage = $custPicture->physique_image;;
-
+            $physiqueImage = $custPicture->physique_image;
+dd( $physiqueImage);
             // Convert JSON string to an array
             $imageArray = json_decode($physiqueImage, true);
             // Generate S3 URLs for each image
