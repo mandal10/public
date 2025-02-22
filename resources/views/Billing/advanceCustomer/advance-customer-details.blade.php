@@ -431,7 +431,7 @@
                                     <div class="delete_modal_footer" id="add_partial_payment_first">
                                         <button type="button" class="Confirm_btn mr-0" onclick="onclickShow()">Add Partial Payment </button>
                                     </div>
-                                    <div class="delete_modal_footer pr-0">
+                                    <div class="delete_modal_footer pr-0" id="recieved_first">
                                         <button type="button" id="1" onclick="submitAmount(this)" class="Confirm_btn mr-0">Received</button>
                                     </div>
                                 </div>
@@ -459,18 +459,10 @@
                                         </div>
                                         <div class="col-lg-12 col-md-12 col-sm-12 mt-3 text-center">
                                             <div class="input_box input_width">
-                                                <label for="">Cash Amount</label>
+                                                <label for="">Advance Amount</label>
                                                 <input type="number" min="0"  name="advance_amount_partial" id="advance_amount_partial" value="{{ isset($order) ? $order->total_payment * 0.30 : 'NA' }}" id="customerName"
                                                     placeholder="Advance Amount" oninput="checkAdvanceAmount(this,'{{$order->total_payment}}','2')">
                                                     <span id="pay_amount_2" class="arror_text"></span>
-                                            </div>
-                                        </div>
-                                      
-                                        <div class="col-lg-6 col-md-6 col-sm-12 mt-4">
-                                            <div class="input_box">
-                                                <label for="">Advance Amount</label>
-                                                <input type="text" class="disabled_input" name="partial_advance_amount" id="partial_advance_amount"
-                                                    placeholder="Advance Amount" readonly value="{{ isset($order) ? $order->total_payment * 0.30 : 'NA' }}">
                                             </div>
                                         </div>
                                         
@@ -625,13 +617,15 @@
 </script>
     <script>
         function onclickShow() {
-            var element = document.getElementById("advance_amount");
-            document.getElementById("credit_coupon_amount_div").style.display = "block";
-            var couponElement = document.getElementById("coupon_code");
-            couponElement.required = true;
+           document.getElementById("add_partial_payment_first").style.display = "none";
+            document.getElementById("recieved_first").style.display = "none";
+            // var element = document.getElementById("advance_amount");
+            // document.getElementById("credit_coupon_amount_div").style.display = "block";
+            // var couponElement = document.getElementById("coupon_code");
+            // couponElement.required = true;
 
             $("#pay_amount").text(""); 
-            document.getElementById("coupon_div").style.display = "block";
+            // document.getElementById("coupon_div").style.display = "block";
             document.getElementById("AddPartial").style.display = "block";
             // document.querySelector(".add_partial_btn").style.display = "none";
         }
