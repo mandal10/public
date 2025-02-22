@@ -153,7 +153,6 @@ class MeasurementController extends Controller
                 'profile_picture' => $this->getS3urls($custPicture->avtar),
                 'order'=>$orData
             ];
-            dd($responseData);
 
             // Return a successful response with the physique image data
             $response = apiResponse($this->success_code, $this->success, "Get data successfully", $responseData);
