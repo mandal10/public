@@ -23,7 +23,6 @@ class Payment extends Model
                             'payment_type',
                             'amount_with_payment_type',
                             'added_by',
-                            'amount_with_payment_type',
                             'updated_by',
                             'deleted_by'
                           ];
