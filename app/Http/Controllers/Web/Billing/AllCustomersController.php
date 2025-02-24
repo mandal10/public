@@ -174,7 +174,10 @@ class AllCustomersController extends Controller
     public function OrderHistoryDetails(Request $request,$orderSlug)
     {
         try{
-            $order = $this->order->with('orderDetail','orderDetail.getInventory','salesman','customer','orderDetail.getGarments')->firstWhere('slug', $orderSlug); 
+            $order = $this->order->with(['orderDetail'=> function($query)
+            {
+                $query->where('status', 9);
+            },'orderDetail.getInventory','salesman','customer','orderDetail.getGarments'])->firstWhere('slug', $orderSlug); 
             if(!$order)
             {
                 $notification = [
