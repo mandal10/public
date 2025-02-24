@@ -283,7 +283,7 @@ class OrderController extends Controller
                                      
                     #Update order details
                     $this->orderDetail->whereId($orderItemId)->update($qrCodeDetails);
-                    $this->orderItemStatus->where('order_id',$orderItemId)->update(['item_qr' => $getQrCode ??'']);
+                    $this->orderItemStatus->where('item_id',$orderItemId)->update(['item_qr' => $getQrCode ??'']);
     
                     return response()->json([
                                                 'status_code'        => $this->success_code,
