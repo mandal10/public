@@ -40,7 +40,7 @@ class Fabriccollectorcontroller extends Controller
 
         // Build query with conditions
         $query = OrderItemStatus::where('fabric_collector_status', '1')
-            ->with(['customer', 'salesman.role', 'item.getInventory']); // Use `inventory`, NOT `getInventory`
+            ->with(['customer', 'salesman.role', 'item.getInventory','item.getGarments']); // Use `inventory`, NOT `getInventory`
 
         if ($search) {
             $query->whereHas('customer', function ($q) use ($search) {
@@ -68,7 +68,7 @@ class Fabriccollectorcontroller extends Controller
 
                 return [
                     'item_received'  => $orderStatus->fabric_collector_status == '1' ? false : true,
-                    'item_name'      => optional($orderStatus->item)->item_name ?? 'N/A',
+                    'item_name'      => optional($orderStatus->item->getGarments)->name ?? 'N/A',
                     'item_id'        => optional($orderStatus->item)->id ?? 'N/A',
                     'salesman_name'  => optional($orderStatus->salesman)->name ?? 'N/A',
                     'role'  => optional($orderStatus->salesman->role)->name ?? 'N/A',
@@ -78,7 +78,7 @@ class Fabriccollectorcontroller extends Controller
                     'mf_id'          => optional($orderStatus->item)->mfid ?? 'N/A',
                     'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                     'fabric_image'   => $imageUrl ?? 'N/A',
-                    'order_by'       => ($orderStatus->item->getOrder->order_add_from == 1) ?"Salesman ":"Measurment"  ?? 'N/A',
+                    'order_by'       => ($orderStatus->item->getOrder->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
                 ];
             });
             $responseData = [
@@ -118,7 +118,7 @@ class Fabriccollectorcontroller extends Controller
         $checkStatus = OrderItemStatus::where('item_qr', $qr)->first();
         if ($checkStatus->fabric_collector_status == '1') {
             $data = ['next_step' => 1];
-            $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['fabric_collector_status' => 2]);
+            $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['fabric_collector_status' => 2,"item_current_status"=> 3]);
             if ($updateRecive) {
                 return apiResponse(
                     $this->success_code,
@@ -139,10 +139,10 @@ class Fabriccollectorcontroller extends Controller
             $garmentPhoto = [];
             // $patternCutterList = User::where('role_id', '6')->select('name', 'id', 'role_id')->get()->toArray();
             $patternCutterList = User::where('role_id', 6)
-            ->leftJoin('order_details', 'users.id', '=', 'order_details.pattern_cutter_assign_to')
-            ->select('users.id', 'users.name', DB::raw('COUNT(order_details.id) as assigned_orders'))
-            ->groupBy('users.id', 'users.name')
-            ->get();
+                ->leftJoin('order_details', 'users.id', '=', 'order_details.pattern_cutter_assign_to')
+                ->select('users.id', 'users.name', DB::raw('COUNT(order_details.id) as assigned_orders'))
+                ->groupBy('users.id', 'users.name')
+                ->get();
             $query = OrderItemStatus::where('item_qr', $qr)
                 ->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
             $images = optional($query->item->getInventory)->images ?? '[]';
@@ -195,14 +195,14 @@ class Fabriccollectorcontroller extends Controller
                 $upper_body[$da->key] = $da->value;
             }
             $data = [
-                'order_id'=>$query->order_id,
+                'order_id' => $query->order_id,
                 'fabric_id' => optional($query->item->getInventory)->article_no,
-                'garment_icon'=>isset(optional($query->item->getGarments)->image) ? $this->getS3urls(optional($query->item->getGarments)->image) : null,
+                'garment_icon' => isset(optional($query->item->getGarments)->image) ? $this->getS3urls(optional($query->item->getGarments)->image) : null,
                 'fabric_img' => $fabricImage,
                 'garment_img' => $garmentPhoto,
                 'audio' => $audioUrl,
                 'item_received'  => $query->fabric_collector_status == '1' ? false : true,
-                'item_name'      => optional($query->item)->item_name ?? 'N/A',
+                'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
                 'item_id'        => optional($query->item)->id ?? 'N/A',
                 'salesman_name'  => optional($query->salesman)->name ?? 'N/A',
                 'salesman_number'  => optional($query->salesman)->contact ?? 'N/A',
@@ -227,30 +227,125 @@ class Fabriccollectorcontroller extends Controller
             );
             return $response;
         } elseif ($checkStatus->fabric_collector_status == '3') {
-            $patternCutter = OrderDetail::where('id', $checkStatus->item_id)->select('pattern_cutter_assign_to')->first();
-            $patternCutterList = User::where('role_id', '6')->select('name', 'id', 'role_id')->get()->toArray();
+            // $patternCutter = OrderDetail::where('id', $checkStatus->item_id)->select('pattern_cutter_assign_to')->first();
+            // $patternCutterList = User::where('role_id', '6')->select('name', 'id', 'role_id')->get()->toArray();
+            $patternCutter = OrderDetail::where('id', $checkStatus->item_id)
+                ->select('pattern_cutter_assign_to')
+                ->first();
 
+            $patternCutterList = User::where('role_id', 6)
+                ->leftJoin('order_details', 'users.id', '=', 'order_details.pattern_cutter_assign_to')
+                ->select('users.id', 'users.name', DB::raw('COUNT(order_details.id) as assigned_orders'))
+                ->groupBy('users.id', 'users.name');
             if ($patternCutter && $patternCutter->pattern_cutter_assign_to) {
-                $patternCutterList = array_filter($patternCutterList, function ($user) use ($patternCutter) {
-                    return $user['id'] != $patternCutter->pattern_cutter_assign_to;
-                });
-
-                // Reindex the array
-                $patternCutterList = array_values($patternCutterList);
-                $data = [
-                    'pattern_cutter_list' => $patternCutterList,
-                    'next_step' => '2'
-                ];
-                $response =  apiResponse(
-                    $this->success_code,
-                    $this->success,
-                    "Data retrieved successfully",
-                    $data
-                );
-            } else {
-                return apiResponse($this->error_code, $this->error, "Data not retrieved successfully please try again");
+                $patternCutterList->where('users.id', '!=', $patternCutter->pattern_cutter_assign_to);
             }
+
+            $patternCutterList = $patternCutterList->get()->toArray();
+            $query = OrderItemStatus::where('item_qr', $qr)
+                ->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
+            $images = optional($query->item->getInventory)->images ?? '[]';
+            $imagesArray = is_string($images) ? json_decode($images, true) : $images;
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $imagesArray = [];
+            }
+
+            $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
+            foreach ($allImage as $img) {
+                $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+            }
+
+            ///************* garment phot0 */
+
+
+            $garmentImages = optional($query->item)->garment_photo ?? '[]';
+            $GarmentImagesArray = is_string($garmentImages) ? json_decode($garmentImages, true) : $garmentImages;
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $GarmentImagesArray = [];
+            }
+
+            $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
+            if (isset($garmentAllImage)) {
+                foreach ($garmentAllImage as $img) {
+                    $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                }
+            }
+
+            //// garment audio**************************
+            $audio = optional($query->item)->garment_audio ?? '[]';
+            $audioArray = is_string($audio) ? json_decode($audio, true) : $images;
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $audioArray = [];
+            }
+
+            $firstAudio = is_array($audioArray) && !empty($audioArray) ? $audioArray[0] : null;
+            $audioUrl = isset($firstAudio) ? $this->getS3urls($firstAudio) : null;
+
+            if ($query->item->getGarments->body_type == 'UB') {
+                $details =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '2')->select('key', 'value')->get();
+            } elseif ($query->item->getGarments->body_type == 'UB') {
+                $details =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '3')->select('key', 'value')->get();
+            }
+            $length =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
+            foreach ($details as $da) {
+                $upper_body[$da->key] = $da->value;
+            }
+            $data = [
+                'order_id' => $query->order_id,
+                'fabric_id' => optional($query->item->getInventory)->article_no,
+                'garment_icon' => isset(optional($query->item->getGarments)->image) ? $this->getS3urls(optional($query->item->getGarments)->image) : null,
+                'fabric_img' => $fabricImage,
+                'garment_img' => $garmentPhoto,
+                'audio' => $audioUrl,
+                'item_received'  => $query->fabric_collector_status == '1' ? false : true,
+                'item_name'      => optional($query->item)->item_name ?? 'N/A',
+                'item_id'        => optional($query->item)->id ?? 'N/A',
+                'salesman_name'  => optional($query->salesman)->name ?? 'N/A',
+                'salesman_number'  => optional($query->salesman)->contact ?? 'N/A',
+                'role'  => optional($query->salesman->role)->name ?? 'N/A',
+                'customer_id'    => optional($query->customer)->customer_id ?? 'N/A',
+                'customer_name'  => optional($query->customer)->name ?? 'N/A',
+                'delivery_date'  => optional($query->item)->delivery_date ?? 'N/A',
+                'mf_id'          => optional($query->item)->mfid ?? 'N/A',
+                'delivery_date' =>  optional($query->item)->delivery_date ?? 'N/A',
+                'embroidery'     => !empty($orderStatus->item) && $query->item->embroidery_amount != 0,
+                'body_measurement' => $upper_body,
+                'lenght' => $length->value,
+                'pattern_cutter_list' => $patternCutterList,
+                'next_step' => 3
+
+            ];
+            $response =  apiResponse(
+                $this->success_code,
+                $this->success,
+                "Data retrieved successfully",
+                $data
+            );
             return $response;
+            // if ($patternCutter && $patternCutter->pattern_cutter_assign_to) {
+            //     $patternCutterList = array_filter($patternCutterList, function ($user) use ($patternCutter) {
+            //         return $user['id'] != $patternCutter->pattern_cutter_assign_to;
+            //     });
+
+            //     // Reindex the array
+            //     $patternCutterList = array_values($patternCutterList);
+            //     $data = [
+            //         'pattern_cutter_list' => $patternCutterList,
+            //         'next_step' => '2'
+            //     ];
+            //     $response =  apiResponse(
+            //         $this->success_code,
+            //         $this->success,
+            //         "Data retrieved successfully",
+            //         $data
+            //     );
+            // } else {
+            //     return apiResponse($this->error_code, $this->error, "Data not retrieved successfully please try again");
+            // }
+            // return $response;
         }
     }
     public function patternCutterAssign(Request $request)
@@ -265,7 +360,7 @@ class Fabriccollectorcontroller extends Controller
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
         $orderUpdate = OrderDetail::where('id', $request->item_id)->where('order_id', $request->order_id)->update(['pattern_cutter_assign_to' => $request->assign_to]);
-        $orderitemStatus = OrderItemStatus::where('item_id', $request->item_id)->where('order_id', $request->order_id)->update(['fabric_collector_status' => '3']);
+        $orderitemStatus = OrderItemStatus::where('item_id', $request->item_id)->where('order_id', $request->order_id)->update(['fabric_collector_status' => 3, 'pattern_cutter_status' => 1]);
         if ($orderUpdate && $orderitemStatus) {
             $response =  apiResponse(
                 $this->success_code,

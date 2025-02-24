@@ -46,6 +46,7 @@ class MeasurementController extends Controller
         $query = Order::where('measurment_status', '0')
             ->where('measurment_assign_to', $userId)
             ->where('order_add_from', '1')
+            ->whereNotNull('customer_id')
             ->with('customer');
         if ($search) {
             $query->whereHas('customer', function ($q) use ($search) {
@@ -132,14 +133,21 @@ class MeasurementController extends Controller
         // Check if the customer has a physique image
         if ($custPicture) {
 
-            $physiqueImage = $custPicture->physique_image;;
-
+            $physiqueImage = $custPicture->physique_image;
+            if($physiqueImage){
+                $imageArray = json_decode($physiqueImage, true);
+                // Generate S3 URLs for each image
+                $imageArray = array_filter($imageArray, function ($imagePath) {
+                    return !empty($imagePath);
+                });
+                $imageUrls = array_map(function ($imagePath) {
+                    return $this->getS3urls($imagePath);
+                }, $imageArray);
+            }else{
+                $imageUrls = [];
+            }
             // Convert JSON string to an array
-            $imageArray = json_decode($physiqueImage, true);
-            // Generate S3 URLs for each image
-            $imageUrls = array_map(function ($imagePath) {
-                return $this->getS3urls($imagePath);
-            }, $imageArray);
+           
 
             $responseData = [
                 'physique_image' => $imageUrls,
