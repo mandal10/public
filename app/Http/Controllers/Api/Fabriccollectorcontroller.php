@@ -40,7 +40,7 @@ class Fabriccollectorcontroller extends Controller
 
         // Build query with conditions
         $query = OrderItemStatus::where('fabric_collector_status', '1')
-            ->with(['customer', 'salesman.role', 'item.getInventory']); // Use `inventory`, NOT `getInventory`
+            ->with(['customer', 'salesman.role', 'item.getInventory','item.getGarments']); // Use `inventory`, NOT `getInventory`
 
         if ($search) {
             $query->whereHas('customer', function ($q) use ($search) {
@@ -68,7 +68,7 @@ class Fabriccollectorcontroller extends Controller
 
                 return [
                     'item_received'  => $orderStatus->fabric_collector_status == '1' ? false : true,
-                    'item_name'      => optional($orderStatus->item)->item_name ?? 'N/A',
+                    'item_name'      => optional($orderStatus->item->getGarments)->name ?? 'N/A',
                     'item_id'        => optional($orderStatus->item)->id ?? 'N/A',
                     'salesman_name'  => optional($orderStatus->salesman)->name ?? 'N/A',
                     'role'  => optional($orderStatus->salesman->role)->name ?? 'N/A',
@@ -202,7 +202,7 @@ class Fabriccollectorcontroller extends Controller
                 'garment_img' => $garmentPhoto,
                 'audio' => $audioUrl,
                 'item_received'  => $query->fabric_collector_status == '1' ? false : true,
-                'item_name'      => optional($query->item)->item_name ?? 'N/A',
+                'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
                 'item_id'        => optional($query->item)->id ?? 'N/A',
                 'salesman_name'  => optional($query->salesman)->name ?? 'N/A',
                 'salesman_number'  => optional($query->salesman)->contact ?? 'N/A',
