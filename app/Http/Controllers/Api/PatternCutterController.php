@@ -181,4 +181,65 @@ class PatternCutterController extends Controller
         } 
     }
     
+    /**
+     * @method Get Order item status detaisl(customer, slaesman, order)
+     * @param order Item Status Id
+     * @return response
+     */
+    public function getOrderItemStatusDetails($orderItemStatusQrCode)
+    {
+        try{
+            $getOrderItemStatus = $this->orderItemStatus->where('item_qr',$orderItemStatusQrCode)->first();
+            if($getOrderItemStatus){
+                $generalInformation = [
+                                        'avtar'             => $getOrderItemStatus->customer->avtar ??"",
+                                        'salesman_name'     => $getOrderItemStatus->item->getUserDetails->name ?? "",
+                                        'salesman_contact'  => $getOrderItemStatus->item->getUserDetails->contact ?? "",
+                                        'customer_no'       => $getOrderItemStatus->customer->customer_id ??"",
+                                        'customer_name'     => $getOrderItemStatus->customer->name ??"",
+                                        'physique_image'    => $getOrderItemStatus->customer->physique_image ??"",
+                                      ];
+
+                $garmentInformation = [
+                                        'article_no'      => $getOrderItemStatus->item->getInventory->article_no  ??"",
+                                        'delivery_date'   => $getOrderItemStatus->item->delivery_date ?? "",
+                                        'quality'         => $getOrderItemStatus->item->quality ?? "",
+                                        'garment_photo'   => json_decode($getOrderItemStatus->item->garment_photo) ?? "",
+                                        'garment_video'   => json_decode($getOrderItemStatus->item->garment_video) ?? "",
+                                        'garment_audio'   => json_decode($getOrderItemStatus->item->garment_audio) ?? "",
+                                        'fabric_image'    => json_decode($getOrderItemStatus->item->fabric_image) ?? "",
+                                      ];
+                $measurmentInformation = [
+                                            'avtar'             => $getOrderItemStatus->customer->avtar ??"",
+                                            'salesman_name'     => $getOrderItemStatus->item->getUserDetails->name ?? "",
+                                            'salesman_contact'  => $getOrderItemStatus->item->getUserDetails->contact ?? "",
+                                            'customer_no'       => $getOrderItemStatus->customer->customer_id ??"",
+                                            'customer_name'     => $getOrderItemStatus->customer->name ??"",
+                                            'physique_image'    => $getOrderItemStatus->customer->physique_image ??"",
+                                         ];
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Order Item Detail Fetched Successfully.', 
+                                            'generalInformation' => $generalInformation,
+                                            'garmentInformation' => $garmentInformation,
+                                            'garmentInformation' => $garmentInformation
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'No Data Found.', 
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Send Item To Trims From Pattern Cutter -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        } 
+    }
+
 }

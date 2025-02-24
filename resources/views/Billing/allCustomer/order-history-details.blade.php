@@ -124,7 +124,7 @@
                                     </div>
                                 </div>
                                 <a class="view_btn" data-toggle="modal" data-target="#PayAdvance"
-                                    style="background-color: #44A53B;">Pay Again</a>
+                                    style="background-color: #44A53B;">Advance Again</a>
                             </div>
                         </div>
                         @else
@@ -264,7 +264,7 @@
                                                         <div class="item_name_box1" style="border-right: none">
                                                             <label for="">Fabric Images</label>
                                                             <div class="upload_Garment_img">
-                                                                @if (isset($item->getInventory->images) && !empty($item->getInventory->images))
+                                                                @if (isset($item->getInventory->images) && !empty($item->getInventory->images) && (is_array($item->getInventory->images) || is_object($item->getInventory->images)))
                                                                 @foreach (json_decode($item->getInventory->images, true) as $image)
                                                                     <div class="edit_image">
                                                                         <img class="select_image"
@@ -282,7 +282,7 @@
                                                         <div class="item_name_box1" style="border-right: none">
                                                             <label for="">Garment Photos</label>
                                                             <div class="upload_Garment_img">
-                                                                @if (isset($item->garment_photo) && !empty($item->garment_photo))
+                                                                @if (isset($item->garment_photo) && !empty($item->garment_photo) && (is_array($item->garment_photo) || is_object($item->garment_photo)))
                                                                 @foreach (json_decode($item->garment_photo, true) as $image)
                                                                     <div class="edit_image">
                                                                         <img class="select_image"
@@ -396,7 +396,7 @@
                                                         <div class="item_name_box1" style="border-right: none">
                                                             <label for="">Fabric Images</label>
                                                             <div class="upload_Garment_img">
-                                                                @if (isset($item->getInventory->images) && !empty($item->getInventory->images))
+                                                                @if (isset($item->getInventory->images) && !empty($item->getInventory->images) && (is_array($item->getInventory->images) || is_object($item->getInventory->images)))
                                                                 @foreach (json_decode($item->getInventory->images, true) as $image)
                                                                     <div class="edit_image">
                                                                         <img class="select_image"
@@ -414,7 +414,7 @@
                                                         <div class="item_name_box1" style="border-right: none">
                                                             <label for="">Garment Photos</label>
                                                             <div class="upload_Garment_img">
-                                                                @if (isset($item->garment_photo) && !empty($item->garment_photo))
+                                                                @if (isset($item->garment_photo) && !empty($item->garment_photo) && (is_array($item->garment_photo) || is_object($item->garment_photo)))
                                                                 @foreach (json_decode($item->garment_photo, true) as $image)
                                                                     <div class="edit_image">
                                                                         <img class="select_image"
