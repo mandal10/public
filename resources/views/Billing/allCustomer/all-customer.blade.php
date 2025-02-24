@@ -95,9 +95,9 @@
            "processing": true,
            "serverSide": true,
            "ordering": false,
-           "bLengthChange": true,
            "stateSave": true,
-           "searching": false, 
+           "bLengthChange": true,
+           "searching": true, 
            "info": true,
            "language": {
                "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
