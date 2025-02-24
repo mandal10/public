@@ -38,7 +38,7 @@ return new class extends Migration
             $table->bigInteger('assign_by')->comment('assign to tailor by')->nullable()->index();
             $table->integer('pattern_cutter_assign_to')->comment('pattern cutter id')->nullable()->index();
             $table->integer('trim_assign_to')->comment('pattern cutter id')->nullable()->index();
-            $table->integer('status')->default(1)->comment('1 for salesman,2 for measurment, 3 for fabric_collector, 4 for pattern_collector, 5 for trims, 6 for factory Head,7 for tailor,8 for quality check, 9 for inhouse, 10 for trail , 0 for delivered')->index();
+            $table->integer('status')->default(1)->comment('1 for salesman,2 for measurment, 3 for fabric_collector, 4 for pattern_collector, 5 for trims, 6 for factory Head,7 for tailor,8 for quality check, 9 for inhouse, 10 for trail ,11 for delivery , 12 for billing, 0 for delivered')->index();
             $table->string('discount_voucher')->nullable()->index();
             $table->bigInteger('discount_amount')->default(0)->index();
             $table->json('garment_photo')->nullable();
