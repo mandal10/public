@@ -124,7 +124,7 @@
                                     </div>
                                 </div>
                                 <a class="view_btn" data-toggle="modal" data-target="#PayAdvance"
-                                    style="background-color: #44A53B;">Pay Advance Again</a>
+                                    style="background-color: #44A53B;">Pay Again</a>
                             </div>
                         </div>
                         @else
