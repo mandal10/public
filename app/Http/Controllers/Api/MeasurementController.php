@@ -50,7 +50,8 @@ class MeasurementController extends Controller
                 ->where('measurment_assign_to', $userId)
                 ->where('order_add_from', '1')
                 ->whereNotNull('customer_id')
-                ->with('customer');
+                ->with('customer')
+                ->orderBy('id', 'DESC');
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
                     $q->where('id', 'LIKE', "%$search%")
