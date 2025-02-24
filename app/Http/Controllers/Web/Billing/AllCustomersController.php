@@ -199,7 +199,7 @@ class AllCustomersController extends Controller
     }
       /**
      * @method helps to submit advance payment(GET)
-     * @param request
+     * @param request 
      * @return 
      */
     public function advanceRecieved(Request $request)
