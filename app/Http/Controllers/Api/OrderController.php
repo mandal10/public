@@ -158,7 +158,7 @@ class OrderController extends Controller
             $orderQuery = $this->order->select('orders.id as orders_id','orders.customer_id as customer_id','orders.added_by as orders_added_by','orders.created_at as created_at')->where([
                                                  'orders.added_by'               => $salesmanId,
                                                  'advance_payment_status'        => 1,
-                                                 'measurment_status'             => 0
+                                                 'measurment_status'             => 1
                                                 ])->latest();
             $serachKey = $request->search;
             if($serachKey){
