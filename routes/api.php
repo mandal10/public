@@ -161,10 +161,15 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('fabric-order-list',[FabricSellingController::class,'index']);
     Route::get('fabric-order-item-list/{fabricOrderId}',[FabricSellingController::class,'getFabricSellingItem']);
     Route::post('create-fabric-order',[FabricSellingController::class,'storeFabricSelling']);
-
+ 
     /*--------------------------------------Apply Coupon Routes(Salesman App Api)-----------------------------------*/
     Route::post('apply-voucher',[DiscountController::class,'applyVoucher']);
     
+    /*--------------------------------------Pattern Cutter Routes(Pattern Cutter App Api)----------------------------------------*/
+    Route::get('get-pattern-cutter-order-item-list',[PatternCutterController::class,'index']);
+    
+
+
     /*-----------------------------------Profile Routes(Inventory App Api)------------------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);
     Route::post('update-profile',[LoginController::class,'updateProfile']);

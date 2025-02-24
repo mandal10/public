@@ -88,5 +88,15 @@ class OrderDetail extends Model
     {
         return $this->belongsTo(MeasurmentDetail::class, 'order_id');
     } 
+    
+    /**
+     * @method Get item added by
+     * @param
+     * @return relation
+     */
+    public function getUserDetails():BelongsTo
+    {
+        return $this->belongsTo(User::class,'added_by','id');
+    }
 
 }
