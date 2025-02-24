@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\Fabriccollectorcontroller;
 use App\Http\Controllers\Api\DiscountController;
 use App\Http\Controllers\Api\FabricSellingController;
 use App\Http\Controllers\Api\IncentiveController;
+use App\Http\Controllers\Api\PatternCutterController;
 
 /*
 |--------------------------------------------------------------------------
