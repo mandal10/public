@@ -12,7 +12,9 @@ use App\Models\Payment;
 use App\Services\AuthInfo;
 use App\Services\LogServices;
 use App\Trait\StatusTrait;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 
 class AllCustomersController extends Controller
@@ -203,62 +205,128 @@ class AllCustomersController extends Controller
     public function advanceRecieved(Request $request)
     {
         dd($request->all());
+        DB::beginTransaction();
         try{
-            $paymentMode = $request->paymentMode;
-            if(!$paymentMode)
-            {
-                return response()->json(['status' => false, 'error' => "Please select payment mode"], 400); 
-            }
-            $order1 = $this->order->firstWhere(['slug' => $request->order_slug, 'customer_id' => $request->customer_id]);
+            $paymentType        = [];
+            $paidAmountArray    = [];
+
+            $upiAmount          = $request->upiAmount;
+            $cardAmount         = $request->cardAmount;
+            $cashAmount         = $request->cashAmount;
+            $customerId         = $request->customer_id;
+            $orderSlug          = $request->order_slug;
+
+            $order1 = $this->order->with('orderDetail')->firstWhere(['slug' => $orderSlug, 'customer_id' => $request->customer_id]);
             
             if (!$order1) {
                 return response()->json(['status' => false, 'error' => "Order not found"], 404);
             }
+            $orderAdvancepaymentStatus = $order1->advance_payment_status;
+            if (!$orderAdvancepaymentStatus) {
+                return response()->json(['status' => false, 'error' => "First make its advance payment ,go to advance customers list"], 400);
+            }
 
-            $orderTotalAmount   = $order1->total_payment;
-            $advanceAmount      = $request->advanceAmount;
-            $minAdvanceRequired = $orderTotalAmount * 0.3;
+            $orderTotalAmount          = $order1->total_payment;
+            $minAdvanceRequired        = $orderTotalAmount * 0.3;
 
-            if (!$advanceAmount) {
-                return response()->json(['status' => false, 'error' => "Fill the advance amount"], 400);
+            if(!isset($upiAmount) && !isset($cashAmount) && !isset($cardAmount))
+            {
+                return response()->json(['status' => false, 'error' => "Please choose one of the payment option and fill some amount"], 400);
             }
-            if ($advanceAmount > $orderTotalAmount) {
-                return response()->json(['status' => false, 'error' => "Advance amount is bigger than total amount"], 400);
+
+            $totalPaidAmount = (isset($upiAmount) ? (int)$upiAmount : 0) + (isset($cardAmount) ? (int)$cardAmount : 0) + (isset($cashAmount) ? (int)$cashAmount : 0);
+            
+            if( $totalPaidAmount > $orderTotalAmount)
+            {
+                return response()->json(['status' => false, 'error' => "Advance amount is bigger than order total payment"], 400);
             }
-            if ($advanceAmount < $minAdvanceRequired) {
-                return response()->json(['status' => false, 'error' => "Need to Pay Minimum 30% of Total Amount"], 400);
+            if(isset($cashAmount))
+            {
+                $paidAmountArray = Arr::add($paidAmountArray, 'cash', $cashAmount);
+                $paymentType[] = 1;
             }
+            if(isset($cardAmount))
+            {
+                $paidAmountArray = Arr::add($paidAmountArray, 'card', $cardAmount);
+                 $paymentType[] = 2;
+            }
+            if(isset($upiAmount)){
+                $paidAmountArray = Arr::add($paidAmountArray, 'upi', $upiAmount);
+                $paymentType[] = 3;
+            }
+            $advanceAmount      = $totalPaidAmount;
             #now we will make status change or will add some data in related tables
             #1. in orders table
-            $totalpaidAmount = (int)($advanceAmount) + $order1->advance_payment ?? 0;
-            $pendingAmount   = ($orderTotalAmount - $totalpaidAmount) ?? 0;
             $data = [
-                        'advance_payment'        => $totalpaidAmount,
+                        'advance_payment_status' => 1,
+                        'advance_payment'        => isset($advanceAmount) ? (int)($advanceAmount) : 0 ,
+                        'credit_coupon'          => null,
+                        'credit_coupon_amount'   => null,
                         'updated_by'             => $this->authInfo->getUserId() ?? Auth::user()->id
             ];
-           
-            $this->order->where('slug',$request->order_slug)->update($data);
-          
-            #2 . in payment table add payment data
+            $creditCoupon = isset($couponCode) ? $couponCode : null;
+            if($creditCoupon)
+            {
+                $data['credit_coupon']         = $creditCoupon;
+                $data['credit_coupon_amount']  = $creditCouponAmount ?? 0;
+
+                 #2 make credit coupon inactive
+                    $creditCouponData = [
+                              'status'    => 0,
+                              'order_id'  => $order1->id, 
+                    ];
+                   $firstCreditCoupon =  $this->creditCoupon->firstWhere(['coupon_code' => $creditCoupon,'customer_id' => $request->customer_id]);
+                                            $firstCreditCoupon->update($creditCouponData);
+            }
+           $orderUpdateSuccess =  $this->order->where('slug',$request->order_slug)->update($data);
+           $orderUpdateSuccess > 0 ? DB::commit() : DB::rollBack();
+            #3.in order item status table
+            $orderItemStatusData = [
+                                        'item_current_status'  => 1,
+                                        'inventory_status'     => 1,
+            ];
+           $orderItemStatus   =  $this->orderItemStatus->firstWhere('order_id', $order1->id);
+      
+           if($orderItemStatus)
+           {
+               $orderItemStatusUpdateSuccess =  $this->orderItemStatus->where('order_id', $order1->id)->update($orderItemStatusData);
+               $orderItemStatusUpdateSuccess > 0 ? DB::commit() : DB::rollBack();
+           }
+            #4 . in payment table add payment data
             $amountWithoutGst = $this->calculateActualAmount($orderTotalAmount);
             $gstAmountIs      = $orderTotalAmount - (int)$amountWithoutGst;
     
             $paymentData = [
-                'slug'               => str()->random(10),
-                'order_id'           => $order1->id,
-                'customer_id'        => $request->customer_id,
-                'paid_amount'        => $totalpaidAmount ?? 0 ,
-                'payment_type'       => $paymentMode,
-                'payment_status'     =>  2,
-                'bill_no'            => 'BILL'.rand(2,50),
-                'gst_amount'         =>  isset($gstAmountIs) ? $gstAmountIs : 0,
-                'added_by'           =>  $this->authInfo->getUserId() ?? Auth::user()->id,
-                'credit_coupon_id'   =>  null,
+                'slug'                      => str()->random(10),
+                'order_id'                  => $order1->id,
+                'customer_id'               => $request->customer_id,
+                'amount_with_payment_type'  => json_encode($paidAmountArray),
+                'paid_amount'               => isset($advanceAmount) ? (int)($advanceAmount) : 0 ,
+                'payment_type'              => json_encode($paymentType),
+                'payment_status'            =>  2,
+                'bill_no'                   => 'BILL'.rand(2,50),
+                'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
+                'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
+                'credit_coupon_id'          =>  $creditCoupon ? $firstCreditCoupon->id : null,
             ];
-             $this->payment->create($paymentData);
-            return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => $totalpaidAmount,'pendingAmount' => $pendingAmount],200);
+            $paymentDataCreatedSuccess =  $this->payment->create($paymentData);
+            $paymentDataCreatedSuccess ? DB::commit() : DB::rollBack();
+             #reduce inventory qty after payment
+             $allItemsRelatedToOrder = $order1->orderDetail;
+             if(isset($allItemsRelatedToOrder) && sizeof($allItemsRelatedToOrder) > 0)
+             {
+                foreach($allItemsRelatedToOrder as $item)
+                {
+                   $relevantInventory              =  $this->inventory->firstWhere('id',$item->inventory_id);
+                   $inventoryQuantityToUpdate      = $relevantInventory->qty - $item->qty;
+                   $relevantInventoryUpdateSuccess = $relevantInventory->update(['qty' => $inventoryQuantityToUpdate]);
+                   $relevantInventoryUpdateSuccess > 0 ? DB::commit() : DB::rollBack();
+                }   
+             }
+            return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($advanceAmount) ? (int)($advanceAmount) : 0 ],200);
         }catch(\Throwable $e)
         {
+            DB::rollBack();
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' advanceRecieved() function','MFD_Web');
             $notification = [
             'message'    => 'An error occurred. Please try again later.',
