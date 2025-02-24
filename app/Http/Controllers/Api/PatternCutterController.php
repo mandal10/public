@@ -45,12 +45,55 @@ class PatternCutterController extends Controller
         $this->apiMaskedServices    = $apiMaskedServices;
     }
     
-    public function index()
+    /**
+     * @method  Get order list from fabric collector 
+     * @param page no and per page with search(optional)  list_type(1 for current order and 2 for history order)
+     * @return response
+     */
+    public function index(Request $request)
     {
         try{
+            if($request->list_type == 1){
+                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.pattern_cutter_status','order_item_statuses.trims_status')->whereIn('pattern_cutter_status',[1,2,3])->latest();
+            }else{
+                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.pattern_cutter_status','order_item_statuses.trims_status')->where('pattern_cutter_status',4)->latest();
+            }
             
+            $search = $request->search ??'';
+            if($search){
+                $orderlQuery->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($orderlQuery) use($search){
+                        $orderlQuery->where('customers.contact','like',"%{$search}%")
+                                    ->orWhere('customers.customer_id','like',"%{$search}%");
+                });
+            }
+            $orderlItemsDetails = $orderlQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+            $orderItemDetail = [];
+            foreach($orderlItemsDetails as $orderlItemsDetail)
+            {
+                $orderItemDetail[] = [
+                                        'id'                 => $orderlItemsDetail->id ??'',
+                                        'order_id'           => $orderlItemsDetail->order_id ??'',
+                                        'item_id'            => $orderlItemsDetail->item_id ??'',
+                                        'images'             => ($orderlItemsDetail->item->inventory_id) ? json_decode($orderlItemsDetail->item->getInventory->images) : json_decode($orderlItemsDetail->item->fabric_image) ??'',
+                                        'item_name'          => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getGarments->name.' | '. $orderlItemsDetail->item->getInventory->article_no : $orderlItemsDetail->item->getGarments->name ??'',
+                                        'customer_no'        => $orderlItemsDetail->customer->customer_id ??'',
+                                        'embroidery'         => ($orderlItemsDetail->item->embroidery_amount == 0) ? "No" : "Yes" ??'',
+                                        'mfid'               => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getInventory->mfid : '-' ??'',
+                                        'delivery_date'      => $orderlItemsDetail->item->delivery_date ??'',
+                                        'order_by'           => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name." | Salesman" : $orderlItemsDetail->item->getUserDetails->name." | Measurment" ??'',
+                                        'received_status'    => ($orderlItemsDetail->pattern_cutter_status == 2) ?" Received ": "" ??'',
+                                    ];
+            }
+         
+            return response()->json([
+                                        'status_code'   => $this->success_code,
+                                        'status'        => $this->success,
+                                        'message'       => 'Item List Fetched Successfully !!', 
+                                        'data'          => $orderItemDetail,
+                                    ],$this->success_code);
+
         }catch(\Throwable $e){
-            $this->logServices->createErrorLog("Get Pattern Cutter order list".$e->getMessage()); 
+            $this->logServices->createErrorLog("Get Pattern Cutter order item list".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
@@ -58,4 +101,84 @@ class PatternCutterController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method Update item receive to pattern Cutter
+     * @param  order item status id
+     * @return response
+     */
+    public function updateStatus($orderItemStatusId)
+    {
+        try{
+            $getOrderItemStatus = $this->orderItemStatus->whereId($orderItemStatusId)->first();
+            if($getOrderItemStatus){
+                $updateDetails = [
+                                   'fabric_collector_status' =>4 ??'',
+                                   'pattern_cutter_status'   =>2 ??'',
+                                   'item_current_status'     =>4 ??'',
+                                 ];
+                $getOrderItemStatus->update($updateDetails);
+                $this->orderDetail->whereId($getOrderItemStatus->item_id )->update(['status'=>4]);
+
+                return response()->json([
+                                            'status_code'   => $this->success_code,
+                                            'status'        => $this->success,
+                                            'message'       => 'Item Received Successfully.', 
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'No Data Found.', 
+                                        ],$this->error_code);
+            }
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Update status i.e order item received to  Pattern Cutter -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method send Item To Trims From Pattern Cutter
+     * @param order Item Status Id
+     * @return response
+     */
+    public function sendItemToTrimsFromPatternCutter($orderItemStatusId)
+    {
+        try{
+            $getOrderItemStatus = $this->orderItemStatus->whereId($orderItemStatusId)->first();
+            if($getOrderItemStatus){
+                $updateDetails = [
+                                   'pattern_cutter_status'   =>3 ??'',
+                                   'trims_status'            =>1 ??'',
+                                 ];
+                $getOrderItemStatus->update($updateDetails);
+                
+                return response()->json([
+                                            'status_code'   => $this->success_code,
+                                            'status'        => $this->success,
+                                            'message'       => 'Item Assign For Trim Successfully.', 
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'No Data Found.', 
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Send Item To Trims From Pattern Cutter -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        } 
+    }
+    
 }
