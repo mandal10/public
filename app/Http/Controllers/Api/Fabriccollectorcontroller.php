@@ -153,9 +153,12 @@ class Fabriccollectorcontroller extends Controller
             }
 
             $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
-            foreach ($allImage as $img) {
-                $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+            if(isset($allImage)){
+                foreach ($allImage as $img) {
+                    $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+                }
             }
+           
 
             ///************* garment phot0 */
 
