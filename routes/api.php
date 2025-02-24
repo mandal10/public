@@ -169,6 +169,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-pattern-cutter-order-item-list',[PatternCutterController::class,'index']);
     Route::get('upate-pattern-cutter-received-status/{orderItemStatusId}',[PatternCutterController::class,'updateStatus']);
     Route::get('send-item-to-trims-from-pattern-cutter/{orderItemStatusId}',[PatternCutterController::class,'sendItemToTrimsFromPatternCutter']);
+    Route::get('get-item-details-pattern-cutter/{orderItemStatusQrCode}',[PatternCutterController::class,'getOrderItemStatusDetails']);
 
 
     /*-----------------------------------Profile Routes(Inventory App Api)------------------------------------------*/
