@@ -39,7 +39,7 @@ class Fabriccollectorcontroller extends Controller
         $pageLength = request()->input('page_length', 10);
 
         // Build query with conditions
-        $query = OrderItemStatus::where('fabric_collector_status','!=', '4')
+        $query = OrderItemStatus::whereNotIn('fabric_collector_status',[0, 4])
             ->with(['customer', 'salesman.role', 'item.getInventory','item.getGarments']); // Use `inventory`, NOT `getInventory`
 
         if ($search) {
