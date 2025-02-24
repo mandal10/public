@@ -10,6 +10,9 @@
                     {{-- <a href="{{ route('customer-order-list') }}" class="back_arrow">
                         <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                     </a> --}}
+                    <input type="hidden" name="order_slug" id="order_slug" value="{{isset($order) ? $order->slug : ''}}">
+                    <input type="hidden" name='customer_id' id="customer_id" value="{{isset($order->customer) ? $order->customer->id : ''}}">
+
                     <div class="heading_box">
                         <div class="billing_customer_img">
                             @if(isset($order->customer) && ($order->customer->avtar == null || $order->customer->avtar == ''))
@@ -109,20 +112,36 @@
                                 <a class="view_btn" href="#">View Breakup</a>
                             </div>
                         </div>
-                        <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4" id="pay_advance_div" 
-                            @if(isset($order) && $order->advance_payment_status == 1) style="display:block;" @else style="display:none;" @endif>
-                                <div class="billing_cash_box btn_right">
-                                    <div style="display: flex;align-aitems:center;">
-                                        <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
-                                        <div>
-                                            <p>Advance Paid</p>
-                                            <h4>₹{{isset($order) && $order->advance_payment_status == 1 ? $order->advance_payment : '0'}}</h4>
-                                        </div>
+                        @if(isset($order) &&  $order->advance_payment_status == 1 && isset($paidAmount) && $paidAmount < $order->total_payment) 
+                        <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4" id="pay_advance_div">
+                           
+                            <div class="billing_cash_box btn_right">
+                                <div style="display: flex;align-aitems:center;">
+                                    <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
+                                    <div>
+                                        <p>Advance Paid</p>
+                                        <h4>₹{{isset($paidAmount) ? $paidAmount : '0'}}</h4>
                                     </div>
-                                    <a class="view_btn" data-toggle="modal" data-target="#PayAdvance"
-                                        style="background-color: #44A53B;">Pay Advance Again</a>
+                                </div>
+                                <a class="view_btn" data-toggle="modal" data-target="#PayAdvance"
+                                    style="background-color: #44A53B;">Pay Advance Again</a>
+                            </div>
+                        </div>
+                        @else
+                        <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4" id="pay_advance_div">
+                           
+                            <div class="billing_cash_box btn_right">
+                                <div style="display: flex;align-aitems:center;">
+                                    <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
+                                    <div>
+                                        <p>Advance Paid</p>
+                                        <h4>₹{{isset($paidAmount) ? $paidAmount : '0'}}</h4>
+                                    </div>
                                 </div>
                             </div>
+                        </div>
+                         @endif
+                        
                         <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4">
                             <div class="billing_cash_box billing_card_box">
                                 <img src="{{ url('/assets/images/card.svg') }}" alt="Cash Icon">
@@ -526,44 +545,68 @@
                         </div>
                     </div>
 
-
-                    <div class="tab-content pay_tab_content">
+                    <div class="pay_tab_content">
                         <h1 class="pay_heading">Payment Mode</h1>
-                        <div class="tab-pane active table_main_section mb-0" id="CompleteTab" role="tabpanel">
+                        <div class="table_main_section mb-0" role="tabpanel">
                             <div class="row">
                                 <div class="col-md-4 col-sm-4 col-4">
-                                    <div class="payment_box activePayment" id="cash_pay" onclick="makeActive(this,'1')">
+                                    <div class="payment_box" id="cash_pay" onclick="makeActiveCash(this)">
                                         <img src="{{ url('assets/images/rupee.png') }}" alt="Cash">
                                         <p>Cash</p>
                                     </div>
                                 </div>
+                                {{-- onclick="makeActive(this,'1')" --}}
                                 <div class="col-md-4 col-sm-4 col-4">
-                                    <div class="payment_box" id="card_pay" onclick="makeActive(this,'1')">
+                                    <div class="payment_box" id="card_pay" onclick="makeActiveCard(this)">
                                         <img src="{{ url('assets/images/atm-card.png') }}" alt="Card">
                                         <p>Card</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 col-sm-4 col-4">
-                                    <div class="payment_box"  id="upi_pay" onclick="makeActive(this,'1')">
+                                    <div class="payment_box" id="upi_pay" onclick="makeActiveUpi(this)">
                                         <img src="{{ url('assets/images/upi.png') }}" alt="UPI">
                                         <p>UPI</p>
                                     </div>
                                 </div>
-                                <div class="col-lg-12 col-md-12 col-sm-12 mt-4 text-center">
+                                
+                                <div class="col-lg-12 col-md-12 col-sm-12 mt-4" id="advance_amount_cash" style="display: none;">
+                                    
                                     <div class="input_box input_width">
-                                        <label for="">Advance Amount</label>
-                                        <input type="number" min="0"  name="advance_amount" id="advance_amount" value="{{ isset($order) ? $order->total_payment * 0.30 : 'NA' }}" id="customerName"
-                                        placeholder="Advance Amount" oninput="checkAdvanceAmount(this,'{{$order->total_payment}}','1')">
-                                        <span id="pay_amount" class="arror_text"></span>
+                                        <label for="">Cash Amount</label>
+                                        <input type="number" min="0" oninput="validity.valid||(value='');" name="cash_amount" id="cash_amount"  id="customerName"
+                                            placeholder="Advance Amount">
+                                         
                                     </div>
                                 </div>
+                                <div class="col-lg-12 col-md-12 col-sm-12 mt-3" id="advance_amount_card" style="display: none;">
+                                    <div class="input_box input_width">
+                                        <label for="">Credit Card Amount</label>
+                                        <input type="number" min="0" oninput="validity.valid||(value='');"  name="card_amount" id="card_amount"  id="customerName"
+                                            placeholder="Advance Amount" >
+                                      
+                                    </div>
+                                </div>
+                                <div class="col-lg-12 col-md-12 col-sm-12 mt-3" id="advance_amount_upi" style="display: none;">
+                                    <div class="input_box input_width">
+                                        <label for="">Upi Amount</label>
+                                        <input type="number" min="0" oninput="validity.valid||(value='');"  name="upi_amount" id="upi_amount"  id="customerName"
+                                            placeholder="Advance Amount" >
+                                 
+                                    </div>
+                                </div>
+                              <div class="col-md-12 my-3">
+                                <p id="payment_option" class="arror_text"></p>
+                              </div>
                             </div>
                         </div>
-
+                        <div class="add_partial_btn" >
+                            <div class="delete_modal_footer pr-0" id="recieved_payment">
+                                <button type="button" id="1" onclick="submitAmount(this)" class="Confirm_btn mr-0">Received</button>
+                            </div>
+                        </div>
+                        {{-- start of partial --}}
+                        {{-- end of partial --}}
                     </div>
-                </div>
-                <div class="modal-footer delete_modal_footer" style="justify-content: right !important">
-                    <button type="button" id="1" onclick="submitAmount(this)" class="Confirm_btn mr-0">Received</button>
                 </div>
             </div>
         </div>
@@ -572,11 +615,18 @@
 <script>
     function submitAmount(that)
     {
-        const messageSelector  =  "#pay_amount" ;
+        if(!$("#cash_pay").hasClass('activePayment') && !$("#card_pay").hasClass('activePayment') && !$("#upi_pay").hasClass('activePayment'))
+        {
+            $("#payment_option").text("Please select one of the payment option");
+            return false;
+        }
+        const messageSelector  = "#pay_amount";
         let customerId         = $("#customer_id").val();
-        var element            =  document.getElementById("advance_amount");
-        let advanceAmount = element.value;
-        let slug = $("#order_slug").val();
+        var cashAmount         = document.getElementById("cash_amount");
+        var cardAmount         = document.getElementById("card_amount");
+        var upiAmount          = document.getElementById("upi_amount");
+        let slug               = $("#order_slug").val();
+
                  toastr.options = {
                                         "timeOut": "1000" 
                                     };
@@ -586,10 +636,11 @@
                             dataType: "json",
                             data: {
                                 "_token"             :  "{{ csrf_token() }}",
-                                "advanceAmount"      : advanceAmount,
                                 "order_slug"         : slug,
                                 "customer_id"        : customerId,
-                                "paymentMode"        : paymentMode,
+                                "cashAmount"         : cashAmount.value,
+                                "cardAmount"         : cardAmount.value,
+                                "upiAmount"          : upiAmount.value
                             },
                             success: function(response) {
                                 if(response.status)
@@ -601,8 +652,6 @@
                                             let dueAmount = parseInt(totalAmount) - parseInt(response.totalAmountPaid);
                                             $("#outstanding_bal").html("Outstanding Bal.: ₹" + dueAmount);
                                             $("#paid_advance_h4").html("₹" + response.totalAmountPaid);
-                                            $("#pending_amount").html("₹" + response.pendingAmount);
-                                            $("#pending_amount_in_modal").html("₹" + response.pendingAmount);
                                             $("#pay_advance_modal").click();
                                             $("#paid_advance").text(response.totalAmountPaid);
                                             $("#open_success_modal").click();
@@ -613,63 +662,56 @@
                             },
                             error: function(xhr, request, status, errorsponse) {
                                 const response = JSON.parse(xhr.responseText);
+                                  errorMessage = response.error;
                                 if (response.error) {
-                                    errorMessage = response.error;
-                                    $(messageSelector).text(errorMessage);
+                                    $("#payment_option").text(errorMessage);
+                                }else{
+                                    toastr.error(xhr.responseText);
                                 }
                             }
                         });
     }
 </script>
-<script>
-    function checkAdvanceAmount(that, total_amount,id) {
-     let minAmountToPay            = total_amount * 0.30;
-     let advanceAmount             = parseFloat(that.value);
-     const messageSelector = (id === '1') ? "#pay_amount" : "#pay_amount_2";
-         if (advanceAmount < minAmountToPay) {
-             $(messageSelector).text("Need to Pay Minimum 30% of Total Amount");
-             return false; 
-         }else if(advanceAmount > total_amount)
-         {
-             $(messageSelector).text("Advance amount is bigger than total amount");
-             return false; 
-         }
-         else {
-             $(messageSelector).text(""); 
-             return true;
-         }
- }
- </script>
-<script>
-      var paymentMode = '1';
-       function makeActive(that,cateId)
-       {
-        let cashDiv =  "cash_pay";
-        let cardDiv =  "card_pay";
-        let upiDiv  =  "upi_pay";
 
-        var cardPayElement =  document.getElementById(cardDiv);
-        var cashPayElement = document.getElementById(cashDiv);
-        var upiPayElement  = document.getElementById(upiDiv);
-           if(that.id === "cash_pay")
-           {
-               cardPayElement.classList.remove("activePayment");
-               upiPayElement.classList.remove("activePayment");
-               that.classList.add("activePayment");
-               paymentMode = "1";
-           }else if(that.id === "upi_pay")
-           {
-               cardPayElement.classList.remove("activePayment");
-               cashPayElement.classList.remove("activePayment");
-               that.classList.add("activePayment");
-               paymentMode = "3";
-           }else if(that.id === "card_pay"){
-               upiPayElement.classList.remove("activePayment");
-               cashPayElement.classList.remove("activePayment");
-               that.classList.add("activePayment");
-               paymentMode = "2";
-           }
-           return true;
-       }
+<script>
+           function makeActiveCash(that)
+            {
+                if(that.classList.contains('activePayment')) {
+                    that.classList.remove("activePayment");
+                    document.getElementById("advance_amount_cash").style.display = "none";
+                    $("#cash_amount").val('');
+                }else{
+                    that.classList.add("activePayment");
+                    document.getElementById("advance_amount_cash").style.display = "block";
+                    $('#payment_option').text("");
+                }
+            }
+        //card
+        function makeActiveCard(that)
+            {
+                if(that.classList.contains('activePayment')) {
+                    that.classList.remove("activePayment");
+                    document.getElementById("advance_amount_card").style.display = "none";
+                    $("#card_amount").val('');
+                }else{
+                    that.classList.add("activePayment");
+                    document.getElementById("advance_amount_card").style.display = "block";
+                    $('#payment_option').text("");
+                }
+            }
+        //upi
+        function makeActiveUpi(that)
+            {
+                if(that.classList.contains('activePayment')) {
+                    that.classList.remove("activePayment");
+                    document.getElementById("advance_amount_upi").style.display = "none";
+                    $("#upi_amount").val('');
+
+                }else{
+                    that.classList.add("activePayment");
+                    document.getElementById("advance_amount_upi").style.display = "block";
+                    $('#payment_option').text("");
+                }
+            }
 </script>
 @endsection

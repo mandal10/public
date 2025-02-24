@@ -50,18 +50,18 @@
                                 <div class="col-md-12">
                                     <div class="table-responsive">
                                         <table class="table data-table">
-                                            <thead class="table_thead">
+                                            <thead class="table_thead table_th_space">
                                                 <tr>
                                                     <th scope="col">#S.No.</th>
                                                     <th scope="col">Order ID</th>
-                                                    <th scope="col">Bill No.</th>
-                                                    <th scope="col">Pay. Mode</th>
-                                                    <th scope="col">Total Amount</th>
-                                                    <th scope="col">GST</th>
-                                                    <th scope="col">Grand Total</th>
-                                                    <th scope="col">Paid Amount</th>
-                                                    <th scope="col">Credit Amount</th>
                                                     <th scope="col">Total item</th>
+                                                    <th scope="col">Bill No.</th>
+                                                    <th scope="col">GST</th>
+                                                    <th scope="col">Total Amount</th>
+                                                    {{-- <th scope="col">Grand Total</th> --}}
+                                                    <th scope="col">Credit Coup. Amount</th>
+                                                    <th scope="col">Paid Amount</th>
+                                                    <th scope="col">Payment Modes</th>
                                                     <th scope="col">Order delivered</th>
                                                     <th scope="col">Created at</th>
                                                     <th scope="col">Action</th>
@@ -82,7 +82,7 @@
             var table;
             let currentUrl        = window.location.href;
             let slug              = currentUrl.split("/").pop();
-            let url       = `{{ url('billing/billing-history') }}/${slug}`;    
+            let url               = `{{ url('billing/billing-history') }}/${slug}`;    
        $(document).ready(function() {
            table = new $('.data-table').DataTable({
                "processing": true,
@@ -109,28 +109,25 @@
                        "data": "order_id"
                    },
                    {
+                       "data": "total_item",
+                   },
+                   {
                        "data": "bill_no"
-                   },
-                   {
-                       "data": "payment_type"
-                   },
-                   {
-                       "data": "total_amount"
                    },
                    {
                        "data": "gst_amount"
                    },
                    {
-                        "data" : "grand_total"
-                   },
-                   {
-                        "data" : "paid_amount"
+                       "data": "total_amount"
                    },
                    {
                         "data" : "credit_coupon_id"
                    },
                    {
-                       "data": "total_item",
+                        "data" : "paid_amount"
+                   },
+                   {
+                       "data": "payment_type"
                    },
                    {
                        "data" : "order_delivered"

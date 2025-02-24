@@ -61,44 +61,35 @@ class AllCustomersController extends Controller
     public function AllCustomer(Request $request)
     {
         try{
-            $orders = $this->order->with('orderDetail','salesman','customer')->select('slug','delivery_date','customer_id','added_by')->where('advance_payment_status', 1);      
-            if(!$orders)
-            {
+            $customers = $this->customer->with(['orders' => function($query){
+                $query->where('advance_payment_status',1)->select('slug','delivery_date','customer_id','added_by');
+            },'orders.orderDetail','orders.salesman','orders.customer']);
+             if(!$customers)
+             {
                 $notification = [
                     'message'    => 'Data not found',
                     'alert-type' => 'error'
                     ];
                 return redirect()->back()->with($notification);
-            }
+             }
             if($request->ajax())
             {
-                $customersData = DataTables::of($orders)
+                $customersData = DataTables::of($customers)
                 ->editColumn('customer_id',function($row){
-                    return isset($row->customer) ?  '<a class="user_link" href="'. route('customer-order-list',['id' => $row->customer->slug]) .'"> '.$row->customer->customer_id.'</a>': $row->customer_id;
+                    return '<a class="user_link" href="'. route('customer-order-list',['id' => $row->slug]) .'"> '.$row->customer_id.'</a>';
                 })
                 ->addColumn('customer_name',function($row){
                     return  '<div class="Trial_Image">
                                 <img class="Design_Image_td"
-                                    src="'. (isset($row->customer->avtar) ?  $this->imageBaseurl.$row->customer->avtar : url('/assets/images/profile2.jpg')) .'"
+                                    src="'. (isset($row->avtar) ?  $this->imageBaseurl.$row->avtar : url('/assets/images/profile2.jpg')) .'"
                                     alt="Customer Image">
-                                '.$row->customer->name.'
+                                '.$row->name.'
                             </div>';
                 })
                 ->addColumn('salesman_name',function($row){
-                    return isset($row->salesman) ? $row->salesman->name : 'NA';
+                    return isset($row->order->salesman) ? $row->orders->salesman->name : 'NA';
                 })
-                ->addColumn('customer_contact',function($row){
-                    return isset($row->customer) ? $row->customer->contact : 'NA';
-                })
-                ->addColumn ('action',function($row){
-                    return '<div class="table_view_icon">
-                                <a href="' . route('coupon-edit', ['id' => $row->slug]) . '">
-                                    <img src="' . url('/assets/images/view-icon.svg') . '" alt="edit-icon">
-                                </a>
-                            </div>
-                        ';
-                })
-                ->rawColumns(['action','customer_name','customer_contact','customer_id'])
+                ->rawColumns(['customer_name','customer_id','salesman_name'])
                     ->make(true);
                 return $customersData;
             }
@@ -122,9 +113,12 @@ class AllCustomersController extends Controller
     public function CustomerOrderList(Request $request,$customerSlug)
     {
         try{
-            $customer   = $this->customer->withSum('orders as all_orders_total_amount','total_payment')
+            $customer   = $this->customer->withSum(['orders as all_orders_total_amount' => function($query){
+                                                                                 $query->where('advance_payment_status',1);
+                                                                              }],'total_payment')
                                                                 ->withSum('getPayments as t_paid_amount' ,'paid_amount')
                                                                 ->whereSlug($customerSlug)->first();
+                                                                
             $orderTotalPaymentRelatedToCustomer = $customer->all_orders_total_amount;
             $actualPaymentDoneWithoutCoupon     = $customer->t_paid_amount;
             $totalOutstandingBalance            = $orderTotalPaymentRelatedToCustomer - $actualPaymentDoneWithoutCoupon;
@@ -136,7 +130,7 @@ class AllCustomersController extends Controller
                 ];
                 return redirect()->back()->with($notification);
             }
-            $orderSummary = $this->order->with('salesman')->where('customer_id',$customer->id);
+            $orderSummary = $this->order->with('salesman')->where(['customer_id' => $customer->id,'advance_payment_status' => 1]);
             if ($request->ajax()) {
             $orderData = DataTables::of($orderSummary)
                             ->editColumn('order_no',function($row){
@@ -178,7 +172,7 @@ class AllCustomersController extends Controller
     public function OrderHistoryDetails(Request $request,$orderSlug)
     {
         try{
-            $order = $this->order->with('orderDetail','orderDetail.getInventory','salesman','customer','orderDetail.getGarments')->firstWhere('slug', $orderSlug);   
+            $order = $this->order->with('orderDetail','orderDetail.getInventory','salesman','customer','orderDetail.getGarments')->firstWhere('slug', $orderSlug); 
             if(!$order)
             {
                 $notification = [
@@ -187,7 +181,10 @@ class AllCustomersController extends Controller
                     ];
                 return redirect()->back()->with($notification,404);   
             } 
-            return view('Billing.allCustomer.order-history-details')->with(['order' => $order]);
+           $orderRelatedPayment = $this->payment->where('order_id',$order->id)->get();
+           $paidAmount          = $orderRelatedPayment->sum('paid_amount');
+           
+            return view('Billing.allCustomer.order-history-details')->with(['order' => $order,'paidAmount' => $paidAmount]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
@@ -205,6 +202,7 @@ class AllCustomersController extends Controller
      */
     public function advanceRecieved(Request $request)
     {
+        dd($request->all());
         try{
             $paymentMode = $request->paymentMode;
             if(!$paymentMode)
