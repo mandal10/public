@@ -172,7 +172,7 @@ class AllCustomersController extends Controller
     public function OrderHistoryDetails(Request $request,$orderSlug)
     {
         try{
-            $order = $this->order->with('orderDetail','orderDetail.getInventory','salesman','customer','orderDetail.getGarments')->firstWhere('slug', $orderSlug);   
+            $order = $this->order->with('orderDetail','orderDetail.getInventory','salesman','customer','orderDetail.getGarments')->firstWhere('slug', $orderSlug); 
             if(!$order)
             {
                 $notification = [
@@ -181,7 +181,10 @@ class AllCustomersController extends Controller
                     ];
                 return redirect()->back()->with($notification,404);   
             } 
-            return view('Billing.allCustomer.order-history-details')->with(['order' => $order]);
+           $orderRelatedPayment = $this->payment->where('order_id',$order->id)->get();
+           $paidAmount          = $orderRelatedPayment->sum('paid_amount');
+           
+            return view('Billing.allCustomer.order-history-details')->with(['order' => $order,'paidAmount' => $paidAmount]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
@@ -199,6 +202,7 @@ class AllCustomersController extends Controller
      */
     public function advanceRecieved(Request $request)
     {
+        dd($request->all());
         try{
             $paymentMode = $request->paymentMode;
             if(!$paymentMode)
