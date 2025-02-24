@@ -291,6 +291,7 @@ class AdvanceCustomerController extends Controller
      */
     public function advanceRecieved(Request $request)
     {
+        // dd($request->all());
         DB::beginTransaction();
         try{
             $paymentType        = [];

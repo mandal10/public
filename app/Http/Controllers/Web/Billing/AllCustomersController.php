@@ -55,7 +55,7 @@ class AllCustomersController extends Controller
         $this->authInfo        = $authInfo;
         $this->payment         = $payment;
     }
-    /**
+    /*
      * @method helps to fetch all customers
      * @param request
      * @return data 
@@ -65,7 +65,7 @@ class AllCustomersController extends Controller
         try{
             $customers = $this->customer->with(['orders' => function($query){
                 $query->where('advance_payment_status',1)->select('slug','delivery_date','customer_id','added_by');
-            },'orders.orderDetail','orders.salesman','orders.customer']);
+            },'orders.orderDetail','orders.salesman','orders.customer'])->orderBy('created_at','DESC');
              if(!$customers)
              {
                 $notification = [
