@@ -155,10 +155,11 @@ class OrderController extends Controller
     public function getSalesmanCustomerOrder(Request $request,$salesmanId)
     {
         try{
-            $orderQuery = $this->order->select('orders.id as orders_id','orders.customer_id as customer_id','orders.added_by as orders_added_by','orders.created_at as created_at')->where([
+            $orderQuery = $this->order->select('orders.id as orders_id','orders.customer_id as customer_id','orders.added_by as orders_added_by','orders.created_at as created_at','orders.order_add_from')->where([
                                                  'orders.added_by'               => $salesmanId,
                                                  'advance_payment_status'        => 1,
-                                                 'measurment_status'             => 1
+                                                 'measurment_status'             => 1,
+                                                 'order_add_from'                => 1
                                                 ])->latest();
             $serachKey = $request->search;
             if($serachKey){
@@ -277,13 +278,16 @@ class OrderController extends Controller
 
                     $getQrCode = $this->slugServices->smallSlug() ??'';
                     $qrCodeDetails = [
-                                      'item_qr'    => $getQrCode ??'',
-                                      'updated_by' => $this->apiMaskedServices->userId() ??'',
+                                       'item_qr'    => $getQrCode ??'',
+                                       'updated_by' => $this->apiMaskedServices->userId() ??'',
                                      ];
                                      
                     #Update order details
                     $this->orderDetail->whereId($orderItemId)->update($qrCodeDetails);
-                    $this->orderItemStatus->where('item_id',$orderItemId)->update(['item_qr' => $getQrCode ??'']);
+                    $this->orderItemStatus->where('item_id',$orderItemId)->update([
+                                                                                    'item_qr'                => $getQrCode ??'',
+                                                                                    'fabric_collector_status' => 1 ??''
+                                                                                   ]);
     
                     return response()->json([
                                                 'status_code'        => $this->success_code,
@@ -655,12 +659,12 @@ class OrderController extends Controller
                     $this->orderItemStatus->create([
                                                         'order_id'             => $getOrderDetails->id ??'',
                                                         'item_id'              => $getItemDetail->id??'',
-                                                        'customer_id'          => $request->customer_id ?? null,
+                                                        'customer_id'          => $request->customer_id ?? NULL,
                                                         'salesman_id'          => $this->apiMaskedServices->userId() ??'',
                                                     ]);
 
                     #Get final delivery date for order
-                    if($getFinalDeliveryDate == null){
+                    if($getFinalDeliveryDate == NULL){
                         $getFinalDeliveryDate = Carbon::parse($item['delivery_date']);
                     }else{
                         $getFinalDeliveryDate = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? $getFinalDeliveryDate : Carbon::parse($item['delivery_date']);
