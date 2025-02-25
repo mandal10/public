@@ -63,7 +63,7 @@
                             <div class="col-lg-4 col-md-6 col-sm-6">
                                 <div class="billing_order_item_name">
                                     <h3>Total Item <span>:</span></h3>
-                                    <p>{{isset($order->orderDetail) ? sizeof($order->orderDetail) : 'NA'}}</p>
+                                    <p>{{isset($totalItemCount) ? $totalItemCount : 0}}</p>
                                 </div>
                             </div>
                             <div class="col-lg-4 col-md-6 col-sm-6">
@@ -93,7 +93,7 @@
                             <div class="col-lg-4 col-md-6 col-sm-6">
                                 <div class="billing_order_item_name">
                                     <h3>Total for Delivery <span>:</span></h3>
-                                    <p>{{isset($order->orderDetail) ? sizeof($order->orderDetail) : 'NA'}}</p>
+                                    <p>{{isset($order->orderDetail) ? $order->orderDetail->where('status',9)->count() : 'NA'}}</p>
                                 </div>
                             </div>
                         </div>
