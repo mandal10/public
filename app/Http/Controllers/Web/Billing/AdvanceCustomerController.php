@@ -1,7 +1,5 @@
 <?php
-
 namespace App\Http\Controllers\Web\Billing;
-
 use App\Http\Controllers\Controller;
 use App\Models\CreditCoupon;
 use App\Models\Customer;

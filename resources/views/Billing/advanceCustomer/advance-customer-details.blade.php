@@ -550,6 +550,7 @@
                                 }
                             },
                             error: function(xhr, request, status, errorsponse) {
+                                toastr.error("Something went wrong");
                                 const response = JSON.parse(xhr.responseText);
                                 if (response.error) {
                                     errorMessage = response.error;
@@ -614,12 +615,13 @@
                                 }
                             },
                             error: function(xhr, request, status, errorsponse) {
+                                toastr.error("Something went wrong");
                                 const response = JSON.parse(xhr.responseText);
                                   errorMessage = response.error;
                                 if (response.error) {
                                     $("#payment_option").text(errorMessage);
                                 }else{
-                                    toastr.error(xhr.responseText);
+                                    toastr.error(response.error);
                                 }
                             }
                         });

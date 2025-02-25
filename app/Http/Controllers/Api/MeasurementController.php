@@ -50,7 +50,8 @@ class MeasurementController extends Controller
                 ->where('measurment_assign_to', $userId)
                 ->where('order_add_from', '1')
                 ->whereNotNull('customer_id')
-                ->with('customer');
+                ->with('customer')
+                ->orderBy('id', 'DESC');
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
                     $q->where('id', 'LIKE', "%$search%")
@@ -184,16 +185,15 @@ class MeasurementController extends Controller
     {
         Log::channel('Measurement')->info(" lengthMesurement REQUEST: " . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
-            'customer_id' => 'required|exists:customers,id', // Check if customer_id exists in 'customers' table
-            'user_id' => 'required|exists:users,id', // Check if user_id exists in 'users' table
-            'order_id' => 'required|exists:orders,id', // Check if order_id exists in 'orders' table
+            'customer_id' => 'required|exists:customers,id', 
+            'user_id' => 'required|exists:users,id', 
+            'order_id' => 'required|exists:orders,id', 
             'item_lenght' => 'required|array',
-            'item_lenght.*' => 'required|numeric', // Assuming the item lengths should be numeric
+            'item_lenght.*' => 'required|numeric', 
         ]);
 
-        // If validation fails, return the first error message
         if ($validator->fails()) {
-            $firstError = $validator->errors()->first();  // Get the first error message
+            $firstError = $validator->errors()->first();  
             return apiResponse($this->error_code, $this->error, $firstError);
         }
         try {
@@ -1025,7 +1025,8 @@ class MeasurementController extends Controller
             $query = Order::where('measurment_status', '0')
                 ->where('measurment_assign_to', $userId)
                 ->where('order_add_from', '2')
-                ->with('customer');
+                ->with('customer')
+                ->orderBy('id', 'DESC');
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
                     $q->where('id', 'LIKE', "%$search%")

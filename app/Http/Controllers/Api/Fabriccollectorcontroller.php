@@ -39,7 +39,7 @@ class Fabriccollectorcontroller extends Controller
         $pageLength = request()->input('page_length', 10);
 
         // Build query with conditions
-        $query = OrderItemStatus::where('fabric_collector_status', '1')
+        $query = OrderItemStatus::whereNotIn('fabric_collector_status',[0, 4])
             ->with(['customer', 'salesman.role', 'item.getInventory','item.getGarments']); // Use `inventory`, NOT `getInventory`
 
         if ($search) {
@@ -255,9 +255,11 @@ class Fabriccollectorcontroller extends Controller
             }
 
             $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
-            foreach ($allImage as $img) {
-                $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
-            }
+            if(isset($allImage)){
+                foreach ($allImage as $img) {
+                    $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+                }
+            }   
 
             ///************* garment phot0 */
 
@@ -318,7 +320,8 @@ class Fabriccollectorcontroller extends Controller
                 'body_measurement' => $upper_body,
                 'lenght' => $length->value,
                 'pattern_cutter_list' => $patternCutterList,
-                'next_step' => 3
+                'next_step' => 3,
+                'assigned_name'=>$patternCutter->getUserDetails->name, 
 
             ];
             $response =  apiResponse(
