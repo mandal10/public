@@ -14,7 +14,7 @@
                         <div class="table_main_section">
                             <div class="row">
                                 <div class="col-md-12">
-                                    <div class="table-responsive">
+                                    <div class="table-responsive all_customer_list">
                                         <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
@@ -95,9 +95,9 @@
            "processing": true,
            "serverSide": true,
            "ordering": false,
-           "bLengthChange": true,
            "stateSave": true,
-           "searching": false, 
+           "bLengthChange": true,
+           "searching": true, 
            "info": true,
            "language": {
                "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',

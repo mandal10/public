@@ -124,7 +124,7 @@
                                     </div>
                                 </div>
                                 <a class="view_btn" data-toggle="modal" data-target="#PayAdvance"
-                                    style="background-color: #44A53B;">Pay Again</a>
+                                    style="background-color: #44A53B;">Advance Again</a>
                             </div>
                         </div>
                         @else
@@ -264,7 +264,7 @@
                                                         <div class="item_name_box1" style="border-right: none">
                                                             <label for="">Fabric Images</label>
                                                             <div class="upload_Garment_img">
-                                                                @if (isset($item->getInventory->images) && !empty($item->getInventory->images))
+                                                                @if (isset($item->getInventory->images) && !empty($item->getInventory->images) && (is_array($item->getInventory->images) || is_object($item->getInventory->images)))
                                                                 @foreach (json_decode($item->getInventory->images, true) as $image)
                                                                     <div class="edit_image">
                                                                         <img class="select_image"
@@ -282,7 +282,7 @@
                                                         <div class="item_name_box1" style="border-right: none">
                                                             <label for="">Garment Photos</label>
                                                             <div class="upload_Garment_img">
-                                                                @if (isset($item->garment_photo) && !empty($item->garment_photo))
+                                                                @if (isset($item->garment_photo) && !empty($item->garment_photo) && (is_array($item->garment_photo) || is_object($item->garment_photo)))
                                                                 @foreach (json_decode($item->garment_photo, true) as $image)
                                                                     <div class="edit_image">
                                                                         <img class="select_image"
@@ -396,7 +396,7 @@
                                                         <div class="item_name_box1" style="border-right: none">
                                                             <label for="">Fabric Images</label>
                                                             <div class="upload_Garment_img">
-                                                                @if (isset($item->getInventory->images) && !empty($item->getInventory->images))
+                                                                @if (isset($item->getInventory->images) && !empty($item->getInventory->images) && (is_array($item->getInventory->images) || is_object($item->getInventory->images)))
                                                                 @foreach (json_decode($item->getInventory->images, true) as $image)
                                                                     <div class="edit_image">
                                                                         <img class="select_image"
@@ -414,7 +414,7 @@
                                                         <div class="item_name_box1" style="border-right: none">
                                                             <label for="">Garment Photos</label>
                                                             <div class="upload_Garment_img">
-                                                                @if (isset($item->garment_photo) && !empty($item->garment_photo))
+                                                                @if (isset($item->garment_photo) && !empty($item->garment_photo) && (is_array($item->garment_photo) || is_object($item->garment_photo)))
                                                                 @foreach (json_decode($item->garment_photo, true) as $image)
                                                                     <div class="edit_image">
                                                                         <img class="select_image"
@@ -488,8 +488,8 @@
         <div class="modal-dialog modal-dialog-centered PayAdvance">
             <div class="modal-content">
                 <div class="modal-header deleteModalHeader">
-                    <h4 class="modal-title">Pay for Delivery</h4>
-                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">Pay Advance Again</h4>
+                    <button type="button" id="close_pay_modal" class="close" data-dismiss="modal">&times;</button>
                 </div>
                 <div class="modal-body pb-0">
                     <div class="item_name_box">
@@ -652,7 +652,7 @@
                                             let dueAmount = parseInt(totalAmount) - parseInt(response.totalAmountPaid);
                                             $("#outstanding_bal").html("Outstanding Bal.: ₹" + dueAmount);
                                             $("#paid_advance_h4").html("₹" + response.totalAmountPaid);
-                                            $("#pay_advance_modal").click();
+                                            $("#close_pay_modal").click();
                                             $("#paid_advance").text(response.totalAmountPaid);
                                             $("#open_success_modal").click();
                                             document.querySelector("#pay_advance_div").style.display = "none";
@@ -661,6 +661,7 @@
                                 }
                             },
                             error: function(xhr, request, status, errorsponse) {
+                                toastr.error("Something went wrong");
                                 const response = JSON.parse(xhr.responseText);
                                   errorMessage = response.error;
                                 if (response.error) {

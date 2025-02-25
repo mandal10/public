@@ -16,7 +16,7 @@ return new class extends Migration
             $table->integer('customer_id')->nullable()->index();
             $table->integer('user_id')->nullable()->index();
             $table->integer('measurment_type')->comment('1 for Length ,2 for Upper body, 3 for lower body, 4 for body type, 5 for shoulder')->nullable()->index();
-            $table->integer('value')->comment('only for : 4 for body type, 5 for shoulder')->nullable()->index();
+            $table->integer('value')->comment('1 for body type, 2 shoulder type, 3 image, 4 audio')->nullable()->index();
             $table->json('photos')->nullable();
             $table->json('audio')->nullable();
             $table->integer('updated_by')->nullable()->index();

@@ -245,7 +245,7 @@
                                                             <div class="item_name_box1" style="border-right: none">
                                                                 <label for="">Fabric Images</label>
                                                                 <div class="upload_Garment_img">
-                                                                    @if (isset($item->getInventory->images) && !empty($item->getInventory->images))
+                                                                    @if (isset($item->getInventory->images) && !empty($item->getInventory->images) && (is_array($item->garment_photo) || is_object($item->garment_photo)))
                                                                     @foreach (json_decode($item->getInventory->images, true) as $image)
                                                                         <div class="edit_image">
                                                                             <img class="select_image"
@@ -263,7 +263,7 @@
                                                             <div class="item_name_box1" style="border-right: none">
                                                                 <label for="">Garment Photos</label>
                                                                 <div class="upload_Garment_img">
-                                                                    @if (isset($item->garment_photo) && !empty($item->garment_photo))
+                                                                    @if (isset($item->garment_photo) && !empty($item->garment_photo) && (is_array($item->garment_photo) || is_object($item->garment_photo)))
                                                                     @foreach (json_decode($item->garment_photo, true) as $image)
                                                                         <div class="edit_image">
                                                                             <img class="select_image"
@@ -550,6 +550,7 @@
                                 }
                             },
                             error: function(xhr, request, status, errorsponse) {
+                                toastr.error("Something went wrong");
                                 const response = JSON.parse(xhr.responseText);
                                 if (response.error) {
                                     errorMessage = response.error;
@@ -614,12 +615,13 @@
                                 }
                             },
                             error: function(xhr, request, status, errorsponse) {
+                                toastr.error("Something went wrong");
                                 const response = JSON.parse(xhr.responseText);
                                   errorMessage = response.error;
                                 if (response.error) {
                                     $("#payment_option").text(errorMessage);
                                 }else{
-                                    toastr.error(xhr.responseText);
+                                    toastr.error(response.error);
                                 }
                             }
                         });

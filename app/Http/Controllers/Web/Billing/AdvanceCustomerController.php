@@ -1,7 +1,5 @@
 <?php
-
 namespace App\Http\Controllers\Web\Billing;
-
 use App\Http\Controllers\Controller;
 use App\Models\CreditCoupon;
 use App\Models\Customer;
@@ -291,6 +289,7 @@ class AdvanceCustomerController extends Controller
      */
     public function advanceRecieved(Request $request)
     {
+        // dd($request->all());
         DB::beginTransaction();
         try{
             $paymentType        = [];
@@ -398,8 +397,7 @@ class AdvanceCustomerController extends Controller
                    $firstCreditCoupon =  $this->creditCoupon->firstWhere(['coupon_code' => $creditCoupon,'customer_id' => $request->customer_id]);
                                             $firstCreditCoupon->update($creditCouponData);
             }
-           $orderUpdateSuccess =  $this->order->where('slug',$request->order_slug)->update($data);
-           $orderUpdateSuccess > 0 ? DB::commit() : DB::rollBack();
+             $this->order->where('slug',$request->order_slug)->update($data);
             #3.in order item status table
             $orderItemStatusData = [
                                         'item_current_status'  => 1,
@@ -409,8 +407,7 @@ class AdvanceCustomerController extends Controller
       
            if($orderItemStatus)
            {
-               $orderItemStatusUpdateSuccess =  $this->orderItemStatus->where('order_id', $order1->id)->update($orderItemStatusData);
-               $orderItemStatusUpdateSuccess > 0 ? DB::commit() : DB::rollBack();
+               $this->orderItemStatus->where('order_id', $order1->id)->update($orderItemStatusData);
            }
             #4 . in payment table add payment data
             $amountWithoutGst = $this->calculateActualAmount($orderTotalAmount);
@@ -429,8 +426,7 @@ class AdvanceCustomerController extends Controller
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
                 'credit_coupon_id'          =>  $creditCoupon ? $firstCreditCoupon->id : null,
             ];
-            $paymentDataCreatedSuccess =  $this->payment->create($paymentData);
-            $paymentDataCreatedSuccess ? DB::commit() : DB::rollBack();
+            $this->payment->create($paymentData);
              #reduce inventory qty after payment
              $allItemsRelatedToOrder = $order1->orderDetail;
              if(isset($allItemsRelatedToOrder) && sizeof($allItemsRelatedToOrder) > 0)
@@ -439,10 +435,10 @@ class AdvanceCustomerController extends Controller
                 {
                    $relevantInventory              =  $this->inventory->firstWhere('id',$item->inventory_id);
                    $inventoryQuantityToUpdate      = $relevantInventory->qty - $item->qty;
-                   $relevantInventoryUpdateSuccess = $relevantInventory->update(['qty' => $inventoryQuantityToUpdate]);
-                   $relevantInventoryUpdateSuccess > 0 ? DB::commit() : DB::rollBack();
+                   $relevantInventory->update(['qty' => $inventoryQuantityToUpdate]);
                 }   
              }
+             DB::commit();
             return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($advanceAmount) ? (int)($advanceAmount) : 0 ],200);
         }catch(\Throwable $e)
         {

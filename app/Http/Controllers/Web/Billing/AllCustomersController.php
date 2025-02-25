@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\CreditCoupon;
 use App\Models\Customer;
+use App\Models\Inventory;
 use App\Models\Order;
 use App\Models\OrderItemStatus;
 use App\Models\Payment;
@@ -45,7 +46,10 @@ class AllCustomersController extends Controller
     #Bind Payment Model
     protected $payment;
 
-    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment)
+    #Bind Inventory Model
+    protected $inventory;
+
+    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment,Inventory $inventory)
     {
         $this->customer        = $customer;
         $this->logServices     = $logServices;
@@ -55,7 +59,7 @@ class AllCustomersController extends Controller
         $this->authInfo        = $authInfo;
         $this->payment         = $payment;
     }
-    /**
+    /*
      * @method helps to fetch all customers
      * @param request
      * @return data 
@@ -65,7 +69,7 @@ class AllCustomersController extends Controller
         try{
             $customers = $this->customer->with(['orders' => function($query){
                 $query->where('advance_payment_status',1)->select('slug','delivery_date','customer_id','added_by');
-            },'orders.orderDetail','orders.salesman','orders.customer']);
+            },'orders.orderDetail','orders.salesman','orders.customer'])->orderBy('created_at','DESC');
              if(!$customers)
              {
                 $notification = [
@@ -92,6 +96,7 @@ class AllCustomersController extends Controller
                     return isset($row->order->salesman) ? $row->orders->salesman->name : 'NA';
                 })
                 ->rawColumns(['customer_name','customer_id','salesman_name'])
+
                     ->make(true);
                 return $customersData;
             }
@@ -174,7 +179,10 @@ class AllCustomersController extends Controller
     public function OrderHistoryDetails(Request $request,$orderSlug)
     {
         try{
-            $order = $this->order->with('orderDetail','orderDetail.getInventory','salesman','customer','orderDetail.getGarments')->firstWhere('slug', $orderSlug); 
+            $order = $this->order->with(['orderDetail'=> function($query)
+            {
+                $query->where('status', 9);
+            },'orderDetail.getInventory','salesman','customer','orderDetail.getGarments'])->firstWhere('slug', $orderSlug); 
             if(!$order)
             {
                 $notification = [
@@ -199,12 +207,11 @@ class AllCustomersController extends Controller
     }
       /**
      * @method helps to submit advance payment(GET)
-     * @param request
+     * @param request 
      * @return 
      */
     public function advanceRecieved(Request $request)
     {
-        dd($request->all());
         DB::beginTransaction();
         try{
             $paymentType        = [];
@@ -227,7 +234,7 @@ class AllCustomersController extends Controller
             }
 
             $orderTotalAmount          = $order1->total_payment;
-            $minAdvanceRequired        = $orderTotalAmount * 0.3;
+            $earlierAdvanceAmount      = $order1->advance_payment;
 
             if(!isset($upiAmount) && !isset($cashAmount) && !isset($cardAmount))
             {
@@ -254,44 +261,15 @@ class AllCustomersController extends Controller
                 $paidAmountArray = Arr::add($paidAmountArray, 'upi', $upiAmount);
                 $paymentType[] = 3;
             }
-            $advanceAmount      = $totalPaidAmount;
+            $advanceAmount      = $totalPaidAmount + ($earlierAdvanceAmount ?? 0);
             #now we will make status change or will add some data in related tables
             #1. in orders table
             $data = [
                         'advance_payment_status' => 1,
                         'advance_payment'        => isset($advanceAmount) ? (int)($advanceAmount) : 0 ,
-                        'credit_coupon'          => null,
-                        'credit_coupon_amount'   => null,
                         'updated_by'             => $this->authInfo->getUserId() ?? Auth::user()->id
             ];
-            $creditCoupon = isset($couponCode) ? $couponCode : null;
-            if($creditCoupon)
-            {
-                $data['credit_coupon']         = $creditCoupon;
-                $data['credit_coupon_amount']  = $creditCouponAmount ?? 0;
-
-                 #2 make credit coupon inactive
-                    $creditCouponData = [
-                              'status'    => 0,
-                              'order_id'  => $order1->id, 
-                    ];
-                   $firstCreditCoupon =  $this->creditCoupon->firstWhere(['coupon_code' => $creditCoupon,'customer_id' => $request->customer_id]);
-                                            $firstCreditCoupon->update($creditCouponData);
-            }
-           $orderUpdateSuccess =  $this->order->where('slug',$request->order_slug)->update($data);
-           $orderUpdateSuccess > 0 ? DB::commit() : DB::rollBack();
-            #3.in order item status table
-            $orderItemStatusData = [
-                                        'item_current_status'  => 1,
-                                        'inventory_status'     => 1,
-            ];
-           $orderItemStatus   =  $this->orderItemStatus->firstWhere('order_id', $order1->id);
-      
-           if($orderItemStatus)
-           {
-               $orderItemStatusUpdateSuccess =  $this->orderItemStatus->where('order_id', $order1->id)->update($orderItemStatusData);
-               $orderItemStatusUpdateSuccess > 0 ? DB::commit() : DB::rollBack();
-           }
+            $this->order->where('slug',$request->order_slug)->update($data);
             #4 . in payment table add payment data
             $amountWithoutGst = $this->calculateActualAmount($orderTotalAmount);
             $gstAmountIs      = $orderTotalAmount - (int)$amountWithoutGst;
@@ -307,22 +285,9 @@ class AllCustomersController extends Controller
                 'bill_no'                   => 'BILL'.rand(2,50),
                 'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
-                'credit_coupon_id'          =>  $creditCoupon ? $firstCreditCoupon->id : null,
             ];
-            $paymentDataCreatedSuccess =  $this->payment->create($paymentData);
-            $paymentDataCreatedSuccess ? DB::commit() : DB::rollBack();
-             #reduce inventory qty after payment
-             $allItemsRelatedToOrder = $order1->orderDetail;
-             if(isset($allItemsRelatedToOrder) && sizeof($allItemsRelatedToOrder) > 0)
-             {
-                foreach($allItemsRelatedToOrder as $item)
-                {
-                   $relevantInventory              =  $this->inventory->firstWhere('id',$item->inventory_id);
-                   $inventoryQuantityToUpdate      = $relevantInventory->qty - $item->qty;
-                   $relevantInventoryUpdateSuccess = $relevantInventory->update(['qty' => $inventoryQuantityToUpdate]);
-                   $relevantInventoryUpdateSuccess > 0 ? DB::commit() : DB::rollBack();
-                }   
-             }
+            $this->payment->create($paymentData);
+             DB::commit();
             return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($advanceAmount) ? (int)($advanceAmount) : 0 ],200);
         }catch(\Throwable $e)
         {
@@ -334,5 +299,15 @@ class AllCustomersController extends Controller
             ];
             return redirect()->back()->with($notification);
         }
+    }
+     /**
+     * @method helps to get actual amount from amountwithGst
+     * @param totalAmountWithGst
+     * @return actual amount without gst
+     */
+    public function calculateActualAmount($amountWithGst)
+    {
+        $x = ($amountWithGst * 100)/105;
+        return $x;
     }
 }
