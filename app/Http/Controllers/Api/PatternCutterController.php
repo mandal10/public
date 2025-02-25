@@ -80,6 +80,7 @@ class PatternCutterController extends Controller
                                         'embroidery'         => ($orderlItemsDetail->item->embroidery_amount == 0) ? "No" : "Yes" ??'',
                                         'mfid'               => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getInventory->mfid : '-' ??'',
                                         'delivery_date'      => $orderlItemsDetail->item->delivery_date ??'',
+                                        'salesman_name'      => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name : '-' ??'',
                                         'order_by'           => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name." | Salesman" : $orderlItemsDetail->item->getUserDetails->name." | Measurment" ??'',
                                         'received_status'    => ($orderlItemsDetail->pattern_cutter_status == 2) ?" Received ": "" ??'',
                                     ];
@@ -107,24 +108,36 @@ class PatternCutterController extends Controller
      * @param  order item status id
      * @return response
      */
-    public function updateReceivedStatus($orderItemStatusId)
+    public function updateReceivedStatus($orderItemStatusQrCode)
     {
         try{
-            $getOrderItemStatus = $this->orderItemStatus->whereId($orderItemStatusId)->first();
+            $getOrderItemStatus = $this->orderItemStatus->where('item_qr',$orderItemStatusQrCode)->first();
             if($getOrderItemStatus){
-                $updateDetails = [
-                                   'fabric_collector_status' =>4 ??'',
-                                   'pattern_cutter_status'   =>2 ??'',
-                                   'item_current_status'     =>4 ??'',
-                                 ];
-                $getOrderItemStatus->update($updateDetails);
-                $this->orderDetail->whereId($getOrderItemStatus->item_id )->update(['status'=>4]);
 
-                return response()->json([
-                                            'status_code'   => $this->success_code,
-                                            'status'        => $this->success,
-                                            'message'       => 'Item Received Successfully.', 
-                                        ],$this->success_code);
+                if($getOrderItemStatus->pattern_cutter_status == 1){
+                    $updateDetails = [
+                                        'fabric_collector_status' =>4 ??'',
+                                        'pattern_cutter_status'   =>2 ??'',
+                                        'item_current_status'     =>4 ??'',
+                                    ];
+                    $getOrderItemStatus->update($updateDetails);
+                    $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>4]);
+
+                    return response()->json([
+                                                'status_code'   => $this->success_code,
+                                                'status'        => $this->success,
+                                                'message'       => 'Item Received Successfully.', 
+                                            ],$this->success_code);
+
+                }else{
+                    return response()->json([
+                                                'status_code'   => $this->success_code,
+                                                'status'        => $this->success,
+                                                'message'       => 'Item Already Received.', 
+                                            ],$this->success_code);
+                }
+
+                
             }else{
                 return response()->json([
                                             'status_code'  => $this->error_code,

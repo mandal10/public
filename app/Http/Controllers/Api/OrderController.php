@@ -112,8 +112,9 @@ class OrderController extends Controller
                 $newOrderCount = $this->order->where([
                                                         'added_by'              =>$user->id,
                                                         'advance_payment_status'=>1,
-                                                        'measurment_status'     =>0,
-                                                        'status'                =>0
+                                                        'measurment_status'     =>1,
+                                                        'status'                =>0,
+                                                        'order_add_from'        =>1
                                                       ])->count(); 
                 if(!empty($latestOrder)){
 
@@ -285,8 +286,9 @@ class OrderController extends Controller
                     #Update order details
                     $this->orderDetail->whereId($orderItemId)->update($qrCodeDetails);
                     $this->orderItemStatus->where('item_id',$orderItemId)->update([
-                                                                                    'item_qr'                => $getQrCode ??'',
-                                                                                    'fabric_collector_status' => 1 ??''
+                                                                                    'item_qr'                 => $getQrCode ??'',
+                                                                                    'fabric_collector_status' => 1 ??'',
+                                                                                    'item_current_status'     => 2 ??''
                                                                                    ]);
     
                     return response()->json([

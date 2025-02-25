@@ -53,9 +53,10 @@ class FactoryHeadController extends Controller
     public function index(Request $request)
     {
         try{
-            $getOrderQuery = $this->orderDetail->select('orders.id','orders.measurment_status','orders.advance_payment_status','order_details.order_id','orders.customer_id','order_details.created_at')
+            $getOrderQuery = $this->orderDetail->select('orders.id','orders.order_no','orders.measurment_status','orders.order_add_from','orders.advance_payment_status','order_details.order_id','order_details.garment_type','orders.customer_id','order_details.inventory_id','order_details.created_at','order_details.artical_no','order_details.mfid','order_details.id as order_item_id','order_details.embroidery_amount','order_details.delivery_date','order_details.added_by','order_details.status','order_item_statuses.item_id','order_item_statuses.item_current_status')
                                                         ->join('orders','orders.id','=','order_details.order_id')
-                                                        ->where(['orders.measurment_status'=>1,'orders.advance_payment_status'=>1])
+                                                        ->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')
+                                                        ->with(['getOrder','getGarments','getUserDetails'])->where(['orders.measurment_status'=>1,'orders.advance_payment_status'=>1])
                                                         ->latest();
             $search = $request->search;
             if($search){
@@ -70,24 +71,24 @@ class FactoryHeadController extends Controller
             foreach($orderDetails as $orderlItemsDetail)
             {
                 $orderItemDetail[] = [
-                                        'id'                 => $orderlItemsDetail->id ??'',
+                                        'id'                 => $orderlItemsDetail->order_item_id ??'',
                                         'order_id'           => $orderlItemsDetail->order_id ??'',
-                                        'item_id'            => $orderlItemsDetail->item_id ??'',
-                                        'images'             => ($orderlItemsDetail->inventory_id) ? json_decode($orderlItemsDetail->getInventory->images) : json_decode($orderlItemsDetail->fabric_image) ??'',
+                                        //'images'           => ($orderlItemsDetail->inventory_id) ? json_decode($orderlItemsDetail->getInventory->images) : json_decode($orderlItemsDetail->fabric_image) ??'',
                                         'item_name'          => ($orderlItemsDetail->inventory_id) ? $orderlItemsDetail->getGarments->name.' | '. $orderlItemsDetail->getInventory->article_no : $orderlItemsDetail->getGarments->name ??'',
-                                        'customer_no'        => $orderlItemsDetail->customer->customer_id ??'',
+                                        'customer_no'        => $orderlItemsDetail->getOrder->getCustomer->customer_id ??'',
                                         'embroidery'         => ($orderlItemsDetail->embroidery_amount == 0) ? "No" : "Yes" ??'',
                                         'mfid'               => ($orderlItemsDetail->inventory_id) ? $orderlItemsDetail->getInventory->mfid : '-' ??'',
                                         'delivery_date'      => $orderlItemsDetail->delivery_date ??'',
-                                       // 'order_by'           => ($orderlItemsDetail->getOrder->order_add_from == 1)  ? $orderlItemsDetail->getUserDetails->name." | Salesman" : $orderlItemsDetail->getUserDetails->name." | Measurment" ??'',
-                                        'received_status'    => ($orderlItemsDetail->factory_head_status == 2) ? " Received ": "" ??'',
+                                        'order_by'           => ($orderlItemsDetail->getOrder->order_add_from == 1)  ? $orderlItemsDetail->getUserDetails->name." | Salesman" : $orderlItemsDetail->getUserDetails->name." | Measurment" ??'',
+                                        'salesman_contact'   => $orderlItemsDetail->getUserDetails->contact ??'',
+                                        'current_status'     => $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status) ??'',
                                     ];
             }
             return response()->json([
                                         'status_code'   => $this->success_code,
                                         'status'        => $this->success,
                                         'message'       => 'Order List Fetched Successfully.', 
-                                        'data'          => $getOrderQuery,
+                                        'data'          => $orderItemDetail,
                                     ],$this->success_code);
 
         }catch(\Throwable $e){
@@ -151,6 +152,56 @@ class FactoryHeadController extends Controller
 
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Factory Head Order Item List".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Update item received to Factory Head 
+     * @param  order item status id
+     * @return response
+     */
+    public function updateReceivedStatus($orderItemStatusQrCode)
+    {
+        try{
+            $getOrderItemStatus = $this->orderItemStatus->where('item_qr',$orderItemStatusQrCode)->first();
+            if($getOrderItemStatus){
+                if($getOrderItemStatus->factory_head_status == 1){
+                    $updateDetails = [
+                                        'trims_status'            =>4 ??'',
+                                        'factory_head_status'     =>2 ??'',
+                                        'item_current_status'     =>6 ??'',
+                                    ];
+                    $getOrderItemStatus->update($updateDetails);
+                    $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>6]);
+
+                    return response()->json([
+                                                'status_code'   => $this->success_code,
+                                                'status'        => $this->success,
+                                                'message'       => 'Item Received Successfully.', 
+                                            ],$this->success_code);
+                }else{
+                    return response()->json([
+                                                'status_code'   => $this->success_code,
+                                                'status'        => $this->success,
+                                                'message'       => 'Item Already Received.', 
+                                            ],$this->success_code);
+                }
+                
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'No Data Found.', 
+                                        ],$this->error_code);
+            }
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Update status i.e order item received to  Factory Head -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
