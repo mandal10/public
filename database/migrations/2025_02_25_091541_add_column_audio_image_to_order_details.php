@@ -17,6 +17,8 @@ return new class extends Migration
             $table->string('trial_audio')->nullable()->after('qc_images');
             $table->json('trial_images')->nullable()->after('trial_audio');
             $table->string('altration_assign_to')->nullable()->after('trim_assign_to');
+            $table->date('receiving_date_from_tailor')->comment('item to be received from tailor date')->nullable()->after('assign_by');
+            $table->string('receive_status_from_tailor')->default(0)->comment('0 not received 1 for received')->after('receiving_date_from_tailor');
         });
     }
 
@@ -31,6 +33,8 @@ return new class extends Migration
             $table->dropColumn('trial_audio');
             $table->dropColumn('trial_images');
             $table->dropColumn('altration_assign_to');
+            $table->dropColumn('receiving_date_from_tailor');
+            $table->dropColumn('receive_status_from_tailor');
         });
     }
 };
