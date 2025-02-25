@@ -54,9 +54,9 @@ class PatternCutterController extends Controller
     {
         try{
             if($request->list_type == 1){
-                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.pattern_cutter_status','order_item_statuses.trims_status')->join('order_details','order_details.id','=','order_item_statuses.item_id')->where('order_details.pattern_cutter_assign_to',$this->apiMaskedServices->userId())->whereIn('order_item_statuses.pattern_cutter_status',[1,2,3])->latest();
+                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.pattern_cutter_status','order_item_statuses.trims_status')->join('order_details','order_details.id','=','order_item_statuses.order_id')->where('order_details.pattern_cutter_assign_to',$this->apiMaskedServices->userId())->whereIn('order_item_statuses.pattern_cutter_status',[1,2,3])->latest();
             }else{
-                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.pattern_cutter_status','order_item_statuses.trims_status')->join('order_details','order_details.id','=','order_item_statuses.item_id')->where('order_details.pattern_cutter_assign_to',$this->apiMaskedServices->userId())->where('order_item_statuses.pattern_cutter_status',4)->latest();
+                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.pattern_cutter_status','order_item_statuses.trims_status')->join('order_details','order_details.id','=','order_item_statuses.order_id')->where('order_details.pattern_cutter_assign_to',$this->apiMaskedServices->userId())->where('order_item_statuses.pattern_cutter_status',4)->latest();
             }
             
             $search = $request->search ??'';
@@ -107,7 +107,7 @@ class PatternCutterController extends Controller
      * @param  order item status id
      * @return response
      */
-    public function updateStatus($orderItemStatusId)
+    public function updateReceivedStatus($orderItemStatusId)
     {
         try{
             $getOrderItemStatus = $this->orderItemStatus->whereId($orderItemStatusId)->first();
