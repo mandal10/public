@@ -613,7 +613,6 @@
                                             document.querySelector("#paid_advance_div").style.display = "block";
                                         }
                                 }
-                                alert(response.error);
                             },
                             error: function(xhr, request, status, errorsponse) {
                                 toastr.error("Something went wrong");
