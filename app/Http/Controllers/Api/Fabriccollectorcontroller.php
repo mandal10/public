@@ -232,7 +232,7 @@ class Fabriccollectorcontroller extends Controller
         } elseif ($checkStatus->fabric_collector_status == '3') {
             // $patternCutter = OrderDetail::where('id', $checkStatus->item_id)->select('pattern_cutter_assign_to')->first();
             // $patternCutterList = User::where('role_id', '6')->select('name', 'id', 'role_id')->get()->toArray();
-            $patternCutter = OrderDetail::where('id', $checkStatus->item_id)
+            $patternCutter = OrderDetail::where('id', $checkStatus->item_id)->with('getUserpatternCutterDetail')
                 ->select('pattern_cutter_assign_to')
                 ->first();
 
@@ -321,7 +321,7 @@ class Fabriccollectorcontroller extends Controller
                 'lenght' => $length->value,
                 'pattern_cutter_list' => $patternCutterList,
                 'next_step' => 3,
-                'assigned_name'=>$patternCutter->getUserDetails->name, 
+                'assigned_name'=>$patternCutter->getUserpatternCutterDetail->name, 
 
             ];
             $response =  apiResponse(

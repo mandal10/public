@@ -172,7 +172,13 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('upate-pattern-cutter-received-status/{orderItemStatusId}',[PatternCutterController::class,'updateReceivedStatus']);
     Route::get('send-item-to-trims-from-pattern-cutter/{orderItemStatusId}',[PatternCutterController::class,'sendItemToTrimsFromPatternCutter']);
     Route::get('get-item-details-pattern-cutter/{orderItemStatusQrCode}',[PatternCutterController::class,'getOrderItemStatusDetails']);
-
+    
+    /*--------------------------------------Factory Head Routes(Factory Head App Api)----------------------------------------*/
+    Route::get('get-factory-head-order-list',[FactoryHeadController::class,'index']);
+    Route::get('factory-head-item-list-from-trim',[FactoryHeadController::class,'getOrderFromTrim']);
+    
+    /*-----------------------------------Delete Image From S3 Routes(All App Api)------------------------------------------*/
+    Route::post('delete-assets',[LoginController::class,'deleteAssets']);
 
     /*-----------------------------------Profile Routes(Inventory App Api)------------------------------------------*/
     Route::get('get-profile',[LoginController::class,'getUserProfile']);
@@ -207,9 +213,9 @@ Route::get('order-item-reciving-update-list/{qr}',[Fabriccollectorcontroller::cl
 Route::post('patterncutter-assing',[Fabriccollectorcontroller::class,'patternCutterAssign']);
 
 /*-------------------------------------------------------trims route------------------------------------*/
-Route::get('order-item',[trimsController::class,'punchOrderList']);
-Route::get('order-item-histoory',[trimsController::class,'getHistoryOrder']);
+Route::get('order-item-trims',[trimsController::class,'punchOrderListTrims']);
+Route::get('order-item-histoory-trims',[trimsController::class,'getHistoryOrderTrims']);
 // Route::get('order-item-reciving-update',[Fabriccollectorcontroller::class,'recivedOrderList']);
-// Route::get('order-item-reciving-update-list/{qr}',[trimsController::class,'recivedOrderList']);
-Route::post('factoryhead-assing',[trimsController::class,'patternCutterAssign']);
+ Route::get('order-item-reciving-update-list-trims/{qr}',[trimsController::class,'recivedOrderListTrims']);
+Route::post('factoryhead-assing',[trimsController::class,'fcAssign']);
 });
