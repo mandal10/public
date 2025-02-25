@@ -75,9 +75,16 @@ class AllCustomersController extends Controller
     public function AllCustomer(Request $request)
     {
         try{
-            $customers = $this->customer->with(['orders' => function($query){
-                $query->where('advance_payment_status',1)->select('slug','delivery_date','customer_id','added_by');
-            },'orders.orderDetail','orders.salesman','orders.customer'])->orderBy('created_at','DESC');
+            $customers = $this->customer->whereHas('orders', function($query) {
+                                                                $query->where('advance_payment_status', 1);
+                                                            })->with([
+                                                                    'orders' => function($query) {
+                                                                        $query->select('slug', 'delivery_date', 'customer_id', 'added_by'); 
+                                                                    },
+                                                                    'orders.orderDetail', 
+                                                                    'orders.salesman',
+                                                                    'orders.customer'
+                                                                ])->orderBy('created_at', 'DESC') ;
              if(!$customers)
              {
                 $notification = [
