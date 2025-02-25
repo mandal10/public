@@ -288,7 +288,6 @@ class AdvanceCustomerController extends Controller
      */
     public function advanceRecieved(Request $request)
     {
-        // dd($request->all());
         DB::beginTransaction();
         try{
             $paymentType        = [];
@@ -433,9 +432,14 @@ class AdvanceCustomerController extends Controller
                 foreach($allItemsRelatedToOrder as $item)
                 {
                    $relevantInventory              =  $this->inventory->firstWhere('id',$item->inventory_id);
-                   $inventoryQuantityToUpdate      = $relevantInventory->qty - $item->qty;
+                   $inventoryQuantityToUpdate      =  $relevantInventory->qty - $item->qty;
                    $relevantInventory->update(['qty' => $inventoryQuantityToUpdate]);
                 }   
+             }
+             $initialPayment = $this->payment->where('order_id',$order1->id)->get();
+             if($initialPayment)
+             {
+                 $advanceAmount  = $initialPayment->sum('paid_amount');
              }
              DB::commit();
             return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($advanceAmount) ? (int)($advanceAmount) : 0 ],200);
