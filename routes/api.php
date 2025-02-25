@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\DiscountController;
 use App\Http\Controllers\Api\FabricSellingController;
 use App\Http\Controllers\Api\IncentiveController;
 use App\Http\Controllers\Api\PatternCutterController;
+use App\Http\Controllers\Api\trimsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -202,4 +203,11 @@ Route::get('order-item-histoory',[Fabriccollectorcontroller::class,'getHistoryOr
 // Route::get('order-item-reciving-update',[Fabriccollectorcontroller::class,'recivedOrderList']);
 Route::get('order-item-reciving-update-list/{qr}',[Fabriccollectorcontroller::class,'recivedOrderList']);
 Route::post('patterncutter-assing',[Fabriccollectorcontroller::class,'patternCutterAssign']);
+
+/*-------------------------------------------------------trims route------------------------------------*/
+Route::get('order-item',[trimsController::class,'punchOrderList']);
+Route::get('order-item-histoory',[trimsController::class,'getHistoryOrder']);
+// Route::get('order-item-reciving-update',[Fabriccollectorcontroller::class,'recivedOrderList']);
+// Route::get('order-item-reciving-update-list/{qr}',[trimsController::class,'recivedOrderList']);
+Route::post('factoryhead-assing',[trimsController::class,'patternCutterAssign']);
 });

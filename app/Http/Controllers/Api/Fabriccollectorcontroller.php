@@ -320,7 +320,8 @@ class Fabriccollectorcontroller extends Controller
                 'body_measurement' => $upper_body,
                 'lenght' => $length->value,
                 'pattern_cutter_list' => $patternCutterList,
-                'next_step' => 3
+                'next_step' => 3,
+                'assigned_name'=>$patternCutter->getUserDetails->name, 
 
             ];
             $response =  apiResponse(
