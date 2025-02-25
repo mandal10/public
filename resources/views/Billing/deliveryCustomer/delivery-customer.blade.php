@@ -15,7 +15,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th scope="col">S.No.</th>
@@ -23,10 +23,12 @@
                                                     <th scope="col">Customer ID</th>
                                                     <th scope="col">Customer M. No.</th>
                                                     <th scope="col">Salesman Name</th>
-                                                    <th scope="col">Delivery Date</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
+
+                                            </tbody>
+                                            {{-- <tbody class="table_tbody">
                                                 <tr>
                                                     <td>01</td>
                                                     <td>
@@ -74,7 +76,7 @@
                                                     <td>Praveen</td>
                                                     <td>15/10/2024</td>
                                                 </tr>
-                                            </tbody>
+                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -85,4 +87,46 @@
             </div>
         </div>
     </section>
+    <script>
+        var table;  
+   $(document).ready(function() {
+       table = new $('.data-table').DataTable({
+           "processing": true,
+           "serverSide": true,
+           "ordering": false,
+           "stateSave": true,
+           "bLengthChange": true,
+           "searching": false, 
+           "info": true,
+           "language": {
+               "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+           },
+           ajax: {
+               url: "{{route('delivery-customer')}}",
+           },
+           "columns": [
+                    {
+                        "data": "id",
+                       "render":function(data, type, row, meta)
+                      {
+                       return meta.settings._iDisplayStart + meta.row + 1;
+                      }
+                   },
+                   {
+                       "data": "customer_name"
+                   },
+                   {
+                       "data": "customer_id"
+                   },
+                   {
+                       "data": "contact"
+                   },
+                   {
+                       "data": "salesman_name"
+                   },
+
+           ]
+       });
+   });
+</script>
 @endsection

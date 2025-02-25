@@ -153,7 +153,6 @@ class AdvanceCustomerController extends Controller
     public function BillingHistory(Request $request,$customerSlug)
     {
         try{
-           
             $backUrlReferer                     = $request->header('referer');
             $customer                           = $this->customer->withSum(['orders as all_orders_total_amount' => function($query){
                                                                                                     $query->where('advance_payment_status',1);

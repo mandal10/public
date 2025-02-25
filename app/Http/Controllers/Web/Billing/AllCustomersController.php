@@ -47,15 +47,12 @@ class AllCustomersController extends Controller
     #Bind Payment Model
     protected $payment;
 
-    #Bind Inventory Model
-    protected $inventory;
-
     #Bind order Detail Model
     protected $orderDetail;
 
     public function __construct(LogServices $logServices,Customer $customer,Order $order,
                                         CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,
-                                        Payment $payment,Inventory $inventory,OrderDetail $orderDetail
+                                        Payment $payment,OrderDetail $orderDetail
                                     )
     {
         $this->customer        = $customer;
