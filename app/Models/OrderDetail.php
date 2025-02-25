@@ -39,6 +39,7 @@ class OrderDetail extends Model
                            'assign_by',
                            'pattern_cutter_assign_to',
                            'trim_assign_to',
+                           'altration_assign_to',
                            'status',
                            'discount_voucher',
                            'discount_amount',
@@ -48,10 +49,12 @@ class OrderDetail extends Model
                            'fabric_image',
                            'qc_audio',
                            'qc_images',
+                           'trial_audio',
+                           'trial_images',
                            'added_by',
                            'updated_by'
                         ];
-
+                        
 
     /**                    
      * @method Get Inventory details

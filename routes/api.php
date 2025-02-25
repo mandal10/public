@@ -174,8 +174,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-item-details-pattern-cutter/{orderItemStatusQrCode}',[PatternCutterController::class,'getOrderItemStatusDetails']);
     
     /*--------------------------------------Factory Head Routes(Factory Head App Api)----------------------------------------*/
-    Route::get('factory-head-all-orders',[FactoryHeadController::class,'index']);
-    Route::get('factory-head-item-list-from-trim',[FactoryHeadController::class,'getOrderFromTrim']);
+    Route::get('get-factory-head-all-orders',[FactoryHeadController::class,'index']);
+    Route::get('get-factory-head-item-list-from-trim',[FactoryHeadController::class,'getOrderFromTrim']);
     
     /*-----------------------------------Delete Image From S3 Routes(All App Api)------------------------------------------*/
     Route::post('delete-assets',[LoginController::class,'deleteAssets']);
