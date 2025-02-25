@@ -242,8 +242,9 @@ class AllCustomersController extends Controller
             }
 
             $totalPaidAmount = (isset($upiAmount) ? (int)$upiAmount : 0) + (isset($cardAmount) ? (int)$cardAmount : 0) + (isset($cashAmount) ? (int)$cashAmount : 0);
-            
-            if( $totalPaidAmount > $orderTotalAmount)
+            $totalPayingAmountWithEarlierAndComing = ($earlierAdvanceAmount ?? 0) + ($totalPaidAmount ?? 0) ;
+
+            if($totalPayingAmountWithEarlierAndComing > $orderTotalAmount)
             {
                 return response()->json(['status' => false, 'error' => "Advance amount is bigger than order total payment"], 400);
             }

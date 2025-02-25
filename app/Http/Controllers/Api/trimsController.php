@@ -32,7 +32,7 @@ class TrimsController extends Controller
         $this->logServices        = $logServices;
         $this->apiMaskedServices  = $apiMaskedServices;
     }
-    public function punchOrderList()
+    public function punchOrderListTrims()
     {
         $search = request()->input('search');
         $page = request()->input('page', 1);
@@ -100,7 +100,7 @@ class TrimsController extends Controller
 
         return $response;
     }
-    public function recivedOrderList($qr)
+    public function recivedOrderListTrims($qr)
     {
         $userId = $this->apiMaskedServices->userId();
         // $users = OrderDetail::whereNotNull('pattern_cutter_assign_to')
@@ -118,7 +118,7 @@ class TrimsController extends Controller
         $checkStatus = OrderItemStatus::where('item_qr', $qr)->first();
         if ($checkStatus->trims_status == '1') {
             $data = ['next_step' => 1];
-            $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['trimsController' => 2, "item_current_status" => 5]);
+            $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['trims_status' => 2, "item_current_status" => 5]);
             if ($updateRecive) {
                 return apiResponse(
                     $this->success_code,
@@ -133,12 +133,11 @@ class TrimsController extends Controller
                     "Item  not received successfully please try again",
                 );
             }
-        } elseif ($checkStatus->fabric_collector_status == '2' || $checkStatus->fabric_collector_status == '3') {
+        } elseif ($checkStatus->trims_status == '2' || $checkStatus->trims_status == '3') {
             $customerPhoto = [];
             $fabricImage = [];
             $garmentPhoto = [];
             $garmentVedio = [];
-            // $patternCutterList = User::where('role_id', '6')->select('name', 'id', 'role_id')->get()->toArray();
 
             $query = OrderItemStatus::where('item_qr', $qr)
                 ->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
@@ -213,16 +212,6 @@ class TrimsController extends Controller
 
             $firstAudio = is_array($audioArray) && !empty($audioArray) ? $audioArray[0] : null;
             $audioUrl = isset($firstAudio) ? $this->getS3urls($firstAudio) : null;
-
-            // if ($query->item->getGarments->body_type == 'UB') {
-            //     $details =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '2')->select('key', 'value')->get();
-            // } elseif ($query->item->getGarments->body_type == 'UB') {
-            //     $details =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '3')->select('key', 'value')->get();
-            // }
-            // $length =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
-            // foreach ($details as $da) {
-            //     $upper_body[$da->key] = $da->value;
-            // }
             $selsManInformation = [
                 'salesman_name'  => optional($query->salesman)->name ?? 'N/A',
                 'salesman_number'  => optional($query->salesman)->contact ?? 'N/A',
@@ -242,26 +231,8 @@ class TrimsController extends Controller
 
             $data = [
                 'order_id' => $query->order_id,
-                // 'fabric_id' => optional($query->item->getInventory)->article_no,
-                // 'garment_icon' => isset(optional($query->item->getGarments)->image) ? $this->getS3urls(optional($query->item->getGarments)->image) : null,
-                // 'fabric_img' => $fabricImage,
-                // 'garment_img' => $garmentPhoto,
-                // 'audio' => $audioUrl,
                 'item_received'  => $query->trims_status == '1' ? false : true,
-                // 'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
-                // 'item_id'        => optional($query->item)->id ?? 'N/A',
-                // 'salesman_name'  => optional($query->salesman)->name ?? 'N/A',
-                // 'salesman_number'  => optional($query->salesman)->contact ?? 'N/A',
-                // 'role'  => optional($query->salesman->role)->name ?? 'N/A',
-                // 'customer_id'    => optional($query->customer)->customer_id ?? 'N/A',
-                // 'customer_name'  => optional($query->customer)->name ?? 'N/A',
-                // 'delivery_date'  => optional($query->item)->delivery_date ?? 'N/A',
                  'mf_id'          => optional($query->item)->mfid ?? 'N/A',
-                // 'delivery_date' =>  optional($query->item)->delivery_date ?? 'N/A',
-                // 'embroidery'     => !empty($orderStatus->item) && $query->item->embroidery_amount != 0,
-                // 'body_measurement' => $upper_body,
-                // 'lenght' => $length->value,
-                // 'pattern_cutter_list' => $patternCutterList,
                 'salseman_informaton'=>$selsManInformation,
                 'garment_information'=>$garmentInformation,
                 'next_step' => 2
@@ -277,11 +248,12 @@ class TrimsController extends Controller
             return $response;
         }
     }
-    public function patternCutterAssign(Request $request)
+    public function fcAssign(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'order_id' => 'required|exists:orders,id',
             'item_id' => 'required|exists:order_details,id',
+            'assign_to' => 'required|exists:users,id',
             'mf_id'=>'required'
         ]);
         if ($validator->fails()) {
@@ -302,14 +274,13 @@ class TrimsController extends Controller
         }
         return $response;
     }
-    public function getHistoryOrder()
+    public function getHistoryOrderTrims()
     {
         $search = request()->input('search');
         $page = request()->input('page', 1);
         $pageLength = request()->input('page_length', 10);
 
         $today = Carbon::now();
-        //  dd($today);
         if ($search) {
             $query = OrderItemStatus::where('trims_status', '4')
                 ->with(['customer', 'salesman.role', 'item.getInventory']);
@@ -326,8 +297,6 @@ class TrimsController extends Controller
                     ->orWhere('contact', 'LIKE', "%$search%");
             });
         }
-
-        // Get paginated results
         $fabricCollecterRequestData = $query->paginate($pageLength, ['*'], 'page', $page);
 
         if ($fabricCollecterRequestData->isNotEmpty()) {
