@@ -18,6 +18,7 @@ use App\Http\Requests\Api\UpdateProfileRequest;
 use Illuminate\Support\Facades\DB;
 use App\Models\State;
 use App\Models\City;
+use Illuminate\Support\Facades\Storage;
 
 class LoginController extends Controller
 {
@@ -393,4 +394,48 @@ class LoginController extends Controller
                                     ],$this->error_code);
         }
     }
+
+    /**
+     * @method Delete assets from s3
+     * @param  asset path
+     * @return response
+     */
+    public function deleteAssets(Request $request)
+    {
+        try{
+            if(!empty($request->file)){
+                if(Storage::disk('s3')->exists($request->file)){
+                    Storage::disk('s3')->delete($request->file);
+                    return response()->json([
+                                                'status_code'  => $this->success_code,
+                                                'status'       => $this->success,
+                                                'message'      =>'Deleted Successfully.',
+                                            ],$this->success_code);
+                }else{
+                    return response()->json([
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
+                                                'message'      =>'File Not Found.',
+                                            ],$this->error_code);
+                }
+                
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'File Not Found.', 
+                                        ],$this->error_code);
+            }
+            
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Delete assets from s3 -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    
 }
