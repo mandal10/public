@@ -8,6 +8,7 @@ use App\Models\CreditCoupon;
 use App\Models\Customer;
 use App\Models\Inventory;
 use App\Models\Order;
+use App\Models\OrderDetail;
 use App\Models\OrderItemStatus;
 use App\Models\Payment;
 use App\Services\AuthInfo;
@@ -49,7 +50,13 @@ class AllCustomersController extends Controller
     #Bind Inventory Model
     protected $inventory;
 
-    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment,Inventory $inventory)
+    #Bind order Detail Model
+    protected $orderDetail;
+
+    public function __construct(LogServices $logServices,Customer $customer,Order $order,
+                                        CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,
+                                        Payment $payment,Inventory $inventory,OrderDetail $orderDetail
+                                    )
     {
         $this->customer        = $customer;
         $this->logServices     = $logServices;
@@ -58,6 +65,7 @@ class AllCustomersController extends Controller
         $this->orderItemStatus = $orderItemStatus;
         $this->authInfo        = $authInfo;
         $this->payment         = $payment;
+        $this->orderDetail     = $orderDetail;
     }
     /*
      * @method helps to fetch all customers
@@ -96,8 +104,11 @@ class AllCustomersController extends Controller
                     return isset($row->order->salesman) ? $row->orders->salesman->name : 'NA';
                 })
                 ->rawColumns(['customer_name','customer_id','salesman_name'])
-
-                    ->make(true);
+                ->filterColumn('customer_name', function($query, $keyword) {
+                    $sql = "name like ?";
+                    $query->whereRaw($sql, ["%{$keyword}%"]);
+                })
+                ->make(true);
                 return $customersData;
             }
             return view('Billing.allCustomer.all-customer');
@@ -193,9 +204,10 @@ class AllCustomersController extends Controller
                 return redirect()->back()->with($notification,404);   
             } 
            $orderRelatedPayment = $this->payment->where('order_id',$order->id)->get();
+           $totalItemCount      = $this->orderDetail->where('order_id',$order->id)->count();
            $paidAmount          = $orderRelatedPayment->sum('paid_amount');
            
-            return view('Billing.allCustomer.order-history-details')->with(['order' => $order,'paidAmount' => $paidAmount,'backUrlReferer' => $backUrlReferer]);
+            return view('Billing.allCustomer.order-history-details')->with(['order' => $order,'paidAmount' => $paidAmount,'backUrlReferer' => $backUrlReferer,'totalItemCount' => $totalItemCount]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
