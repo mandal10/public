@@ -1956,6 +1956,21 @@ div#swal2-content {
     padding: 7px 0px;
     cursor: pointer;
 }
+#all_customer_list{
+    position:relative;
+}
+#DataTables_Table_0_filter
+{
+    position: absolute;
+    right: 21px;
+    top: -6px;
+}
+#DataTables_Table_0_filter input
+{
+   border-radius: 50px;
+   border: 1px solid grey;
+   margin-left: 5px;
+}
 
 .payment_box img {
     height: 50px;

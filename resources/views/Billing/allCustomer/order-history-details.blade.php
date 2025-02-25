@@ -488,8 +488,8 @@
         <div class="modal-dialog modal-dialog-centered PayAdvance">
             <div class="modal-content">
                 <div class="modal-header deleteModalHeader">
-                    <h4 class="modal-title">Pay for Delivery</h4>
-                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">Pay Advance Again</h4>
+                    <button type="button" id="close_pay_modal" class="close" data-dismiss="modal">&times;</button>
                 </div>
                 <div class="modal-body pb-0">
                     <div class="item_name_box">
@@ -652,7 +652,7 @@
                                             let dueAmount = parseInt(totalAmount) - parseInt(response.totalAmountPaid);
                                             $("#outstanding_bal").html("Outstanding Bal.: ₹" + dueAmount);
                                             $("#paid_advance_h4").html("₹" + response.totalAmountPaid);
-                                            $("#pay_advance_modal").click();
+                                            $("#close_pay_modal").click();
                                             $("#paid_advance").text(response.totalAmountPaid);
                                             $("#open_success_modal").click();
                                             document.querySelector("#pay_advance_div").style.display = "none";
