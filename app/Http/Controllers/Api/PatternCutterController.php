@@ -107,7 +107,7 @@ class PatternCutterController extends Controller
      * @param  order item status id
      * @return response
      */
-    public function updateStatus($orderItemStatusId)
+    public function updateReceivedStatus($orderItemStatusId)
     {
         try{
             $getOrderItemStatus = $this->orderItemStatus->whereId($orderItemStatusId)->first();
