@@ -169,13 +169,14 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     
     /*--------------------------------------Pattern Cutter Routes(Pattern Cutter App Api)----------------------------------------*/
     Route::get('get-pattern-cutter-order-item-list',[PatternCutterController::class,'index']);
-    Route::get('upate-pattern-cutter-received-status/{orderItemStatusId}',[PatternCutterController::class,'updateReceivedStatus']);
+    Route::get('upate-pattern-cutter-received-status/{orderItemStatusQrCode}',[PatternCutterController::class,'updateReceivedStatus']);
     Route::get('send-item-to-trims-from-pattern-cutter/{orderItemStatusId}',[PatternCutterController::class,'sendItemToTrimsFromPatternCutter']);
     Route::get('get-item-details-pattern-cutter/{orderItemStatusQrCode}',[PatternCutterController::class,'getOrderItemStatusDetails']);
     
     /*--------------------------------------Factory Head Routes(Factory Head App Api)----------------------------------------*/
     Route::get('get-factory-head-all-orders',[FactoryHeadController::class,'index']);
     Route::get('get-factory-head-item-list-from-trim',[FactoryHeadController::class,'getOrderFromTrim']);
+    Route::get('upate-factory-head-received-status/{orderItemStatusQrCode}',[FactoryHeadController::class,'updateReceivedStatus']);
     
     /*-----------------------------------Delete Image From S3 Routes(All App Api)------------------------------------------*/
     Route::post('delete-assets',[LoginController::class,'deleteAssets']);
