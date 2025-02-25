@@ -159,5 +159,54 @@ class FactoryHeadController extends Controller
                                     ],$this->error_code);
         }
     }
-    
+
+    /**
+     * @method Update item received to Factory Head 
+     * @param  order item status id
+     * @return response
+     */
+    public function updateReceivedStatus($orderItemStatusQrCode)
+    {
+        try{
+            $getOrderItemStatus = $this->orderItemStatus->where('item_qr',$orderItemStatusQrCode)->first();
+            if($getOrderItemStatus){
+                if($getOrderItemStatus->factory_head_status == 1){
+                    $updateDetails = [
+                                        'trims_status'            =>4 ??'',
+                                        'factory_head_status'     =>2 ??'',
+                                        'item_current_status'     =>6 ??'',
+                                    ];
+                    $getOrderItemStatus->update($updateDetails);
+                    $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>6]);
+
+                    return response()->json([
+                                                'status_code'   => $this->success_code,
+                                                'status'        => $this->success,
+                                                'message'       => 'Item Received Successfully.', 
+                                            ],$this->success_code);
+                }else{
+                    return response()->json([
+                                                'status_code'   => $this->success_code,
+                                                'status'        => $this->success,
+                                                'message'       => 'Item Already Received.', 
+                                            ],$this->success_code);
+                }
+                
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'No Data Found.', 
+                                        ],$this->error_code);
+            }
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Update status i.e order item received to  Factory Head -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }
