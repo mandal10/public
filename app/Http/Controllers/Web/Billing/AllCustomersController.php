@@ -120,7 +120,7 @@ class AllCustomersController extends Controller
     public function CustomerOrderList(Request $request,$customerSlug)
     {
         try{
-            $customer   = $this->customer->withSum(['orders as all_orders_total_amount' => function($query){
+            $customer         = $this->customer->withSum(['orders as all_orders_total_amount' => function($query){
                                                                                  $query->where('advance_payment_status',1);
                                                                               }],'total_payment')
                                                                 ->withSum('getPayments as t_paid_amount' ,'paid_amount')
@@ -179,7 +179,8 @@ class AllCustomersController extends Controller
     public function OrderHistoryDetails(Request $request,$orderSlug)
     {
         try{
-            $order = $this->order->with(['orderDetail'=> function($query)
+            $backUrlReferer   = $request->header('referer');
+            $order            = $this->order->with(['orderDetail'=> function($query)
             {
                 $query->where('status', 9);
             },'orderDetail.getInventory','salesman','customer','orderDetail.getGarments'])->firstWhere('slug', $orderSlug); 
@@ -194,7 +195,7 @@ class AllCustomersController extends Controller
            $orderRelatedPayment = $this->payment->where('order_id',$order->id)->get();
            $paidAmount          = $orderRelatedPayment->sum('paid_amount');
            
-            return view('Billing.allCustomer.order-history-details')->with(['order' => $order,'paidAmount' => $paidAmount]);
+            return view('Billing.allCustomer.order-history-details')->with(['order' => $order,'paidAmount' => $paidAmount,'backUrlReferer' => $backUrlReferer]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
@@ -246,7 +247,7 @@ class AllCustomersController extends Controller
 
             if($totalPayingAmountWithEarlierAndComing > $orderTotalAmount)
             {
-                return response()->json(['status' => false, 'error' => "Advance amount is bigger than order total payment"], 400);
+                return response()->json(['status' => false, 'error' => "Advance amount including earlier payment is bigger than order total payment"], 400);
             }
             if(isset($cashAmount))
             {
@@ -280,7 +281,7 @@ class AllCustomersController extends Controller
                 'order_id'                  => $order1->id,
                 'customer_id'               => $request->customer_id,
                 'amount_with_payment_type'  => json_encode($paidAmountArray),
-                'paid_amount'               => isset($advanceAmount) ? (int)($advanceAmount) : 0 ,
+                'paid_amount'               => isset($totalPaidAmount) ? (int)($totalPaidAmount) : 0 ,
                 'payment_type'              => json_encode($paymentType),
                 'payment_status'            =>  2,
                 'bill_no'                   => 'BILL'.rand(2,50),

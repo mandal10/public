@@ -7,9 +7,9 @@
         <div class="row">
             <div class="col-md-12">
                 <div class="content-area">
-                    {{-- <a href="{{ route('customer-order-list') }}" class="back_arrow">
+                    <a href="{{ isset($backUrlReferer) ? $backUrlReferer : '#' }}" class="back_arrow">
                         <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
-                    </a> --}}
+                    </a>
                     <input type="hidden" name="order_slug" id="order_slug" value="{{isset($order) ? $order->slug : ''}}">
                     <input type="hidden" name='customer_id' id="customer_id" value="{{isset($order->customer) ? $order->customer->id : ''}}">
 
@@ -27,7 +27,7 @@
                                 </div>
                         </div>
                         <div class="date_filter_box mobile_responsive">
-                            <a class="Outstanding_btn">
+                            <a class="Outstanding_btn" id="Outstanding_btn">
                                 Outstanding Bal. : ₹{{ isset($order) ? ($order->advance_payment_status == 1 ? ($order->total_payment - $order->advance_payment) : number_format($order->total_payment, 2))  : '0' }}
                             </a>
                             <a href="{{ route('billing-history',['id' => $order->customer->slug]) }}" class="add_btn">
@@ -113,7 +113,7 @@
                             </div>
                         </div>
                         @if(isset($order) &&  $order->advance_payment_status == 1 && isset($paidAmount) && $paidAmount < $order->total_payment) 
-                        <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4" id="pay_advance_div">
+                        <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4" id="pay_again_advance_div">
                            
                             <div class="billing_cash_box btn_right">
                                 <div style="display: flex;align-aitems:center;">
@@ -201,7 +201,7 @@
                              </div>
                              <div class="col-md-4 col-sm-4 col-6">
                                  <div class="item_name_box1 mr_btn">
-                                     <p class="item_name text_color_green">Advance Amount Paid</p>
+                                     <p class="item_name text_color_green">Total Advance Amount Paid</p>
                                      <span class="item_Shirt text_color_green" id="paid_advance"></span>
                                  </div>
                              </div>
@@ -650,13 +650,19 @@
                                         {   
                                             let totalAmount  = $("#total_payment_of_order").val();
                                             let dueAmount = parseInt(totalAmount) - parseInt(response.totalAmountPaid);
-                                            $("#outstanding_bal").html("Outstanding Bal.: ₹" + dueAmount);
+                                            $("#Outstanding_btn").html("Outstanding Bal.: ₹" + dueAmount);
+                                            $("#pending_amount").html("₹" + dueAmount);
                                             $("#paid_advance_h4").html("₹" + response.totalAmountPaid);
                                             $("#close_pay_modal").click();
                                             $("#paid_advance").text(response.totalAmountPaid);
                                             $("#open_success_modal").click();
-                                            document.querySelector("#pay_advance_div").style.display = "none";
-                                            document.querySelector("#paid_advance_div").style.display = "block";
+                                            if(dueAmount > 0)
+                                            {
+                                                document.querySelector("#pay_again_advance_div").style.display = "block";
+                                            }else{
+                                                document.querySelector("#pay_again_advance_div").style.display = "none";
+                                                document.querySelector("#pay_advance_div").style.display = "block";
+                                            }
                                         }
                                 }
                             },
