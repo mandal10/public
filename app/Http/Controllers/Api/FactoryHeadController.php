@@ -53,9 +53,45 @@ class FactoryHeadController extends Controller
     public function index(Request $request)
     {
         try{
-              
+            $getOrderQuery = $this->orderDetail->select('orders.id','orders.measurment_status','orders.advance_payment_status','order_details.order_id','orders.customer_id','order_details.created_at')
+                                                        ->join('orders','orders.id','=','order_details.order_id')
+                                                        ->where(['orders.measurment_status'=>1,'orders.advance_payment_status'=>1])
+                                                        ->latest();
+            $search = $request->search;
+            if($search){
+                $getOrderQuery->join('customers','customers.id','=','orders.customer_id')->where(function($getOrderQuery) use($search){
+                    $getOrderQuery->where('customers.name','like',"%{$search}%")
+                                  ->orWhere('customers.customer_id','like',"%{$search}%")
+                                  ->orWhere('customers.contact','like',"%{$search}%");
+                });
+            }  
+            $orderDetails = $getOrderQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+            $orderItemDetail = [];
+            foreach($orderDetails as $orderlItemsDetail)
+            {
+                $orderItemDetail[] = [
+                                        'id'                 => $orderlItemsDetail->id ??'',
+                                        'order_id'           => $orderlItemsDetail->order_id ??'',
+                                        'item_id'            => $orderlItemsDetail->item_id ??'',
+                                        'images'             => ($orderlItemsDetail->inventory_id) ? json_decode($orderlItemsDetail->getInventory->images) : json_decode($orderlItemsDetail->fabric_image) ??'',
+                                        'item_name'          => ($orderlItemsDetail->inventory_id) ? $orderlItemsDetail->getGarments->name.' | '. $orderlItemsDetail->getInventory->article_no : $orderlItemsDetail->getGarments->name ??'',
+                                        'customer_no'        => $orderlItemsDetail->customer->customer_id ??'',
+                                        'embroidery'         => ($orderlItemsDetail->embroidery_amount == 0) ? "No" : "Yes" ??'',
+                                        'mfid'               => ($orderlItemsDetail->inventory_id) ? $orderlItemsDetail->getInventory->mfid : '-' ??'',
+                                        'delivery_date'      => $orderlItemsDetail->delivery_date ??'',
+                                       // 'order_by'           => ($orderlItemsDetail->getOrder->order_add_from == 1)  ? $orderlItemsDetail->getUserDetails->name." | Salesman" : $orderlItemsDetail->getUserDetails->name." | Measurment" ??'',
+                                        'received_status'    => ($orderlItemsDetail->factory_head_status == 2) ? " Received ": "" ??'',
+                                    ];
+            }
+            return response()->json([
+                                        'status_code'   => $this->success_code,
+                                        'status'        => $this->success,
+                                        'message'       => 'Order List Fetched Successfully.', 
+                                        'data'          => $getOrderQuery,
+                                    ],$this->success_code);
+
         }catch(\Throwable $e){
-            $this->logServices->createErrorLog("Get All Order Created From Inventory and Measurment after billing and measurment -".$e->getMessage()); 
+            $this->logServices->createErrorLog("Get All Order Created From Inventory and Measurment after billing and measurment -".$e->getMessage().''.$e->getLine()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
