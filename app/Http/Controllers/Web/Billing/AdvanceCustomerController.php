@@ -66,7 +66,7 @@ class AdvanceCustomerController extends Controller
     public function AdvanceCustomer(Request $request)
     {
         try{
-            $orders = $this->order->whereHas('customer')->with('orderDetail','salesman')->select('slug','delivery_date','customer_id','added_by')->where('advance_payment_status', 0)->orderBy('created_at','DESC'); 
+            $orders = $this->order->whereHas('customer')->with('orderDetail','salesman','customer')->select('slug','delivery_date','customer_id','added_by','id')->where('advance_payment_status', 0)->orderBy('created_at','DESC'); 
             if(!$orders)
             {
                 $notification = [

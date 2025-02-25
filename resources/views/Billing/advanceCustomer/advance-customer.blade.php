@@ -23,7 +23,6 @@
                                                     <th scope="col">Customer ID</th>
                                                     <th scope="col">Customer M. No.</th>
                                                     <th scope="col">Salesman Name</th>
-                                                    <th scope="col">Delivery Date</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
@@ -74,9 +73,6 @@
                    {
                        "data": "salesman_name"
                    },
-                   {
-                       "data": "delivery_date"
-                   }
                ]
            });
        });
