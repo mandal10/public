@@ -98,7 +98,7 @@
                             </div>
                         </div>
                     </div>
-
+                    <input type="hidden" id="total_amount_of_order" value="{{isset($order) ? $order->total_payment : 0}}">
                     <div class="row mb-3">
                         <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4">
                             <div class="billing_cash_box btn_right">
@@ -120,7 +120,7 @@
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Advance Paid</p>
-                                        <h4>₹{{isset($paidAmount) ? $paidAmount : '0'}}</h4>
+                                        <h4 id="advancePaid">₹{{isset($paidAmount) ? $paidAmount : '0'}}</h4>
                                     </div>
                                 </div>
                                 <a class="view_btn" data-toggle="modal" data-target="#PayAdvance"
@@ -135,12 +135,24 @@
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Advance Paid</p>
-                                        <h4>₹{{isset($paidAmount) ? $paidAmount : '0'}}</h4>
+                                        <h4 id="total_advancePaid">₹{{isset($paidAmount) ? $paidAmount : '0'}}</h4>
                                     </div>
                                 </div>
                             </div>
                         </div>
                          @endif
+                         <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4" id="pay_advance_div" style="display: none;">
+                           
+                            <div class="billing_cash_box btn_right">
+                                <div style="display: flex;align-aitems:center;">
+                                    <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
+                                    <div>
+                                        <p>Advance Paid</p>
+                                        <h4 id="total_advancePaid">₹{{isset($paidAmount) ? $paidAmount : '0'}}</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                         
                         <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4">
                             <div class="billing_cash_box billing_card_box">
@@ -539,7 +551,7 @@
                             <div class="col-md-3 col-sm-4 col-6">
                                 <div class="item_name_box1 mr_btn">
                                     <p class="item_name">Advance</p>
-                                    <p class="item_Shirt">₹{{isset($order) && $order->advance_payment_status == 1 ? $order->advance_payment : '0'}}</p>
+                                    <p class="item_Shirt" id="advance_amount_in_modal">₹{{isset($order) && $order->advance_payment_status == 1 ? $order->advance_payment : '0'}}</p>
                                 </div>
                             </div>
                         </div>
@@ -648,13 +660,21 @@
                                     toastr.success(response.success);
                                     if(response.data_saved)
                                         {   
-                                            let totalAmount  = $("#total_payment_of_order").val();
+                                            let totalAmount  = $("#total_amount_of_order").val();
                                             let dueAmount = parseInt(totalAmount) - parseInt(response.totalAmountPaid);
                                             $("#Outstanding_btn").html("Outstanding Bal.: ₹" + dueAmount);
                                             $("#pending_amount").html("₹" + dueAmount);
+                                            $("#pending_amount_in_modal").html("₹" + dueAmount);
+                                            $("#advance_amount_in_modal").html("₹" + response.totalAmountPaid);
                                             $("#paid_advance_h4").html("₹" + response.totalAmountPaid);
+                                            $("#advancePaid").html("₹" + response.totalAmountPaid);
+                                            $("#total_advancePaid").html("₹" + response.totalAmountPaid);
                                             $("#close_pay_modal").click();
                                             $("#paid_advance").text(response.totalAmountPaid);
+                                            $('#payment_option').text("");
+                                            $("#upi_amount").val('');
+                                            $("#card_amount").val('');
+                                            $("#cash_amount").val('');
                                             $("#open_success_modal").click();
                                             if(dueAmount > 0)
                                             {
