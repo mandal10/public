@@ -98,5 +98,9 @@ class OrderDetail extends Model
     {
         return $this->belongsTo(User::class,'added_by','id');
     }
+    public function getUserpatternCutterDetail():BelongsTo
+    {
+        return $this->belongsTo(User::class,'pattern_cutter_assign_to','id');
+    }
 
 }
