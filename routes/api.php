@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\DiscountController;
 use App\Http\Controllers\Api\FabricSellingController;
 use App\Http\Controllers\Api\IncentiveController;
 use App\Http\Controllers\Api\PatternCutterController;
+use App\Http\Controllers\Api\FactoryHeadController;
 use App\Http\Controllers\Api\trimsController;
 
 /*
@@ -168,7 +169,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     
     /*--------------------------------------Pattern Cutter Routes(Pattern Cutter App Api)----------------------------------------*/
     Route::get('get-pattern-cutter-order-item-list',[PatternCutterController::class,'index']);
-    Route::get('upate-pattern-cutter-received-status/{orderItemStatusId}',[PatternCutterController::class,'updateStatus']);
+    Route::get('upate-pattern-cutter-received-status/{orderItemStatusId}',[PatternCutterController::class,'updateReceivedStatus']);
     Route::get('send-item-to-trims-from-pattern-cutter/{orderItemStatusId}',[PatternCutterController::class,'sendItemToTrimsFromPatternCutter']);
     Route::get('get-item-details-pattern-cutter/{orderItemStatusQrCode}',[PatternCutterController::class,'getOrderItemStatusDetails']);
 
