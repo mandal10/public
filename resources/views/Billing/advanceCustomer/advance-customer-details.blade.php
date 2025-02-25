@@ -550,13 +550,15 @@
                                 }
                             },
                             error: function(xhr, request, status, errorsponse) {
-                                toastr.error("Something went wrong");
+                              
                                 const response = JSON.parse(xhr.responseText);
                                 if (response.error) {
                                     errorMessage = response.error;
                                     $("#credit_coupon_amount").val('');
                                     $("#cr_coupon").text("");
                                     $("#cr_coupon_error").text(errorMessage);
+                                }else{
+                                    toastr.error("Something went wrong");
                                 }
                             }
                         });
