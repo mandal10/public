@@ -21,8 +21,13 @@ return new class extends Migration
             $table->string('pan')->nullable()->index();
             $table->longText('address')->nullable();
             $table->boolean('status')->default(1)->comment('1 for active and 0 for deactive')->index();
+            $table->string('avtar')->comment('tailor image')->nullable()->index();
+            $table->string('adhaar_img')->nullable()->index();
             $table->integer('extra_amount')->default(0)->comment('extra bonus amount')->index();
             $table->integer('balance')->default(0)->comment('total incentive or extra bonus amount')->index();
+            $table->integer('added_by')->nullable()->index();
+            $table->integer('updated_by')->nullable()->index();
+            $table->integer('deleted_by')->nullable()->index();
             $table->softDeletes();
             $table->timestamps();
         });
