@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\IncentiveController;
 use App\Http\Controllers\Api\PatternCutterController;
 use App\Http\Controllers\Api\FactoryHeadController;
 use App\Http\Controllers\Api\trimsController;
+use App\Http\Controllers\Api\TailorController;
 use App\Http\Controllers\Api\QualityController;
 use App\Http\Controllers\Api\AlterationController;
 use App\Http\Controllers\Api\trailerController;
@@ -182,6 +183,10 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('upate-factory-head-received-status/{orderItemStatusQrCode}',[FactoryHeadController::class,'updateReceivedStatus']);
     Route::get('get-order-item-detail-factory-head/{orderItemId}',[FactoryHeadController::class,'getItemDetails']);
     Route::post('assign-tailor-to-item-factory-head',[FactoryHeadController::class,'assignTailorToItem']);
+    
+    #----------------------------Tailor Routes--------------------------
+    Route::get('tailors-list',[TailorController::class,'index']);
+    Route::get('tailor-profile/{id}',[TailorController::class,'view']);
 
     /*-----------------------------------Delete Image From S3 Routes(All App Api)------------------------------------------*/
     Route::post('delete-assets',[LoginController::class,'deleteAssets']);

@@ -27,23 +27,21 @@ class AssignTailorRequest extends FormRequest
     public function rules(): array
     {
         return [
-                 'receiving_date'  => 'required',
-                 'extra_amount'    => 'required',
+                 'receiving_date'  => 'required|date_format:Y-m-d',
+                 'extra_amount'    => 'required|numeric',
                  'tailor_id'       => 'required',
-                 //'tailor_name'     => 'required',
-                 //'item_id'         => 'required'
-               ];
+                ];
     }
 
     public function messages()
     {
         return [
-                  'receiving_date.required'   => "Receiving date is required.",
-                  'extra_amount.required'     => "Extra amount is required.",
-                  'tailor_id.required'        => "Tailor is required.",
-                  'tailor_name.required'      => "Video type is required",
-                  'item_id.required'          => "Video type cant't exceed 50 characters",
-               ];
+                  'receiving_date.required'      => "Receiving date is required.",
+                  'receiving_date.date_format'   => "Receiving date date format must be  Y-m-d.",
+                  'extra_amount.required'        => "Extra amount is required.",
+                  'extra_amount.numeric'         => "Extra amount must be numeric.",
+                  'tailor_id.required'           => "Tailor is required.",
+                ];
     }
 
     /**
