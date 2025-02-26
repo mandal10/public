@@ -113,7 +113,7 @@ class PatternCutterController extends Controller
         try{
             $getOrderItemStatus = $this->orderItemStatus->where('item_qr',$orderItemStatusQrCode)->first();
             if($getOrderItemStatus){
-
+            
                 if($getOrderItemStatus->pattern_cutter_status == 1){
                     $updateDetails = [
                                         'fabric_collector_status' =>4 ??'',
@@ -126,15 +126,47 @@ class PatternCutterController extends Controller
                     return response()->json([
                                                 'status_code'   => $this->success_code,
                                                 'status'        => $this->success,
+                                                'type'          => 1,
                                                 'message'       => 'Item Received Successfully.', 
                                             ],$this->success_code);
 
                 }else{
-                    return response()->json([
-                                                'status_code'   => $this->success_code,
-                                                'status'        => $this->success,
-                                                'message'       => 'Item Already Received.', 
-                                            ],$this->success_code);
+                    $generalInformation = [
+                                                'id'                => $getOrderItemStatus->id ??"",
+                                                'avtar'             => $getOrderItemStatus->customer->avtar ??"",
+                                                'salesman_name'     => $getOrderItemStatus->item->getUserDetails->name ?? "",
+                                                'salesman_contact'  => $getOrderItemStatus->item->getUserDetails->contact ?? "",
+                                                'customer_no'       => $getOrderItemStatus->customer->customer_id ??"",
+                                                'customer_name'     => $getOrderItemStatus->customer->name ??"",
+                                                'physique_image'    => $getOrderItemStatus->customer->physique_image ??"",
+                                            ];
+
+                        $garmentInformation = [
+                                                'article_no'      => $getOrderItemStatus->item->getInventory->article_no  ??"",
+                                                'delivery_date'   => $getOrderItemStatus->item->delivery_date ?? "",
+                                                'quality'         => $getOrderItemStatus->item->quality ?? "",
+                                                'garment_photo'   => json_decode($getOrderItemStatus->item->garment_photo) ?? "",
+                                                'garment_video'   => json_decode($getOrderItemStatus->item->garment_video) ?? "",
+                                                'garment_audio'   => json_decode($getOrderItemStatus->item->garment_audio) ?? "",
+                                                'fabric_image'    => json_decode($getOrderItemStatus->item->fabric_image) ?? "",
+                                            ];
+                        $measurmentInformation = [
+                                                    'avtar'             => $getOrderItemStatus->customer->avtar ??"",
+                                                    'salesman_name'     => $getOrderItemStatus->item->getUserDetails->name ?? "",
+                                                    'salesman_contact'  => $getOrderItemStatus->item->getUserDetails->contact ?? "",
+                                                    'customer_no'       => $getOrderItemStatus->customer->customer_id ??"",
+                                                    'customer_name'     => $getOrderItemStatus->customer->name ??"",
+                                                    'physique_image'    => $getOrderItemStatus->customer->physique_image ??"",
+                                                ];
+                        return response()->json([
+                                                    'status_code'        => $this->success_code,
+                                                    'status'             => $this->success,
+                                                    'message'            => 'Order Item Detail Fetched Successfully.', 
+                                                    'type'               => 2,
+                                                    'generalInformation' => $generalInformation,
+                                                    'garmentInformation' => $garmentInformation,
+                                                    'garmentInformation' => $garmentInformation
+                                                ],$this->success_code);
                 }
 
                 
@@ -161,7 +193,7 @@ class PatternCutterController extends Controller
      * @param order Item Status Id
      * @return response
      */
-    public function sendItemToTrimsFromPatternCutter($orderItemStatusId)
+    public function assignItemToTrimsFromPatternCutter($orderItemStatusId)
     {
         try{
             $getOrderItemStatus = $this->orderItemStatus->whereId($orderItemStatusId)->first();
@@ -176,6 +208,7 @@ class PatternCutterController extends Controller
                                             'status_code'   => $this->success_code,
                                             'status'        => $this->success,
                                             'message'       => 'Item Assign For Trim Successfully.', 
+                                            'mfid'          => ($getOrderItemStatus->item->inventory_id) ? $getOrderItemStatus->item->getInventory->mfid :"-"??'', 
                                         ],$this->success_code);
             }else{
                 return response()->json([
@@ -205,6 +238,7 @@ class PatternCutterController extends Controller
             $getOrderItemStatus = $this->orderItemStatus->where('item_qr',$orderItemStatusQrCode)->first();
             if($getOrderItemStatus){
                 $generalInformation = [
+                                        'id'                => $getOrderItemStatus->id ??"",
                                         'avtar'             => $getOrderItemStatus->customer->avtar ??"",
                                         'salesman_name'     => $getOrderItemStatus->item->getUserDetails->name ?? "",
                                         'salesman_contact'  => $getOrderItemStatus->item->getUserDetails->contact ?? "",
