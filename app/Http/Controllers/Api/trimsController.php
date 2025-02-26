@@ -231,6 +231,7 @@ class TrimsController extends Controller
 
             $data = [
                 'order_id' => $query->order_id,
+                'item_id' => $query->item_id,
                 'item_received'  => $query->trims_status == '1' ? false : true,
                  'mf_id'          => optional($query->item)->mfid ?? 'N/A',
                 'salseman_informaton'=>$selsManInformation,
@@ -253,7 +254,6 @@ class TrimsController extends Controller
         $validator = Validator::make($request->all(), [
             'order_id' => 'required|exists:orders,id',
             'item_id' => 'required|exists:order_details,id',
-            'assign_to' => 'required|exists:users,id',
             'mf_id'=>'required'
         ]);
         if ($validator->fails()) {
