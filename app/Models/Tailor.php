@@ -22,6 +22,7 @@ class Tailor extends Model
                             'status',
                             'extra_amount',
                             'balance',
+                            'avtar',
                             'added_by',
                             'updated_by',
                             'deleted_by'

@@ -189,14 +189,48 @@ class FactoryHeadController extends Controller
                     return response()->json([
                                                 'status_code'   => $this->success_code,
                                                 'status'        => $this->success,
+                                                'type'          => 1,
                                                 'message'       => 'Item Received Successfully.', 
                                             ],$this->success_code);
                 }else{
-                    return response()->json([
-                                                'status_code'   => $this->success_code,
-                                                'status'        => $this->success,
-                                                'message'       => 'Item Already Received.', 
-                                            ],$this->success_code);
+                    
+                    $getOrderItem = $this->orderDetail->whereId($getOrderItemStatus->item_id)->first();
+                    if(!empty($getOrderItem)){
+                        $itemData = [
+                                        'id'                      => $getOrderItem->id ??'',
+                                        'customer_name'           => $getOrderItem->getOrder->customer->name ??'',
+                                        'customer_no'             => $getOrderItem->getOrder->customer->contact ??'',
+                                        'salesman_name'           => $getOrderItem->getUserDetails->name ??'',
+                                        'salesman_contact'        => $getOrderItem->getUserDetails->contact ??'',
+                                        'article_stiching_amount' => $getOrderItem->stitching_amount ??'',
+                                        'extra_amount'            => $getOrderItem->extra_amount ??'',
+                                    ];
+
+                        $garmentDetail =[
+                                        'images'                  => ($getOrderItem->inventory_id)? json_decode($getOrderItem->getInventory->images) : json_decode($getOrderItem->fabric_image) ??'',
+                                        'button_no'               => $getOrderItem->buttons ?? 0,
+                                        'quality'                 => $getOrderItem->quality ??'',
+                                        'garment_images'          => json_decode($getOrderItem->garment_photo) ??'',
+                                        'garment_video'           => json_decode($getOrderItem->garment_video) ??'',
+                                        'garment_audio'           => json_decode($getOrderItem->garment_audio) ??'',
+                                        ];
+                        $getTailors = $this->tailor->select('id','name')->where('status',1)->get();
+                        return response()->json([
+                                                    'status_code'   => $this->success_code,
+                                                    'status'        => $this->success,
+                                                    'message'       => 'Detail Fetched Successfully.', 
+                                                    'data'          => $itemData,
+                                                    'garmentDetail' => $garmentDetail,
+                                                    'tailorsList'   => $getTailors
+                                                ],$this->success_code);
+
+                    }else{
+                        return response()->json([
+                                                    'status_code'   => $this->success_code,
+                                                    'status'        => $this->success,
+                                                    'message'       => 'No Data Found.', 
+                                                ],$this->success_code); 
+                    }
                 }
                 
             }else{
