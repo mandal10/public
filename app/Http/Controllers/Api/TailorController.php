@@ -69,7 +69,7 @@ class TailorController extends Controller
             return response()->json([
                                         'status_code'   => $this->success_code,
                                         'status'        => $this->success,
-                                        'message'       => 'Customer List Fetched Successfully !!', 
+                                        'message'       => 'Tailor List Fetched Successfully !!', 
                                         'data'          => $tailorDetailList,
                                         'totalCustomer' =>$tailorDetails->count(),
                                     ],$this->success_code);
@@ -82,4 +82,48 @@ class TailorController extends Controller
                                     ],$this->error_code);
         }
     }
+
+    /**
+     * @method Get Tailor Details
+     * @param tailorId
+     * @return Tailor details
+     */
+    public function view($tailorId)
+    {
+        try{
+            $tailorDetails = $this->tailor->select('id','name','contact','avtar','adhaar','pan','extra_amount','adhaar_img')->first();
+            if(!empty($tailorDetails)){
+                $data = [
+                            'id'                         => $tailorDetails->id ??'',
+                            'name'                       => $tailorDetails->name ??'',
+                            'contact'                    => $tailorDetails->contact ??'',
+                            'avtar'                      => $tailorDetails->avtar ??'',
+                            'adhaar'                     => $tailorDetails->adhaar ??'',
+                            'pan'                        => $tailorDetails->pan ??'',
+                            'extra_amount'               => $tailorDetails->extra_amount ??'',
+                            'adhaar_img'                 => $tailorDetails->adhaar_img ??'',
+                        ];
+                return response()->json([
+                                           'status_code'   => $this->success_code,
+                                           'status'        => $this->success,
+                                           'message'       => 'Tailor Details Fetched Successfully.', 
+                                           'data'          => $data,
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'No Data Found', 
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get tailor list -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
 }
