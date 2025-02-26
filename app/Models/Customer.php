@@ -70,5 +70,9 @@ class Customer extends Model
     {
         return $this->hasMany(CreditCoupon::class,'customer_id','id');
     }
+    public function getsalesManDetails():BelongsTo
+    {
+        return $this->belongsTo(User::class,'added_by','id');
+    }
   
 }

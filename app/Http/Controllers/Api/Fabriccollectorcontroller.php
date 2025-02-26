@@ -189,11 +189,11 @@ class Fabriccollectorcontroller extends Controller
             $audioUrl = isset($firstAudio) ? $this->getS3urls($firstAudio) : null;
 
             if ($query->item->getGarments->body_type == 'UB') {
-                $details =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '2')->select('key', 'value')->get();
-            } elseif ($query->item->getGarments->body_type == 'UB') {
-                $details =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '3')->select('key', 'value')->get();
+                $details =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '2')->select('key', 'value')->get();
+            } elseif ($query->item->getGarments->body_type == 'LB') {
+                $details =  MeasurmentDetail::where('customer_id ', $checkStatus->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
             }
-            $length =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
+            $length =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
             foreach ($details as $da) {
                 $upper_body[$da->key] = $da->value;
             }
@@ -230,6 +230,9 @@ class Fabriccollectorcontroller extends Controller
             );
             return $response;
         } elseif ($checkStatus->fabric_collector_status == '3') {
+            $upper_body = [];
+            $fabricImage = [];
+            $garmentPhoto = [];
             // $patternCutter = OrderDetail::where('id', $checkStatus->item_id)->select('pattern_cutter_assign_to')->first();
             // $patternCutterList = User::where('role_id', '6')->select('name', 'id', 'role_id')->get()->toArray();
             $patternCutter = OrderDetail::where('id', $checkStatus->item_id)->with('getUserpatternCutterDetail')
@@ -288,13 +291,12 @@ class Fabriccollectorcontroller extends Controller
 
             $firstAudio = is_array($audioArray) && !empty($audioArray) ? $audioArray[0] : null;
             $audioUrl = isset($firstAudio) ? $this->getS3urls($firstAudio) : null;
-
             if ($query->item->getGarments->body_type == 'UB') {
-                $details =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '2')->select('key', 'value')->get();
-            } elseif ($query->item->getGarments->body_type == 'UB') {
-                $details =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '3')->select('key', 'value')->get();
+                $details =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '2')->select('key', 'value')->get();
+            } elseif ($query->item->getGarments->body_type == 'LB') {
+                $details =  MeasurmentDetail::where('customer_id ', $checkStatus->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
             }
-            $length =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
+            $length =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
             foreach ($details as $da) {
                 $upper_body[$da->key] = $da->value;
             }
@@ -318,7 +320,7 @@ class Fabriccollectorcontroller extends Controller
                 'delivery_date' =>  optional($query->item)->delivery_date ?? 'N/A',
                 'embroidery'     => !empty($orderStatus->item) && $query->item->embroidery_amount != 0,
                 'body_measurement' => $upper_body,
-                'lenght' => $length->value,
+                'lenght' => $length->value ?? 'N/A',
                 'pattern_cutter_list' => $patternCutterList,
                 'next_step' => 3,
                 'assigned_name'=>$patternCutter->getUserpatternCutterDetail->name, 
