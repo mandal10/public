@@ -56,7 +56,7 @@ class EnquiryController extends Controller
     public function index()
     {
         try{
-            $getEnquiries = $this->enquiry->where('user_id',$this->apiMaskedServices->userId())->get();
+            $getEnquiries = $this->enquiry->where('user_id',$this->apiMaskedServices->userId())->latest()->get();
             $enquiryList = [];
             foreach($getEnquiries as $getEnquiry){
                 $enquiryList[] = [

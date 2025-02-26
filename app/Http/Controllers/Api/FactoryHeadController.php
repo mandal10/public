@@ -12,6 +12,8 @@ use App\Models\Tailor;
 use App\Models\OrderDetail;
 use App\Models\OrderItemStatus;
 use App\Services\ApiMaskedServices;
+use Carbon\Carbon;
+use App\Http\Requests\Api\AssignTailorRequest;
 
 class FactoryHeadController extends Controller
 {
@@ -40,9 +42,10 @@ class FactoryHeadController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, Order $order, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices)
+    public function __construct(LogServices $logServices, Order $order,Tailor $tailor, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices)
     {
         $this->order                = $order;
+        $this->tailor               = $tailor;
         $this->logServices          = $logServices;
         $this->orderDetail          = $orderDetail;
         $this->orderItemStatus      = $orderItemStatus;
@@ -241,15 +244,15 @@ class FactoryHeadController extends Controller
                                   'garment_images'          => json_decode($getOrderItem->garment_photo) ??'',
                                   'garment_video'           => json_decode($getOrderItem->garment_video) ??'',
                                   'garment_audio'           => json_decode($getOrderItem->garment_audio) ??'',
-                                  'extra_amount'            => $getOrderItem->extra_amount ??'',
                                 ];
-                
+                $getTailors = $this->tailor->select('id','name')->where('status',1)->get();
                 return response()->json([
                                             'status_code'   => $this->success_code,
                                             'status'        => $this->success,
                                             'message'       => 'Detail Fetched Successfully.', 
                                             'data'          => $itemData,
-                                            'garmentDetail' => $garmentDetail
+                                            'garmentDetail' => $garmentDetail,
+                                            'tailorsList'   => $getTailors
                                         ],$this->success_code);
 
             }else{
@@ -269,4 +272,50 @@ class FactoryHeadController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    
+    /**
+     * @method Assign tailor tor order item 
+     * @param orderItemId, tailorId
+     * @return response
+     */
+    public function assignTailorToItem(AssignTailorRequest $request)
+    {  
+        try{
+            $getOrderItem = $this->orderDetail->whereId($request->item_id)->first();
+            if(!empty($getOrderItem)){
+                $itemData = [
+                               'assign_to_tailor_date'      => Carbon::now()->format('Y-m-d')??'',
+                               'receiving_date_from_tailor' => $request->receiving_date ??'',
+                               'tailor_amount'              => $request->extra_amount ??'',
+                               'assign_to'                  => $request->tailor_id ??'',
+                               'assign_by'                  => $this->apiMaskedServices->userId() ??'',
+                            ];
+                $getOrderItem->update($itemData);
+                return response()->json([
+                                           'status_code'    => $this->success_code,
+                                           'status'         => $this->success,
+                                           'message'        => 'Tailor Assign Successfully.', 
+                                           'tailor_name'    => $request->tailor_name ??"",
+                                           'article_name'   => $getOrderItem->getGarments->name ??'',
+                                           'receiving_date' => $request->receiving_date ??'',
+                                        
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'    => $this->success_code,
+                                            'status'         => $this->success,
+                                            'message'       => 'No Data Found.', 
+                                        ],$this->success_code); 
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Assign tailor to item in Factory Head App -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
 }
