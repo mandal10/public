@@ -8,6 +8,7 @@ use App\Trait\StatusTrait;
 use App\Services\LogServices;
 use App\Services\SlugServices;
 use App\Models\Order;
+use App\Models\Tailor;
 use App\Models\OrderDetail;
 use App\Models\OrderItemStatus;
 use App\Services\ApiMaskedServices;
@@ -21,6 +22,9 @@ class FactoryHeadController extends Controller
     
     #Bind the Model Order
     protected $order;
+    
+    #Bind the Model Tailor
+    protected $tailor;
     
     #Bind the Model OrderDetail
     protected $orderDetail;
