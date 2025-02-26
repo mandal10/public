@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 
 class QualityController extends Controller
 {
-    
+
     use StatusTrait;
     protected $logServices;
     protected $apiMaskedServices;
@@ -40,7 +40,7 @@ class QualityController extends Controller
         $pageLength = request()->input('page_length', 10);
 
         // Build query with conditions
-        $query = OrderItemStatus::whereIn('quality_status', [1,2,3])
+        $query = OrderItemStatus::whereIn('quality_status', [1, 2, 3])
             ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments']); // Use `inventory`, NOT `getInventory`
 
         if ($search) {
@@ -131,6 +131,9 @@ class QualityController extends Controller
             $fabricImage = [];
             $garmentPhoto = [];
             $garmentVedio = [];
+            $measurementDetails = [];
+            $measurementImage = [];
+            $allMeasuremetDetails = [];
 
             $query = OrderItemStatus::where('item_qr', $qr)
                 ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
@@ -227,13 +230,43 @@ class QualityController extends Controller
                 // 'good_quality' => $query->item->quality == '1' ? true : false
 
             ];
-
+            if ($query->item->getGarments->body_type == 'UB') {
+                $details =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '2')->select('key', 'value')->get();
+                $body_type = 'Upper Body';
+            } elseif ($query->item->getGarments->body_type == 'LB') {
+                $details =  MeasurmentDetail::where('customer_id ', $checkStatus->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
+                $body_type = 'Lower Body';
+            }
+            $length =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
+            foreach ($details as $da) {
+                $measurementDetails[$da->key] = $da->value;
+            }
+            $img =  Measurment::where('customer_id', $checkStatus->customer_id)->where('value', '3')->select('file')->get();
+            foreach ($img as $image) {
+                if (isset($image->file)) {
+                    $measurementImage[] =   $this->getS3urls($image->file);
+                }
+            }
+            $audio =  Measurment::where('customer_id', $checkStatus->customer_id)->where('value', '4')->select('file')->first();
+            if (isset($audio->file)) {
+                $measurementaudio = $this->getS3urls($audio->file);
+            } else {
+                $measurementaudio = null;
+            }
+            $allMeasuremetDetails = [
+                'body_type' => $body_type,
+                'Body_measurement' => $measurementDetails,
+                'length' => $length,
+                'measurement_image' => $measurementImage,
+                'measuremet_audio' => $measurementaudio
+            ];
             $data = [
                 'order_id' => $query->order_id,
                 'item_received'  => $query->trims_status == '1' ? false : true,
                 'mf_id'          => optional($query->item)->mfid ?? 'N/A',
                 'salseman_informaton' => $generalInformation,
                 'garment_information' => $garmentInformation,
+                'measuremet_information' => $allMeasuremetDetails,
                 'next_step' => 2
 
 
@@ -278,11 +311,11 @@ class QualityController extends Controller
                 $f = finfo_open();
                 $mimeType = finfo_buffer($f, file_get_contents($file), FILEINFO_MIME_TYPE);
                 finfo_close($f);
-                
+
                 $extension = explode('/', $mimeType)[1] ?? 'jpg'; // Default to jpg if no valid extension
                 $fileName = date('mdYHis') . uniqid() . '.' . $extension;
                 $path = env('QC_FILE_S3_PATH') . $fileName;
-                
+
                 $checkstore = Storage::disk('s3')->put($path, file_get_contents($file));
                 if ($checkstore) {
                     $photoPaths[] = $path;
@@ -290,7 +323,7 @@ class QualityController extends Controller
             }
         }
         $update = OrderDetail::where('id', $request->item_id)->update([
-           "qc_images" => json_encode($photoPaths, JSON_UNESCAPED_SLASHES), // Store as JSON array
+            "qc_images" => json_encode($photoPaths, JSON_UNESCAPED_SLASHES), // Store as JSON array
             "qc_audio" => $audioPath ?? null, // Handle if $audioPath is undefined
         ]);
         if ($update) {
@@ -335,13 +368,14 @@ class QualityController extends Controller
         }
         return $response;
     }
-    public function reassingFromQcToFactoryHead(){
+    public function reassingFromQcToFactoryHead()
+    {
         $search = request()->input('search');
         $page = request()->input('page', 1);
         $pageLength = request()->input('page_length', 10);
 
         // Build query with conditions
-        $query = OrderItemStatus::whereIn('quality_status', [5,6,7,8])
+        $query = OrderItemStatus::whereIn('quality_status', [5, 6, 7, 8])
             ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments']); // Use `inventory`, NOT `getInventory`
 
         if ($search) {
@@ -410,148 +444,148 @@ class QualityController extends Controller
 
         return $response;
     }
-    public function reassingfromQcToFactoryHeadReciving($qr){
-            $userId = $this->apiMaskedServices->userId();
-    
-            $checkStatus = OrderItemStatus::where('item_qr', $qr)->first();
-            if ($checkStatus->quality_status == '5' ||$checkStatus->quality_status == '6' || $checkStatus->quality_status == '7' ) {
-                $data = ['next_step' => 1];
-                $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['quality_status' => 8, "item_current_status" => 7]);
-                if ($updateRecive) {
-                    return apiResponse(
-                        $this->success_code,
-                        $this->success,
-                        "Item received successfully",
-                        $data
-                    );
-                } else {
-                    return apiResponse(
-                        $this->success_code,
-                        $this->success,
-                        "Item  not received successfully please try again",
-                    );
-                }
-            } elseif ($checkStatus->quality_status  == '8' ) {
-                $customerPhoto = [];
-                $fabricImage = [];
-                $garmentPhoto = [];
-                $garmentVedio = [];
-    
-                $query = OrderItemStatus::where('item_qr', $qr)
-                    ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
-    
-                ////**************************fabric img**********//////
-                // $images = optional($query->item->getInventory)->images ?? '[]';
-                // $imagesArray = is_string($images) ? json_decode($images, true) : $images;
-    
-                // if (json_last_error() !== JSON_ERROR_NONE) {
-                //     $imagesArray = [];
-                // }
-    
-                // $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
-                // if (isset($allImage)) {
-                //     foreach ($allImage as $img) {
-                //         $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
-                //     }
-                // }
-                /// ******************************** customer photo **************************************///////
-    
-                $customeImage = optional($query->customer)->physique_image ?? '[]';
-                $customerImagesArray = is_string($customeImage) ? json_decode($customeImage, true) : $customeImage;
-    
-                if (json_last_error() !== JSON_ERROR_NONE) {
-                    $customerImagesArray = [];
-                }
-    
-                $customerAllImage = is_array($customerImagesArray) && !empty($customerImagesArray) ? $customerImagesArray : null;
-                if (isset($customerAllImage)) {
-                    foreach ($customerAllImage as $img) {
-                        $customerPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
-                    }
-                }
-    
-                ///************* garment phot0 */
-    
-    
-                $garmentImages = optional($query->item)->garment_photo ?? '[]';
-                $GarmentImagesArray = is_string($garmentImages) ? json_decode($garmentImages, true) : $garmentImages;
-    
-                if (json_last_error() !== JSON_ERROR_NONE) {
-                    $GarmentImagesArray = [];
-                }
-    
-                $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
-                if (isset($garmentAllImage)) {
-                    foreach ($garmentAllImage as $img) {
-                        $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
-                    }
-                }
-                //garment vedio *******************************************
-    
-                $garmentVedio = optional($query->item)->garment_video ?? '[]';
-                $GarmentvedioArray = is_string($garmentVedio) ? json_decode($garmentVedio, true) : $garmentVedio;
-    
-                if (json_last_error() !== JSON_ERROR_NONE) {
-                    $GarmentvedioArray = [];
-                }
-    
-                $garmentAllVedio = is_array($GarmentvedioArray) && !empty($GarmentvedioArray) ? $GarmentvedioArray : null;
-                if (isset($garmentAllVedio)) {
-                    foreach ($garmentAllVedio as $img) {
-                        $garmentVedio[] =  isset($img) ? $this->getS3urls($img) : null;
-                    }
-                }
-    
-                //// garment audio**************************
-                $audio = optional($query->item)->garment_audio ?? '[]';
-                $audioArray = is_string($audio) ? json_decode($audio, true) : $images;
-    
-                if (json_last_error() !== JSON_ERROR_NONE) {
-                    $audioArray = [];
-                }
-    
-                $firstAudio = is_array($audioArray) && !empty($audioArray) ? $audioArray[0] : null;
-                $audioUrl = isset($firstAudio) ? $this->getS3urls($firstAudio) : null;
-                $generalInformation = [
-                    'salesman_name'  => optional($query->salesman)->name ?? 'N/A',
-                    'salesman_number'  => optional($query->salesman)->contact ?? 'N/A',
-                    'customer_id'    => optional($query->customer)->customer_id ?? 'N/A',
-                    'customer_name'  => optional($query->customer)->name ?? 'N/A',
-                    'customer_photo' => $customerPhoto,
-                    'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
-                    'item_id'        => optional($query->item)->id ?? 'N/A',
-                    'order_id' => optional($query->item)->order_id ?? 'N/A',
-                    'order_no' => optional($query->item->getOrder)->order_no ?? 'N/A',
-                ];
-                $garmentInformation = [
-                    // 'fabric_image' => $fabricImage,
-                    'garment_photo' => $garmentPhoto,
-                    'garment_vedio' => $garmentAllVedio,
-                    'garment_audio' => $audioUrl,
-                    // 'button_no' => optional($query->item)->buttons  ?? 'N/A',
-                    // 'good_quality' => $query->item->quality == '1' ? true : false
-    
-                ];
-    
-                $data = [
-                    'order_id' => $query->order_id,
-                    'item_received'  => $query->trims_status == '1' ? false : true,
-                    'mf_id'          => optional($query->item)->mfid ?? 'N/A',
-                    'salseman_informaton' => $generalInformation,
-                    'garment_information' => $garmentInformation,
-                    'next_step' => 2
-    
-    
-                ];
-                $response =  apiResponse(
+    public function reassingfromQcToFactoryHeadReciving($qr)
+    {
+        $userId = $this->apiMaskedServices->userId();
+
+        $checkStatus = OrderItemStatus::where('item_qr', $qr)->first();
+        if ($checkStatus->quality_status == '5' || $checkStatus->quality_status == '6' || $checkStatus->quality_status == '7') {
+            $data = ['next_step' => 1];
+            $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['quality_status' => 8, "item_current_status" => 7]);
+            if ($updateRecive) {
+                return apiResponse(
                     $this->success_code,
                     $this->success,
-                    "Data retrieved successfully",
+                    "Item received successfully",
                     $data
                 );
-                return $response;
+            } else {
+                return apiResponse(
+                    $this->success_code,
+                    $this->success,
+                    "Item  not received successfully please try again",
+                );
             }
-        
+        } elseif ($checkStatus->quality_status  == '8') {
+            $customerPhoto = [];
+            $fabricImage = [];
+            $garmentPhoto = [];
+            $garmentVedio = [];
+
+            $query = OrderItemStatus::where('item_qr', $qr)
+                ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
+
+            ////**************************fabric img**********//////
+            // $images = optional($query->item->getInventory)->images ?? '[]';
+            // $imagesArray = is_string($images) ? json_decode($images, true) : $images;
+
+            // if (json_last_error() !== JSON_ERROR_NONE) {
+            //     $imagesArray = [];
+            // }
+
+            // $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
+            // if (isset($allImage)) {
+            //     foreach ($allImage as $img) {
+            //         $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+            //     }
+            // }
+            /// ******************************** customer photo **************************************///////
+
+            $customeImage = optional($query->customer)->physique_image ?? '[]';
+            $customerImagesArray = is_string($customeImage) ? json_decode($customeImage, true) : $customeImage;
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $customerImagesArray = [];
+            }
+
+            $customerAllImage = is_array($customerImagesArray) && !empty($customerImagesArray) ? $customerImagesArray : null;
+            if (isset($customerAllImage)) {
+                foreach ($customerAllImage as $img) {
+                    $customerPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                }
+            }
+
+            ///************* garment phot0 */
+
+
+            $garmentImages = optional($query->item)->garment_photo ?? '[]';
+            $GarmentImagesArray = is_string($garmentImages) ? json_decode($garmentImages, true) : $garmentImages;
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $GarmentImagesArray = [];
+            }
+
+            $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
+            if (isset($garmentAllImage)) {
+                foreach ($garmentAllImage as $img) {
+                    $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                }
+            }
+            //garment vedio *******************************************
+
+            $garmentVedio = optional($query->item)->garment_video ?? '[]';
+            $GarmentvedioArray = is_string($garmentVedio) ? json_decode($garmentVedio, true) : $garmentVedio;
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $GarmentvedioArray = [];
+            }
+
+            $garmentAllVedio = is_array($GarmentvedioArray) && !empty($GarmentvedioArray) ? $GarmentvedioArray : null;
+            if (isset($garmentAllVedio)) {
+                foreach ($garmentAllVedio as $img) {
+                    $garmentVedio[] =  isset($img) ? $this->getS3urls($img) : null;
+                }
+            }
+
+            //// garment audio**************************
+            $audio = optional($query->item)->garment_audio ?? '[]';
+            $audioArray = is_string($audio) ? json_decode($audio, true) : $images;
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $audioArray = [];
+            }
+
+            $firstAudio = is_array($audioArray) && !empty($audioArray) ? $audioArray[0] : null;
+            $audioUrl = isset($firstAudio) ? $this->getS3urls($firstAudio) : null;
+            $generalInformation = [
+                'salesman_name'  => optional($query->salesman)->name ?? 'N/A',
+                'salesman_number'  => optional($query->salesman)->contact ?? 'N/A',
+                'customer_id'    => optional($query->customer)->customer_id ?? 'N/A',
+                'customer_name'  => optional($query->customer)->name ?? 'N/A',
+                'customer_photo' => $customerPhoto,
+                'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
+                'item_id'        => optional($query->item)->id ?? 'N/A',
+                'order_id' => optional($query->item)->order_id ?? 'N/A',
+                'order_no' => optional($query->item->getOrder)->order_no ?? 'N/A',
+            ];
+            $garmentInformation = [
+                // 'fabric_image' => $fabricImage,
+                'garment_photo' => $garmentPhoto,
+                'garment_vedio' => $garmentAllVedio,
+                'garment_audio' => $audioUrl,
+                // 'button_no' => optional($query->item)->buttons  ?? 'N/A',
+                // 'good_quality' => $query->item->quality == '1' ? true : false
+
+            ];
+
+            $data = [
+                'order_id' => $query->order_id,
+                'item_received'  => $query->trims_status == '1' ? false : true,
+                'mf_id'          => optional($query->item)->mfid ?? 'N/A',
+                'salseman_informaton' => $generalInformation,
+                'garment_information' => $garmentInformation,
+                'next_step' => 2
+
+
+            ];
+            $response =  apiResponse(
+                $this->success_code,
+                $this->success,
+                "Data retrieved successfully",
+                $data
+            );
+            return $response;
+        }
     }
     public function getS3urls($file)
     {
