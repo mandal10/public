@@ -47,15 +47,12 @@ class AllCustomersController extends Controller
     #Bind Payment Model
     protected $payment;
 
-    #Bind Inventory Model
-    protected $inventory;
-
     #Bind order Detail Model
     protected $orderDetail;
 
     public function __construct(LogServices $logServices,Customer $customer,Order $order,
                                         CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,
-                                        Payment $payment,Inventory $inventory,OrderDetail $orderDetail
+                                        Payment $payment,OrderDetail $orderDetail
                                     )
     {
         $this->customer        = $customer;
@@ -198,10 +195,11 @@ class AllCustomersController extends Controller
     {
         try{
             $backUrlReferer   = $request->header('referer');
-            $order            = $this->order->with(['orderDetail'=> function($query)
-            {
-                $query->where('status', 9);
-            },'orderDetail.getInventory','salesman','customer','orderDetail.getGarments'])->firstWhere('slug', $orderSlug); 
+            // $order            = $this->order->with(['orderDetail'=> function($query)
+            // {
+            //     $query->where('status', 9);
+            // },'orderDetail.getInventory','salesman','customer','orderDetail.getGarments'])->firstWhere('slug', $orderSlug); 
+            $order            = $this->order->with(['orderDetail','orderDetail.getInventory','salesman','customer','orderDetail.getGarments'])->firstWhere('slug', $orderSlug); 
             if(!$order)
             {
                 $notification = [
@@ -308,6 +306,11 @@ class AllCustomersController extends Controller
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
             ];
             $this->payment->create($paymentData);
+            $initialPayment = $this->payment->where('order_id',$order1->id)->get();
+            if($initialPayment)
+            {
+                $advanceAmount  = $initialPayment->sum('paid_amount');
+            }
              DB::commit();
             return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($advanceAmount) ? (int)($advanceAmount) : 0 ],200);
         }catch(\Throwable $e)

@@ -66,7 +66,7 @@ class AdvanceCustomerController extends Controller
     public function AdvanceCustomer(Request $request)
     {
         try{
-            $orders = $this->order->whereHas('customer')->with('orderDetail','salesman')->select('slug','delivery_date','customer_id','added_by')->where('advance_payment_status', 0)->orderBy('created_at','DESC'); 
+            $orders = $this->order->whereHas('customer')->with('orderDetail','salesman','customer')->select('slug','delivery_date','customer_id','added_by','id')->where('advance_payment_status', 0)->orderBy('created_at','DESC'); 
             if(!$orders)
             {
                 $notification = [
@@ -153,7 +153,6 @@ class AdvanceCustomerController extends Controller
     public function BillingHistory(Request $request,$customerSlug)
     {
         try{
-           
             $backUrlReferer                     = $request->header('referer');
             $customer                           = $this->customer->withSum(['orders as all_orders_total_amount' => function($query){
                                                                                                     $query->where('advance_payment_status',1);
@@ -289,7 +288,6 @@ class AdvanceCustomerController extends Controller
      */
     public function advanceRecieved(Request $request)
     {
-        // dd($request->all());
         DB::beginTransaction();
         try{
             $paymentType        = [];
@@ -434,9 +432,14 @@ class AdvanceCustomerController extends Controller
                 foreach($allItemsRelatedToOrder as $item)
                 {
                    $relevantInventory              =  $this->inventory->firstWhere('id',$item->inventory_id);
-                   $inventoryQuantityToUpdate      = $relevantInventory->qty - $item->qty;
+                   $inventoryQuantityToUpdate      =  $relevantInventory->qty - $item->qty;
                    $relevantInventory->update(['qty' => $inventoryQuantityToUpdate]);
                 }   
+             }
+             $initialPayment = $this->payment->where('order_id',$order1->id)->get();
+             if($initialPayment)
+             {
+                 $advanceAmount  = $initialPayment->sum('paid_amount');
              }
              DB::commit();
             return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($advanceAmount) ? (int)($advanceAmount) : 0 ],200);

@@ -14,23 +14,11 @@ class BillingController extends Controller
     {
         return view('Billing.cash-listing');
     }
-   
-    public function DeliveryCustomer ()
-    {
-        return view('Billing.delivery-customer');
-    }
-    public function DeliveryCustomerDetails ()
-    {
-        return view('Billing.delivery-customer-details');
-    }
-    
-    
     public function CustomerOrderDetails ()
     {
         return view('Billing.customer-order-details');
     }
     
-   
     public function CreditBill ()
     {
         return view('Billing.credit-bill');

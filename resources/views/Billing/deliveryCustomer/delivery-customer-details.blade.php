@@ -12,11 +12,15 @@
                         </a>
                         <div class="heading_box">
                             <div class="billing_customer_img">
+                                @if(isset($customer) && ($customer->avtar == null || $order->customer->avtar == ''))
                                 <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
+                                @else
+                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}"  alt="">
+                                @endif
                                 <div>
-                                    <h3>Shubham</h3>
-                                    <p>Shub_001</p>
-                                    <p>9696858596</p>
+                                    <h3>{{isset($customer) ? $customer->name : 'Customer'}}</h3>
+                                    <p>{{isset($customer) ? $customer->customer_id : 'NA'}}</p>
+                                    <p>{{isset($customer) ? $customer->contact : 'NA'}}</p>
                                 </div>
                             </div>
                             <div class="date_filter_box mobile_responsive">
@@ -110,12 +114,12 @@
                                     <div style="display: flex;align-aitems:center;">
                                         <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                         <div>
-                                            <p>Advance</p>
+                                            <p>Advance Paid</p>
                                             <h4>11000</h4>
                                         </div>
                                     </div>
-                                    <a class="view_btn" data-toggle="modal" data-target="#PayAdvance"
-                                        style="background-color: #44A53B">Pay advance</a>
+                                    {{-- <a class="view_btn" data-toggle="modal" data-target="#PayAdvance"
+                                        style="background-color: #44A53B">Pay advance</a> --}}
                                 </div>
                             </div>
                             <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4">

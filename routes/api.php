@@ -21,6 +21,9 @@ use App\Http\Controllers\Api\IncentiveController;
 use App\Http\Controllers\Api\PatternCutterController;
 use App\Http\Controllers\Api\FactoryHeadController;
 use App\Http\Controllers\Api\trimsController;
+use App\Http\Controllers\Api\QualityController;
+use App\Http\Controllers\Api\AlterationController;
+use App\Http\Controllers\Api\trailerController;
 
 /*
 |--------------------------------------------------------------------------
@@ -220,4 +223,19 @@ Route::get('order-item-histoory-trims',[trimsController::class,'getHistoryOrderT
 // Route::get('order-item-reciving-update',[Fabriccollectorcontroller::class,'recivedOrderList']);
  Route::get('order-item-reciving-update-list-trims/{qr}',[trimsController::class,'recivedOrderListTrims']);
 Route::post('factoryhead-assing',[trimsController::class,'fcAssign']);
+
+
+//**----------------------------------------Quality routes------------------------------*//
+Route::get('order-item-quality',[QualityController::class,'punchOrderListQuality']);
+Route::get('order-item-reciving-update-list-quality/{qr}',[QualityController::class,'recivedOrderListQuality']);
+Route::post('inhouse-assing',[QualityController::class,'inhouseAssign']);
+Route::post('factoryhead-assing',[QualityController::class,'fcReassign']);
+Route::get('reassing-qc-order-item',[QualityController::class,'reassingFromQcToFactoryHead']);
+Route::get('reassing-order-item-reciving-update-list-quality/{qr}',[QualityController::class,'reassingfromQcToFactoryHeadReciving']);
+
+//*---------------------------------------------------------triler routes */
+Route::get('get-data-for-trailer/{qr}',[trailerController::class,'trailerData']);
+//**------------------------------------------------------- trims route */
+Route::get('get-data-for-alteration/{qr}',[AlterationController::class,'alterationData']);
+
 });

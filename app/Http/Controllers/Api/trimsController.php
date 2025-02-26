@@ -67,7 +67,7 @@ class TrimsController extends Controller
                 $imageUrl = isset($firstImage) ? $this->getS3urls($firstImage) : null;
 
                 return [
-                    'item_received'  => $orderStatus->fabric_collector_status == '1' ? false : true,
+                    'item_received'  => $orderStatus->trims_status == '1' ? false : true,
                     'item_name'      => optional($orderStatus->item->getGarments)->name ?? 'N/A',
                     'item_id'        => optional($orderStatus->item)->id ?? 'N/A',
                     'salesman_name'  => optional($orderStatus->salesman)->name ?? 'N/A',

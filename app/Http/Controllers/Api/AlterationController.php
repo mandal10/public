@@ -1,0 +1,158 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Response;
+use App\Trait\StatusTrait;
+use App\Services\LogServices;
+use App\Services\ApiMaskedServices;
+use App\Models\Order;
+use App\Models\Customer;
+use App\Models\Measurment;
+use App\Models\MeasurmentDetail;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Storage;
+use App\Models\OrderItemStatus;
+use App\Models\User;
+use App\Models\OrderDetail;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+
+class AlterationController extends Controller
+{
+    use StatusTrait;
+    protected $logServices;
+    protected $apiMaskedServices;
+
+    public function __construct(LogServices $logServices, ApiMaskedServices $apiMaskedServices)
+    {
+        $this->logServices        = $logServices;
+        $this->apiMaskedServices  = $apiMaskedServices;
+    }
+    public function alterationData($qr){
+        $customerPhoto = [];
+            $fabricImage = [];
+            $trailPhoto = [];
+            $garmentVedio = [];
+
+            $query = OrderItemStatus::where('item_qr', $qr)
+                ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
+
+            //**************************fabric img**********//////
+            $images = optional($query->item->getInventory)->images ?? '[]';
+            $imagesArray = is_string($images) ? json_decode($images, true) : $images;
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $imagesArray = [];
+            }
+
+            $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
+            if (isset($allImage)) {
+                foreach ($allImage as $img) {
+                    $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+                }
+            }
+            /// ******************************** customer photo **************************************///////
+
+            // $customeImage = optional($query->customer)->physique_image ?? '[]';
+            // $customerImagesArray = is_string($customeImage) ? json_decode($customeImage, true) : $customeImage;
+
+            // if (json_last_error() !== JSON_ERROR_NONE) {
+            //     $customerImagesArray = [];
+            // }
+
+            // $customerAllImage = is_array($customerImagesArray) && !empty($customerImagesArray) ? $customerImagesArray : null;
+            // if (isset($customerAllImage)) {
+            //     foreach ($customerAllImage as $img) {
+            //         $customerPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+            //     }
+            // }
+
+            ///************* trail photo */
+
+            $trailImages = optional($query->item)->trial_images ?? '[]';
+            $GarmentImagesArray = is_string($trailImages) ? json_decode($trailImages, true) : $trailImages;
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $GarmentImagesArray = [];
+            }
+
+            $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
+            if (isset($garmentAllImage)) {
+                foreach ($garmentAllImage as $img) {
+                    $trailPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                }
+            }
+            //garment vedio *******************************************
+
+            // $garmentVedio = optional($query->item)->garment_video ?? '[]';
+            // $GarmentvedioArray = is_string($garmentVedio) ? json_decode($garmentVedio, true) : $garmentVedio;
+
+            // if (json_last_error() !== JSON_ERROR_NONE) {
+            //     $GarmentvedioArray = [];
+            // }
+
+            // $garmentAllVedio = is_array($GarmentvedioArray) && !empty($GarmentvedioArray) ? $GarmentvedioArray : null;
+            // if (isset($garmentAllVedio)) {
+            //     foreach ($garmentAllVedio as $img) {
+            //         $garmentVedio[] =  isset($img) ? $this->getS3urls($img) : null;
+            //     }
+            // }
+
+            //// trail audio**************************
+            $audio = optional($query->item)->trial_audio ?? null;
+            if(isset($audio)){
+                $audioUrl = isset($audio) ? $this->getS3urls($audio) : null;
+            }
+            
+            $generalInformation = [
+                'salesman_name'  => optional($query->salesman)->name ?? 'N/A',
+                'salesman_number'  => optional($query->salesman)->contact ?? 'N/A',
+                // 'customer_id'    => optional($query->customer)->customer_id ?? 'N/A',
+                // 'customer_name'  => optional($query->customer)->name ?? 'N/A',
+                // 'customer_photo' => $customerPhoto,
+                'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
+                'item_id'        => optional($query->item)->id ?? 'N/A',
+                'order_id' => optional($query->item)->order_id ?? 'N/A',
+                'order_no' => optional($query->item->getOrder)->order_no ?? 'N/A',
+            ];
+            $garmentInformation = [
+                 'fabric_image' => $fabricImage,
+                // 'garment_photo' => $garmentPhoto,
+                // 'garment_vedio' => $garmentAllVedio,
+                'trail_photo'=>$trailPhoto,
+                'garment_audio' => $audioUrl,
+                // 'button_no' => optional($query->item)->buttons  ?? 'N/A',
+                // 'good_quality' => $query->item->quality == '1' ? true : false
+
+            ];
+
+            $data = [
+                'order_id' => $query->order_id,
+                'salseman_informaton' => $generalInformation,
+                'garment_information' => $garmentInformation,
+
+
+            ];
+            $response =  apiResponse(
+                $this->success_code,
+                $this->success,
+                "Data retrieved successfully",
+                $data
+            );
+            return $response;
+        }
+    public function getS3urls($file)
+    {
+        if (isset($file)) {
+            $url = Storage::disk('s3')->url($file);
+        } else {
+            $url = null;
+        }
+        return $url;
+    }
+    
+}
