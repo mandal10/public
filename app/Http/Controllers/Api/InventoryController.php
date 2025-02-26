@@ -68,9 +68,9 @@ class InventoryController extends Controller
     public function index(Request $request)
     {
         try{
-            $inventoryQuery = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images','status','total_price')->latest();
+            $inventoryQuery = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images','status')->latest();
 
-            $inventoryDetails = $this->inventory->select('qty','selling_price')->get();
+            $inventoryDetails = $this->inventory->select('qty','selling_price','total_price')->get();
             $totalPrice       = $inventoryDetails->sum('total_price');
             $totalItems       = count($inventoryDetails);
             $totalQty         = $inventoryDetails->sum('qty');
