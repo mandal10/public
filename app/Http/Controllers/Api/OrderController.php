@@ -223,7 +223,7 @@ class OrderController extends Controller
                 $orderDetails[] = [
                                     'order_item_id'        => $getOrderDetail->id ??'',
                                     'article_image'        => json_decode($getOrderDetail->getInventory->images ??'') ??'',
-                                    'item_name'            => $getOrderDetail->item_name ??'',
+                                    'item_name'            => $getOrderDetail->getGarments->name ??'',
                                     'article_no'           => $getOrderDetail->getInventory->article_no ??'',
                                     'mfid'                 => $getOrderDetail->getInventory->mfid ??'',
                                     'qty'                  => $getOrderDetail->getInventory->qty ??'',
