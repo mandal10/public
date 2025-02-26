@@ -25,11 +25,14 @@ class Customer extends Model
                             'physique_image',
                             'address',
                             'status',
+                            'measurment_assign_to',
+                            'measurment_assign_by',
+                            'measurment_status',
                             'added_by',
                             'updated_by',
                             'deleted_by'
                           ];
-    
+
     /**
      * @method helps to format created at 
      */
