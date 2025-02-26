@@ -234,6 +234,9 @@ class OrderController extends Controller
                                     'block_no'             => $getOrderDetail->getInventory->block_no ??'',
                                     'item_qr'              => $getOrderDetail->item_qr ??'',
                                     'item_receive_status'  => $getOrderDetail->item_receive_status ??'',
+                                    'customer_id'          => $getOrders->getCustomer->customer_id ??'',
+                                    'embroidery'           => ($getOrderDetails->embroidery_amount > 0) ? 1 : 0,
+                                    'delivery_date'        => $getOrderDetails->delivery_date ??'',
                                   ];
                 }
                 return response()->json([
