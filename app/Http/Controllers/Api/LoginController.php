@@ -124,8 +124,8 @@ class LoginController extends Controller
     public function dashboard(Request $request)
     {
         try{
-            $inventoryDetails = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images')->get();
-            $inventory['totalPrice']   = round($inventoryDetails->sum('selling_price'),2);
+            $inventoryDetails = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images','total_price')->get();
+            $inventory['totalPrice']   = round($inventoryDetails->sum('total_price'),2);
             $inventory['totalItems']   = count($inventoryDetails);
             $inventory['totalQty']     = $inventoryDetails->sum('qty');
 
