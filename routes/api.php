@@ -177,7 +177,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-factory-head-all-orders',[FactoryHeadController::class,'index']);
     Route::get('get-factory-head-item-list-from-trim',[FactoryHeadController::class,'getOrderFromTrim']);
     Route::get('upate-factory-head-received-status/{orderItemStatusQrCode}',[FactoryHeadController::class,'updateReceivedStatus']);
-    
+    Route::get('get-order-item-detail-factory-head/{orderItemId}',[FactoryHeadController::class,'getItemDetails']);
+
     /*-----------------------------------Delete Image From S3 Routes(All App Api)------------------------------------------*/
     Route::post('delete-assets',[LoginController::class,'deleteAssets']);
 

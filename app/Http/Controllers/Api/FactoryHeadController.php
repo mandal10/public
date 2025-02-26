@@ -175,7 +175,7 @@ class FactoryHeadController extends Controller
                                         'trims_status'            =>4 ??'',
                                         'factory_head_status'     =>2 ??'',
                                         'item_current_status'     =>6 ??'',
-                                    ];
+                                     ];
                     $getOrderItemStatus->update($updateDetails);
                     $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>6]);
 
@@ -202,6 +202,62 @@ class FactoryHeadController extends Controller
 
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Update status i.e order item received to  Factory Head -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Get Order Item Details
+     * @param order Item Id
+     * @return response
+     */
+    public function getItemDetails($orderItemId)
+    {  
+        try{
+            $getOrderItem = $this->orderDetail->whereId($orderItemId)->first();
+            if(!empty($getOrderItem)){
+                $itemData = [
+                                'id'                      => $getOrderItem->id ??'',
+                                'customer_name'           => $getOrderItem->getOrder->customer->name ??'',
+                                'customer_no'             => $getOrderItem->getOrder->customer->contact ??'',
+                                'salesman_name'           => $getOrderItem->getUserDetails->name ??'',
+                                'salesman_contact'        => $getOrderItem->getUserDetails->contact ??'',
+                                'article_stiching_amount' => $getOrderItem->stitching_amount ??'',
+                                'extra_amount'            => $getOrderItem->extra_amount ??'',
+                            ];
+
+                $garmentDetail =[
+                                  'images'                  => ($getOrderItem->inventory_id)? json_decode($getOrderItem->getInventory->images) : json_decode($getOrderItem->fabric_image) ??'',
+                                  'button_no'               => $getOrderItem->buttons ?? 0,
+                                  'quality'                 => $getOrderItem->quality ??'',
+                                  'garment_images'          => json_decode($getOrderItem->garment_photo) ??'',
+                                  'garment_video'           => json_decode($getOrderItem->garment_video) ??'',
+                                  'garment_audio'           => json_decode($getOrderItem->garment_audio) ??'',
+                                  'extra_amount'            => $getOrderItem->extra_amount ??'',
+                                ];
+                
+                return response()->json([
+                                            'status_code'   => $this->success_code,
+                                            'status'        => $this->success,
+                                            'message'       => 'Detail Fetched Successfully.', 
+                                            'data'          => $itemData,
+                                            'garmentDetail' => $garmentDetail
+                                        ],$this->success_code);
+
+            }else{
+                return response()->json([
+                                            'status_code'   => $this->success_code,
+                                            'status'        => $this->success,
+                                            'message'       => 'No Data Found.', 
+                                        ],$this->success_code); 
+            }
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get order item details on Factory Head -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
