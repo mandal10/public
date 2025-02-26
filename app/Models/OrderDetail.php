@@ -37,7 +37,7 @@ class OrderDetail extends Model
                            'tailor_amount',
                            'assign_to',
                            'assign_by',
-                           'assign_to_tailor',
+                           'assign_to_tailor_date',
                            'receiving_date_from_tailor',
                            'receive_status_from_tailor',
                            'pattern_cutter_assign_to',
