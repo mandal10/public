@@ -521,7 +521,7 @@ class InventoryController extends Controller
                                     #'mfid'             => $request->mfid ??'',
                                     'qty'               => $totalQty ??'',
                                     'alert_level'       => $request->alert_level ??'',
-                                    'alert_status'      => $request->alert_status ??'',
+                                   // 'alert_status'      => $request->alert_status ??'',
                                     'buying_price'      => $request->buying_price ??'',
                                     'selling_price'     => $request->selling_price ??'',
                                     'margin_by_time'    => $request->margin_by_time ??'',
