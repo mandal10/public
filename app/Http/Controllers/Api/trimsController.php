@@ -201,11 +201,10 @@ class TrimsController extends Controller
            
             if (isset($garmentAllVedio)) {
                 foreach ($garmentAllVedio as $img) {
-                    dd($img);
                     $garmentVedio[] =  isset($img) ? $this->getS3urls($img) : null;
                 }
             }
-
+dd($garmentVedio);
             //// garment audio**************************
             $audio = optional($query->item)->garment_audio ?? '[]';
             $audioArray = is_string($audio) ? json_decode($audio, true) : $images;
