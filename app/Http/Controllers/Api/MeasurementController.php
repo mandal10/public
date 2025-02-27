@@ -172,7 +172,7 @@ class MeasurementController extends Controller
                 } else {
                     $imageUrls = [];
                 }
-                dd($imageUrls);
+            
                 // Convert JSON string to an array
 
 
