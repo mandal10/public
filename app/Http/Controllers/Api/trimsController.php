@@ -204,7 +204,6 @@ class TrimsController extends Controller
                     $garmentVedio[] =  isset($img) ? $this->getS3urls($img) : null;
                 }
             }
-dd($garmentVedio);
             //// garment audio**************************
             $audio = optional($query->item)->garment_audio ?? '[]';
             $audioArray = is_string($audio) ? json_decode($audio, true) : $images;
