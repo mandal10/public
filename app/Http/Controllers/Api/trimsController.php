@@ -137,7 +137,7 @@ class TrimsController extends Controller
             $customerPhoto = [];
             $fabricImage = [];
             $garmentPhoto = [];
-            $garmentVedio = [];
+            $garmentVedios = [];
 
             $query = OrderItemStatus::where('item_qr', $qr)
                 ->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
@@ -201,7 +201,7 @@ class TrimsController extends Controller
            
             if (isset($garmentAllVedio)) {
                 foreach ($garmentAllVedio as $img) {
-                    $garmentVedio[] =  isset($img) ? $this->getS3urls($img) : null;
+                    $garmentVedios[] =  isset($img) ? $this->getS3urls($img) : null;
                 }
             }
             //// garment audio**************************
@@ -224,7 +224,7 @@ class TrimsController extends Controller
             $garmentInformation = [
                 'fabric_image' => $fabricImage,
                 'garment_photo' => $garmentPhoto,
-                'garment_vedio' => $garmentAllVedio,
+                'garment_vedio' => $garmentVedios,
                 'garment_audio' => $audioUrl,
                 'button_no' => optional($query->item)->buttons  ?? 'N/A',
                 'good_quality' => $query->item->quality == '1' ? true : false
