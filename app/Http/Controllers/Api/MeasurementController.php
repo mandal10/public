@@ -145,13 +145,15 @@ class MeasurementController extends Controller
             if ($custPicture) {
 
                 $physiqueImage = $custPicture->physique_image;
-                dd($physiqueImage);
+                
                 if ($physiqueImage) {
                     $imageArray = json_decode($physiqueImage, true);
+
                     // Generate S3 URLs for each image
                     $imageArray = array_filter($imageArray, function ($imagePath) {
                         return !empty($imagePath);
                     });
+                    dd($imageArray);
                     $imageUrls = array_map(function ($imagePath) {
                         return $this->getS3urls($imagePath);
                     }, $imageArray);
