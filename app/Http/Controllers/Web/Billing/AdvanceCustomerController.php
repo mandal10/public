@@ -405,10 +405,18 @@ class AdvanceCustomerController extends Controller
             }
              $this->order->where('slug',$request->order_slug)->update($data);
             #3.in order item status table
-            $orderItemStatusData = [
-                                        'item_current_status'  => 1,
-                                        'inventory_status'     => 1,
-            ];
+            if($order1->order_type == 2)
+            {
+                $orderItemStatusData = [
+                                            'item_current_status'  => 1,
+                                            'inventory_status'     => 0,
+                ];
+            }else{
+                $orderItemStatusData = [
+                                    'item_current_status'  => 1,
+                                    'inventory_status'     => 1,
+                          ];
+            }
            $orderItemStatus   =  $this->orderItemStatus->firstWhere('order_id', $order1->id);
       
            if($orderItemStatus)
