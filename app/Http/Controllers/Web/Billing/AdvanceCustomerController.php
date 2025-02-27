@@ -133,8 +133,16 @@ class AdvanceCustomerController extends Controller
                     'alert-type' => 'error'
                     ];
                 return redirect()->back()->with($notification,404);   
-            }    
-            return view('Billing.advanceCustomer.advance-customer-details')->with(['order' => $order]);
+            }  
+            // dd($order);
+            $initialPayment = $this->payment->where('order_id',$order->id)->get();
+            if($initialPayment)
+            {
+                $advanceAmount  = $initialPayment->sum('paid_amount');
+            }else{
+                $advanceAmount  = ($order->advance_payment ?? 0);
+            } 
+            return view('Billing.advanceCustomer.advance-customer-details')->with(['order' => $order,'advanceAmount' => $advanceAmount]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');

@@ -210,7 +210,7 @@ class AllCustomersController extends Controller
             } 
            $orderRelatedPayment = $this->payment->where('order_id',$order->id)->get();
            $totalItemCount      = $this->orderDetail->where('order_id',$order->id)->count();
-           $paidAmount          = $orderRelatedPayment->sum('paid_amount');
+           $paidAmount          = isset($orderRelatedPayment) ? $orderRelatedPayment->sum('paid_amount') : 0;
            
             return view('Billing.allCustomer.order-history-details')->with(['order' => $order,'paidAmount' => $paidAmount,'backUrlReferer' => $backUrlReferer,'totalItemCount' => $totalItemCount]);
         }catch(\Throwable $e)
