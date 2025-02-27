@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\DB;
 use App\Models\State;
 use App\Models\City;
 use Illuminate\Support\Facades\Storage;
+use App\Models\Order;
+use App\Models\OrderDetail;
 
 class LoginController extends Controller
 {
@@ -32,9 +34,15 @@ class LoginController extends Controller
 
     #Bind the City model
     protected $city;
-
+    
     #Bind the log services
     protected $logServices;
+
+    #Bind OrderDetail Model
+    protected $orderDetail;
+
+    #Bind Order Model
+    protected $order;
     
     #Bind the Model Inventory
     protected $inventory;
@@ -50,11 +58,13 @@ class LoginController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices,ApiMaskedServices $apiMaskedServices,User $user,UploadImage $uploadImage, Inventory $inventory,Notification $notification,State $state,City $city)
+    public function __construct(LogServices $logServices,ApiMaskedServices $apiMaskedServices,User $user,UploadImage $uploadImage,Order $order,OrderDetail $orderDetail, Inventory $inventory,Notification $notification,State $state,City $city)
     {
         $this->user               = $user;
         $this->city               = $city;
         $this->state              = $state;
+        $this->order              = $order;
+        $this->orderDetail        = $orderDetail;
         $this->inventory          = $inventory;
         $this->logServices        = $logServices;
         $this->uploadImage        = $uploadImage;
@@ -124,14 +134,15 @@ class LoginController extends Controller
     public function dashboard(Request $request)
     {
         try{
-            $inventoryDetails = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images')->get();
-            $inventory['totalPrice']   = round($inventoryDetails->sum('selling_price'),2);
+            $inventoryDetails = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images','total_price')->get();
+            $inventory['totalPrice']   = round($inventoryDetails->sum('total_price'),2);
             $inventory['totalItems']   = count($inventoryDetails);
             $inventory['totalQty']     = $inventoryDetails->sum('qty');
-
-            $orderSummary['orders']      = 20;
-            $orderSummary['totalQty']    = 35.25;
-            $orderSummary['totalValue']  = 565256;
+            
+            $getOrders = $this->order->select('id','total_payment')->get();
+            $orderSummary['orders']      = count($getOrders);
+            $orderSummary['totalQty']    = $this->orderDetail->select('id','qty')->sum('qty');
+            $orderSummary['totalValue']  = $getOrders->sum('total_payment');
             
             $getInventoryItems = DB::table('inventories')->join('items', 'inventories.item_id', '=', 'items.id')->select('item_id','items.name', DB::raw('count(*) as orders'),DB::raw('SUM(selling_price) as total_value'))->groupBy('inventories.item_id','items.name')->get();
            

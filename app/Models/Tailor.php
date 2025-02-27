@@ -22,6 +22,8 @@ class Tailor extends Model
                             'status',
                             'extra_amount',
                             'balance',
+                            'avtar',
+                            'adhaar_img',
                             'added_by',
                             'updated_by',
                             'deleted_by'

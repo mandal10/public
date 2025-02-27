@@ -222,8 +222,8 @@ class OrderController extends Controller
                 foreach($getOrderDetails as $getOrderDetail){
                 $orderDetails[] = [
                                     'order_item_id'        => $getOrderDetail->id ??'',
-                                    'article_image'        => json_decode($getOrderDetail->getInventory->images) ??'',
-                                    'item_name'            => $getOrderDetail->item_name ??'',
+                                    'article_image'        => json_decode($getOrderDetail->getInventory->images ??'') ??'',
+                                    'item_name'            => $getOrderDetail->getGarments->name ??'',
                                     'article_no'           => $getOrderDetail->getInventory->article_no ??'',
                                     'mfid'                 => $getOrderDetail->getInventory->mfid ??'',
                                     'qty'                  => $getOrderDetail->getInventory->qty ??'',
@@ -234,6 +234,9 @@ class OrderController extends Controller
                                     'block_no'             => $getOrderDetail->getInventory->block_no ??'',
                                     'item_qr'              => $getOrderDetail->item_qr ??'',
                                     'item_receive_status'  => $getOrderDetail->item_receive_status ??'',
+                                    'customer_id'          => $getOrderDetail->getOrder->customer->customer_id ??'',
+                                    'embroidery'           => ($getOrderDetail->embroidery_amount > 0) ? 1 : 0,
+                                    'delivery_date'        => $getOrderDetail->delivery_date ??'',
                                   ];
                 }
                 return response()->json([

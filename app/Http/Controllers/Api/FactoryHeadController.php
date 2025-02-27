@@ -8,9 +8,12 @@ use App\Trait\StatusTrait;
 use App\Services\LogServices;
 use App\Services\SlugServices;
 use App\Models\Order;
+use App\Models\Tailor;
 use App\Models\OrderDetail;
 use App\Models\OrderItemStatus;
 use App\Services\ApiMaskedServices;
+use Carbon\Carbon;
+use App\Http\Requests\Api\AssignTailorRequest;
 
 class FactoryHeadController extends Controller
 {
@@ -21,6 +24,9 @@ class FactoryHeadController extends Controller
     
     #Bind the Model Order
     protected $order;
+    
+    #Bind the Model Tailor
+    protected $tailor;
     
     #Bind the Model OrderDetail
     protected $orderDetail;
@@ -36,9 +42,10 @@ class FactoryHeadController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, Order $order, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices)
+    public function __construct(LogServices $logServices, Order $order,Tailor $tailor, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices)
     {
         $this->order                = $order;
+        $this->tailor               = $tailor;
         $this->logServices          = $logServices;
         $this->orderDetail          = $orderDetail;
         $this->orderItemStatus      = $orderItemStatus;
@@ -175,21 +182,55 @@ class FactoryHeadController extends Controller
                                         'trims_status'            =>4 ??'',
                                         'factory_head_status'     =>2 ??'',
                                         'item_current_status'     =>6 ??'',
-                                    ];
+                                     ];
                     $getOrderItemStatus->update($updateDetails);
                     $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>6]);
 
                     return response()->json([
                                                 'status_code'   => $this->success_code,
                                                 'status'        => $this->success,
+                                                'type'          => 1,
                                                 'message'       => 'Item Received Successfully.', 
                                             ],$this->success_code);
                 }else{
-                    return response()->json([
-                                                'status_code'   => $this->success_code,
-                                                'status'        => $this->success,
-                                                'message'       => 'Item Already Received.', 
-                                            ],$this->success_code);
+                    
+                    $getOrderItem = $this->orderDetail->whereId($getOrderItemStatus->item_id)->first();
+                    if(!empty($getOrderItem)){
+                        $itemData = [
+                                        'id'                      => $getOrderItem->id ??'',
+                                        'customer_name'           => $getOrderItem->getOrder->customer->name ??'',
+                                        'customer_no'             => $getOrderItem->getOrder->customer->contact ??'',
+                                        'salesman_name'           => $getOrderItem->getUserDetails->name ??'',
+                                        'salesman_contact'        => $getOrderItem->getUserDetails->contact ??'',
+                                        'article_stiching_amount' => $getOrderItem->stitching_amount ??'',
+                                        'extra_amount'            => $getOrderItem->extra_amount ??'',
+                                    ];
+
+                        $garmentDetail =[
+                                        'images'                  => ($getOrderItem->inventory_id)? json_decode($getOrderItem->getInventory->images) : json_decode($getOrderItem->fabric_image) ??'',
+                                        'button_no'               => $getOrderItem->buttons ?? 0,
+                                        'quality'                 => $getOrderItem->quality ??'',
+                                        'garment_images'          => json_decode($getOrderItem->garment_photo) ??'',
+                                        'garment_video'           => json_decode($getOrderItem->garment_video) ??'',
+                                        'garment_audio'           => json_decode($getOrderItem->garment_audio) ??'',
+                                        ];
+                        $getTailors = $this->tailor->select('id','name')->where('status',1)->get();
+                        return response()->json([
+                                                    'status_code'   => $this->success_code,
+                                                    'status'        => $this->success,
+                                                    'message'       => 'Detail Fetched Successfully.', 
+                                                    'data'          => $itemData,
+                                                    'garmentDetail' => $garmentDetail,
+                                                    'tailorsList'   => $getTailors
+                                                ],$this->success_code);
+
+                    }else{
+                        return response()->json([
+                                                    'status_code'   => $this->success_code,
+                                                    'status'        => $this->success,
+                                                    'message'       => 'No Data Found.', 
+                                                ],$this->success_code); 
+                    }
                 }
                 
             }else{
@@ -209,4 +250,106 @@ class FactoryHeadController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method Get Order Item Details
+     * @param order Item Id
+     * @return response
+     */
+    public function getItemDetails($orderItemId)
+    {  
+        try{
+            $getOrderItem = $this->orderDetail->whereId($orderItemId)->first();
+            if(!empty($getOrderItem)){
+                $itemData = [
+                                'id'                      => $getOrderItem->id ??'',
+                                'customer_name'           => $getOrderItem->getOrder->customer->name ??'',
+                                'customer_no'             => $getOrderItem->getOrder->customer->contact ??'',
+                                'salesman_name'           => $getOrderItem->getUserDetails->name ??'',
+                                'salesman_contact'        => $getOrderItem->getUserDetails->contact ??'',
+                                'article_stiching_amount' => $getOrderItem->stitching_amount ??'',
+                                'extra_amount'            => $getOrderItem->extra_amount ??'',
+                            ];
+
+                $garmentDetail =[
+                                  'images'                  => ($getOrderItem->inventory_id)? json_decode($getOrderItem->getInventory->images) : json_decode($getOrderItem->fabric_image) ??'',
+                                  'button_no'               => $getOrderItem->buttons ?? 0,
+                                  'quality'                 => $getOrderItem->quality ??'',
+                                  'garment_images'          => json_decode($getOrderItem->garment_photo) ??'',
+                                  'garment_video'           => json_decode($getOrderItem->garment_video) ??'',
+                                  'garment_audio'           => json_decode($getOrderItem->garment_audio) ??'',
+                                ];
+                $getTailors = $this->tailor->select('id','name')->where('status',1)->get();
+                return response()->json([
+                                            'status_code'   => $this->success_code,
+                                            'status'        => $this->success,
+                                            'message'       => 'Detail Fetched Successfully.', 
+                                            'data'          => $itemData,
+                                            'garmentDetail' => $garmentDetail,
+                                            'tailorsList'   => $getTailors
+                                        ],$this->success_code);
+
+            }else{
+                return response()->json([
+                                            'status_code'   => $this->success_code,
+                                            'status'        => $this->success,
+                                            'message'       => 'No Data Found.', 
+                                        ],$this->success_code); 
+            }
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get order item details on Factory Head -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    
+    /**
+     * @method Assign tailor tor order item 
+     * @param orderItemId, tailorId
+     * @return response
+     */
+    public function assignTailorToItem(AssignTailorRequest $request)
+    {  
+        try{
+            $getOrderItem = $this->orderDetail->whereId($request->item_id)->first();
+            if(!empty($getOrderItem)){
+                $itemData = [
+                               'assign_to_tailor_date'      => Carbon::now()->format('Y-m-d')??'',
+                               'receiving_date_from_tailor' => $request->receiving_date ??'',
+                               'tailor_amount'              => $request->extra_amount ??'',
+                               'assign_to'                  => $request->tailor_id ??'',
+                               'assign_by'                  => $this->apiMaskedServices->userId() ??'',
+                            ];
+                $getOrderItem->update($itemData);
+                return response()->json([
+                                           'status_code'    => $this->success_code,
+                                           'status'         => $this->success,
+                                           'message'        => 'Tailor Assign Successfully.', 
+                                           'tailor_name'    => $request->tailor_name ??"",
+                                           'article_name'   => $getOrderItem->getGarments->name ??'',
+                                           'receiving_date' => $request->receiving_date ??'',
+                                        
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'    => $this->success_code,
+                                            'status'         => $this->success,
+                                            'message'       => 'No Data Found.', 
+                                        ],$this->success_code); 
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Assign tailor to item in Factory Head App -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
 }

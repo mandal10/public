@@ -21,6 +21,10 @@ use App\Http\Controllers\Api\IncentiveController;
 use App\Http\Controllers\Api\PatternCutterController;
 use App\Http\Controllers\Api\FactoryHeadController;
 use App\Http\Controllers\Api\trimsController;
+use App\Http\Controllers\Api\TailorController;
+use App\Http\Controllers\Api\QualityController;
+use App\Http\Controllers\Api\AlterationController;
+use App\Http\Controllers\Api\trailerController;
 
 /*
 |--------------------------------------------------------------------------
@@ -170,14 +174,20 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*--------------------------------------Pattern Cutter Routes(Pattern Cutter App Api)----------------------------------------*/
     Route::get('get-pattern-cutter-order-item-list',[PatternCutterController::class,'index']);
     Route::get('upate-pattern-cutter-received-status/{orderItemStatusQrCode}',[PatternCutterController::class,'updateReceivedStatus']);
-    Route::get('send-item-to-trims-from-pattern-cutter/{orderItemStatusId}',[PatternCutterController::class,'sendItemToTrimsFromPatternCutter']);
+    Route::get('assign-to-trims-from-pattern-cutter/{orderItemStatusId}',[PatternCutterController::class,'assignItemToTrimsFromPatternCutter']);
     Route::get('get-item-details-pattern-cutter/{orderItemStatusQrCode}',[PatternCutterController::class,'getOrderItemStatusDetails']);
     
     /*--------------------------------------Factory Head Routes(Factory Head App Api)----------------------------------------*/
     Route::get('get-factory-head-all-orders',[FactoryHeadController::class,'index']);
     Route::get('get-factory-head-item-list-from-trim',[FactoryHeadController::class,'getOrderFromTrim']);
     Route::get('upate-factory-head-received-status/{orderItemStatusQrCode}',[FactoryHeadController::class,'updateReceivedStatus']);
+    Route::get('get-order-item-detail-factory-head/{orderItemId}',[FactoryHeadController::class,'getItemDetails']);
+    Route::post('assign-tailor-to-item-factory-head',[FactoryHeadController::class,'assignTailorToItem']);
     
+    #----------------------------Tailor Routes--------------------------
+    Route::get('tailors-list',[TailorController::class,'index']);
+    Route::get('tailor-profile/{id}',[TailorController::class,'view']);
+
     /*-----------------------------------Delete Image From S3 Routes(All App Api)------------------------------------------*/
     Route::post('delete-assets',[LoginController::class,'deleteAssets']);
 
@@ -219,4 +229,19 @@ Route::get('order-item-histoory-trims',[trimsController::class,'getHistoryOrderT
 // Route::get('order-item-reciving-update',[Fabriccollectorcontroller::class,'recivedOrderList']);
  Route::get('order-item-reciving-update-list-trims/{qr}',[trimsController::class,'recivedOrderListTrims']);
 Route::post('factoryhead-assing',[trimsController::class,'fcAssign']);
+
+
+//**----------------------------------------Quality routes------------------------------*//
+Route::get('order-item-quality',[QualityController::class,'punchOrderListQuality']);
+Route::get('order-item-reciving-update-list-quality/{qr}',[QualityController::class,'recivedOrderListQuality']);
+Route::post('inhouse-assing',[QualityController::class,'inhouseAssign']);
+Route::post('factoryhead-assing',[QualityController::class,'fcReassign']);
+Route::get('reassing-qc-order-item',[QualityController::class,'reassingFromQcToFactoryHead']);
+Route::get('reassing-order-item-reciving-update-list-quality/{qr}',[QualityController::class,'reassingfromQcToFactoryHeadReciving']);
+
+//*---------------------------------------------------------triler routes */
+Route::get('get-data-for-trailer/{qr}',[trailerController::class,'trailerData']);
+//**------------------------------------------------------- trims route */
+Route::get('get-data-for-alteration/{qr}',[AlterationController::class,'alterationData']);
+
 });

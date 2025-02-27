@@ -67,7 +67,7 @@ class TrimsController extends Controller
                 $imageUrl = isset($firstImage) ? $this->getS3urls($firstImage) : null;
 
                 return [
-                    'item_received'  => $orderStatus->fabric_collector_status == '1' ? false : true,
+                    'item_received'  => $orderStatus->trims_status == '1' ? false : true,
                     'item_name'      => optional($orderStatus->item->getGarments)->name ?? 'N/A',
                     'item_id'        => optional($orderStatus->item)->id ?? 'N/A',
                     'salesman_name'  => optional($orderStatus->salesman)->name ?? 'N/A',
@@ -231,6 +231,7 @@ class TrimsController extends Controller
 
             $data = [
                 'order_id' => $query->order_id,
+                'item_id' => $query->item_id,
                 'item_received'  => $query->trims_status == '1' ? false : true,
                  'mf_id'          => optional($query->item)->mfid ?? 'N/A',
                 'salseman_informaton'=>$selsManInformation,
@@ -253,7 +254,6 @@ class TrimsController extends Controller
         $validator = Validator::make($request->all(), [
             'order_id' => 'required|exists:orders,id',
             'item_id' => 'required|exists:order_details,id',
-            'assign_to' => 'required|exists:users,id',
             'mf_id'=>'required'
         ]);
         if ($validator->fails()) {

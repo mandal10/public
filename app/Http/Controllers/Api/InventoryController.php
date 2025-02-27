@@ -70,8 +70,8 @@ class InventoryController extends Controller
         try{
             $inventoryQuery = $this->inventory->select('id','vendor_id','mfid','article_no','qty','selling_price','images','status')->latest();
 
-            $inventoryDetails = $this->inventory->select('qty','selling_price')->get();
-            $totalPrice       = $inventoryDetails->sum('selling_price');
+            $inventoryDetails = $this->inventory->select('qty','selling_price','total_price')->get();
+            $totalPrice       = $inventoryDetails->sum('total_price');
             $totalItems       = count($inventoryDetails);
             $totalQty         = $inventoryDetails->sum('qty');
 
