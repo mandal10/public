@@ -198,9 +198,10 @@ class TrimsController extends Controller
             }
             
             $garmentAllVedio = is_array($GarmentvedioArray) && !empty($GarmentvedioArray) ? $GarmentvedioArray : null;
-            dd($garmentAllVedio);
+           
             if (isset($garmentAllVedio)) {
                 foreach ($garmentAllVedio as $img) {
+                    dd($img);
                     $garmentVedio[] =  isset($img) ? $this->getS3urls($img) : null;
                 }
             }
