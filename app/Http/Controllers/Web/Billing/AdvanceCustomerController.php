@@ -405,7 +405,7 @@ class AdvanceCustomerController extends Controller
             }
              $this->order->where('slug',$request->order_slug)->update($data);
             #3.in order item status table
-            if($order1->order_type == 2)
+            if($order1->order_add_from == 2)
             {
                 $orderItemStatusData = [
                                             'item_current_status'  => 1,
