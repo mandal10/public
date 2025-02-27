@@ -89,24 +89,27 @@
            });
        });
    </script>
-
     <script>
-        var track = document.getElementById('track');
-        var controlBtn = document.getElementById('play-pause');
-
-        function playPause() {
-            if (track.paused) {
-                track.play();
-                controlBtn.className = "pause";
-            } else {
-                track.pause();
-                controlBtn.className = "play";
+        function playAudio(id,that)
+        {
+            let track  = 'track';
+            let playId = track + id;
+            if(that.className == "play")
+            {
+                var audioPlayer =  document.getElementById(playId);
+                audioPlayer.play();
+                that.classList.remove('play');
+                that.classList.add('pause');
+            }else if(that.className == "pause")
+            {
+                var audioPlayer =  document.getElementById(playId);
+                audioPlayer.pause();
+                that.classList.remove('pause');
+                that.classList.add('play');
+            }else{
+                return false;
             }
         }
-        controlBtn.addEventListener("click", playPause);
-        track.addEventListener("ended", function() {
-            controlBtn.className = "play";
-        });
     </script>
     <script>
         function changeStatus(slug)

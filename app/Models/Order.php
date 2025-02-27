@@ -80,9 +80,14 @@ class Order extends Model
         return $this->belongsTo(User::class,'added_by','id');
     }
 
-
+    /**
+     * @method helps to define relation between customer and its order
+     * @param
+     * @return relation
+     */
     public function customer()
     {
         return $this->belongsTo(Customer::class, 'customer_id');
     }
+
 }
