@@ -189,6 +189,7 @@ class TrimsController extends Controller
             //garment vedio *******************************************
 
             $garmentVedio = optional($query->item)->garment_video ?? '[]';
+            dd($garmentVedio );
             $GarmentvedioArray = is_string($garmentVedio) ? json_decode($garmentVedio, true) : $garmentVedio;
 
             if (json_last_error() !== JSON_ERROR_NONE) {
