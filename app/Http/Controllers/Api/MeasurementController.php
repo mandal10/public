@@ -1038,8 +1038,8 @@ class MeasurementController extends Controller
             $pageLength = request()->input('page_length', 10);
 
             // Build query with conditions
-            $query = Order::where('measurment_status', '0')
-                ->where('measurment_assign_to', $userId)
+            $query = Order::
+                where('measurment_assign_to', $userId)
                 ->where('order_add_from', '2')
                 ->with('customer')
                 ->orderBy('id', 'DESC');
