@@ -79,6 +79,11 @@ class OrderDetail extends Model
         return $this->belongsTo(Order::class, 'order_id');
     }
 
+     /**                    
+     * @method helps to get define relation between orderDetail item name and measurementDetail key
+     * @param
+     * @return detail
+     */
     public function lengthMeasurement(): HasOne
     {
         return $this->hasOne(MeasurmentDetail::class, 'key', 'item_name');
@@ -92,6 +97,12 @@ class OrderDetail extends Model
     {
         return $this->belongsTo(Garments::class, 'garment_type');
     } 
+
+     /**                    
+     * @method helps to define relation between measureDetail and orderDetail using order id
+     * @param
+     * @return detail
+     */
     public function measurementData():BelongsTo
     {
         return $this->belongsTo(MeasurmentDetail::class, 'order_id');

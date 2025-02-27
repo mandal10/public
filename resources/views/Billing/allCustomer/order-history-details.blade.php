@@ -34,7 +34,6 @@
                                 <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                 Bill History
                             </a>
-
                             <div class="dropdown billing_history">
                                 <button class=" dropdown-toggle" type="button" data-toggle="dropdown">
                                     <img src="{{ url('assets/images/three-dots.svg') }}" alt="">

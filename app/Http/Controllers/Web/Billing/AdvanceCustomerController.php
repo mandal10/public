@@ -440,8 +440,11 @@ class AdvanceCustomerController extends Controller
                 foreach($allItemsRelatedToOrder as $item)
                 {
                    $relevantInventory              =  $this->inventory->firstWhere('id',$item->inventory_id);
-                   $inventoryQuantityToUpdate      =  $relevantInventory->qty - $item->qty;
-                   $relevantInventory->update(['qty' => $inventoryQuantityToUpdate]);
+                   if($relevantInventory)
+                   {
+                       $inventoryQuantityToUpdate      =  $relevantInventory->qty - $item->qty;
+                       $relevantInventory->update(['qty' => $inventoryQuantityToUpdate]);
+                   }
                 }   
              }
              $initialPayment = $this->payment->where('order_id',$order1->id)->get();
