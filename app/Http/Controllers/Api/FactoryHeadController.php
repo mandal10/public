@@ -219,6 +219,7 @@ class FactoryHeadController extends Controller
                                                     'status_code'   => $this->success_code,
                                                     'status'        => $this->success,
                                                     'message'       => 'Detail Fetched Successfully.', 
+                                                    'type'          => 2,
                                                     'data'          => $itemData,
                                                     'garmentDetail' => $garmentDetail,
                                                     'tailorsList'   => $getTailors
