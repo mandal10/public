@@ -89,5 +89,14 @@ class Order extends Model
     {
         return $this->belongsTo(Customer::class, 'customer_id');
     }
+      /**
+     * @method helps to define relation between Order and payment
+     * @param nothing
+     * @return relation
+     */
+    public function getPayments():HasMany
+    {
+        return $this->hasMany(Payment::class,'order_id','id');
+    }
 
 }

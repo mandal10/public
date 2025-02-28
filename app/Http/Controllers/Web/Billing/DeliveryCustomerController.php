@@ -75,8 +75,21 @@ class DeliveryCustomerController extends Controller
     public function DeliveryCustomer(Request $request)
     {
         try{
-            $orderDetail = $this->orderDetail->where('status',11)->with(['getOrder','getOrder.salesman','getOrder.customer']);
-                if(!$orderDetail->get())
+            $customers = $this->customer->whereHas('orders', function($query) {
+                $query->where('advance_payment_status', 1);
+            })->whereHas('orders.orderDetail', function($query){
+                 $query->where('status', 11);
+                })->with([
+                    'orders' => function($query){
+                        $query->whereHas('orderDetail',function($query2){
+                            $query2->where('status', 11);
+                        });
+                    },
+                    'orders.salesman',
+                    'orders.customer'
+                ])->orderBy('created_at', 'DESC');
+    
+                if(!$customers->get())
                 {
                     $notification = [
                         'message'    => 'Order Detail not found.',
@@ -84,29 +97,27 @@ class DeliveryCustomerController extends Controller
                         ];
                     return redirect()->back()->with($notification);
                 }
-                    if ($request->ajax()) {
-                        $customerData = DataTables::of($orderDetail) 
-                        ->editColumn('customer_id',function($row){
-                            return '<a class="user_link" href="'. route('delivery-customer-details',['id' => $row->slug]) .'"> '.$row->getOrder->customer->customer_id.'</a>';
-                        })
-                        ->addColumn('customer_name',function($row){
-                            return  '<div class="Trial_Image">
-                                        <img class="Design_Image_td"
-                                            src="'. (isset($row->getOrder->customer->avtar) ?  $this->imageBaseurl.$row->getOrder->customer->avtar : url('/assets/images/profile2.jpg')) .'"
-                                            alt="Customer Image">
-                                        '.$row->getOrder->customer->name.'
-                                    </div>';
-                        })
-                        ->editColumn('contact',function($row){
-                            return isset($row->getOrder->customer->contact) ? $row->getOrder->customer->contact : 'NA';
-                        })
-                        ->addColumn('salesman_name',function($row){
-                            return isset($row->getOrder->salesman) ? $row->salesman->name : 'NA';
-                        })
-                        ->rawColumns(['customer_name','customer_id','salesman_name'])
-                            ->make(true);
-                            return $customerData;
-                    }
+                if($request->ajax())
+                {
+                    $customersData = DataTables::of($customers)
+                    ->editColumn('customer_id',function($row){
+                        return '<a class="user_link" href="'. route('delivery-customer-order-list',['id' => $row->slug]) .'"> '.$row->customer_id.'</a>';
+                    })
+                    ->addColumn('customer_name',function($row){
+                        return  '<div class="Trial_Image">
+                                    <img class="Design_Image_td"
+                                        src="'. (isset($row->avtar) ?  $this->imageBaseurl.$row->avtar : url('/assets/images/profile2.jpg')) .'"
+                                        alt="Customer Image">
+                                    '.$row->name.'
+                                </div>';
+                    })
+                    ->addColumn('salesman_name',function($row){
+                        return isset($row->order->salesman) ? $row->orders->salesman->name : 'NA';
+                    })
+                    ->rawColumns(['customer_name','customer_id','salesman_name'])
+                    ->make(true);
+                    return $customersData;
+                }
             return view('Billing.deliveryCustomer.delivery-customer');
         }
         catch(\Throwable $e)
@@ -119,39 +130,94 @@ class DeliveryCustomerController extends Controller
           return redirect()->back()->with($notification);
         }
     }
+    /**
+     * @method helps to get the order list for those items which is to be delivered 
+     * @param 
+     * @return 
+     */
+    public function DeliveryCustomerOrderList(Request $request,$customerSlug)
+    {
+        try{
+                $customer         = $this->customer->whereSlug($customerSlug)->first();
+                if(!$customer)
+                {
+                    $notification = [
+                        'message'    => 'An error occurred. Please try again later.',
+                        'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+                }
+             $orderSummary = $this->order->whereHas('orderDetail',function($query){
+                                                    $query->where('status', 11);
+                                                })->with('salesman')
+                                                  ->withSum('getPayments as t_paid_amount' ,'paid_amount')
+                                                  ->where([
+                                                        'customer_id'            => $customer->id,
+                                                        'advance_payment_status' => 1
+                                                    ]);
+            $totalItemCount  = $this->orderDetail->where('order_id' , $orderSummary->id)->count();
+            if ($request->ajax()) {
+               $orderData = DataTables::of($orderSummary)
+                ->editColumn('order_no',function($row){
+                        return '<a class="user_link" href="'.route('delivery-customer-details',['id' => $row->slug]).'">'.$row->order_no.'</a>';
+                })
+                ->editColumn('created_at',function($row){
+                        return date('d-m-Y',strtotime($row->created_at));
+                })
+                ->editColumn('added_by',function($row){
+                        return isset($row->salesman) ? $row->salesman->name : 'NA';
+                })
+                ->editColumn('advance_payment',function($row){
+                    return $row->t_paid_amount ?? 0;
+                })
+                ->editColumn('pending_amount',function($row){
+                        return (($row->total_payment - $row->t_paid_amount) ?? 0);
+                })
+                ->editColumn('status', function($row){
+                        return $row->status == 1 ? "Delivered" : "Pending";
+                })
+                ->rawColumns(['order_no','created_at','added_by','pending_amount','status'])
+                ->make(true);
+                    return $orderData;
+                    }
+            return view('billing.deliveryCustomer.customer-delivery-order-list')->with(['customer' => $customer,'totalItemCount' => $totalItemCount]);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+           return redirect()->back()->with($notification);
+        }
+    }
      /**
      * @method helps to get the page of those customer whose orders are marked for Delivery(GET)
      * @param Request
      * @return dataTable
      */
-    public function DeliveryCustomerDetails(Request $request,$orderDetailSlug)
+    public function DeliveryCustomerDetails(Request $request,$orderSlug)
     {
         try{
-
-            dd($orderDetailSlug);
-            $orderDetail        = $this->orderDetail->where(['status'=>11,$slug => ])->with(['getOrder','getOrder.salesman','getOrder.customer']);
-            $specificOrder      = $this->order->firstWhere('slug',$orderSlug);
-            $orderData          = $specificOrder->whereHas('orderDetail', function($query){ $query->where('status', 11);})
-                                                 ->with(['orderDetail' => function($query){ $query->where('status',11);},'salesman','customer'])->first();
-                        
-            if(!$orderData)
+            $orderSummary = $this->order->whereHas('orderDetail',function($query){
+                                                    $query->where('status', 11);
+                                                })->with(['salesman','customer','orderDetail' => function($query2){
+                                                    $query2->where('status',11);
+                                                }])
+                                                ->withSum('getPayments as t_paid_amount' ,'paid_amount')
+                                                ->firstWhere([
+                                                        'slug'                   => $orderSlug,
+                                                        'advance_payment_status' => 1
+                                                    ]);
+            if(!$orderSummary)
             {
-                $notification = [
-                    'message'    => 'Order not found.',
+                 $notification = [
+                    'message'    => 'OrderSummary not found.',
                     'alert-type' => 'error'
                     ];
                 return redirect()->back()->with($notification);
             }
-            $customer  = $orderData->customer;
-            if(!$customer)
-            {
-                $notification = [
-                    'message'    => 'An error occurred. Please try again later.',
-                    'alert-type' => 'error'
-                    ];
-              return redirect()->back()->with($notification);
-            }
-            return view('Billing.deliveryCustomer.delivery-customer-details')->with(['customer' => $customer]);
+            return view('Billing.deliveryCustomer.delivery-customer-details')->with(['orderSummary' => $orderSummary,'customer' => $orderSummary->customer]);
         }
         catch(\Throwable $e)
         {
