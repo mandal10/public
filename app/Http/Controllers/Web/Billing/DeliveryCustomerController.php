@@ -78,8 +78,8 @@ class DeliveryCustomerController extends Controller
             $orders =  $this->order->whereHas('orderDetail', function($query){ $query->where('status', 11);})
                                     ->with(['orderDetail' => function($query){ $query->where('status',11);},'salesman','customer']);
 
-            $orderDetail = $this->orderDetail->where('status',11)->with(['getOrder','getOrder.salesman','getOrder.customer'])->get();
-            // dd($orders->get(),$orderDetail);
+            $orderDetail = $this->orderDetail->where('status',11)->with(['getOrder','getOrder.salesman','getOrder.customer']);
+            // dd($orders->get(),$orderDetail->getOrder);
 
             // dd($orders->get());
                 if(!$orders->get())
@@ -91,26 +91,9 @@ class DeliveryCustomerController extends Controller
                     return redirect()->back()->with($notification);
                 }
                     if ($request->ajax()) {
-                        $customerData = DataTables::of($orders) 
-                            ->editColumn('customer_id',function($row){
-                                return '<a class="user_link" href="'. route('delivery-customer-details',['id' => $row->slug]) .'"> '.$row->customer->customer_id.'</a>';
-                            })
-                            ->addColumn('customer_name',function($row){
-                                return  '<div class="Trial_Image">
-                                            <img class="Design_Image_td"
-                                                src="'. (isset($row->customer->avtar) ?  $this->imageBaseurl.$row->customer->avtar : url('/assets/images/profile2.jpg')) .'"
-                                                alt="Customer Image">
-                                            '.$row->customer->name.'
-                                        </div>';
-                            })
-                            ->editColumn('contact',function($row){
-                                return isset($row->customer->contact) ? $row->customer->contact : 'NA';
-                            })
-                            ->addColumn('salesman_name',function($row){
-                                return isset($row->salesman) ? $row->salesman->name : 'NA';
-                            })
-                            ->rawColumns(['customer_name','customer_id','salesman_name'])
+                        $customerData = DataTables::of($orderDetail->getOrder) 
                             ->make(true);
+                            dd($customerData);
                             return $customerData;
                     }
             return view('Billing.deliveryCustomer.delivery-customer');

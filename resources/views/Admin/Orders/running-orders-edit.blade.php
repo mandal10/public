@@ -127,119 +127,119 @@
                                             <div class="upper_size_box">
                                                 <p class="size_name">BL</p>
                                                 <div class="input_measurement">
-                                                    <input  name="BL" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['BL']) ? $upperBodymeasurement['BL'] : ''}}" id="BL"
+                                                    <input  name="BL"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['BL']) ? $upperBodymeasurement['BL'] : ''}}" id="BL"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">SL</p>
                                                 <div class="input_measurement">
-                                                    <input  name="SL" required id="SL" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['SL']) ? $upperBodymeasurement['SL'] : ''}}"
+                                                    <input  name="SL"  id="SL" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['SL']) ? $upperBodymeasurement['SL'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">S.SL</p>
                                                 <div class="input_measurement">
-                                                    <input  name="S_SL" required id="S.SL" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset( $upperBodymeasurement['S.SL'] ) ? $upperBodymeasurement['S.SL'] : ''}}"
+                                                    <input  name="S_SL"  id="S.SL" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset( $upperBodymeasurement['S.SL'] ) ? $upperBodymeasurement['S.SL'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">SH</p>
                                                 <div class="input_measurement">
-                                                    <input  name="SH" id="SH" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['SH']) ? $upperBodymeasurement['SH'] : ''}}"
+                                                    <input  name="SH" id="SH"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['SH']) ? $upperBodymeasurement['SH'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">N</p>
                                                 <div class="input_measurement">
-                                                    <input  name="N" id="N" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['N']) ? $upperBodymeasurement['N'] : ''}}"
+                                                    <input  name="N" id="N"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['N']) ? $upperBodymeasurement['N'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">C</p>
                                                 <div class="input_measurement">
-                                                    <input  name="C" id="C" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['C']) ? $upperBodymeasurement['C'] : ''}}"
+                                                    <input  name="C" id="C"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['C']) ? $upperBodymeasurement['C'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">LC</p>
                                                 <div class="input_measurement">
-                                                    <input  name="LC" id="LC" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['LC']) ? $upperBodymeasurement['LC'] : ''}}"
+                                                    <input  name="LC" id="LC"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['LC']) ? $upperBodymeasurement['LC'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">W</p>
                                                 <div class="input_measurement">
-                                                    <input  name="W" id="W" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['W']) ? $upperBodymeasurement['W'] : ''}}"
+                                                    <input  name="W" id="W"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['W']) ? $upperBodymeasurement['W'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">H</p>
                                                 <div class="input_measurement">
-                                                    <input  name="H" id="H" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['H']) ? $upperBodymeasurement['H'] : ''}}"
+                                                    <input  name="H" id="H"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['H']) ? $upperBodymeasurement['H'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">AC</p>
                                                 <div class="input_measurement">
-                                                    <input  name="AC" id="AC" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['AC'] ) ? $upperBodymeasurement['AC'] : ''}}"
+                                                    <input  name="AC" id="AC"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['AC'] ) ? $upperBodymeasurement['AC'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">B</p>
                                                 <div class="input_measurement">
-                                                    <input  name="B" id="B" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['B']) ? $upperBodymeasurement['B'] : ''}}"
+                                                    <input  name="B" id="B"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['B']) ? $upperBodymeasurement['B'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">BC</p>
                                                 <div class="input_measurement">
-                                                    <input  name="BC" id="BC" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['BC']) ? $upperBodymeasurement['BC'] : ''}}"
+                                                    <input  name="BC" id="BC"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['BC']) ? $upperBodymeasurement['BC'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">RB</p>
                                                 <div class="input_measurement">
-                                                    <input  name="RB" id="RB" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['RB']) ? $upperBodymeasurement['RB'] : ''}}"
+                                                    <input  name="RB" id="RB"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['RB']) ? $upperBodymeasurement['RB'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">SB</p>
                                                 <div class="input_measurement">
-                                                    <input  name="SB" id="SB" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['SB']) ? $upperBodymeasurement['SB'] : ''}}"
+                                                    <input  name="SB" id="SB"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['SB']) ? $upperBodymeasurement['SB'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">RS</p>
                                                 <div class="input_measurement">
-                                                    <input  name="RS" id="RS" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['RS']) ? $upperBodymeasurement['RS'] : ''}}"
+                                                    <input  name="RS" id="RS"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['RS']) ? $upperBodymeasurement['RS'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">LS</p>
                                                 <div class="input_measurement">
-                                                    <input  name="LS" id="LS" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['LS']) ? $upperBodymeasurement['LS'] : ''}}"
+                                                    <input  name="LS" id="LS"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['LS']) ? $upperBodymeasurement['LS'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">E</p>
                                                 <div class="input_measurement">
-                                                    <input  name="E" id="E" required type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['E']) ? $upperBodymeasurement['E'] : ''}}"
+                                                    <input  name="E" id="E"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($upperBodymeasurement['E']) ? $upperBodymeasurement['E'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
@@ -252,63 +252,63 @@
                                             <div class="upper_size_box">
                                                 <p class="size_name">L</p>
                                                 <div class="input_measurement">
-                                                    <input  name="lower_body_L" required id="lower_body_L" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($lowerBodymeasurement['L']) ? $lowerBodymeasurement['L'] : ''}}"
+                                                    <input  name="lower_body_L"  id="lower_body_L" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($lowerBodymeasurement['L']) ? $lowerBodymeasurement['L'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">IL</p>
                                                 <div class="input_measurement">
-                                                    <input  name="lower_body_IL" required id="lower_body_IL"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($lowerBodymeasurement['IL']) ? $lowerBodymeasurement['IL'] : ''}}"
+                                                    <input  name="lower_body_IL"  id="lower_body_IL"  type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($lowerBodymeasurement['IL']) ? $lowerBodymeasurement['IL'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">W</p>
                                                 <div class="input_measurement">
-                                                    <input  name="lower_body_W" required id="lower_body_W" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset( $lowerBodymeasurement['W']) ? $lowerBodymeasurement['W'] : ''}}"
+                                                    <input  name="lower_body_W"  id="lower_body_W" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset( $lowerBodymeasurement['W']) ? $lowerBodymeasurement['W'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">H</p>
                                                 <div class="input_measurement">
-                                                    <input  name="lower_body_H" required id="lower_body_H" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset( $lowerBodymeasurement['H']) ? $lowerBodymeasurement['H'] : ''}}"
+                                                    <input  name="lower_body_H"  id="lower_body_H" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset( $lowerBodymeasurement['H']) ? $lowerBodymeasurement['H'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">C</p>
                                                 <div class="input_measurement">
-                                                    <input  name="lower_body_C" required id="lower_body_C" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($lowerBodymeasurement['C'] ) ? $lowerBodymeasurement['C'] : ''}}"
+                                                    <input  name="lower_body_C"  id="lower_body_C" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($lowerBodymeasurement['C'] ) ? $lowerBodymeasurement['C'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">B</p>
                                                 <div class="input_measurement">
-                                                    <input  name="lower_body_B" required id="lower_body_B" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($lowerBodymeasurement['B']) ? $lowerBodymeasurement['B'] : ''}}"
+                                                    <input  name="lower_body_B"  id="lower_body_B" type="number" min="0" oninput="validity.valid||(value='');" value="{{isset($lowerBodymeasurement['B']) ? $lowerBodymeasurement['B'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">S</p>
                                                 <div class="input_measurement">
-                                                    <input  name="lower_body_S" required id="lower_body_S" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset($lowerBodymeasurement['S']) ? $lowerBodymeasurement['S'] : ''}}"
+                                                    <input  name="lower_body_S"  id="lower_body_S" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset($lowerBodymeasurement['S']) ? $lowerBodymeasurement['S'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">TH</p>
                                                 <div class="input_measurement">
-                                                    <input  name="lower_body_TH" required id="lower_body_TH" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset($lowerBodymeasurement['TH'] ) ? $lowerBodymeasurement['TH'] : ''}}"
+                                                    <input  name="lower_body_TH"  id="lower_body_TH" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset($lowerBodymeasurement['TH'] ) ? $lowerBodymeasurement['TH'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">K</p>
                                                 <div class="input_measurement">
-                                                    <input  name="lower_body_K" required id="lower_body_K" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset($lowerBodymeasurement['K']) ? $lowerBodymeasurement['K'] : ''}}"
+                                                    <input  name="lower_body_K"  id="lower_body_K" type="number" min="0" oninput="validity.valid||(value='');"  value="{{isset($lowerBodymeasurement['K']) ? $lowerBodymeasurement['K'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
