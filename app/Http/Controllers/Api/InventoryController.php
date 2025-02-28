@@ -706,7 +706,7 @@ class InventoryController extends Controller
     public function lowStock()
     {
         try{
-            $getInventoryLowStocks  = $this->inventory->whereColumn('qty', '<=', 'alert_level')->get();
+            $getInventoryLowStocks  = $this->inventory->whereRaw('CAST(qty AS UNSIGNED) <= CAST(alert_level AS UNSIGNED)')->get();
             $lowStock =[];
             foreach($getInventoryLowStocks as $getInventoryLowStock){
                 $lowStock[] =[

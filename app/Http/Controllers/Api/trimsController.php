@@ -137,7 +137,7 @@ class TrimsController extends Controller
             $customerPhoto = [];
             $fabricImage = [];
             $garmentPhoto = [];
-            $garmentVedio = [];
+            $garmentVedios = [];
 
             $query = OrderItemStatus::where('item_qr', $qr)
                 ->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
@@ -189,19 +189,21 @@ class TrimsController extends Controller
             //garment vedio *******************************************
 
             $garmentVedio = optional($query->item)->garment_video ?? '[]';
+          
             $GarmentvedioArray = is_string($garmentVedio) ? json_decode($garmentVedio, true) : $garmentVedio;
 
+            
             if (json_last_error() !== JSON_ERROR_NONE) {
                 $GarmentvedioArray = [];
             }
-
+            
             $garmentAllVedio = is_array($GarmentvedioArray) && !empty($GarmentvedioArray) ? $GarmentvedioArray : null;
+           
             if (isset($garmentAllVedio)) {
                 foreach ($garmentAllVedio as $img) {
-                    $garmentVedio[] =  isset($img) ? $this->getS3urls($img) : null;
+                    $garmentVedios[] =  isset($img) ? $this->getS3urls($img) : null;
                 }
             }
-
             //// garment audio**************************
             $audio = optional($query->item)->garment_audio ?? '[]';
             $audioArray = is_string($audio) ? json_decode($audio, true) : $images;
@@ -222,7 +224,7 @@ class TrimsController extends Controller
             $garmentInformation = [
                 'fabric_image' => $fabricImage,
                 'garment_photo' => $garmentPhoto,
-                'garment_vedio' => $garmentAllVedio,
+                'garment_vedio' => $garmentVedios,
                 'garment_audio' => $audioUrl,
                 'button_no' => optional($query->item)->buttons  ?? 'N/A',
                 'good_quality' => $query->item->quality == '1' ? true : false
