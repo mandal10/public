@@ -20,6 +20,7 @@ use App\Models\User;
 use App\Models\OrderDetail;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class Fabriccollectorcontroller extends Controller
 {
@@ -34,6 +35,7 @@ class Fabriccollectorcontroller extends Controller
     }
     public function punchOrderList()
     {
+        try{
         $search = request()->input('search');
         $page = request()->input('page', 1);
         $pageLength = request()->input('page_length', 10);
@@ -97,7 +99,12 @@ class Fabriccollectorcontroller extends Controller
         } else {
             $response = apiResponse($this->success_code, $this->success, "No orders found", []);
         }
-
+    } catch (\Exception $e) {
+        Log::channel('Exception')->info("mesurementCustomerList FUNCTION EXCEPTION : " . $e->getMessage());
+        $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+    }
+    Log::channel('Measurement')->info(" mesurementCustomerList Response: " . json_encode($response));
+    return $response;
         return $response;
     }
     public function recivedOrderList($qr)
