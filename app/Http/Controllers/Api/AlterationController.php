@@ -20,6 +20,7 @@ use App\Models\User;
 use App\Models\OrderDetail;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class AlterationController extends Controller
 {
@@ -33,6 +34,7 @@ class AlterationController extends Controller
         $this->apiMaskedServices  = $apiMaskedServices;
     }
     public function alterationData($qr){
+        try{
         $customerPhoto = [];
             $fabricImage = [];
             $trailPhoto = [];
@@ -180,7 +182,12 @@ class AlterationController extends Controller
                 "Data retrieved successfully",
                 $data
             );
-            return $response;
+        } catch (\Exception $e) {
+            Log::channel('Exception')->info("alterationData FUNCTION EXCEPTION : " . $e->getMessage());
+            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+        }
+        Log::channel('Trims')->info(" alterationData Response: " . json_encode($response));
+        return $response;
         }
     public function getS3urls($file)
     {
