@@ -1644,7 +1644,7 @@ p.delivery {
     text-indent: -999999px;
     height: 35px;
     width: 35px;
-    z-index: 2;
+    z-index: ;
     background-repeat: no-repeat !important;
     background-position: center;
     background-position: center;
@@ -1652,10 +1652,14 @@ p.delivery {
 
 .play {
     background-image: url('/assets/images/play-icon.svg');
+    background-repeat: no-repeat;
+    margin-bottom: 3px;
 }
 
 .pause {
     background-image: url('/assets/images/close-icon.svg') !important;
+    background-repeat: no-repeat;
+    margin-bottom: 3px;
 }
 
 .Trial_Image {

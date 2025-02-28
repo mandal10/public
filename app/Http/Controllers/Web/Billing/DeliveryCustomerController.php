@@ -77,6 +77,11 @@ class DeliveryCustomerController extends Controller
         try{
             $orders =  $this->order->whereHas('orderDetail', function($query){ $query->where('status', 11);})
                                     ->with(['orderDetail' => function($query){ $query->where('status',11);},'salesman','customer']);
+
+            $orderDetail = $this->orderDetail->where('status',11)->with(['getOrder','getOrder.salesman','getOrder.customer'])->get();
+            // dd($orders->get(),$orderDetail);
+
+            // dd($orders->get());
                 if(!$orders->get())
                 {
                     $notification = [
@@ -131,6 +136,7 @@ class DeliveryCustomerController extends Controller
             $specificOrder      = $this->order->firstWhere('slug',$orderSlug);
             $orderData          = $specificOrder->whereHas('orderDetail', function($query){ $query->where('status', 11);})
                                                  ->with(['orderDetail' => function($query){ $query->where('status',11);},'salesman','customer'])->first();
+                        
             if(!$orderData)
             {
                 $notification = [

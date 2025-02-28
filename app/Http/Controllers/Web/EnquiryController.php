@@ -82,10 +82,10 @@ class EnquiryController extends Controller
                         $audioHtml = '<div>';
                         if(sizeof($audios) > 0)
                         {
-                            foreach ($audios as $item) {
-                                $audioHtml .= '<audio id="track"><source src="' . $this->imageBaseurl . $item . '" type="audio/mpeg" /></audio>';
-                                $audioHtml .=  '<div id="player-container">
-                                                                     <div id="play-pause" class="play">Play</div>
+                            foreach ($audios as $index => $item) {
+                                $audioHtml .= '<audio id="track'.$index.'"><source src="' . $this->imageBaseurl . $item . '" type="audio/mpeg" /></audio>';
+                                $audioHtml .= '<div id="player-container">
+                                                                     <div onclick="playAudio(\''.$index.'\',this)" class="play" style="color:white;">.</div>
                                                                  </div>';
                             }
                             $audioHtml .= '</div>';

@@ -37,6 +37,10 @@ class AlterationController extends Controller
             $fabricImage = [];
             $trailPhoto = [];
             $garmentVedio = [];
+            $measurementDetails = [];
+            $measurementImage = [];
+            $allMeasuremetDetails = [];
+
 
             $query = OrderItemStatus::where('item_qr', $qr)
                 ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
@@ -106,6 +110,8 @@ class AlterationController extends Controller
             $audio = optional($query->item)->trial_audio ?? null;
             if(isset($audio)){
                 $audioUrl = isset($audio) ? $this->getS3urls($audio) : null;
+            }else{
+                $audioUrl = null;
             }
             
             $generalInformation = [
@@ -129,11 +135,42 @@ class AlterationController extends Controller
                 // 'good_quality' => $query->item->quality == '1' ? true : false
 
             ];
+            if ($query->item->getGarments->body_type == 'UB') {
+                $details =  MeasurmentDetail::where('customer_id', $query->customer_id)->where('measurement_type', '2')->select('key', 'value')->get();
+                $body_type = 'Upper Body';
+            } elseif ($query->item->getGarments->body_type == 'LB') {
+                $details =  MeasurmentDetail::where('customer_id ', $query->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
+                $body_type = 'Lower Body';
+            }
+            $length =  MeasurmentDetail::where('customer_id', $query->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
+            foreach ($details as $da) {
+                $measurementDetails[$da->key] = $da->value;
+            }
+            $img =  Measurment::where('customer_id', $query->customer_id)->where('value', '3')->select('file')->get();
+            foreach ($img as $image) {
+                if (isset($image->file)) {
+                    $measurementImage[] =   $this->getS3urls($image->file);
+                }
+            }
+            $audio =  Measurment::where('customer_id', $query->customer_id)->where('value', '4')->select('file')->first();
+            if (isset($audio->file)) {
+                $measurementaudio = $this->getS3urls($audio->file);
+            } else {
+                $measurementaudio = null;
+            }
+            $allMeasuremetDetails = [
+                'body_type' => $body_type,
+                'Body_measurement' => $measurementDetails,
+                'length' => $length,
+                'measurement_image' => $measurementImage,
+                'measuremet_audio' => $measurementaudio
+            ];
 
             $data = [
                 'order_id' => $query->order_id,
                 'salseman_informaton' => $generalInformation,
                 'garment_information' => $garmentInformation,
+                'measurement_information'=>$allMeasuremetDetails
 
 
             ];
