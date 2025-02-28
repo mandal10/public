@@ -504,7 +504,7 @@ class InventoryController extends Controller
     }
 
     /**
-     * @method Restock Inventory 
+     * @method Restock Inventory update
      * @param inventory details
      * @return Restock Inventory article
      */
@@ -699,14 +699,14 @@ class InventoryController extends Controller
     }
     
     /**
-     * @method Low Stock Inventory
+     * @method Low Stock Inventory 
      * @param
      * @return Low Stock Inventory List
      */ 
     public function lowStock()
     {
         try{
-            $getInventoryLowStocks  = $this->inventory->whereColumn('qty', '<=', 'alert_level')->get();
+            $getInventoryLowStocks  = $this->inventory->whereRaw('CAST(qty AS UNSIGNED) <= CAST(alert_level AS UNSIGNED)')->get();
             $lowStock =[];
             foreach($getInventoryLowStocks as $getInventoryLowStock){
                 $lowStock[] =[

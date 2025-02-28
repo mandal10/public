@@ -145,18 +145,34 @@ class MeasurementController extends Controller
             if ($custPicture) {
 
                 $physiqueImage = $custPicture->physique_image;
-                if ($physiqueImage) {
+                
+                if (!empty($physiqueImage)) {
+                    // Decode JSON string into an array
                     $imageArray = json_decode($physiqueImage, true);
-                    // Generate S3 URLs for each image
-                    $imageArray = array_filter($imageArray, function ($imagePath) {
-                        return !empty($imagePath);
-                    });
-                    $imageUrls = array_map(function ($imagePath) {
-                        return $this->getS3urls($imagePath);
-                    }, $imageArray);
+                
+                    // Ensure decoding was successful and $imageArray is an array
+                    if (is_array($imageArray)) {
+                        // Remove empty values
+                        $imageArray = array_filter($imageArray, function ($imagePath) {
+                            return !empty($imagePath);
+                        });
+                
+                        // Reindex array (optional)
+                        $imageArray = array_values($imageArray);
+                
+                        // Generate S3 URLs for each image
+                        $imageUrls = array_map(function ($imagePath) {
+                            return $this->getS3urls($imagePath);
+                        }, $imageArray);
+                
+                         // Debugging output
+                    } else {
+                        $imageUrls = [];
+                    }
                 } else {
                     $imageUrls = [];
                 }
+            
                 // Convert JSON string to an array
 
 
@@ -1022,8 +1038,8 @@ class MeasurementController extends Controller
             $pageLength = request()->input('page_length', 10);
 
             // Build query with conditions
-            $query = Order::where('measurment_status', '0')
-                ->where('measurment_assign_to', $userId)
+            $query = Order::
+                where('measurment_assign_to', $userId)
                 ->where('order_add_from', '2')
                 ->with('customer')
                 ->orderBy('id', 'DESC');
