@@ -395,7 +395,7 @@ class OrderController extends Controller
     public function getOrders(Request $request)
     {
         try{
-                $getOrdersQuery =DB::table('orders')->select('orders.customer_id',DB::raw('count(orders.id) as orders'))->whereNotNull('orders.customer_id')->where(['orders.status' => 0, 'orders.added_by' => $this->apiMaskedServices->userId()])->latest();
+                $getOrdersQuery =DB::table('orders')->select('orders.customer_id','orders.id',DB::raw('count(orders.id) as orders'))->whereNotNull('orders.customer_id')->where(['orders.status' => 0, 'orders.added_by' => $this->apiMaskedServices->userId()])->orderBy('ID', 'desc');
                 $serachKey = $request->search;
                 if($serachKey){
                     $getOrdersQuery->join('customers','customers.id','=','orders.customer_id')->where(function($getOrdersQuery)  use($serachKey){
