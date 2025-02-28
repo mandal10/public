@@ -5,6 +5,7 @@ use App\Models\CreditCoupon;
 use App\Models\Customer;
 use App\Models\Inventory;
 use App\Models\InventoryHistory;
+use App\Models\Notification;
 use App\Models\Order;
 use App\Models\OrderItemStatus;
 use App\Models\Payment;
@@ -51,9 +52,11 @@ class AdvanceCustomerController extends Controller
     #Bind Inventory History
     protected $inventoryHistory;
 
+    #Bind Notification Model
+    protected $notification;
 
     #Dependency Injection 
-    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment,Inventory $inventory,InventoryHistory $inventoryHistory)
+    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment,Inventory $inventory,InventoryHistory $inventoryHistory,Notification $notification)
     {
         $this->customer         = $customer;
         $this->logServices      = $logServices;
@@ -480,6 +483,13 @@ class AdvanceCustomerController extends Controller
              {
                  $advanceAmount  = $initialPayment->sum('paid_amount');
              }
+             #Create Notification for order create after payment done
+             $notificationData = [
+                    'type'         => 2,
+                    'order_id'     => $order1->id,
+                    'description'  => $order1->order_no."-Order Created Successfully." ??'',
+             ];
+             $this->notification->create($notificationData);
              DB::commit();
             return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($advanceAmount) ? (int)($advanceAmount) : 0 ],200);
         }catch(\Throwable $e)
