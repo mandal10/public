@@ -20,6 +20,7 @@ use App\Models\User;
 use App\Models\OrderDetail;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class trailerController extends Controller
 {
@@ -33,6 +34,7 @@ class trailerController extends Controller
         $this->apiMaskedServices  = $apiMaskedServices;
     }
     public function trailerData($qr){
+        try{
         $customerPhoto = [];
             $fabricImage = [];
             $garmentPhoto = [];
@@ -183,7 +185,12 @@ class trailerController extends Controller
                 "Data retrieved successfully",
                 $data
             );
-            return $response;
+        } catch (\Exception $e) {
+            Log::channel('Exception')->info("trailerData FUNCTION EXCEPTION : " . $e->getMessage());
+            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+        }
+        Log::channel('Trims')->info(" trailerData Response: " . json_encode($response));
+        return $response;
     }
     public function getS3urls($file)
     {
