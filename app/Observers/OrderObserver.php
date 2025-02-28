@@ -28,8 +28,7 @@ class OrderObserver
                             'amount'          => 0 ??'', 
                             'added_by'        => Auth::guard('api')->user()->id ?? 1,
                           ]); 
-        #Create Notification for order create
-        Notification::create(['type' => 2 ??'','order_id' => $order->id ??'','description'  => $order->order_no."-Order Created Successfully." ??'']);                  
+                        
     }
     
     /**
@@ -45,11 +44,10 @@ class OrderObserver
                                                                                                                     'updated_by' => Auth::guard('api')->user()->id ??''
                                                                                                                 ]); 
             } 
-            
-
-        
+               
     }
    
+    
     
     /**
      * Handle the Order "deleted" event.

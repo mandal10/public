@@ -9,6 +9,7 @@ use App\Services\LogServices;
 use App\Services\SlugServices;
 use App\Models\Tailor;
 use App\Services\ApiMaskedServices;
+use App\Http\Requests\Api\CreateTailorRequest;
 
 class TailorController extends Controller
 {
@@ -125,5 +126,42 @@ class TailorController extends Controller
                                     ],$this->error_code);
         }
     }
+    
 
+    /**
+     * @method create Tailor 
+     * @param 
+     * @return response
+     */
+    public function store(CreateTailorRequest $request)
+    {
+        try{
+            $tailorDetails = [
+                                'slug'         => $this->slugServices->smallSlug() ??'',
+                                'name'         => $request->name ??"",
+                                'email'        => $request->email ??"",
+                                'contact'      => $request->contact ??"",
+                                'adhaar'       => $request->adhaar ??"",
+                                'pan'          => $request->pan ??"",
+                                'address'      => $request->address ??"",
+                                'extra_amount' => $request->extra_amount ??"",
+                                'avtar'        => $request->avtar ??"",
+                                'adhaar_img'   => $request->adhaar_img ??"",
+                             ];
+            $this->tailor->create($tailorDetails);
+            return response()->json([
+                                        'status_code'   => $this->success_code,
+                                        'status'        => $this->success,
+                                        'message'       => 'Tailor Created Successfully.', 
+                                        'data'          => $data,
+                                    ],$this->success_code);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Create tailor list -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }
