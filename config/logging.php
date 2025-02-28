@@ -155,6 +155,18 @@ return [
             'level' => 'info',
             'days' => 28,
         ],
+        'Trims' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/Trims/trims.log'),
+            'level' => 'info',
+            'days' => 28,
+        ],
+        'Quality' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/quality/quality.log'),
+            'level' => 'info',
+            'days' => 28,
+        ],
     ],
 
 ];

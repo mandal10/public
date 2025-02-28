@@ -100,28 +100,16 @@ class Fabriccollectorcontroller extends Controller
             $response = apiResponse($this->success_code, $this->success, "No orders found", []);
         }
     } catch (\Exception $e) {
-        Log::channel('Exception')->info("mesurementCustomerList FUNCTION EXCEPTION : " . $e->getMessage());
+        Log::channel('Exception')->info("punchOrderList FUNCTION EXCEPTION : " . $e->getMessage());
         $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
     }
-    Log::channel('Measurement')->info(" mesurementCustomerList Response: " . json_encode($response));
-    return $response;
+    Log::channel('Fabric_Collector')->info(" punchOrderList Response: " . json_encode($response));
         return $response;
     }
     public function recivedOrderList($qr)
     {
+        try{
         $userId = $this->apiMaskedServices->userId();
-        // $users = OrderDetail::whereNotNull('pattern_cutter_assign_to')
-        //     ->with('getUser:id,name') // Load only id & name from User model
-        //     ->selectRaw('pattern_cutter_assign_to, COUNT(*) as count')
-        //     ->groupBy('pattern_cutter_assign_to')
-        //     ->get()
-        //     ->map(function ($order) {
-        //         return [
-        //             'name' => $order->getUser->name ?? 'Unknown',
-        //             'count' => $order->count
-        //         ];
-        //     });
-        // dd($users);
         $checkStatus = OrderItemStatus::where('item_qr', $qr)->first();
         if ($checkStatus->fabric_collector_status == '1') {
             $data = ['next_step' => 1];
@@ -134,7 +122,7 @@ class Fabriccollectorcontroller extends Controller
                     $data
                 );
             } else {
-                return apiResponse(
+               $response =  apiResponse(
                     $this->success_code,
                     $this->success,
                     "Item  not received successfully please try again",
@@ -235,7 +223,6 @@ class Fabriccollectorcontroller extends Controller
                 "Data retrieved successfully",
                 $data
             );
-            return $response;
         } elseif ($checkStatus->fabric_collector_status == '3') {
             // $patternCutter = OrderDetail::where('id', $checkStatus->item_id)->select('pattern_cutter_assign_to')->first();
             // $patternCutterList = User::where('role_id', '6')->select('name', 'id', 'role_id')->get()->toArray();
@@ -337,32 +324,18 @@ class Fabriccollectorcontroller extends Controller
                 "Data retrieved successfully",
                 $data
             );
-            return $response;
-            // if ($patternCutter && $patternCutter->pattern_cutter_assign_to) {
-            //     $patternCutterList = array_filter($patternCutterList, function ($user) use ($patternCutter) {
-            //         return $user['id'] != $patternCutter->pattern_cutter_assign_to;
-            //     });
-
-            //     // Reindex the array
-            //     $patternCutterList = array_values($patternCutterList);
-            //     $data = [
-            //         'pattern_cutter_list' => $patternCutterList,
-            //         'next_step' => '2'
-            //     ];
-            //     $response =  apiResponse(
-            //         $this->success_code,
-            //         $this->success,
-            //         "Data retrieved successfully",
-            //         $data
-            //     );
-            // } else {
-            //     return apiResponse($this->error_code, $this->error, "Data not retrieved successfully please try again");
-            // }
-            // return $response;
+            
         }
+    } catch (\Exception $e) {
+        Log::channel('Exception')->info("recivedOrderList FUNCTION EXCEPTION : " . $e->getMessage());
+        $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+    }
+    Log::channel('Fabric_Collector')->info(" recivedOrderList Response: " . json_encode($response));
+    return $response;
     }
     public function patternCutterAssign(Request $request)
     {
+        Log::channel('Fabric_Collector')->info(" patternCutterAssign request: " . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
             'order_id' => 'required|exists:orders,id',
             'item_id' => 'required|exists:order_details,id',
@@ -372,6 +345,7 @@ class Fabriccollectorcontroller extends Controller
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
+        try{
         $orderUpdate = OrderDetail::where('id', $request->item_id)->where('order_id', $request->order_id)->update(['pattern_cutter_assign_to' => $request->assign_to]);
         $orderitemStatus = OrderItemStatus::where('item_id', $request->item_id)->where('order_id', $request->order_id)->update(['fabric_collector_status' => 3, 'pattern_cutter_status' => 1]);
         if ($orderUpdate && $orderitemStatus) {
@@ -384,16 +358,21 @@ class Fabriccollectorcontroller extends Controller
         } else {
             $response = apiResponse($this->error_code, $this->error, "Pattern cutter not assigned  successfully");
         }
-        return $response;
+    } catch (\Exception $e) {
+        Log::channel('Exception')->info("patternCutterAssign FUNCTION EXCEPTION : " . $e->getMessage());
+        $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+    }
+    Log::channel('Fabric_Collector')->info(" patternCutterAssign Response: " . json_encode($response));
+    return $response;
     }
     public function getHistoryOrder()
     {
+        try{
         $search = request()->input('search');
         $page = request()->input('page', 1);
         $pageLength = request()->input('page_length', 10);
 
         $today = Carbon::now();
-        //  dd($today);
         if ($search) {
             $query = OrderItemStatus::where('fabric_collector_status', '4')
                 ->with(['customer', 'salesman.role', 'item.getInventory']);
@@ -457,7 +436,13 @@ class Fabriccollectorcontroller extends Controller
             $response = apiResponse($this->success_code, $this->success, "No orders found", []);
         }
 
-        return $response;
+    } catch (\Exception $e) {
+        Log::channel('Exception')->info("getHistoryOrder FUNCTION EXCEPTION : " . $e->getMessage());
+        $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+    }
+    Log::channel('Fabric_Collector')->info(" getHistoryOrder Response: " . json_encode($response));
+    return $response;
+    
     }
     public function getS3urls($file)
     {
