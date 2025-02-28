@@ -180,7 +180,7 @@ class BillingController extends Controller
                 $subTotal = 0;
                 foreach($billItemDetails as $billItemDetail)
                 {
-                $subTotal = $subTotal + $$billItemDetail->sub_total_amount;
+                $subTotal = $subTotal + $billItemDetail->sub_total_amount;
                 $billItemData[] = [
                                     'id'                     => $billItemDetail->id ??'',
                                     'artical_no'             => $billItemDetail->artical_no ??'',
