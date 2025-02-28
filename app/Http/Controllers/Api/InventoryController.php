@@ -504,7 +504,7 @@ class InventoryController extends Controller
     }
 
     /**
-     * @method Restock Inventory 
+     * @method Restock Inventory update
      * @param inventory details
      * @return Restock Inventory article
      */
@@ -699,7 +699,7 @@ class InventoryController extends Controller
     }
     
     /**
-     * @method Low Stock Inventory
+     * @method Low Stock Inventory 
      * @param
      * @return Low Stock Inventory List
      */ 
