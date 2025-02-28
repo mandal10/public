@@ -496,7 +496,7 @@ class OrderController extends Controller
     {
         try{
             $getOrderDetails =$this->order->whereId($orderId)->first(); 
-            $orderItems = $getOrderDetails->orderDetail()->get();
+            $orderItems = $getOrderDetails->orderDetail()->with(['getOrderDetailStatus'])->get();
             
             $getOrderItems = [];
             foreach($orderItems as $orderItem){
@@ -508,7 +508,7 @@ class OrderController extends Controller
                                         'fabric_amount'    => $orderItem->fabric_amount??'',
                                         'embroidery_amount'=> $orderItem->embroidery_amount??'',
                                         'stitching_amount' => $orderItem->stitching_amount??'',
-                                        'current_status'   => ($orderItem->status)??'',
+                                        'current_status'   => $this->apiMaskedServices->getOrderStaus($orderItem->getOrderDetailStatus->item_current_status ?? "") ??'',
                                         'qty'              => $orderItem->qty ??'',
                                         'item_qr'          => $orderItem->item_qr ??'',
                                         'delivery_date'    => $orderItem->delivery_date ??'',
