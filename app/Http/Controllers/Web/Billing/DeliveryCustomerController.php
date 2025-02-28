@@ -79,9 +79,7 @@ class DeliveryCustomerController extends Controller
                                     ->with(['orderDetail' => function($query){ $query->where('status',11);},'salesman','customer']);
 
             $orderDetail = $this->orderDetail->where('status',11)->with(['getOrder','getOrder.salesman','getOrder.customer']);
-            // dd($orders->get(),$orderDetail->getOrder);
-
-            // dd($orders->get());
+            // dd($orderDetail->get());
                 if(!$orders->get())
                 {
                     $notification = [
@@ -91,7 +89,7 @@ class DeliveryCustomerController extends Controller
                     return redirect()->back()->with($notification);
                 }
                     if ($request->ajax()) {
-                        $customerData = DataTables::of($orderDetail->getOrder) 
+                        $customerData = DataTables::of($orderDetail) 
                             ->make(true);
                             dd($customerData);
                             return $customerData;

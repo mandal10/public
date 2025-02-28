@@ -4,6 +4,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CreditCoupon;
 use App\Models\Customer;
 use App\Models\Inventory;
+use App\Models\InventoryHistory;
 use App\Models\Order;
 use App\Models\OrderItemStatus;
 use App\Models\Payment;
@@ -47,16 +48,22 @@ class AdvanceCustomerController extends Controller
     #Bind Inventory Model
     protected $inventory;
 
-    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment,Inventory $inventory)
+    #Bind Inventory History
+    protected $inventoryHistory;
+
+
+    #Dependency Injection 
+    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment,Inventory $inventory,InventoryHistory $inventoryHistory)
     {
-        $this->customer        = $customer;
-        $this->logServices     = $logServices;
-        $this->order           = $order;
-        $this->creditCoupon    = $creditCoupon;
-        $this->orderItemStatus = $orderItemStatus;
-        $this->authInfo        = $authInfo;
-        $this->payment         = $payment;
-        $this->inventory       = $inventory;
+        $this->customer         = $customer;
+        $this->logServices      = $logServices;
+        $this->order            = $order;
+        $this->creditCoupon     = $creditCoupon;
+        $this->orderItemStatus  = $orderItemStatus;
+        $this->authInfo         = $authInfo;
+        $this->payment          = $payment;
+        $this->inventory        = $inventory;
+        $this->inventoryHistory = $inventoryHistory;
     }
     /**
      * @method helps to get All Customers(GET)
@@ -443,7 +450,7 @@ class AdvanceCustomerController extends Controller
             $this->payment->create($paymentData);
              #reduce inventory qty after payment
              $allItemsRelatedToOrder = $order1->orderDetail;
-             if(isset($allItemsRelatedToOrder) && sizeof($allItemsRelatedToOrder) > 0)
+             if(isset($allItemsRelatedToOrder) && sizeof($allItemsRelatedToOrder) > 0 && $order1->order_add_from == 1)
              {
                 foreach($allItemsRelatedToOrder as $item)
                 {
@@ -453,6 +460,19 @@ class AdvanceCustomerController extends Controller
                        $inventoryQuantityToUpdate      =  $relevantInventory->qty - $item->qty;
                        $relevantInventory->update(['qty' => $inventoryQuantityToUpdate]);
                    }
+                   
+                 # creating inventory history
+                        $inventoryHistoryData = [
+                            'slug'          => str()->random(10),
+                            'inventory_id'  => $item->inventory_id,
+                            'type'          => 3,
+                            'out_date'      => now(),
+                            'qty'           => $item->qty ?? 0,
+                            'total_qty'     => $relevantInventory->qty ?? 0,
+                            'amount'        => (($relevantInventory->qty * $relevantInventory->selling_price) ?? 0),
+                            'updated_by'    => $this->authInfo->getUserId() ?? Auth::user()->id,
+                        ];
+                    $this->inventoryHistory->create($inventoryHistoryData);
                 }   
              }
              $initialPayment = $this->payment->where('order_id',$order1->id)->get();
