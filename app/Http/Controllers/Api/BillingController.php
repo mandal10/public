@@ -213,7 +213,7 @@ class BillingController extends Controller
                                 'freight_id'     => $billDetails->freight_id ??'',
                                 'total_freight_amt' => $billDetails->total_freight_amt ??'',
                                 'other_charges'  => $billDetails->other_charges ??'',
-                                'net_amount'     => $subTotal + $$billDetails->tax_amount + $billDetails->total_freight_amt + $billDetails->other_charges  ??'',
+                                'net_amount'     => $subTotal + $billDetails->tax_amount + $billDetails->total_freight_amt + $billDetails->other_charges  ??'',
                             ];
 
                 return response()->json([
