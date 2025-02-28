@@ -139,12 +139,10 @@ class TailorController extends Controller
             $tailorDetails = [
                                 'slug'         => $this->slugServices->smallSlug() ??'',
                                 'name'         => $request->name ??"",
-                                'email'        => $request->email ??"",
                                 'contact'      => $request->contact ??"",
                                 'adhaar'       => $request->adhaar ??"",
                                 'pan'          => $request->pan ??"",
-                                'address'      => $request->address ??"",
-                                'extra_amount' => $request->extra_amount ??"",
+                                'extra_amount' => $request->extra_amount ?? 0,
                                 'avtar'        => $request->avtar ??"",
                                 'adhaar_img'   => $request->adhaar_img ??"",
                              ];
@@ -153,7 +151,6 @@ class TailorController extends Controller
                                         'status_code'   => $this->success_code,
                                         'status'        => $this->success,
                                         'message'       => 'Tailor Created Successfully.', 
-                                        'data'          => $data,
                                     ],$this->success_code);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Create tailor list -".$e->getMessage()); 
@@ -164,4 +161,6 @@ class TailorController extends Controller
                                     ],$this->error_code);
         }
     }
+
+    
 }
