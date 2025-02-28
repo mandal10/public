@@ -235,7 +235,7 @@ Route::post('factoryhead-assing',[trimsController::class,'fcAssign']);
 Route::get('order-item-quality',[QualityController::class,'punchOrderListQuality']);
 Route::get('order-item-reciving-update-list-quality/{qr}',[QualityController::class,'recivedOrderListQuality']);
 Route::post('inhouse-assing',[QualityController::class,'inhouseAssign']);
-Route::post('factoryhead-assing',[QualityController::class,'fcReassign']);
+Route::post('factoryhead-assing-fromquality',[QualityController::class,'fcReassign']);
 Route::get('reassing-qc-order-item',[QualityController::class,'reassingFromQcToFactoryHead']);
 Route::get('reassing-order-item-reciving-update-list-quality/{qr}',[QualityController::class,'reassingfromQcToFactoryHeadReciving']);
 
