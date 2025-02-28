@@ -45,13 +45,21 @@ class OrderObserver
                                                                                                                 ]); 
             } 
             
-            if($order->advance_payment_status == 1){
-                #Create Notification for order create
-                Notification::create(['type' => 2 ??'','order_id' => $order->id ??'','description'  => $order->order_no."-Order Created Successfully." ??'']);  
-            }
+            
         
     }
    
+    /**
+     * Handle the Inventory "updated" event.
+     */
+    public function updated(Order $order): void
+    {
+        if($order->advance_payment_status == 1){
+            #Create Notification for order create
+            Notification::create(['type' => 2 ??'','order_id' => $order->id ??'','description'  => $order->order_no."-Order Created Successfully." ??'']);  
+        }
+    }
+
     
     /**
      * Handle the Order "deleted" event.
