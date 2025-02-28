@@ -178,9 +178,12 @@ class BillingController extends Controller
 
                 $billItemData= [];
                 $subTotal = 0;
+                $totalAmount = 0;
                 foreach($billItemDetails as $billItemDetail)
                 {
                 $subTotal = $subTotal + $billItemDetail->sub_total_amount;
+                $totalAmount = $totalAmount+ $billItemDetail->total_amount;
+
                 $billItemData[] = [
                                     'id'                     => $billItemDetail->id ??'',
                                     'artical_no'             => $billItemDetail->artical_no ??'',
@@ -213,7 +216,7 @@ class BillingController extends Controller
                                 'freight_id'     => $billDetails->freight_id ??'',
                                 'total_freight_amt' => $billDetails->total_freight_amt ??'',
                                 'other_charges'  => $billDetails->other_charges ??'',
-                                'net_amount'     => $subTotal + $billDetails->tax_amount + $billDetails->total_freight_amt + $billDetails->other_charges  ??'',
+                                'net_amount'     => $totalAmount + $billDetails->tax_amount + $billDetails->total_freight_amt + $billDetails->other_charges  ??'',
                             ];
 
                 return response()->json([
