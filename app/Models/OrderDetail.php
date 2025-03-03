@@ -88,6 +88,7 @@ class OrderDetail extends Model
     {
         return $this->hasOne(MeasurmentDetail::class, 'key', 'item_name');
     }
+    
     /**                    
      * @method Get Garment details from grament table
      * @param
@@ -126,5 +127,15 @@ class OrderDetail extends Model
         return $this->belongsTo(Tailor::class,'assign_to','id');
     }
     
+    
+    /**                    
+     * @method Get Item detail status
+     * @param
+     * @return detail
+     */
+    public function getOrderDetailStatus(): HasOne
+    {
+        return $this->hasOne(OrderItemStatus::class, 'item_id');
+    }
 
 }

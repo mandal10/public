@@ -152,7 +152,7 @@ class AllCustomersController extends Controller
                 ];
                 return redirect()->back()->with($notification);
             }
-            $orderSummary = $this->order->with('salesman')->where(['customer_id' => $customer->id,'advance_payment_status' => 1]);
+            $orderSummary = $this->order->with('salesman')->withSum('getPayments as t_paid_amount' ,'paid_amount')->where(['customer_id' => $customer->id,'advance_payment_status' => 1]);
             if ($request->ajax()) {
             $orderData = DataTables::of($orderSummary)
                             ->editColumn('order_no',function($row){
@@ -161,16 +161,19 @@ class AllCustomersController extends Controller
                             ->editColumn('created_at',function($row){
                                 return date('d-m-Y',strtotime($row->created_at));
                             })
+                            ->editColumn('advance_payment',function($row){
+                                return $row->t_paid_amount ?? 0;
+                            })
                             ->editColumn('added_by',function($row){
                                 return isset($row->salesman) ? $row->salesman->name : 'NA';
                             })
                             ->editColumn('pending_amount',function($row){
-                                return $row->total_payment - $row->advance_payment;
+                                return (($row->total_payment - $row->t_paid_amount) ?? 0);
                             })
                             ->editColumn('status', function($row){
                                 return $row->status == 1 ? "Delivered" : "Pending";
                             })
-                    ->rawColumns(['order_no','created_at','added_by','pending_amount','status'])
+                    ->rawColumns(['order_no','created_at','added_by','pending_amount','status','advance_payment'])
                     ->make(true);
                return $orderData;
             }

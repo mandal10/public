@@ -147,6 +147,7 @@ class FactoryHeadController extends Controller
                                         'delivery_date'      => $orderlItemsDetail->item->delivery_date ??'',
                                         'order_by'           => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name." | Salesman" : $orderlItemsDetail->item->getUserDetails->name." | Measurment" ??'',
                                         'received_status'    => ($orderlItemsDetail->factory_head_status == 2) ? " Received ": "" ??'',
+                                        'current_status'     =>  $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status)??'Factory Head',
                                     ];
             }
          
@@ -219,6 +220,7 @@ class FactoryHeadController extends Controller
                                                     'status_code'   => $this->success_code,
                                                     'status'        => $this->success,
                                                     'message'       => 'Detail Fetched Successfully.', 
+                                                    'type'          => 2,
                                                     'data'          => $itemData,
                                                     'garmentDetail' => $garmentDetail,
                                                     'tailorsList'   => $getTailors

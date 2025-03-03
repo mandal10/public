@@ -64,47 +64,6 @@
                                             </thead>
                                             <tbody class="table_tbody">
                                             </tbody>
-                                            {{-- <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>
-                                                        <a class="user_link" href="{{route('customer-order-details')}}">  #0002</a>
-                                                       
-                                                    </td>
-                                                    <td>01/10/2024</td>
-                                                    <td>15/10/2024</td>
-                                                    <td>2000</td>
-                                                    <td>800</td>
-                                                    <td>1200</td>
-                                                    <td>
-                                                        <p class="Progress_status">In Progress</p>
-                                                    </td>
-                                                    <td>Avneesh Kumar</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>#0002</td>
-                                                    <td>01/10/2024</td>
-                                                    <td>15/10/2024</td>
-                                                    <td>2000</td>
-                                                    <td>800</td>
-                                                    <td>1200</td>
-                                                    <td>
-                                                        <p class="Progress_status">In Progress</p>
-                                                    </td>
-                                                    <td>Avneesh Kumar</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>#0002</td>
-                                                    <td>01/10/2024</td>
-                                                    <td>15/10/2024</td>
-                                                    <td>2000</td>
-                                                    <td>800</td>
-                                                    <td>1200</td>
-                                                    <td>
-                                                        <p class="Delivered_status">Delivered</p>
-                                                    </td>
-                                                    <td>Avneesh Kumar</td>
-                                                </tr>
-                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>

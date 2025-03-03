@@ -25,9 +25,9 @@
                             </div>
                             <div class="date_filter_box mobile_responsive">
                                 <a class="Outstanding_btn" data-toggle="modal" data-target="#Outstanding">
-                                    Outstanding Bal. : 1,00,000
+                                    Outstanding Bal. : {{isset($orderSummary) ? $orderSummary->total_payment - $orderSummary->t_paid_amount : 0}}
                                 </a>
-                                <a href="{{ route('billing-history',['id' => 'eEPLLurz7E']) }}" class="add_btn">
+                                <a href="{{ route('billing-history',['id' => $customer->slug]) }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                     Bill History
                                 </a>
@@ -37,7 +37,7 @@
                                         <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
                                     </button>
                                     <div class="dropdown-menu order_history_drop">
-                                        <a href="">
+                                        <a href="{{ route('order-history',['id' => $customer->slug]) }}">
                                             <img src="{{ url('assets/images/history.svg') }}" alt="history">
                                             Order History</a>
                                         <a href="{{ route('credit-bill') }}">
@@ -54,7 +54,7 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="billing_order_item_name">
                                         <h3>Order No. <span>:</span></h3>
-                                        <p>#0002</p>
+                                        <p>#{{isset($orderSummary) ? $orderSummary->order_no : 'NA'}}</p>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
