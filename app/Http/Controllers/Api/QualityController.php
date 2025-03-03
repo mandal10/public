@@ -193,8 +193,8 @@ class QualityController extends Controller
                 }
                 //garment vedio *******************************************
 
-                $garmentVedio = optional($query->item)->garment_video ?? '[]';
-                $GarmentvedioArray = is_string($garmentVedio) ? json_decode($garmentVedio, true) : $garmentVedio;
+                $garmentVedios = optional($query->item)->garment_video ?? '[]';
+                $GarmentvedioArray = is_string($garmentVedio) ? json_decode($garmentVedios, true) : $garmentVedios;
 
                 if (json_last_error() !== JSON_ERROR_NONE) {
                     $GarmentvedioArray = [];
@@ -558,8 +558,8 @@ class QualityController extends Controller
             }
             //garment vedio *******************************************
 
-            $garmentVedio = optional($query->item)->garment_video ?? '[]';
-            $GarmentvedioArray = is_string($garmentVedio) ? json_decode($garmentVedio, true) : $garmentVedio;
+            $garmentVedios = optional($query->item)->garment_video ?? '[]';
+            $GarmentvedioArray = is_string($garmentVedio) ? json_decode($garmentVedios, true) : $garmentVedios;
 
             if (json_last_error() !== JSON_ERROR_NONE) {
                 $GarmentvedioArray = [];
