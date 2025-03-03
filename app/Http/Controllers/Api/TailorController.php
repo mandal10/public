@@ -342,39 +342,31 @@ class TailorController extends Controller
                 if($getTransactionsDetails->transaction_type == 1){
                    $type = 1;
                    if($getTransactionsDetails->getOrderDetails->order_add_from == 1){
-                    $transactionDetail = [
-                                        //   'customer_id'=> $getTransactionsDetails-> ??"",
-                                        //   'article_id'=> " ",
-                                        //   'article_name'=> $getTransactionsDetails-> ??"",
-                                        //   'receiving_date'=> $getTransactionsDetails-> ??"",
-                                        //   'received'=> $getTransactionsDetails-> ??"",
-                                        //   ''=> $getTransactionsDetails-> ??"",
-                                        //   ''=> $getTransactionsDetails-> ??"",
-                                        //   'total_amount'=> $getTransactionsDetails-> ??"",
-                                         ];
+                        $transactionDetail = [
+                                                  'customer_id'   => $getTransactionsDetails->getOrderDetails->getCustomer->name ??"",
+                                                  'article_id'    => "",
+                                                  'article_name'  => $getTransactionsDetails->getOrderItemDetails->getInventory->article_no ??"",
+                                                  'receiving_date'=> $getTransactionsDetails->getOrderItemDetails->receiving_date_from_tailor ??"",
+                                                  'received'      => ($getTransactionsDetails->getOrderItemDetails->receive_status_from_tailor) ?"Yes" : "No" ??"",
+                                                  'total_amount'  => $getTransactionsDetails->amount ??"",
+                                            ];
                    }else{
                     $transactionDetail = [
-                                        //    ''=> $getTransactionsDetails-> ??"",
-                                        //    ''=> $getTransactionsDetails-> ??"",
-                                        //    ''=> $getTransactionsDetails-> ??"",
-                                        //    ''=> $getTransactionsDetails-> ??"",
-                                        //    ''=> $getTransactionsDetails-> ??"",
-                                        //    ''=> $getTransactionsDetails-> ??"",
-                                        //    ''=> $getTransactionsDetails-> ??"",
-                                        //    ''=> $getTransactionsDetails-> ??"",
-                                         ];
+                                                'customer_id'   => $getTransactionsDetails->getOrderDetails->getCustomer->name ??"",
+                                                'article_id'    => "Out",
+                                                'article_name'  => '' ??"",
+                                                'receiving_date'=> $getTransactionsDetails->getOrderItemDetails->receiving_date_from_tailor ??"",
+                                                'received'      => ($getTransactionsDetails->getOrderItemDetails->receive_status_from_tailor) ?"Yes" : "No" ??"",
+                                                'total_amount'  => $getTransactionsDetails->amount ??"",
+                                        ];
                    }
                 }else{
                     $type = 2; #For advance payment i.e debit(transaction type)
                     $transactionDetail = [
-                                            // ''=> ??"",
-                                            // ''=> ??"",
-                                            // ''=> ??"",
-                                            // ''=> ??"",
-                                            // ''=> ??"",
-                                            // ''=> ??"",
-                                            // ''=> ??"",
-                                            // ''=> ??"",
+                                            'comment'           => $getTransactionsDetails->comment ??'',
+                                            'amount'            => $getTransactionsDetails->amount ??'',
+                                            //'transaction_type'  => $getTransactionsDetails->transaction_type  ??'',
+                                            'date'              => Carbon::parse($getTransactionsDetails->created_at)->format('Y-m-d') ??'',
                                         ];
                 }
                 return response()->json([
@@ -393,7 +385,7 @@ class TailorController extends Controller
                                         ],$this->error_code);
             }
         }catch(\Throwable $e){
-            $this->logServices->createErrorLog("Get Transaction Dertails -".$e->getMessage()); 
+            $this->logServices->createErrorLog("Get Transaction Details -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
