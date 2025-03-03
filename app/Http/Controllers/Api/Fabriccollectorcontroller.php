@@ -326,6 +326,13 @@ class Fabriccollectorcontroller extends Controller
                     $data
                 );
                 
+            }else{
+                $response =  apiResponse(
+                    $this->success_code,
+                    $this->success,
+                    "This item has been forwarded to the pattern cutter. ",
+
+                ); 
             }
         }else{
             $response =  apiResponse(
