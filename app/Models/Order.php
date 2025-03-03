@@ -34,6 +34,7 @@ class Order extends Model
                             'credit_coupon_amount',
                             'delivery_date',
                             'total_payment',
+                            'inhouse_order_block_no',
                             'added_by',
                             'updated_by',
                             'deleted_by'
