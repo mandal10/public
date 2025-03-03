@@ -37,6 +37,17 @@ class Incentive extends Model
     }
 
     /**
+     * @method Get order details
+     * @param
+     * @return relation
+     */
+    public function getOrderItemDetails():BelongsTo
+    {
+        return $this->belongsTo(OrderDetail::class,'order_detail_id');
+    }
+
+
+    /**
      * @method Get tailor details
      * @param
      * @return relation
