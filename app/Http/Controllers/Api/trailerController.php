@@ -38,7 +38,7 @@ class trailerController extends Controller
         $customerPhoto = [];
             $fabricImage = [];
             $garmentPhoto = [];
-            $garmentVedio = [];
+            $garmentVedios = [];
             $measurementDetails = [];
             $measurementImage = [];
             $allMeasuremetDetails = [];
@@ -105,7 +105,7 @@ class trailerController extends Controller
             $garmentAllVedio = is_array($GarmentvedioArray) && !empty($GarmentvedioArray) ? $GarmentvedioArray : null;
             if (isset($garmentAllVedio)) {
                 foreach ($garmentAllVedio as $img) {
-                    $garmentVedio[] =  isset($img) ? $this->getS3urls($img) : null;
+                    $garmentVedios[] =  isset($img) ? $this->getS3urls($img) : null;
                 }
             }
 
@@ -133,7 +133,7 @@ class trailerController extends Controller
             $garmentInformation = [
                  'fabric_image' => $fabricImage,
                 'garment_photo' => $garmentPhoto,
-                'garment_vedio' => $garmentAllVedio,
+                'garment_vedio' => $garmentVedios,
                 'garment_audio' => $audioUrl,
                 // 'button_no' => optional($query->item)->buttons  ?? 'N/A',
                 // 'good_quality' => $query->item->quality == '1' ? true : false
@@ -146,7 +146,7 @@ class trailerController extends Controller
                 $details =  MeasurmentDetail::where('customer_id ', $query->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
                 $body_type = 'Lower Body';
             }
-            $length =  MeasurmentDetail::where('customer_id', $query->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
+            $length =  MeasurmentDetail::where('customer_id', $query->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value','image')->first();
             foreach ($details as $da) {
                 $measurementDetails[$da->key] = $da->value;
             }
