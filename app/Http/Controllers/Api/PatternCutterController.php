@@ -82,7 +82,7 @@ class PatternCutterController extends Controller
                                         'delivery_date'      => $orderlItemsDetail->item->delivery_date ??'',
                                         'salesman_name'      => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name : '-' ??'',
                                         'order_by'           => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name." | Salesman" : $orderlItemsDetail->item->getUserDetails->name." | Measurment" ??'',
-                                        'received_status'    => ($orderlItemsDetail->pattern_cutter_status == 2) ?"Received": "" ??'',
+                                        'received_status'    => ($orderlItemsDetail->pattern_cutter_status == 2 || $orderlItemsDetail->pattern_cutter_status == 3) ?"Received": "" ??'',
                                     ];
             }
          
