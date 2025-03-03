@@ -20,12 +20,16 @@ class Incentive extends Model
                             'order_detail_id',
                             'comment',
                             'transaction_type',
+                            'tailor_amount',
+                            'tailor_article_amount',
                             'amount',
                             'status',
                             'added_by',
                             'updated_by',
                             'deleted_by'
                           ];
+                          
+
     /**
      * @method Get order details
      * @param
