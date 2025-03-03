@@ -244,6 +244,12 @@ class TrimsController extends Controller
                         "Data retrieved successfully",
                         $data
                     );
+                }else{
+                    $response =  apiResponse(
+                        $this->success_code,
+                        $this->success,
+                        "Data retrieved successfully",
+                    );
                 }
             }else{
                 $response = apiResponse($this->error_code, $this->error, "Invalid Qr Code");
