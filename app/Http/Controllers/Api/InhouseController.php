@@ -117,8 +117,8 @@ class InhouseController extends Controller
         $fabricImage = [];
         $garmentPhoto = [];
         $checkStatus = OrderItemStatus::where('item_qr', $qr)->with(['customer', 'ordersdetail', 'item.getOrder', 'item.getTrailer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
-        //**************************fabric img**********//////
-        $images = optional($checkStatus->item->getInventory)->images ?? '[]';
+        if($checkStatus){
+            $images = optional($checkStatus->item->getInventory)->images ?? '[]';
         $imagesArray = is_string($images) ? json_decode($images, true) : $images;
 
         if (json_last_error() !== JSON_ERROR_NONE) {
@@ -197,6 +197,10 @@ class InhouseController extends Controller
                 $data
             );
         }
+        }else{
+            $response = apiResponse($this->error_code, $this->error, "Invalid Qr Code");
+        }
+        
         return $response;
     }
  public function blockAssing(Request $request){
