@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\TailorController;
 use App\Http\Controllers\Api\QualityController;
 use App\Http\Controllers\Api\AlterationController;
 use App\Http\Controllers\Api\trailerController;
+use App\Http\Controllers\Api\InhouseController;
 
 /*
 |--------------------------------------------------------------------------
@@ -243,5 +244,10 @@ Route::get('reassing-order-item-reciving-update-list-quality/{qr}',[QualityContr
 Route::get('get-data-for-trailer/{qr}',[trailerController::class,'trailerData']);
 //**------------------------------------------------------- trims route */
 Route::get('get-data-for-alteration/{qr}',[AlterationController::class,'alterationData']);
-
+//***--------------------------------inhouse  routes-------------------------------- */
+Route::get('order-item-inhouse',[InhouseController::class,'punchOrderListInhouse']);
+Route::get('order-item-inhouse-reciving/{qr}',[InhouseController::class,'punchOrderInhouseReciving']);
+Route::post('block-assing',[InhouseController::class,'blockAssing']);
+Route::get('order-from-trail',[InhouseController::class,'trailOrderList']);
+Route::post('order-from-trail-details',[InhouseController::class,'trailOrderdetails']);
 });

@@ -121,5 +121,10 @@ class OrderDetail extends Model
     {
         return $this->belongsTo(User::class,'pattern_cutter_assign_to','id');
     }
+    public function getTrailer():BelongsTo
+    {
+        return $this->belongsTo(Tailor::class,'assign_to','id');
+    }
+    
 
 }
