@@ -11,6 +11,8 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderItemStatus;
 use App\Services\ApiMaskedServices;
+use App\Models\Measurment;
+use App\Models\MeasurmentDetail;
 
 class PatternCutterController extends Controller
 {
@@ -22,9 +24,15 @@ class PatternCutterController extends Controller
     #Bind the Model Order
     protected $order;
     
-    #Bind the Model OrderDetail
-    protected $orderDetail;
+    #Bind Model measurment
+    protected $measurment;
     
+     #Bind Model MeasurmentDetail
+     protected $measurmentDetail;
+
+      #Bind the Model OrderDetail
+    protected $orderDetail;
+
     #Bind the ApiMaskedServices 
     protected $apiMaskedServices;
     
@@ -36,11 +44,13 @@ class PatternCutterController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, Order $order, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices)
+    public function __construct(LogServices $logServices, Order $order, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,Measurment $measurment,MeasurmentDetail $measurmentDetail)
     {
         $this->order                = $order;
         $this->logServices          = $logServices;
         $this->orderDetail          = $orderDetail;
+        $this->measurment           = $measurment;
+        $this->measurmentDetail     = $measurmentDetail;
         $this->orderItemStatus      = $orderItemStatus;
         $this->apiMaskedServices    = $apiMaskedServices;
     }
@@ -131,6 +141,8 @@ class PatternCutterController extends Controller
                                             ],$this->success_code);
 
                 }else{
+
+
                     $generalInformation = [
                                                 'id'                => $getOrderItemStatus->id ??"",
                                                 'avtar'             => $getOrderItemStatus->customer->avtar ??"",
@@ -149,15 +161,27 @@ class PatternCutterController extends Controller
                                                 'garment_video'   => json_decode($getOrderItemStatus->item->garment_video) ?? "",
                                                 'garment_audio'   => json_decode($getOrderItemStatus->item->garment_audio) ?? "",
                                                 'fabric_image'    => json_decode($getOrderItemStatus->item->fabric_image) ?? "",
-                                            ];
+                                              ];
+
+                        $measurmentBodyType = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>1])->first();
+                        $measurmentShoulder = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>2])->first();
+                        $measurmentImages = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>2])->get();
+                        $measurmentAudio = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>2])->get();
+
+                        $measurmentLengthDetails = $this->measurmentDetail->select('key','value')->where(['customer_id'=>$getOrderItemStatus->customer_id,'measurement_type'=>1])->get();
+                        $measurmentUpperBody = $this->measurmentDetail->select('key','value')->where(['customer_id'=>$getOrderItemStatus->customer_id,'measurement_type'=>2])->get();
+                        $measurmentLowerBody = $this->measurmentDetail->select('key','value')->where(['customer_id'=>$getOrderItemStatus->customer_id,'measurement_type'=>3])->get();
+
                         $measurmentInformation = [
-                                                    'avtar'             => $getOrderItemStatus->customer->avtar ??"",
-                                                    'salesman_name'     => $getOrderItemStatus->item->getUserDetails->name ?? "",
-                                                    'salesman_contact'  => $getOrderItemStatus->item->getUserDetails->contact ?? "",
-                                                    'customer_no'       => $getOrderItemStatus->customer->customer_id ??"",
-                                                    'customer_name'     => $getOrderItemStatus->customer->name ??"",
-                                                    'physique_image'    => $getOrderItemStatus->customer->physique_image ??"",
-                                                ];
+                                                    'length'       => $measurmentLengthDetails ??"",
+                                                    'upper_body'   => $measurmentUpperBody ?? "",
+                                                    'lower_body'   => $measurmentLowerBody ?? "",
+                                                    'body_type'    => $measurmentBodyType ??"",
+                                                    'shoulder'     => $measurmentShoulder ??"",
+                                                    'audio'        => $measurmentAudio ??"",
+                                                    'images'       => $measurmentImages ??"",
+                                                    
+                                                 ];
                         return response()->json([
                                                     'status_code'        => $this->success_code,
                                                     'status'             => $this->success,
@@ -256,14 +280,26 @@ class PatternCutterController extends Controller
                                         'garment_audio'   => json_decode($getOrderItemStatus->item->garment_audio) ?? "",
                                         'fabric_image'    => json_decode($getOrderItemStatus->item->fabric_image) ?? "",
                                       ];
+
+                $measurmentBodyType = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>1])->first();
+                $measurmentShoulder = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>2])->first();
+                $measurmentImages = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>2])->get();
+                $measurmentAudio = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>2])->get();
+
+                $measurmentLengthDetails = $this->measurmentDetail->select('key','value')->where(['customer_id'=>$getOrderItemStatus->customer_id,'measurement_type'=>1])->get();
+                $measurmentUpperBody = $this->measurmentDetail->select('key','value')->where(['customer_id'=>$getOrderItemStatus->customer_id,'measurement_type'=>2])->get();
+                $measurmentLowerBody = $this->measurmentDetail->select('key','value')->where(['customer_id'=>$getOrderItemStatus->customer_id,'measurement_type'=>3])->get();
+
                 $measurmentInformation = [
-                                            'avtar'             => $getOrderItemStatus->customer->avtar ??"",
-                                            'salesman_name'     => $getOrderItemStatus->item->getUserDetails->name ?? "",
-                                            'salesman_contact'  => $getOrderItemStatus->item->getUserDetails->contact ?? "",
-                                            'customer_no'       => $getOrderItemStatus->customer->customer_id ??"",
-                                            'customer_name'     => $getOrderItemStatus->customer->name ??"",
-                                            'physique_image'    => $getOrderItemStatus->customer->physique_image ??"",
-                                         ];
+                                            'length'       => $measurmentLengthDetails ??"",
+                                            'upper_body'   => $measurmentUpperBody ?? "",
+                                            'lower_body'   => $measurmentLowerBody ?? "",
+                                            'body_type'    => $measurmentBodyType ??"",
+                                            'shoulder'     => $measurmentShoulder ??"",
+                                            'audio'        => $measurmentAudio ??"",
+                                            'images'       => $measurmentImages ??"",
+                                            
+                                        ];
                 return response()->json([
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
