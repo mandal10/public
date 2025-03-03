@@ -155,7 +155,7 @@ class FactoryHeadController extends Controller
                                         'mfid'               => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getInventory->mfid : '-' ??'',
                                         'delivery_date'      => $orderlItemsDetail->item->delivery_date ??'',
                                         'order_by'           => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name." | Salesman" : $orderlItemsDetail->item->getUserDetails->name." | Measurment" ??'',
-                                        'received_status'    => ($orderlItemsDetail->factory_head_status == 2 || $orderlItemsDetail->factory_head_status == 3) ? " Received ": "" ??'',
+                                        'received_status'    => ($orderlItemsDetail->factory_head_status == 2 ) ? " Received ": "" ??'',
                                         'current_status'     =>  $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status)??'Factory Head',
                                     ]; 
             }
