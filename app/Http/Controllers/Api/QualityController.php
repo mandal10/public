@@ -574,7 +574,7 @@ class QualityController extends Controller
 
             //// garment audio**************************
             $audio = optional($query->item)->garment_audio ?? '[]';
-            $audioArray = is_string($audio) ? json_decode($audio, true) : $images;
+            $audioArray = is_string($audio) ? json_decode($audio, true) : [];
 
             if (json_last_error() !== JSON_ERROR_NONE) {
                 $audioArray = [];
