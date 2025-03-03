@@ -38,7 +38,7 @@ class trailerController extends Controller
         $customerPhoto = [];
             $fabricImage = [];
             $garmentPhoto = [];
-            $garmentVedio = [];
+            $garmentVedios = [];
             $measurementDetails = [];
             $measurementImage = [];
             $allMeasuremetDetails = [];
@@ -105,7 +105,7 @@ class trailerController extends Controller
             $garmentAllVedio = is_array($GarmentvedioArray) && !empty($GarmentvedioArray) ? $GarmentvedioArray : null;
             if (isset($garmentAllVedio)) {
                 foreach ($garmentAllVedio as $img) {
-                    $garmentVedio[] =  isset($img) ? $this->getS3urls($img) : null;
+                    $garmentVedios[] =  isset($img) ? $this->getS3urls($img) : null;
                 }
             }
 
@@ -133,7 +133,7 @@ class trailerController extends Controller
             $garmentInformation = [
                  'fabric_image' => $fabricImage,
                 'garment_photo' => $garmentPhoto,
-                'garment_vedio' => $garmentAllVedio,
+                'garment_vedio' => $garmentVedios,
                 'garment_audio' => $audioUrl,
                 // 'button_no' => optional($query->item)->buttons  ?? 'N/A',
                 // 'good_quality' => $query->item->quality == '1' ? true : false

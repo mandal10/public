@@ -194,16 +194,17 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/credit-list', [CreditListController::class, 'CreditList'])->name('credit-list');
 
     # order history
-    Route::get('/order-history/{id}', [OrderHistoryController::class, 'OrderHistory'])->name('order-history');
+    Route::get('/order-history/{id}',[OrderHistoryController::class,'OrderHistory'])->name('order-history');
 
     # all customers
     Route::get('/all-customer', [AllCustomersController::class, 'AllCustomer'])->name('all-customer');
-    Route::get('/customer-order-list/{id}', [AllCustomersController::class, 'CustomerOrderList'])->name('customer-order-list');
-    Route::get('/order-history-details/{id}', [AllCustomersController::class, 'OrderHistoryDetails'])->name('order-history-details');
+    Route::get('/customer-order-list/{id}', [AllCustomersController::class,'CustomerOrderList'])->name('customer-order-list');
+    Route::get('/order-history-details/{id}', [AllCustomersController::class,'OrderHistoryDetails'])->name('order-history-details');
     Route::get('submit-advance-payment-again',[AllCustomersController::class,'advanceRecieved'])->name('submit-advance-payment-again');
 
     #Delivery Customers
     Route::get('/delivery-customer', [DeliveryCustomerController::class, 'DeliveryCustomer'])->name('delivery-customer');
+    Route::get('/delivery-customer-order-list/{id}', [DeliveryCustomerController::class, 'DeliveryCustomerOrderList'])->name('delivery-customer-order-list');
     Route::get('/delivery-customer-details/{id}', [DeliveryCustomerController::class, 'DeliveryCustomerDetails'])->name('delivery-customer-details');
 
     Route::get('/dashboard', [BillingController::class, 'Dashboard'])->name('dashboard');

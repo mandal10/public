@@ -127,7 +127,7 @@ class QualityController extends Controller
                         $data
                     );
                 } else {
-                    return apiResponse(
+                $response =  apiResponse(
                         $this->success_code,
                         $this->success,
                         "Item  not received successfully please try again",
@@ -245,15 +245,20 @@ class QualityController extends Controller
                     $body_type = 'Lower Body';
                 }
                 $length =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
-                foreach ($details as $da) {
-                    $measurementDetails[$da->key] = $da->value;
+                if(isset($details)){
+                    foreach ($details as $da) {
+                        $measurementDetails[$da->key] = $da->value;
+                    }
                 }
+                
                 $img =  Measurment::where('customer_id', $checkStatus->customer_id)->where('value', '3')->select('file')->get();
+                if (!$img->isEmpty()){
                 foreach ($img as $image) {
                     if (isset($image->file)) {
                         $measurementImage[] =   $this->getS3urls($image->file);
                     }
                 }
+            }
                 $audio =  Measurment::where('customer_id', $checkStatus->customer_id)->where('value', '4')->select('file')->first();
                 if (isset($audio->file)) {
                     $measurementaudio = $this->getS3urls($audio->file);

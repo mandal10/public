@@ -43,4 +43,9 @@ class OrderItemStatus extends Model
   {
     return $this->belongsTo(OrderDetail::class, 'item_id'); // Assuming an item relationship exists
   }
+  public function ordersdetail()
+  {
+    return $this->belongsTo(Order::class, 'order_id'); // Assuming an item relationship exists
+  }
+
 }
