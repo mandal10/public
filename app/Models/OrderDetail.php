@@ -125,6 +125,9 @@ class OrderDetail extends Model
     {
         return $this->belongsTo(Tailor::class,'assign_to','id');
     }
-    
+    public function allterationassingby():BelongsTo
+    {
+        return $this->belongsTo(User::class,'altration_assign_by','id');
+    }
 
 }
