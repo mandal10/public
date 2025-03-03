@@ -189,7 +189,7 @@ class PatternCutterController extends Controller
                                                     'type'               => 2,
                                                     'generalInformation' => $generalInformation,
                                                     'garmentInformation' => $garmentInformation,
-                                                    'garmentInformation' => $garmentInformation
+                                                    'measurmentInformation'=>$measurmentInformation
                                                 ],$this->success_code);
                 }
 
@@ -198,7 +198,7 @@ class PatternCutterController extends Controller
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
-                                            'message'      => 'No Data Found.', 
+                                            'message'      => 'Invalid QR Code.', 
                                         ],$this->error_code);
             }
 
@@ -306,13 +306,13 @@ class PatternCutterController extends Controller
                                             'message'            => 'Order Item Detail Fetched Successfully.', 
                                             'generalInformation' => $generalInformation,
                                             'garmentInformation' => $garmentInformation,
-                                            'garmentInformation' => $garmentInformation
+                                            'measurmentInformation'=>$measurmentInformation
                                         ],$this->success_code);
             }else{
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
-                                            'message'      => 'No Data Found.', 
+                                            'message'      => 'Invalid QR Code', 
                                         ],$this->error_code);
             }
         }catch(\Throwable $e){
