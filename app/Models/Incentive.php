@@ -35,4 +35,14 @@ class Incentive extends Model
     {
         return $this->belongsTo(Order::class,'order_id');
     }
+
+    /**
+     * @method Get tailor details
+     * @param
+     * @return relation
+     */
+    public function getTailorDetails():BelongsTo
+    {
+        return $this->belongsTo(Tailor::class,'beneficiary_id');
+    }
 }

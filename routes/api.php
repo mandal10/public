@@ -188,6 +188,10 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('tailors-list',[TailorController::class,'index']);
     Route::get('tailor-profile/{id}',[TailorController::class,'view']);
     Route::post('create-tailor',[TailorController::class,'store']);
+    Route::post('add-advance-payment',[TailorController::class,'addAdvancePayment']);
+    Route::get('all-tailors-transactions',[TailorController::class,'tailorTransactionAmount']);
+    Route::get('tailors-transactions',[TailorController::class,'transaction']);
+    Route::get('view-transactions-details/{transactionId}',[TailorController::class,'viewTransactionDetails']);
 
     /*-----------------------------------Delete Image From S3 Routes(All App Api)------------------------------------------*/
     Route::post('delete-assets',[LoginController::class,'deleteAssets']);

@@ -8,8 +8,11 @@ use App\Trait\StatusTrait;
 use App\Services\LogServices;
 use App\Services\SlugServices;
 use App\Models\Tailor;
+use App\Models\Incentive;
 use App\Services\ApiMaskedServices;
 use App\Http\Requests\Api\CreateTailorRequest;
+use App\Http\Requests\Api\AddAdvancePayment;
+use Carbon\Carbon;
 
 class TailorController extends Controller
 {
@@ -21,6 +24,9 @@ class TailorController extends Controller
     #Bind the Model Tailor
     protected $tailor;
     
+    #Bind the Model Incentive
+    protected $incentive;
+
     #Bind the SlugServices
     protected $slugServices;
     
@@ -33,9 +39,10 @@ class TailorController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, SlugServices $slugServices,Tailor $tailor, ApiMaskedServices $apiMaskedServices)
+    public function __construct(LogServices $logServices, SlugServices $slugServices,Tailor $tailor, ApiMaskedServices $apiMaskedServices,Incentive $incentive)
     {
         $this->tailor               = $tailor;
+        $this->incentive            = $incentive;
         $this->logServices          = $logServices;
         $this->slugServices         = $slugServices;
         $this->apiMaskedServices    = $apiMaskedServices;
@@ -92,7 +99,7 @@ class TailorController extends Controller
     public function view($tailorId)
     {
         try{
-            $tailorDetails = $this->tailor->select('id','name','contact','avtar','adhaar','pan','extra_amount','adhaar_img')->first();
+            $tailorDetails = $this->tailor->select('id','name','contact','avtar','adhaar','pan','extra_amount','adhaar_img')->whereId($tailorId)->first();
             if(!empty($tailorDetails)){
                 $data = [
                             'id'                         => $tailorDetails->id ??'',
@@ -161,6 +168,239 @@ class TailorController extends Controller
                                     ],$this->error_code);
         }
     }
-
     
+    /**
+     * @method Add Tailor Advance payment 
+     * @param  
+     * @return response
+     */
+    public function addAdvancePayment(AddAdvancePayment $request)
+    {
+        try{
+
+            $tailorDetails = $this->tailor->select('id','balance')->whereId($request->tailor_id)->first();
+            if(!empty($tailorDetails)){
+
+                $tailorAdvancePayment = [
+                                            'slug'            => $this->slugServices->smallSlug() ??'',
+                                            'type'            => 1 ??'', #Tailor
+                                            'order_type'      => 1 ??'', #Normal Order
+                                            'beneficiary_id'  => $request->tailor_id ??'',
+                                            'comment'         => $request->remark ??'Advance',
+                                            'transaction_type'=> 2 ??'', #Debit
+                                            'status'          => 1 ??'', #Pending   
+                                            'amount'          => $request->advance_amount ??'',
+                                            'added_by'        => $this->apiMaskedServices->userId() ?? 1,
+                                        ];
+                $this->incentive->create($tailorAdvancePayment);
+
+                #Calculate tailor balance
+                $balance = $tailorDetails->balance - $request->advance_amount ?? 0;
+
+                #Update Tailor total Balance
+                $tailorDetails->update(['balance'=>$balance]);
+                return response()->json([
+                                            'status_code'   => $this->success_code,
+                                            'status'        => $this->success,
+                                            'message'       => 'Payment Added Successfully.', 
+                                        ],$this->success_code);
+
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Tailor Detail Not Found.', 
+                                        ],$this->error_code);
+            }
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Add Advance Payment Tailor -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Get Tailors List with Balance
+     * @param pagination and search
+     * @return Tailor list
+     */
+    public function tailorTransactionAmount(Request $request)
+    {
+        try{
+            $tailorQuery = $this->tailor->select('id','name','contact','avtar','balance')->latest();
+            $serachKey = $request->name;
+            if($serachKey){
+                $tailorQuery->where(function($tailorQuery) use ($serachKey){
+                    $tailorQuery->where('name','like',"%{$serachKey}%");
+                });
+            }
+            $tailorDetails = $tailorQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+            $tailorDetailList = [];
+            foreach($tailorDetails as $tailorDetail)
+            {
+              $tailorDetailList[] = [
+                                        'id'                         => $tailorDetail->id ??'',
+                                        'name'                       => $tailorDetail->name ??'',
+                                        'contact'                    => $tailorDetail->contact ??'',
+                                        'avtar'                      => $tailorDetail->avtar ??'',
+                                        'balance'                    => $tailorDetail->balance ??'',
+                                      ];
+            }
+            return response()->json([
+                                        'status_code'   => $this->success_code,
+                                        'status'        => $this->success,
+                                        'message'       => 'Balance Fetched Successfully !!', 
+                                        'data'          => $tailorDetailList,
+                                    ],$this->success_code);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Tailors List With Balance -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Get Tailor transaction list
+     * @param tailor id
+     * @return Transaction details
+     */
+    public function transaction(Request $request)
+    {
+        try{
+            $getTransactionsQuery = $this->incentive->where(['type'=>1,'beneficiary_id'=>$request->tailor_id])->latest();
+            $startDate = $request->from;
+            $endDate = $request->to;
+            if(!empty($startDate) && !empty($endDate)){
+                $getTransactionsQuery->where(function($getTransactionsQuery) use ($startDate,$endDate){
+                    $getTransactionsQuery->whereBetween('created_at',[$startDate, $endDate]);
+                });
+            }
+            $transactioType = $request->transaction_type;
+            if(!empty($transactioType)){
+                $getTransactionsQuery->where(function($getTransactionsQuery) use ($transactioType){
+                    $getTransactionsQuery->where('transaction_type',$transactioType);
+                });
+            }
+            
+            $garment = $request->garment;
+            if(!empty($garment)){
+                $getTransactionsQuery->where(function($getTransactionsQuery) use ($garment){
+                    $getTransactionsQuery->where('comment','like',"%{$garment}%");
+                });
+            }
+             
+            $transactionDetails = $getTransactionsQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+            $tailorTransactionList = [];
+            foreach($transactionDetails as $transactionDetail)
+            {
+              $tailorTransactionList[] = [
+                                            'id'                => $transactionDetail->id ??'',
+                                            'comment'           => $transactionDetail->comment ??'',
+                                            'amount'            => $transactionDetail->amount ??'',
+                                            'transaction_type'  => $transactionDetail->transaction_type  ??'',
+                                            'date'              => Carbon::parse($transactionDetail->created_at)->format('Y-m-d') ??'',
+                                         ];
+            }
+            $tailorDetails = $this->tailor->select('id','balance')->whereId($request->tailor_id)->first();
+            return response()->json([
+                                        'status_code'   => $this->success_code,
+                                        'status'        => $this->success,
+                                        'message'       => 'Transaction Fetched Successfully.', 
+                                        'data'          => $tailorTransactionList ??'',
+                                        'total_amount'  => $tailorDetails->balance ?? 0,
+                                    ],$this->success_code);
+
+   
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Tailor Transaction List -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Get transaction Details
+     * @param tailor id
+     * @return Transaction details
+     */
+    public function viewTransactionDetails($transactionId)
+    {
+        try{
+            $getTransactionsDetails = $this->incentive->whereId($transactionId)->first();
+            if(!empty($getTransactionsDetails)){
+                if($getTransactionsDetails->transaction_type == 1){
+                   $type = 1;
+                   if($getTransactionsDetails->getOrderDetails->order_add_from == 1){
+                    $transactionDetail = [
+                                        //   'customer_id'=> $getTransactionsDetails-> ??"",
+                                        //   'article_id'=> " ",
+                                        //   'article_name'=> $getTransactionsDetails-> ??"",
+                                        //   'receiving_date'=> $getTransactionsDetails-> ??"",
+                                        //   'received'=> $getTransactionsDetails-> ??"",
+                                        //   ''=> $getTransactionsDetails-> ??"",
+                                        //   ''=> $getTransactionsDetails-> ??"",
+                                        //   'total_amount'=> $getTransactionsDetails-> ??"",
+                                         ];
+                   }else{
+                    $transactionDetail = [
+                                        //    ''=> $getTransactionsDetails-> ??"",
+                                        //    ''=> $getTransactionsDetails-> ??"",
+                                        //    ''=> $getTransactionsDetails-> ??"",
+                                        //    ''=> $getTransactionsDetails-> ??"",
+                                        //    ''=> $getTransactionsDetails-> ??"",
+                                        //    ''=> $getTransactionsDetails-> ??"",
+                                        //    ''=> $getTransactionsDetails-> ??"",
+                                        //    ''=> $getTransactionsDetails-> ??"",
+                                         ];
+                   }
+                }else{
+                    $type = 2; #For advance payment i.e debit(transaction type)
+                    $transactionDetail = [
+                                            // ''=> ??"",
+                                            // ''=> ??"",
+                                            // ''=> ??"",
+                                            // ''=> ??"",
+                                            // ''=> ??"",
+                                            // ''=> ??"",
+                                            // ''=> ??"",
+                                            // ''=> ??"",
+                                        ];
+                }
+                return response()->json([
+                                            'status_code'  => $this->success_code,
+                                            'status'       => $this->success,
+                                            'message'      => 'View Transaction Details.', 
+                                            'type'         => $type, 
+                                            'data'         => $transactionDetail
+                                        ],$this->success_code);
+
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'No Data Found.', 
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Transaction Dertails -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+
 }
