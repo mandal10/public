@@ -14,6 +14,7 @@ use App\Models\OrderItemStatus;
 use App\Services\ApiMaskedServices;
 use Carbon\Carbon;
 use App\Http\Requests\Api\AssignTailorRequest;
+use App\Models\Incentive;
 
 class FactoryHeadController extends Controller
 {
@@ -31,23 +32,31 @@ class FactoryHeadController extends Controller
     #Bind the Model OrderDetail
     protected $orderDetail;
     
+    #Bind Model Incentive
+    protected $incentive;
+    
     #Bind the ApiMaskedServices 
     protected $apiMaskedServices;
     
     #Bind model OrderItemStatus 
     protected $orderItemStatus;
+    
+    #Bind model SlugServices 
+    protected $slugServices;
 
     /**
      * @method
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, Order $order,Tailor $tailor, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices)
+    public function __construct(LogServices $logServices, Order $order,Tailor $tailor, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,Incentive $incentive,SlugServices $slugServices)
     {
         $this->order                = $order;
         $this->tailor               = $tailor;
         $this->logServices          = $logServices;
+        $this->incentive            = $incentive;
         $this->orderDetail          = $orderDetail;
+        $this->slugServices         = $slugServices;
         $this->orderItemStatus      = $orderItemStatus;
         $this->apiMaskedServices    = $apiMaskedServices;
     }
@@ -148,7 +157,7 @@ class FactoryHeadController extends Controller
                                         'order_by'           => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name." | Salesman" : $orderlItemsDetail->item->getUserDetails->name." | Measurment" ??'',
                                         'received_status'    => ($orderlItemsDetail->factory_head_status == 2) ? " Received ": "" ??'',
                                         'current_status'     =>  $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status)??'Factory Head',
-                                    ];
+                                    ]; 
             }
          
             return response()->json([
@@ -328,6 +337,7 @@ class FactoryHeadController extends Controller
                                'assign_by'                  => $this->apiMaskedServices->userId() ??'',
                             ];
                 $getOrderItem->update($itemData);
+                
                 return response()->json([
                                            'status_code'    => $this->success_code,
                                            'status'         => $this->success,
@@ -352,6 +362,25 @@ class FactoryHeadController extends Controller
                                         'message'      => 'Something went wrong', 
                                     ],$this->error_code);
         }
+    }
+    
+    /**
+     * @method
+     * @param
+     * @return
+     */
+    public function getTailorOrder()
+    {
+        try{
+            
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Assign tailor to item in Factory Head App -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        } 
     }
 
 }

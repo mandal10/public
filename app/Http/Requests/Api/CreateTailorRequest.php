@@ -29,7 +29,7 @@ class CreateTailorRequest extends FormRequest
         return [
                  'name'            => 'required|min:3|max:30',
                  'extra_amount'    => 'numeric',
-                 'contact'         => 'numeric',
+                 'contact'         => 'numeric|digits:10',
                 ];
     }
 
@@ -37,8 +37,8 @@ class CreateTailorRequest extends FormRequest
     {
         return [
                   'name.required'                => "Name is required.",
-                  'name.min'                     => "Name .",
-                  'name.max'                     => "Name date format must be  Y-m-d.",
+                  'name.min'                     => "Name must be at least 3 characters long.",
+                  'name.max'                     => "Name cannot exceed 30 characters.",
                   'extra_amount.required'        => "Extra amount is required.",
                   'extra_amount.numeric'         => "Extra amount must be numeric.",
                   'tailor_id.required'           => "Tailor is required.",
