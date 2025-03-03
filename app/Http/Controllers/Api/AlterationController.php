@@ -46,7 +46,7 @@ class AlterationController extends Controller
 
             $query = OrderItemStatus::where('item_qr', $qr)
                 ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
-
+dd($query);
             //**************************fabric img**********//////
             $images = optional($query->item->getInventory)->images ?? '[]';
             $imagesArray = is_string($images) ? json_decode($images, true) : $images;
