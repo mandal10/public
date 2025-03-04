@@ -26,6 +26,7 @@ use App\Http\Controllers\Api\QualityController;
 use App\Http\Controllers\Api\AlterationController;
 use App\Http\Controllers\Api\trailerController;
 use App\Http\Controllers\Api\InhouseController;
+use App\Http\Controllers\Api\TrailController;
 
 /*
 |--------------------------------------------------------------------------
@@ -194,6 +195,9 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('tailors-transactions',[TailorController::class,'transaction']);
     Route::get('view-transactions-details/{transactionId}',[TailorController::class,'viewTransactionDetails']);
 
+    /*--------------------------------------------Trail Routes------------------------------------*/
+    Route::get('trail-request-list',[TrailController::class,'itemTrialRequest']);
+    
     /*-----------------------------------Delete Image From S3 Routes(All App Api)------------------------------------------*/
     Route::post('delete-assets',[LoginController::class,'deleteAssets']);
 

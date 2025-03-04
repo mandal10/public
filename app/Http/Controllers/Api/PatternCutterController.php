@@ -165,10 +165,14 @@ class PatternCutterController extends Controller
 
                         $measurmentBodyType = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>1])->first();
                         $measurmentShoulder = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>2])->first();
-                        $measurmentImages = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>2])->get();
-                        $measurmentAudio = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>2])->get();
+                        $measurmentImages = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>3])->get();
+                        $measurmentAudio = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>4])->get();
 
-                        $measurmentLengthDetails = $this->measurmentDetail->select('key','value')->where(['customer_id'=>$getOrderItemStatus->customer_id,'measurement_type'=>1])->get();
+                        $measurmentLengthDetails = $this->measurmentDetail->select('key','value')->where([
+                                                                                                           'customer_id'      =>$getOrderItemStatus->customer_id,
+                                                                                                           'measurement_type' =>1,
+                                                                                                           'key'              =>$getOrderItemStatus->item->getGarments->name ??''
+                                                                                                        ])->get();
                         $measurmentUpperBody = $this->measurmentDetail->select('key','value')->where(['customer_id'=>$getOrderItemStatus->customer_id,'measurement_type'=>2])->get();
                         $measurmentLowerBody = $this->measurmentDetail->select('key','value')->where(['customer_id'=>$getOrderItemStatus->customer_id,'measurement_type'=>3])->get();
 
@@ -283,10 +287,10 @@ class PatternCutterController extends Controller
 
                 $measurmentBodyType = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>1])->first();
                 $measurmentShoulder = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>2])->first();
-                $measurmentImages = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>2])->get();
-                $measurmentAudio = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>2])->get();
+                $measurmentImages = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>3])->get();
+                $measurmentAudio = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>4])->get();
 
-                $measurmentLengthDetails = $this->measurmentDetail->select('key','value')->where(['customer_id'=>$getOrderItemStatus->customer_id,'measurement_type'=>1])->get();
+                $measurmentLengthDetails = $this->measurmentDetail->select('key','value')->where(['customer_id'=>$getOrderItemStatus->customer_id,'measurement_type'=>1,'key'=>$getOrderItemStatus->item->getGarments->name ??''])->get();
                 $measurmentUpperBody = $this->measurmentDetail->select('key','value')->where(['customer_id'=>$getOrderItemStatus->customer_id,'measurement_type'=>2])->get();
                 $measurmentLowerBody = $this->measurmentDetail->select('key','value')->where(['customer_id'=>$getOrderItemStatus->customer_id,'measurement_type'=>3])->get();
 
