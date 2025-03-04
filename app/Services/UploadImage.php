@@ -100,11 +100,11 @@ class UploadImage{
     public function qrShow($data)
     {
       try{
-            $jsonData = [
-                "item_qr" => isset($data) ? $data : ''
-            ];
-            $jsonString = '{ "item_qr": "' . $jsonData['item_qr'] . '" }';
-        //   $jsonData      = json_encode($jsonString);
+            // $jsonData = [
+            //     "item_qr" => isset($data) ? $data : ''
+            // ];
+            // $jsonString = '{ "item_qr": "' . $jsonData['item_qr'] . '" }';
+          $jsonString      = json_encode($data);
           $qrCode        = new QrCode($jsonString);
           $writer        = new PngWriter();
           $result        = $writer->write($qrCode);
