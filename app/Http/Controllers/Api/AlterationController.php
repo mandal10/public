@@ -43,7 +43,6 @@ class AlterationController extends Controller
             $measurementImage = [];
             $allMeasuremetDetails = [];
 
-
             $query = OrderItemStatus::where('item_qr', $qr)
                 ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments','item.allterationassingby'])->first();
 

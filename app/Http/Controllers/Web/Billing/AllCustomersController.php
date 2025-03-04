@@ -198,10 +198,6 @@ class AllCustomersController extends Controller
     {
         try{
             $backUrlReferer   = $request->header('referer');
-            // $order            = $this->order->with(['orderDetail'=> function($query)
-            // {
-            //     $query->where('status', 9);
-            // },'orderDetail.getInventory','salesman','customer','orderDetail.getGarments'])->firstWhere('slug', $orderSlug); 
             $order            = $this->order->with(['orderDetail','orderDetail.getInventory','salesman','customer','orderDetail.getGarments'])->firstWhere('slug', $orderSlug); 
             if(!$order)
             {
@@ -214,8 +210,9 @@ class AllCustomersController extends Controller
            $orderRelatedPayment = $this->payment->where('order_id',$order->id)->get();
            $totalItemCount      = $this->orderDetail->where('order_id',$order->id)->count();
            $paidAmount          = isset($orderRelatedPayment) ? $orderRelatedPayment->sum('paid_amount') : 0;
+           $advanceAmount       = $order->advance_payment ?? 0;
            
-            return view('Billing.allCustomer.order-history-details')->with(['order' => $order,'paidAmount' => $paidAmount,'backUrlReferer' => $backUrlReferer,'totalItemCount' => $totalItemCount]);
+            return view('Billing.allCustomer.order-history-details')->with(['order' => $order,'paidAmount' => $paidAmount,'backUrlReferer' => $backUrlReferer,'totalItemCount' => $totalItemCount,'advanceAmount' => $advanceAmount]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
@@ -310,12 +307,13 @@ class AllCustomersController extends Controller
             ];
             $this->payment->create($paymentData);
             $initialPayment = $this->payment->where('order_id',$order1->id)->get();
+  
             if($initialPayment)
             {
-                $advanceAmount  = $initialPayment->sum('paid_amount');
+                $paidAmount  = $initialPayment->sum('paid_amount');
             }
              DB::commit();
-            return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($advanceAmount) ? (int)($advanceAmount) : 0 ],200);
+            return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($paidAmount) ? (int)($paidAmount) : 0 ,'advanceAmount' => $advanceAmount],200);
         }catch(\Throwable $e)
         {
             DB::rollBack();

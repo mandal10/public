@@ -27,57 +27,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
-
                                             </tbody>
-                                            {{-- <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td>
-                                                        <div class="Trial_Image">
-                                                            <img class="Design_Image_td"
-                                                                src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                alt="Design Image">
-                                                            Piyush Singh
-                                                        </div>
-                                                    </td>
-                                                    <td>
-                                                       <a class="user_link" href="{{route('customer-order-list')}}"> piyu_0001</a>
-                                                    </td>
-                                                    <td>+91-9858585896</td>
-                                                    <td>Praveen</td>
-                                                    <td>15/10/2024</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>
-                                                        <div class="Trial_Image">
-                                                            <img class="Design_Image_td"
-                                                                src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                alt="Design Image">
-                                                                Manish Sharma
-                                                        </div>
-                                                    </td>
-                                                    <td>mani_001</td>
-                                                    <td>+91-9858585896</td>
-                                                    <td>Praveen</td>
-                                                    <td>15/10/2024</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>
-                                                        <div class="Trial_Image">
-                                                            <img class="Design_Image_td"
-                                                                src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                alt="Design Image">
-                                                                Shubham
-                                                        </div>
-                                                    </td>
-                                                    <td>Shub_001</td>
-                                                    <td>+91-9858585896</td>
-                                                    <td>Praveen</td>
-                                                    <td>15/10/2024</td>
-                                                </tr>
-                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>

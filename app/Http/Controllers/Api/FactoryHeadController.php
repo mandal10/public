@@ -14,6 +14,7 @@ use App\Models\OrderItemStatus;
 use App\Services\ApiMaskedServices;
 use Carbon\Carbon;
 use App\Http\Requests\Api\AssignTailorRequest;
+use App\Models\Incentive;
 
 class FactoryHeadController extends Controller
 {
@@ -31,23 +32,31 @@ class FactoryHeadController extends Controller
     #Bind the Model OrderDetail
     protected $orderDetail;
     
+    #Bind Model Incentive
+    protected $incentive;
+    
     #Bind the ApiMaskedServices 
     protected $apiMaskedServices;
     
     #Bind model OrderItemStatus 
     protected $orderItemStatus;
+    
+    #Bind model SlugServices 
+    protected $slugServices;
 
     /**
      * @method
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, Order $order,Tailor $tailor, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices)
+    public function __construct(LogServices $logServices, Order $order,Tailor $tailor, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,Incentive $incentive,SlugServices $slugServices)
     {
         $this->order                = $order;
         $this->tailor               = $tailor;
         $this->logServices          = $logServices;
+        $this->incentive            = $incentive;
         $this->orderDetail          = $orderDetail;
+        $this->slugServices         = $slugServices;
         $this->orderItemStatus      = $orderItemStatus;
         $this->apiMaskedServices    = $apiMaskedServices;
     }
@@ -60,14 +69,16 @@ class FactoryHeadController extends Controller
     public function index(Request $request)
     {
         try{
-            $getOrderQuery = $this->orderDetail->select('orders.id','orders.order_no','orders.measurment_status','orders.order_add_from','orders.advance_payment_status','order_details.order_id','order_details.garment_type','orders.customer_id','order_details.inventory_id','order_details.created_at','order_details.artical_no','order_details.mfid','order_details.id as order_item_id','order_details.embroidery_amount','order_details.delivery_date','order_details.added_by','order_details.status','order_item_statuses.item_id','order_item_statuses.item_current_status')
-                                                        ->join('orders','orders.id','=','order_details.order_id')
-                                                        ->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')
-                                                        ->with(['getOrder','getGarments','getUserDetails'])->where(['orders.measurment_status'=>1,'orders.advance_payment_status'=>1])
-                                                        ->latest();
+            // $getOrderQuery = $this->orderDetail->select('orders.id','orders.order_no','orders.measurment_status','orders.order_add_from','orders.advance_payment_status','order_details.order_id','order_details.garment_type','orders.customer_id','order_details.inventory_id','order_details.created_at','order_details.artical_no','order_details.mfid','order_details.id as order_item_id','order_details.embroidery_amount','order_details.delivery_date','order_details.added_by','order_details.status','order_item_statuses.item_id','order_item_statuses.item_current_status')
+            //                                             ->join('orders','orders.id','=','order_details.order_id')
+            //                                             ->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')
+            //                                             ->with(['getOrder','getGarments','getUserDetails'])->where(['orders.measurment_status'=>1,'orders.advance_payment_status'=>1])
+            //                                             ->latest();
+            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status')->where('order_item_statuses.factory_head_status',1)->latest();
+
             $search = $request->search;
             if($search){
-                $getOrderQuery->join('customers','customers.id','=','orders.customer_id')->where(function($getOrderQuery) use($search){
+                $getOrderQuery->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderQuery) use($search){
                     $getOrderQuery->where('customers.name','like',"%{$search}%")
                                   ->orWhere('customers.customer_id','like',"%{$search}%")
                                   ->orWhere('customers.contact','like',"%{$search}%");
@@ -78,16 +89,16 @@ class FactoryHeadController extends Controller
             foreach($orderDetails as $orderlItemsDetail)
             {
                 $orderItemDetail[] = [
-                                        'id'                 => $orderlItemsDetail->order_item_id ??'',
+                                        'id'                 => $orderlItemsDetail->id ??'',
                                         'order_id'           => $orderlItemsDetail->order_id ??'',
                                         //'images'           => ($orderlItemsDetail->inventory_id) ? json_decode($orderlItemsDetail->getInventory->images) : json_decode($orderlItemsDetail->fabric_image) ??'',
-                                        'item_name'          => ($orderlItemsDetail->inventory_id) ? $orderlItemsDetail->getGarments->name.' | '. $orderlItemsDetail->getInventory->article_no : $orderlItemsDetail->getGarments->name ??'',
-                                        'customer_no'        => $orderlItemsDetail->getOrder->getCustomer->customer_id ??'',
-                                        'embroidery'         => ($orderlItemsDetail->embroidery_amount == 0) ? "No" : "Yes" ??'',
-                                        'mfid'               => ($orderlItemsDetail->inventory_id) ? $orderlItemsDetail->getInventory->mfid : '-' ??'',
-                                        'delivery_date'      => $orderlItemsDetail->delivery_date ??'',
-                                        'order_by'           => ($orderlItemsDetail->getOrder->order_add_from == 1)  ? $orderlItemsDetail->getUserDetails->name." | Salesman" : $orderlItemsDetail->getUserDetails->name." | Measurment" ??'',
-                                        'salesman_contact'   => $orderlItemsDetail->getUserDetails->contact ??'',
+                                        'item_name'          => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getGarments->name.' | '. $orderlItemsDetail->item->getInventory->article_no : $orderlItemsDetail->item->getGarments->name ??'',
+                                        'customer_no'        => $orderlItemsDetail->customer->customer_id ??'',
+                                        'embroidery'         => ($orderlItemsDetail->item->embroidery_amount == 0) ? "No" : "Yes" ??'',
+                                        'mfid'               => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getInventory->mfid : '-' ??'',
+                                        'delivery_date'      => $orderlItemsDetail->item->delivery_date ??'',
+                                        'order_by'           => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name." | Salesman" : $orderlItemsDetail->item->getUserDetails->name." | Measurment" ??'',
+                                        'salesman_contact'   => $orderlItemsDetail->item->getUserDetails->contact ??'',
                                         'current_status'     => $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status) ??'',
                                     ];
             }
@@ -146,9 +157,9 @@ class FactoryHeadController extends Controller
                                         'mfid'               => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getInventory->mfid : '-' ??'',
                                         'delivery_date'      => $orderlItemsDetail->item->delivery_date ??'',
                                         'order_by'           => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name." | Salesman" : $orderlItemsDetail->item->getUserDetails->name." | Measurment" ??'',
-                                        'received_status'    => ($orderlItemsDetail->factory_head_status == 2) ? " Received ": "" ??'',
+                                        'received_status'    => ($orderlItemsDetail->factory_head_status == 2 ) ? " Received ": "" ??'',
                                         'current_status'     =>  $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status)??'Factory Head',
-                                    ];
+                                    ]; 
             }
          
             return response()->json([
@@ -328,6 +339,10 @@ class FactoryHeadController extends Controller
                                'assign_by'                  => $this->apiMaskedServices->userId() ??'',
                             ];
                 $getOrderItem->update($itemData);
+
+                #Update factory head status to asign tailor
+                $this->orderItemStatus->where('item_id',$request->item_id)->update(['factory_head_status'=>4]);
+
                 return response()->json([
                                            'status_code'    => $this->success_code,
                                            'status'         => $this->success,
@@ -353,5 +368,82 @@ class FactoryHeadController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method Get all orders sent to tailors
+     * @param  pagination, filter
+     * @return response
+     */
+    public function getTailorOrder(Request $request)
+    {
+        try{
+            $getOrderSendToTailors = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id')->where(['factory_head_status'=> 4])->latest();
+            $search = $request->search ??'';
+            if($search){
+                $getOrderSendToTailors->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderSendToTailors) use($search){
+                        $getOrderSendToTailors->where('customers.contact','like',"%{$search}%")
+                                    ->orWhere('customers.customer_id','like',"%{$search}%")
+                                    ->orWhere('customers.name','like',"%{$search}%");
+                });
+            }
+            $getOrderSendToTailors = $getOrderSendToTailors->paginate($request->per_page,['*'],'page',$request->page_no);
+            $orderItemDetail = [];
+            foreach($getOrderSendToTailors as $getOrderSendToTailor)
+            {
+                $orderItemDetail[] = [
+                                        'item_status_id'        => $getOrderSendToTailor->id ??'',
+                                        'order_id'              => $getOrderSendToTailor->order_id ??'',
+                                        'customer_no'           => $getOrderSendToTailor->customer->customer_id ??'',
+                                        'salesman_contact'      => $getOrderSendToTailor->item->getUserDetails->contact ??'',
+                                        'order_by'              => ($getOrderSendToTailor->item->getOrder->order_add_from == 1)  ? $getOrderSendToTailor->item->getUserDetails->name." | Salesman" : $getOrderSendToTailor->item->getUserDetails->name." | Measurment" ??'',
+                                        'item_name'             => ($getOrderSendToTailor->item->inventory_id) ? $getOrderSendToTailor->item->getGarments->name.' | '. $getOrderSendToTailor->item->getInventory->article_no : $getOrderSendToTailor->item->getGarments->name ??'',
+                                        'order_no'              => $getOrderSendToTailor->ordersdetail->order_no ??'',
+                                        'embroidery'            => ($getOrderSendToTailor->item->embroidery_amount == 0) ? "No" : "Yes" ??'',
+                                        'mfid'                  => ($getOrderSendToTailor->item->inventory_id) ? $getOrderSendToTailor->item->getInventory->mfid : '-' ??'',
+                                        'tailor_name'           => $getOrderSendToTailor->item->getTrailer->name ??'',
+                                        'tailor_receiving_date' => $getOrderSendToTailor->item->receiving_date_from_tailor ??'',
+                                        'delivery_date'         => $getOrderSendToTailor->item->delivery_date ??'',
+                                        'order_receiving_date'  => Carbon::parse($getOrderSendToTailor->created_at)->format('Y-m-d') ??'',
+                                        'garment_images'        => json_decode($getOrderSendToTailor->item->garment_photo) ??'',
+                                        'audio'                 => json_decode($getOrderSendToTailor->item->garment_audio) ??'',
+                                    ]; 
+            }
+         
+            return response()->json([
+                                        'status_code'   => $this->success_code,
+                                        'status'        => $this->success,
+                                        'message'       => 'Item List Fetched Successfully.', 
+                                        'data'          => $orderItemDetail,
+                                    ],$this->success_code);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Assign tailor to item in Factory Head App -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        } 
+    }
+    
+
+    /**
+     * @method Get all orders sent to tailors
+     * @param  pagination, filter
+     * @return response
+     */
+    public function receivedItemFromTailor(Request $request)
+    {
+        try{
+            
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Assign tailor to item in Factory Head App -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        } 
+    }
+
 
 }
