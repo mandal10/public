@@ -20,12 +20,16 @@ class Incentive extends Model
                             'order_detail_id',
                             'comment',
                             'transaction_type',
+                            'tailor_amount',
+                            'tailor_article_amount',
                             'amount',
                             'status',
                             'added_by',
                             'updated_by',
                             'deleted_by'
                           ];
+                          
+
     /**
      * @method Get order details
      * @param
@@ -34,5 +38,26 @@ class Incentive extends Model
     public function getOrderDetails():BelongsTo
     {
         return $this->belongsTo(Order::class,'order_id');
+    }
+
+    /**
+     * @method Get order details
+     * @param
+     * @return relation
+     */
+    public function getOrderItemDetails():BelongsTo
+    {
+        return $this->belongsTo(OrderDetail::class,'order_detail_id');
+    }
+
+
+    /**
+     * @method Get tailor details
+     * @param
+     * @return relation
+     */
+    public function getTailorDetails():BelongsTo
+    {
+        return $this->belongsTo(Tailor::class,'beneficiary_id');
     }
 }

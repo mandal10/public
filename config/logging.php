@@ -167,6 +167,12 @@ return [
             'level' => 'info',
             'days' => 28,
         ],
+        'Inhouse' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/inhouse/inhouse.log'),
+            'level' => 'info',
+            'days' => 28,
+        ],
     ],
 
 ];

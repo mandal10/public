@@ -25,6 +25,8 @@ use App\Http\Controllers\Api\TailorController;
 use App\Http\Controllers\Api\QualityController;
 use App\Http\Controllers\Api\AlterationController;
 use App\Http\Controllers\Api\trailerController;
+use App\Http\Controllers\Api\InhouseController;
+use App\Http\Controllers\Api\TrailController;
 
 /*
 |--------------------------------------------------------------------------
@@ -184,10 +186,22 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-order-item-detail-factory-head/{orderItemId}',[FactoryHeadController::class,'getItemDetails']);
     Route::post('assign-tailor-to-item-factory-head',[FactoryHeadController::class,'assignTailorToItem']);
     
-    #----------------------------Tailor Routes--------------------------
+    #----------------------------Tailor Routes------------------------------------
     Route::get('tailors-list',[TailorController::class,'index']);
     Route::get('tailor-profile/{id}',[TailorController::class,'view']);
     Route::post('create-tailor',[TailorController::class,'store']);
+    Route::post('add-advance-payment',[TailorController::class,'addAdvancePayment']);
+    Route::get('all-tailors-transactions',[TailorController::class,'tailorTransactionAmount']);
+    Route::get('tailors-transactions',[TailorController::class,'transaction']);
+    Route::get('view-transactions-details/{transactionId}',[TailorController::class,'viewTransactionDetails']);
+
+    /*--------------------------------------------Trail Routes------------------------------------*/
+    Route::get('get-customer-list-trail',[TrailController::class,'index']);
+    Route::get('get-customer-orders-trail/{customerId}',[TrailController::class,'customerOrderList']);
+    Route::get('get-customer-orders-detail-trail/{orderId}',[TrailController::class,'customerOrderDetailsList']);
+    Route::get('trail-request-list',[TrailController::class,'itemTrialRequest']);
+    
+    Route::get('get-trail-confirm-item-from-inhouse',[TrailController::class,'getConfirmItemFromInhouse']);
 
     /*-----------------------------------Delete Image From S3 Routes(All App Api)------------------------------------------*/
     Route::post('delete-assets',[LoginController::class,'deleteAssets']);
@@ -244,5 +258,10 @@ Route::get('reassing-order-item-reciving-update-list-quality/{qr}',[QualityContr
 Route::get('get-data-for-trailer/{qr}',[trailerController::class,'trailerData']);
 //**------------------------------------------------------- trims route */
 Route::get('get-data-for-alteration/{qr}',[AlterationController::class,'alterationData']);
-
+//***--------------------------------inhouse  routes-------------------------------- */
+Route::get('order-item-inhouse',[InhouseController::class,'punchOrderListInhouse']);
+Route::get('order-item-inhouse-reciving/{qr}',[InhouseController::class,'punchOrderInhouseReciving']);
+Route::post('block-assing',[InhouseController::class,'blockAssing']);
+Route::get('order-from-trail',[InhouseController::class,'trailOrderList']);
+Route::post('order-from-trail-details',[InhouseController::class,'trailOrderdetails']);
 });
