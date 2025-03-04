@@ -252,4 +252,8 @@ Route::get('order-from-trail',[InhouseController::class,'trailOrderList']);
 Route::post('order-list-trail-details',[InhouseController::class,'trailOrderIdList']);
 Route::post('order-trail-details',[InhouseController::class,'trailOrderdetails']);
 Route::get('order-conform-from-trail/{qr}',[InhouseController::class,'trailOrderConform']);
+Route::get('order-from-delivery',[InhouseController::class,'deliveryOrderList']);
+Route::post('order-list-delivery-details',[InhouseController::class,'deliveryOrderIdList']);
+Route::post('order-delivery-details',[InhouseController::class,'deliveryOrderdetails']);
+Route::get('order-conform-from-delivery/{qr}',[InhouseController::class,'deliveryOrderConform']);
 });
