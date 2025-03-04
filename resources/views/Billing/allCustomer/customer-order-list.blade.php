@@ -36,7 +36,7 @@
                                         <a href="{{ route('order-history',['id' => $customer->slug]) }}">
                                             <img src="{{ url('assets/images/history.svg') }}" alt="history">
                                             Order History</a>
-                                        <a href="{{ route('credit-bill') }}">
+                                        <a href="{{ route('credit-bill',['id' => $customer->slug]) }}">
                                             <img src="{{ url('assets/images/creadit.svg') }}" alt="creadit">
                                             Credit Bill</a>
                                     </div>

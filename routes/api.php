@@ -185,7 +185,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('upate-factory-head-received-status/{orderItemStatusQrCode}',[FactoryHeadController::class,'updateReceivedStatus']);
     Route::get('get-order-item-detail-factory-head/{orderItemId}',[FactoryHeadController::class,'getItemDetails']);
     Route::post('assign-tailor-to-item-factory-head',[FactoryHeadController::class,'assignTailorToItem']);
-    
+    Route::get('get-item-assign-to-tailor-factory-head',[FactoryHeadController::class,'getTailorOrder']);
+
     #----------------------------Tailor Routes------------------------------------
     Route::get('tailors-list',[TailorController::class,'index']);
     Route::get('tailor-profile/{id}',[TailorController::class,'view']);
