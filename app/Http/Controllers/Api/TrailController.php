@@ -12,6 +12,8 @@ use App\Models\OrderDetail;
 use App\Models\OrderItemStatus;
 use App\Services\ApiMaskedServices;
 use Carbon\Carbon;
+use DB;
+use App\Models\Customer;
 
 class TrailController extends Controller
 {
@@ -23,6 +25,9 @@ class TrailController extends Controller
     #Bind Model Order
     protected $order;
     
+    #Bind Model Customer
+    protected $customer;
+
     #Bind Model OrderDetail
     protected $orderDetail;
     
@@ -40,9 +45,10 @@ class TrailController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, Order $order, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices)
+    public function __construct(LogServices $logServices, Order $order, Customer $customer, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices)
     {
         $this->order                = $order;
+        $this->customer             = $customer;
         $this->logServices          = $logServices;
         $this->orderDetail          = $orderDetail;
         $this->slugServices         = $slugServices;
@@ -51,16 +57,44 @@ class TrailController extends Controller
     }
     
     /**
-     * @method
-     * @param
-     * @return
+     * @method Get All cutsomer list having pending order
+     * @param serach
+     * @return customer order list
      */
     public function index(Request $request)
     {
         try{
-           //$this->orderItemStatus->where()->
+            $getOrdersQuery =DB::table('orders')->select('orders.customer_id')->whereNotNull('orders.customer_id')->where(['orders.status' => 0,'orders.advance_payment_status'=>1])->orderBy('orders.id', 'desc');
+                $serachKey = $request->search;
+                if($serachKey){
+                    $getOrdersQuery->join('customers','customers.id','=','orders.customer_id')->where(function($getOrdersQuery)  use($serachKey){
+                          $getOrdersQuery->where('customers.contact','like','%' . $serachKey . '%')
+                                        ->orWhere('customers.customer_id','like','%' . $serachKey . '%')
+                                        ->orWhere('customers.name','like','%' . $serachKey . '%');
+                    });
+                }
+                $getOrdersQuery = $getOrdersQuery->groupBy('orders.customer_id');
+                $getOrders = $getOrdersQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+                $customerData = [];
+                foreach($getOrders as $orderData){
+                    $getCustomerDetails = $this->customer->select('id','name','contact','avtar','customer_id')->whereId($orderData->customer_id)->first();
+                    $customerData[] = [
+                                            'id'                =>$getCustomerDetails->id ??'',
+                                            'name'              =>$getCustomerDetails->name ??'',
+                                            'contact'           =>$getCustomerDetails->contact ??'',
+                                            'avtar'             =>$getCustomerDetails->avtar ??'',
+                                            'customer_id'       =>$getCustomerDetails->customer_id ??'',
+                                        ];
+                }
+                return response()->json([
+                                            'status_code'           => $this->success_code,
+                                            'status'                => $this->success,
+                                            'message'               => 'Customers List.', 
+                                            'data'                  => $customerData ??"",
+                                            'total'                 => $getOrders->total() ??"",
+                                        ],$this->success_code); 
         }catch(\Throwable $e){
-            $this->logServices->createErrorLog("Get order item from inhouse in trail -".$e->getMessage()); 
+            $this->logServices->createErrorLog("Get all customer order in Trail App -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
@@ -70,9 +104,107 @@ class TrailController extends Controller
     }
     
     /**
+     * @method Get customer Order list
+     * @param search
+     * @return response
+     */
+    public function customerOrderList($customerId)
+    {
+        try{
+
+            $getOrderLists =$this->order->where(['customer_id'=>$customerId,'status'=>0])->latest()->get(); 
+            $getCustomerDetails = $this->customer->select('id','name','contact','avtar','customer_id','physique_image')->whereId($customerId)->first();
+            $customerDetail = [
+                                'id'             =>$getCustomerDetails->id ??'',
+                                'name'           =>$getCustomerDetails->name ??'',
+                                'contact'        =>$getCustomerDetails->contact ??'',
+                                'avtar'          =>$getCustomerDetails->avtar ??'',
+                                'customer_id'    =>$getCustomerDetails->customer_id ??'',
+                                'physique_image' =>json_decode($getCustomerDetails->physique_image) ??'',
+                              ];
+
+            $orderList = [];
+            foreach($getOrderLists as $getOrderList){
+                $totalItems  = $this->orderDetail->where('order_id',$getOrderList->id)->count();
+                $leftItem    = $this->orderDetail->where('order_id',$getOrderList->id)->where('status','!=',0)->count();
+                $orderList[] = [
+                                  'id'            => $getOrderList->id ??"",
+                                  'order_no'      => $getOrderList->order_no ??"",
+                                  'totalItems'    => $totalItems ?? 0,
+                                  'leftItem'      => $leftItem ?? 0,
+                                  'deliveryDate'  => $getOrderList->delivery_date ??"",
+                                  'bookingDate'   => $getOrderList->created_at ?? '',
+                               ];
+            }
+
+            return response()->json([
+                                        'status_code'           => $this->success_code,
+                                        'status'                => $this->success,
+                                        'message'               => 'Order List Details !!', 
+                                        'data'                  => $orderList ??"",
+                                        'customer'              => $customerDetail ??"",
+                                    ],$this->success_code); 
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Order List Trail App Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Get Order details 
+     * @param 
+     * @return response
+     */
+    public function customerOrderDetailsList($orderId)
+    {
+        try{
+            $getOrderDetails =$this->order->whereId($orderId)->first(); 
+            $orderItems = $getOrderDetails->orderDetail()->with(['getOrderDetailStatus'])->get();
+            
+            $getOrderItems = [];
+            foreach($orderItems as $orderItem){
+               $getOrderItems [] = [
+                                        'id'               => $orderItem->id??'',
+                                        'item_name'        => ($orderItem->inventory_id) ? $orderItem->getGarments->name.' | '. $orderItem->getInventory->article_no : $orderItem->getGarments->name ??'',
+                                        'mfid'             => $orderItem->getInventory->mfid??'',
+                                        'out_fabric'       => ($orderItem->inventory_id)? "No" : "Yes" ??'',
+                                        'embroidery'       => ($orderItem->embroidery_amount >0 )?"Yes":"No"??'',
+                                        'current_status'   => $this->apiMaskedServices->getOrderStaus($orderItem->getOrderDetailStatus->item_current_status ?? "") ??'',
+                                        'delivery_date'    => $orderItem->delivery_date ??'',
+                                        'garment_images'   => json_decode($orderItem->garment_photo) ??'',
+                                        'fabric_image'     => ($orderItem->inventory_id)? json_decode($orderItem->getInventory->images) : json_decode($orderItem->fabric_image)??'', #in case of order created from measurement
+                                   ];
+            }
+            return response()->json([
+                                        'status_code'             => $this->success_code,
+                                        'status'                  => $this->success,
+                                        'message'                 => 'Order List Details !!', 
+                                        'data'                    => $getOrderItems ??"",
+                                        'order_no'                => $getOrderDetails->order_no ??"",
+                                        'customer_name'           => $getOrderDetails->getCustomer->name ??"",
+                                        'customer_id'             => $getOrderDetails->getCustomer->customer_id ??"",
+                                        'salesman_name'           => ($getOrderDetails->order_add_from == 1) ? $getOrderDetails->salesman->name : "-" ??"",
+                                        'delivery_date'           => $getOrderDetails->delivery_date ?? '',
+                                        'order_date'              => Carbon::parse($getOrderDetails->created_at)->format('Y-m-d') ?? '',
+                                    ],$this->success_code);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Order details Trail App Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
      * @method Get Order requested for trail
      * @param search
-     * @return reqponse
+     * @return response
      */
     public function itemTrialRequest(Request $request)
     {
@@ -112,7 +244,7 @@ class TrailController extends Controller
 
 
         }catch(\Throwable $e){
-            $this->logServices->createErrorLog("Get order item from inhouse quested for trail -".$e->getMessage()); 
+            $this->logServices->createErrorLog("Get order item from inhouse requested for trail -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
@@ -120,4 +252,54 @@ class TrailController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method Get trail Confirm item From inhouse
+     * @param search
+     * @return response
+     */
+    public function getConfirmItemFromInhouse(Request $request)
+    {
+        try{
+            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.customer_id')->whereNotNull('order_item_statuses.customer_id')->where('trail_status',2)->latest();
+            $search = $request->search;
+            if($search){
+                $getOrderQuery->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderQuery) use($search){
+                    $getOrderQuery->where('customers.name','like',"%{$search}%")
+                                  ->orWhere('customers.customer_id','like',"%{$search}%")
+                                  ->orWhere('customers.contact','like',"%{$search}%");
+                });
+            }
+            $getOrderQuery = $getOrderQuery->groupBy('order_item_statuses.customer_id');
+            $orderDetails = $getOrderQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+            $orderItemDetail = [];
+            foreach($orderDetails as $orderlItemsDetail)
+            {
+                
+                $orderItemDetail[] = [
+                                        'order_id'           => $orderlItemsDetail->order_id ??'',
+                                        'customer_id'        => $orderlItemsDetail->customer_id ??'',
+                                        'customer_no'        => $orderlItemsDetail->customer->customer_id ??'',
+                                        'customer_name'      => $orderlItemsDetail->customer->name ??'',
+                                        'avtar'              => $orderlItemsDetail->customer->avtar ??'',
+                                    ];
+            }
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Trail Request List.', 
+                                        'data'               => $orderItemDetail,
+                                        'total_customer'     => $orderDetails->total(),
+                                    ],$this->success_code);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get order item confirm from inhouse requested for trail -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+
 }

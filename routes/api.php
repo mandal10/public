@@ -196,8 +196,13 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('view-transactions-details/{transactionId}',[TailorController::class,'viewTransactionDetails']);
 
     /*--------------------------------------------Trail Routes------------------------------------*/
+    Route::get('get-customer-list-trail',[TrailController::class,'index']);
+    Route::get('get-customer-orders-trail/{customerId}',[TrailController::class,'customerOrderList']);
+    Route::get('get-customer-orders-detail-trail/{orderId}',[TrailController::class,'customerOrderDetailsList']);
     Route::get('trail-request-list',[TrailController::class,'itemTrialRequest']);
     
+    Route::get('get-trail-confirm-item-from-inhouse',[TrailController::class,'getConfirmItemFromInhouse']);
+
     /*-----------------------------------Delete Image From S3 Routes(All App Api)------------------------------------------*/
     Route::post('delete-assets',[LoginController::class,'deleteAssets']);
 
