@@ -126,7 +126,15 @@ class OrderDetail extends Model
     {
         return $this->belongsTo(Tailor::class,'assign_to','id');
     }
-    
+    public function allterationassingby():BelongsTo
+    {
+        return $this->belongsTo(User::class,'altration_assign_by','id');
+    }
+    public function getGarmentscount(): BelongsTo
+    {
+        return $this->belongsTo(Garments::class, 'garment_type', 'id');
+    }
+
     
     /**                    
      * @method Get Item detail status

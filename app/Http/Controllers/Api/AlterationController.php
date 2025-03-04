@@ -45,7 +45,7 @@ class AlterationController extends Controller
 
 
             $query = OrderItemStatus::where('item_qr', $qr)
-                ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
+                ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments','item.allterationassingby'])->first();
 
             //**************************fabric img**********//////
             $images = optional($query->item->getInventory)->images ?? '[]';
@@ -119,6 +119,8 @@ class AlterationController extends Controller
             $generalInformation = [
                 'salesman_name'  => optional($query->salesman)->name ?? 'N/A',
                 'salesman_number'  => optional($query->salesman)->contact ?? 'N/A',
+                'trail_man'=> optional($query->item->allterationassingby)->name ?? 'N/A',
+                'trail_man_contact'=> optional($query->item->allterationassingby)->contact ?? 'N/A',
                 // 'customer_id'    => optional($query->customer)->customer_id ?? 'N/A',
                 // 'customer_name'  => optional($query->customer)->name ?? 'N/A',
                 // 'customer_photo' => $customerPhoto,
@@ -131,12 +133,12 @@ class AlterationController extends Controller
                  'fabric_image' => $fabricImage,
                 // 'garment_photo' => $garmentPhoto,
                 // 'garment_vedio' => $garmentAllVedio,
-                'trail_photo'=>$trailPhoto,
-                'garment_audio' => $audioUrl,
                 // 'button_no' => optional($query->item)->buttons  ?? 'N/A',
                 // 'good_quality' => $query->item->quality == '1' ? true : false
 
             ];
+            $trailInformation = ['trail_photo'=>$trailPhoto,
+                'trail_audio' => $audioUrl];
             if ($query->item->getGarments->body_type == 'UB') {
                 $details =  MeasurmentDetail::where('customer_id', $query->customer_id)->where('measurement_type', '2')->select('key', 'value')->get();
                 $body_type = 'Upper Body';
@@ -172,7 +174,8 @@ class AlterationController extends Controller
                 'order_id' => $query->order_id,
                 'salseman_informaton' => $generalInformation,
                 'garment_information' => $garmentInformation,
-                'measurement_information'=>$allMeasuremetDetails
+                'measurement_information'=>$allMeasuremetDetails,
+                'trail_information'=>$trailInformation,
 
 
             ];
