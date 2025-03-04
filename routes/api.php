@@ -249,5 +249,7 @@ Route::get('order-item-inhouse',[InhouseController::class,'punchOrderListInhouse
 Route::get('order-item-inhouse-reciving/{qr}',[InhouseController::class,'punchOrderInhouseReciving']);
 Route::post('block-assing',[InhouseController::class,'blockAssing']);
 Route::get('order-from-trail',[InhouseController::class,'trailOrderList']);
-Route::post('order-from-trail-details',[InhouseController::class,'trailOrderdetails']);
+Route::post('order-list-trail-details',[InhouseController::class,'trailOrderIdList']);
+Route::post('order-trail-details',[InhouseController::class,'trailOrderdetails']);
+Route::get('order-conform-from-trail/{qr}',[InhouseController::class,'trailOrderConform']);
 });
