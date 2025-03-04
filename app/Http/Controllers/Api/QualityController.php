@@ -43,7 +43,7 @@ class QualityController extends Controller
 
             // Build query with conditions
             $query = OrderItemStatus::whereIn('quality_status', [1, 2, 3])
-                ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments']); // Use `inventory`, NOT `getInventory`
+                ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getTrailer']); // Use `inventory`, NOT `getInventory`
 
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
@@ -80,6 +80,9 @@ class QualityController extends Controller
                         'role'  => optional($orderStatus->salesman->role)->name ?? 'N/A',
                         'customer_id'    => optional($orderStatus->customer)->customer_id ?? 'N/A',
                         'customer_name'  => optional($orderStatus->customer)->name ?? 'N/A',
+                        'trailer_name' => optional($orderStatus->item->getTrailer)->name ?? 'N/A',
+                        'outsidefabric' => $orderStatus->ordersdetail->order_add_from  == '1' ? false : true,
+                        'delivery_date'=>optional($orderStatus->ordersdetail)->delivery_date,
                         'delivery_date'  => optional($orderStatus->item)->delivery_date ?? 'N/A',
                         'mf_id'          => optional($orderStatus->item)->mfid ?? 'N/A',
                         // 'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
@@ -144,7 +147,7 @@ class QualityController extends Controller
                     $allMeasuremetDetails = [];
     
                     $query = OrderItemStatus::where('item_qr', $qr)
-                        ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
+                        ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getTrailer'])->first();
     
                     ////**************************fabric img**********//////
                     // $images = optional($query->item->getInventory)->images ?? '[]';
@@ -224,6 +227,9 @@ class QualityController extends Controller
                         'customer_id'    => optional($query->customer)->customer_id ?? 'N/A',
                         'customer_name'  => optional($query->customer)->name ?? 'N/A',
                         'customer_photo' => $customerPhoto,
+                        'trailer_name' => optional($query->item->getTrailer)->name ?? 'N/A',
+                        'outsidefabric' => $query->ordersdetail->order_add_from  == '1' ? false : true,
+                        'delivery_date'=>optional($query->ordersdetail)->delivery_date, 
                         'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
                         'item_id'        => optional($query->item)->id ?? 'N/A',
                         'order_id' => optional($query->item)->order_id ?? 'N/A',
@@ -232,7 +238,7 @@ class QualityController extends Controller
                     $garmentInformation = [
                         // 'fabric_image' => $fabricImage,
                         'garment_photo' => $garmentPhoto,
-                        'garment_vedio' => $garmentAllVedio,
+                        'garment_vedio' => $garmentVedio,
                         'garment_audio' => $audioUrl,
                         // 'button_no' => optional($query->item)->buttons  ?? 'N/A',
                         // 'good_quality' => $query->item->quality == '1' ? true : false
@@ -415,7 +421,7 @@ class QualityController extends Controller
 
         // Build query with conditions
         $query = OrderItemStatus::whereIn('quality_status', [5, 6, 7, 8])
-            ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments']); // Use `inventory`, NOT `getInventory`
+            ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getTrailer']); // Use `inventory`, NOT `getInventory`
 
         if ($search) {
             $query->whereHas('customer', function ($q) use ($search) {
@@ -458,6 +464,9 @@ class QualityController extends Controller
                     'customer_id'    => optional($orderStatus->customer)->customer_id ?? 'N/A',
                     'customer_name'  => optional($orderStatus->customer)->name ?? 'N/A',
                     'delivery_date'  => optional($orderStatus->item)->delivery_date ?? 'N/A',
+                    'trailer_name' => optional($orderStatus->item->getTrailer)->name ?? 'N/A',
+                        'outsidefabric' => $orderStatus->ordersdetail->order_add_from  == '1' ? false : true,
+                        'delivery_date'=>optional($orderStatus->ordersdetail)->delivery_date,
                     'mf_id'          => optional($orderStatus->item)->mfid ?? 'N/A',
                     // 'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                     // 'fabric_image'   => $imageUrl ?? 'N/A',
