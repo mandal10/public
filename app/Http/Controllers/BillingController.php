@@ -18,11 +18,6 @@ class BillingController extends Controller
     {
         return view('Billing.customer-order-details');
     }
-    
-    public function CreditBill ()
-    {
-        return view('Billing.credit-bill');
-    }
     public function CreditBillHistoryList ()
     {
         return view('Billing.credit-bill-history-list');

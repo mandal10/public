@@ -188,7 +188,8 @@ class AdvanceCustomerController extends Controller
                     ];
                 return redirect()->back()->with($notification);
             }
-             $paymentList =  $this->payment->with('getOrder')->where('customer_id',$customer->id);
+             $paymentList =  $this->payment->with(['getOrder','getCreditCoupon'])->where('customer_id',$customer->id);
+            //  dd($paymentList->get());
              if ($request->ajax()) {
                 $bills = DataTables::of($paymentList)
                    ->editColumn('payment_type',function($row){
@@ -208,22 +209,31 @@ class AdvanceCustomerController extends Controller
                         return "NA";
                    })
                    ->editColumn('order_id',function($row){
-                        return $row->getOrder->order_no;
+                        return isset($row->getOrder) ? $row->getOrder->order_no : 'NA';
                    })
                    ->editColumn('total_amount',function($row){
-                      return $row->getOrder->total_payment;
+                      return isset($row->getOrder) ? $row->getOrder->total_payment : 'NA';
                    })
                 //    ->editColumn('grand_total',function($row){
                 //         return $row->getOrder->total_payment;
                 //    })
                    ->editColumn('order_delivered',function($row){
-                        return $row->getOrder->status == 1 ? "Delivered" : "Pending";
+                        return isset($row->getOrder) &&  $row->getOrder->status == 1 ? "Delivered" : "Pending";
                    })
                    ->editColumn('total_item',function($row){
-                    return $row->getOrder->total_item;
+                    return isset($row->getOrder) ? $row->getOrder->total_item : 'NA';
                   })
                   ->editcolumn('credit_coupon_id',function($row){
-                    return $row->credit_coupon_id ? $row->getOrder->credit_coupon_amount : '0';
+                    if ($row->credit_coupon_id) {
+                  
+                        if ($row->item_id === null) {
+                            return $row->getOrder->credit_coupon_amount;
+                        } else {
+                            return $row->getCreditCoupon->credit_amount;
+                        }
+                    } else {
+                        return 0;
+                    }                    
                   })
                    ->editColumn('created_at',function($row){
                     return date('d-m-Y',strtotime($row->created_at));
@@ -248,6 +258,26 @@ class AdvanceCustomerController extends Controller
                 return $bills;
             }
             return view('Billing.advanceCustomer.billing-history')->with(['slug' => $customerSlug,'totalOutstandingBalance' => $totalOutstandingBalance,'referer' => $backUrlReferer]);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    /**
+     * @method helps to get credit bills list
+     * @param takes customer slug
+     * @return datatable
+     */
+    public function CreditBill (Request $request,$customerSlug)
+    {
+        try{
+            return view('Billing.advanceCustomer.credit-bill');
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
@@ -336,16 +366,6 @@ class AdvanceCustomerController extends Controller
             {
                 return response()->json(['status' => false, 'error' => "Please choose one of the payment option and fill some amount"], 400);
             }
-
-            $totalPaidAmount = (isset($upiAmount) ? (int)$upiAmount : 0) + (isset($cardAmount) ? (int)$cardAmount : 0) + (isset($cashAmount) ? (int)$cashAmount : 0) + (isset($creditCouponAmount) ? (int)$creditCouponAmount : 0);
-            if($totalPaidAmount < $minAdvanceRequired)
-            {
-                return response()->json(['status' => false, 'error' => "Need to Pay Minimum 30% of Total Amount"], 400);
-            }
-            if( $totalPaidAmount > $orderTotalAmount)
-            {
-                return response()->json(['status' => false, 'error' => "Advance amount is bigger than order total payment"], 400);
-            }
                #if credit coupon is there
             if(isset($couponCode))
             {
@@ -369,6 +389,15 @@ class AdvanceCustomerController extends Controller
                 {
                     return response()->json(['status' => false, 'error' => "Credit coupon amount is bigger than order total payment"], 400);
                 }
+            }
+            $totalPaidAmount = (isset($upiAmount) ? (int)$upiAmount : 0) + (isset($cardAmount) ? (int)$cardAmount : 0) + (isset($cashAmount) ? (int)$cashAmount : 0) + (isset($creditCouponAmount) ? (int)$creditCouponAmount : 0);
+            if($totalPaidAmount < $minAdvanceRequired)
+            {
+                return response()->json(['status' => false, 'error' => "Need to Pay Minimum 30% of Total Amount"], 400);
+            }
+            if( $totalPaidAmount > $orderTotalAmount)
+            {
+                return response()->json(['status' => false, 'error' => "Advance amount is bigger than order total payment"], 400);
             }
             if(isset($cashAmount))
             {

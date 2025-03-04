@@ -37,7 +37,7 @@
                                         <a href="" id="order_history_url">
                                             <img src="{{ url('assets/images/history.svg') }}" alt="history">
                                             Order History</a>
-                                        <a href="{{ route('credit-bill') }}">
+                                        <a  href="{{ route('credit-bill',['id' => $slug]) }}">
                                             <img src="{{ url('assets/images/creadit.svg') }}" alt="creadit">
                                             Credit Bill</a>
                                     </div>
@@ -139,16 +139,12 @@
                        "data" : "action"
                    }
                ],
-               drawCallback: function(settings) {
-                //    let backRoute = document.getElementById("back_route");
-                //    let url = "{{route('advance-customer-details',['id' => '__slug__'])}}";
+               drawCallback: function(settings) { 
 
                    let orderHistoryRoute = document.getElementById("order_history_url");
                    let route = "{{route('order-history',['id'=> '__slug__'])}}";
 
                    route = route.replace('__slug__',settings.json.slug)
-                //    url = url.replace('__slug__',settings.json.slug);
-                //    backRoute.setAttribute("href",url);
                    orderHistoryRoute.setAttribute("href",route);
 
                    let h4 = document.getElementById("c_name");
