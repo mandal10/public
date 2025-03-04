@@ -42,7 +42,7 @@
                                     <a href="{{ route('order-history',['id' => $order->customer->slug]) }}">
                                         <img src="{{ url('assets/images/history.svg') }}" alt="history">
                                         Order History</a>
-                                    <a href="{{ route('credit-bill') }}">
+                                    <a href="{{ route('credit-bill',['id' => $order->customer->slug]) }}">
                                         <img src="{{ url('assets/images/creadit.svg') }}" alt="creadit">
                                         Credit Bill</a>
                                 </div>
@@ -92,7 +92,7 @@
                             <div class="col-lg-4 col-md-6 col-sm-6">
                                 <div class="billing_order_item_name">
                                     <h3>Total for Delivery <span>:</span></h3>
-                                    <p>{{isset($order->orderDetail) ? $order->orderDetail->where('status',9)->count() : 'NA'}}</p>
+                                    <p>{{isset($order->orderDetail) ? $order->orderDetail->count() : 'NA'}}</p>
                                 </div>
                             </div>
                         </div>
@@ -119,7 +119,7 @@
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Advance Paid</p>
-                                        <h4 id="advancePaid">₹{{isset($paidAmount) ? $paidAmount : '0'}}</h4>
+                                        <h4 id="advancePaid">₹{{isset($order) ? $order->advance_payment : '0'}}</h4>
                                     </div>
                                 </div>
                                 <a class="view_btn" data-toggle="modal" data-target="#PayAdvance"
@@ -134,7 +134,7 @@
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Advance Paid</p>
-                                        <h4 id="total_advancePaid">₹{{isset($paidAmount) ? $paidAmount : '0'}}</h4>
+                                        <h4 id="total_advancePaid">₹{{isset($order) ? $order->advance_payment : '0'}}</h4>
                                     </div>
                                 </div>
                             </div>
@@ -147,7 +147,7 @@
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Advance Paid</p>
-                                        <h4 id="total_advancePaid">₹{{isset($paidAmount) ? $paidAmount : '0'}}</h4>
+                                        <h4 id="total_advancePaid">₹{{isset($order) ? $order->advance_payment : '0'}}</h4>
                                     </div>
                                 </div>
                             </div>
@@ -158,7 +158,7 @@
                                 <img src="{{ url('/assets/images/card.svg') }}" alt="Cash Icon">
                                 <div>
                                     <p>Pending Amount</p>
-                                    <h4 id="pending_amount">₹{{isset($order) ? number_format(($order->total_payment - $order->advance_payment),2) : 0}}</h4>
+                                    <h4 id="pending_amount">₹{{isset($order) ? number_format(($order->total_payment - $paidAmount),2) : 0}}</h4>
                                 </div>
                             </div>
                         </div>
@@ -241,7 +241,7 @@
                                                 aria-controls="ItemDetail3">
                                                 <img class="" src="{{ url('/assets/images/garment.png') }}"
                                                     alt="Reports-icon" />
-                                                Item Details (2)
+                                                Item Details ({{$loop->iteration}})
                                             </a>
                                         </div>
                                         <div id="ItemDetail3" class="collapse show" aria-labelledby="ItemDetails3"
@@ -399,7 +399,7 @@
 
                                                     <div class="item_name_box1">
                                                         <p class="item_name">Total Amount</p>
-                                                        <p class="item_Shirt" style="color:#34C201;">₹{{ isset($item) ?  number_format($item->total_amount , 2) : '0' }}</p>
+                                                        <p class="item_Shirt" style="color:#34C201;">₹{{ isset($item) ?  number_format($item->fabric_amount * $item->qty , 2) : '0' }}</p>
                                                     </div>
                                                 </div>
                                                 <div class="upload_Garment_image">
@@ -457,13 +457,13 @@
                                                         <div class="col-md-6">
                                                             <div class="item_name_box1">
                                                                 <p class="item_name">Extra Amount</p>
-                                                                <p class="item_Shirt">₹{{ isset($item) ?  number_format($item->embroidery_amount  , 2) : '0' }}</p>
+                                                                <p class="item_Shirt">₹{{ isset($item) ?  number_format($item->extra_amount  , 2) : '0' }}</p>
                                                             </div>
                                                         </div>
                                                         <div class="col-md-6">
                                                             <div class="item_name_box1">
                                                                 <p class="item_name">Total Amount</p>
-                                                                <p class="item_Shirt">₹{{ isset($item) ?  number_format($item->total_amount , 2) : '0' }}</p>
+                                                                <p class="item_Shirt">₹{{ isset($item) ?  number_format($item->stitching_amount + $item->embroidery_amount + $item->extra_amount , 2) : '0' }}</p>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -664,12 +664,12 @@
                                             $("#Outstanding_btn").html("Outstanding Bal.: ₹" + dueAmount);
                                             $("#pending_amount").html("₹" + dueAmount);
                                             $("#pending_amount_in_modal").html("₹" + dueAmount);
-                                            $("#advance_amount_in_modal").html("₹" + response.totalAmountPaid);
-                                            $("#paid_advance_h4").html("₹" + response.totalAmountPaid);
-                                            $("#advancePaid").html("₹" + response.totalAmountPaid);
-                                            $("#total_advancePaid").html("₹" + response.totalAmountPaid);
+                                            $("#advance_amount_in_modal").html("₹" + response.advanceAmount);
+                                            $("#paid_advance_h4").html("₹" + response.advanceAmount);
+                                            $("#advancePaid").html("₹" + response.advanceAmount);
+                                            $("#total_advancePaid").html("₹" + response.advanceAmount);
                                             $("#close_pay_modal").click();
-                                            $("#paid_advance").text(response.totalAmountPaid);
+                                            $("#paid_advance").text(response.advanceAmount);
                                             $('#payment_option').text("");
                                             $("#upi_amount").val('');
                                             $("#card_amount").val('');

@@ -277,7 +277,6 @@ class TrailController extends Controller
             {
                 
                 $orderItemDetail[] = [
-                                        'order_id'           => $orderlItemsDetail->order_id ??'',
                                         'customer_id'        => $orderlItemsDetail->customer_id ??'',
                                         'customer_no'        => $orderlItemsDetail->customer->customer_id ??'',
                                         'customer_name'      => $orderlItemsDetail->customer->name ??'',

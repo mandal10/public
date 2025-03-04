@@ -339,7 +339,10 @@ class FactoryHeadController extends Controller
                                'assign_by'                  => $this->apiMaskedServices->userId() ??'',
                             ];
                 $getOrderItem->update($itemData);
-                
+
+                #Update factory head status to asign tailor
+                $this->orderItemStatus->where('item_id',$request->item_id)->update(['factory_head_status'=>4]);
+
                 return response()->json([
                                            'status_code'    => $this->success_code,
                                            'status'         => $this->success,
@@ -367,11 +370,68 @@ class FactoryHeadController extends Controller
     }
     
     /**
-     * @method
-     * @param
-     * @return
+     * @method Get all orders sent to tailors
+     * @param  pagination, filter
+     * @return response
      */
-    public function getTailorOrder()
+    public function getTailorOrder(Request $request)
+    {
+        try{
+            $getOrderSendToTailors = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id')->where(['factory_head_status'=> 4])->latest();
+            $search = $request->search ??'';
+            if($search){
+                $getOrderSendToTailors->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderSendToTailors) use($search){
+                        $getOrderSendToTailors->where('customers.contact','like',"%{$search}%")
+                                    ->orWhere('customers.customer_id','like',"%{$search}%")
+                                    ->orWhere('customers.name','like',"%{$search}%");
+                });
+            }
+            $getOrderSendToTailors = $getOrderSendToTailors->paginate($request->per_page,['*'],'page',$request->page_no);
+            $orderItemDetail = [];
+            foreach($getOrderSendToTailors as $getOrderSendToTailor)
+            {
+                $orderItemDetail[] = [
+                                        'item_status_id'        => $getOrderSendToTailor->id ??'',
+                                        'order_id'              => $getOrderSendToTailor->order_id ??'',
+                                        'customer_no'           => $getOrderSendToTailor->customer->customer_id ??'',
+                                        'salesman_contact'      => $getOrderSendToTailor->item->getUserDetails->contact ??'',
+                                        'order_by'              => ($getOrderSendToTailor->item->getOrder->order_add_from == 1)  ? $getOrderSendToTailor->item->getUserDetails->name." | Salesman" : $getOrderSendToTailor->item->getUserDetails->name." | Measurment" ??'',
+                                        'item_name'             => ($getOrderSendToTailor->item->inventory_id) ? $getOrderSendToTailor->item->getGarments->name.' | '. $getOrderSendToTailor->item->getInventory->article_no : $getOrderSendToTailor->item->getGarments->name ??'',
+                                        'order_no'              => $getOrderSendToTailor->ordersdetail->order_no ??'',
+                                        'embroidery'            => ($getOrderSendToTailor->item->embroidery_amount == 0) ? "No" : "Yes" ??'',
+                                        'mfid'                  => ($getOrderSendToTailor->item->inventory_id) ? $getOrderSendToTailor->item->getInventory->mfid : '-' ??'',
+                                        'tailor_name'           => $getOrderSendToTailor->item->getTrailer->name ??'',
+                                        'tailor_receiving_date' => $getOrderSendToTailor->item->receiving_date_from_tailor ??'',
+                                        'delivery_date'         => $getOrderSendToTailor->item->delivery_date ??'',
+                                        'order_receiving_date'  => Carbon::parse($getOrderSendToTailor->created_at)->format('Y-m-d') ??'',
+                                        'garment_images'        => json_decode($getOrderSendToTailor->item->garment_photo) ??'',
+                                        'audio'                 => json_decode($getOrderSendToTailor->item->garment_audio) ??'',
+                                    ]; 
+            }
+         
+            return response()->json([
+                                        'status_code'   => $this->success_code,
+                                        'status'        => $this->success,
+                                        'message'       => 'Item List Fetched Successfully.', 
+                                        'data'          => $orderItemDetail,
+                                    ],$this->success_code);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Assign tailor to item in Factory Head App -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        } 
+    }
+    
+
+    /**
+     * @method Get all orders sent to tailors
+     * @param  pagination, filter
+     * @return response
+     */
+    public function receivedItemFromTailor(Request $request)
     {
         try{
             
@@ -384,5 +444,6 @@ class FactoryHeadController extends Controller
                                     ],$this->error_code);
         } 
     }
+
 
 }

@@ -15,6 +15,7 @@ class Payment extends Model
                             'slug',
                             'order_id',
                             'customer_id',
+                            'item_id',
                             'credit_coupon_id',
                             'bill_no',
                             'gst_amount',
@@ -26,7 +27,7 @@ class Payment extends Model
                             'updated_by',
                             'deleted_by'
                           ];
-                          /**                    
+    /**                    
      * @method Get Order details
      * @param
      * @return detail
@@ -35,5 +36,14 @@ class Payment extends Model
     {
         return $this->belongsTo(Order::class, 'order_id');
     }
+    /**
+    * @method Get Credit coupon details
+    * @param
+    * @return detail
+    */
+   public function getCreditCoupon(): BelongsTo
+   {
+       return $this->belongsTo(CreditCoupon::class, 'credit_coupon_id');
+   }
 
 }
