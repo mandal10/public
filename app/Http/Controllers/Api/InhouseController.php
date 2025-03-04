@@ -119,6 +119,9 @@ class InhouseController extends Controller
             $garmentPhoto = [];
             $checkStatus = OrderItemStatus::where('item_qr', $qr)->with(['customer', 'ordersdetail', 'item.getOrder', 'item.getTrailer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
             if ($checkStatus) {
+                $totalItem = Order::where('id',$checkStatus->order_id)->select('total_item')->first();
+                $leftItemcount = OrderDetail::where('order_id',$checkStatus->order_id)->where('status', '!=', 0)->count();
+
                 $images = optional($checkStatus->item->getInventory)->images ?? '[]';
                 $imagesArray = is_string($images) ? json_decode($images, true) : $images;
 
@@ -166,11 +169,14 @@ class InhouseController extends Controller
                     // 'fabric_image'   => $imageUrl ?? 'N/A',
                     'order_by'       => ($checkStatus->item->getOrder->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
                     'order_date' => optional($checkStatus->item)->created_at ?? 'N/A',
+                    'total_item'=>$totalItem->total_item,
+                    'left_item'=>$leftItemcount,
                     'outsidefabric' => $checkStatus->ordersdetail->order_add_from  == '1' ? false : true,
-                    'fabric_img' => $allImage,
-                    'garment_img' => $garmentAllImage,
+                    'fabric_img' => $fabricImage,
+                    'garment_img' => $garmentPhoto,
                     'block_assign' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? true : false,
                     'block_no' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? $checkStatus->ordersdetail->inhouse_order_block_no : 'N/A',
+
                 ];
 
                 if ($checkStatus->inhouse_status == '1') {
