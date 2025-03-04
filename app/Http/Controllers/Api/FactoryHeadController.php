@@ -74,7 +74,7 @@ class FactoryHeadController extends Controller
             //                                             ->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')
             //                                             ->with(['getOrder','getGarments','getUserDetails'])->where(['orders.measurment_status'=>1,'orders.advance_payment_status'=>1])
             //                                             ->latest();
-            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status')->whereIn('order_item_statuses.factory_head_status',1)->latest();
+            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status')->where('order_item_statuses.factory_head_status',1)->latest();
 
             $search = $request->search;
             if($search){
