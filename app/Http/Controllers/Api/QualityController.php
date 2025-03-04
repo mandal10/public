@@ -248,7 +248,7 @@ class QualityController extends Controller
                     $length =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
                     if(isset($details)){
                         foreach ($details as $da) {
-                            $measurementDetails[$da->key] = $da->value;
+                            $measurementDetails =["key"=> $da->key,"value"=>$da->value];
                         }
                     }
                     
