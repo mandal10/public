@@ -427,14 +427,45 @@ class FactoryHeadController extends Controller
     
 
     /**
-     * @method Get all orders sent to tailors
-     * @param  pagination, filter
+     * @method Received item from tailor scan item qr
+     * @param  item qr code
      * @return response
      */
-    public function receivedItemFromTailor(Request $request)
+    public function receivedItemFromTailor($itemQrCode)
     {
         try{
+            $getOrderItemStatus = $this->orderItemStatus->where('item_qr',$itemQrCode)->first();
+            if($getOrderItemStatus){
             
+                if($getOrderItemStatus->factory_head_status == 4){
+                    $updateDetails = [
+                                        'factory_head_status' => 5 ??'', #order received from tailor 5
+                                        'item_current_status' => 6 ??'', #current status factory head 6
+                                     ];
+                    $getOrderItemStatus->update($updateDetails);
+
+                    $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>6]);
+
+                    return response()->json([
+                                                'status_code'   => $this->success_code,
+                                                'status'        => $this->success,
+                                                'type'          => 1,
+                                                'message'       => 'Item Received Successfully.', 
+                                            ],$this->success_code);
+                    }else{
+                        return response()->json([
+                                                    'status_code'  => $this->error_code,
+                                                    'status'       => $this->error,
+                                                    'message'      => 'Invalid QR Code.', 
+                                                ],$this->error_code);
+                    }
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Invalid QR Code.', 
+                                        ],$this->error_code);
+            }
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Assign tailor to item in Factory Head App -".$e->getMessage()); 
             return response()->json([
