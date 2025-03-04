@@ -162,12 +162,13 @@ class TrailController extends Controller
     public function customerOrderDetailsList($orderId)
     {
         try{
-            $getOrderDetails =$this->order->whereId($orderId)->first(); 
-            $orderItems = $getOrderDetails->orderDetail()->with(['getOrderDetailStatus'])->get();
+            $getOrderDetails =$this->order->whereId($orderId)->first();
+            if(!empty($getOrderDetails)){
+                $orderItems = $getOrderDetails->orderDetail()->with(['getOrderDetailStatus'])->get();
             
-            $getOrderItems = [];
-            foreach($orderItems as $orderItem){
-               $getOrderItems [] = [
+                $getOrderItems = [];
+                foreach($orderItems as $orderItem){
+                $getOrderItems [] = [
                                         'id'               => $orderItem->id??'',
                                         'item_name'        => ($orderItem->inventory_id) ? $orderItem->getGarments->name.' | '. $orderItem->getInventory->article_no : $orderItem->getGarments->name ??'',
                                         'mfid'             => $orderItem->getInventory->mfid??'',
@@ -177,20 +178,28 @@ class TrailController extends Controller
                                         'delivery_date'    => $orderItem->delivery_date ??'',
                                         'garment_images'   => json_decode($orderItem->garment_photo) ??'',
                                         'fabric_image'     => ($orderItem->inventory_id)? json_decode($orderItem->getInventory->images) : json_decode($orderItem->fabric_image)??'', #in case of order created from measurement
-                                   ];
+                                    ];
+                }
+                return response()->json([
+                                            'status_code'             => $this->success_code,
+                                            'status'                  => $this->success,
+                                            'message'                 => 'Order List Details !!', 
+                                            'data'                    => $getOrderItems ??"",
+                                            'order_no'                => $getOrderDetails->order_no ??"",
+                                            'customer_name'           => $getOrderDetails->getCustomer->name ??"",
+                                            'customer_id'             => $getOrderDetails->getCustomer->customer_id ??"",
+                                            'salesman_name'           => ($getOrderDetails->order_add_from == 1) ? $getOrderDetails->salesman->name : "-" ??"",
+                                            'delivery_date'           => $getOrderDetails->delivery_date ?? '',
+                                            'order_date'              => Carbon::parse($getOrderDetails->created_at)->format('Y-m-d') ?? '',
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Order Detail Not Found.', 
+                                        ],$this->error_code);
             }
-            return response()->json([
-                                        'status_code'             => $this->success_code,
-                                        'status'                  => $this->success,
-                                        'message'                 => 'Order List Details !!', 
-                                        'data'                    => $getOrderItems ??"",
-                                        'order_no'                => $getOrderDetails->order_no ??"",
-                                        'customer_name'           => $getOrderDetails->getCustomer->name ??"",
-                                        'customer_id'             => $getOrderDetails->getCustomer->customer_id ??"",
-                                        'salesman_name'           => ($getOrderDetails->order_add_from == 1) ? $getOrderDetails->salesman->name : "-" ??"",
-                                        'delivery_date'           => $getOrderDetails->delivery_date ?? '',
-                                        'order_date'              => Carbon::parse($getOrderDetails->created_at)->format('Y-m-d') ?? '',
-                                    ],$this->success_code);
+            
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Order details Trail App Function".$e->getMessage()); 
             return response()->json([
@@ -277,7 +286,6 @@ class TrailController extends Controller
             {
                 
                 $orderItemDetail[] = [
-                                        'order_id'           => $orderlItemsDetail->order_id ??'',
                                         'customer_id'        => $orderlItemsDetail->customer_id ??'',
                                         'customer_no'        => $orderlItemsDetail->customer->customer_id ??'',
                                         'customer_name'      => $orderlItemsDetail->customer->name ??'',

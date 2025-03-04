@@ -185,7 +185,9 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('upate-factory-head-received-status/{orderItemStatusQrCode}',[FactoryHeadController::class,'updateReceivedStatus']);
     Route::get('get-order-item-detail-factory-head/{orderItemId}',[FactoryHeadController::class,'getItemDetails']);
     Route::post('assign-tailor-to-item-factory-head',[FactoryHeadController::class,'assignTailorToItem']);
-    
+    Route::get('get-item-assign-to-tailor-factory-head',[FactoryHeadController::class,'getTailorOrder']);
+    Route::get('received-item-from-tailor-factory-head/{orderItemStatusQrCode}',[FactoryHeadController::class,'receivedItemFromTailor']);
+
     #----------------------------Tailor Routes------------------------------------
     Route::get('tailors-list',[TailorController::class,'index']);
     Route::get('tailor-profile/{id}',[TailorController::class,'view']);
@@ -263,5 +265,11 @@ Route::get('order-item-inhouse',[InhouseController::class,'punchOrderListInhouse
 Route::get('order-item-inhouse-reciving/{qr}',[InhouseController::class,'punchOrderInhouseReciving']);
 Route::post('block-assing',[InhouseController::class,'blockAssing']);
 Route::get('order-from-trail',[InhouseController::class,'trailOrderList']);
-Route::post('order-from-trail-details',[InhouseController::class,'trailOrderdetails']);
+Route::post('order-list-trail-details',[InhouseController::class,'trailOrderIdList']);
+Route::post('order-trail-details',[InhouseController::class,'trailOrderdetails']);
+Route::get('order-conform-from-trail/{qr}',[InhouseController::class,'trailOrderConform']);
+Route::get('order-from-delivery',[InhouseController::class,'deliveryOrderList']);
+Route::post('order-list-delivery-details',[InhouseController::class,'deliveryOrderIdList']);
+Route::post('order-delivery-details',[InhouseController::class,'deliveryOrderdetails']);
+Route::get('order-conform-from-delivery/{qr}',[InhouseController::class,'deliveryOrderConform']);
 });
