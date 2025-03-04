@@ -75,7 +75,7 @@ class InhouseController extends Controller
                         'item_name'      => optional($orderStatus->item->getGarments)->name ?? 'N/A',
                         'item_id'        => optional($orderStatus->item)->id ?? 'N/A',
                         'salesman_name'  => optional($orderStatus->salesman)->name ?? 'N/A',
-                        'salesman_name'  => optional($orderStatus->salesman)->contact ?? 'N/A',
+                        'salesman_contact'  => optional($orderStatus->salesman)->contact ?? 'N/A',
                         'role'  => optional($orderStatus->salesman->role)->name ?? 'N/A',
                         'customer_id'    => optional($orderStatus->customer)->customer_id ?? 'N/A',
                         'customer_name'  => optional($orderStatus->customer)->name ?? 'N/A',
@@ -117,190 +117,189 @@ class InhouseController extends Controller
         $fabricImage = [];
         $garmentPhoto = [];
         $checkStatus = OrderItemStatus::where('item_qr', $qr)->with(['customer', 'ordersdetail', 'item.getOrder', 'item.getTrailer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
-        //**************************fabric img**********//////
-        $images = optional($checkStatus->item->getInventory)->images ?? '[]';
-        $imagesArray = is_string($images) ? json_decode($images, true) : $images;
+        if ($checkStatus) {
+            $images = optional($checkStatus->item->getInventory)->images ?? '[]';
+            $imagesArray = is_string($images) ? json_decode($images, true) : $images;
 
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            $imagesArray = [];
-        }
-
-        $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
-        if (isset($allImage)) {
-            foreach ($allImage as $img) {
-                $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $imagesArray = [];
             }
-        }
-        ///************* garment phot0 */
 
-
-        $garmentImages = optional($checkStatus->item)->garment_photo ?? '[]';
-        $GarmentImagesArray = is_string($garmentImages) ? json_decode($garmentImages, true) : $garmentImages;
-
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            $GarmentImagesArray = [];
-        }
-
-        $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
-        if (isset($garmentAllImage)) {
-            foreach ($garmentAllImage as $img) {
-                $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+            $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
+            if (isset($allImage)) {
+                foreach ($allImage as $img) {
+                    $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+                }
             }
-        }
-        $data = [
-            'order_id' => optional($checkStatus->item)->order_id ?? 'N/A',
-            'order_no' => optional($checkStatus->item->getOrder)->order_no ?? 'N/A',
-            'item_received'  => $checkStatus->quality_status == '1' ? false : true,
-            'item_name'      => optional($checkStatus->item->getGarments)->name ?? 'N/A',
-            'item_id'        => optional($checkStatus->item)->id ?? 'N/A',
-            'salesman_name'  => optional($checkStatus->salesman)->name ?? 'N/A',
-            'salesman_name'  => optional($checkStatus->salesman)->contact ?? 'N/A',
-            'role'  => optional($checkStatus->salesman->role)->name ?? 'N/A',
-            'customer_id'    => optional($checkStatus->customer)->customer_id ?? 'N/A',
-            'customer_name'  => optional($checkStatus->customer)->name ?? 'N/A',
-            'delivery_date'  => optional($checkStatus->item)->delivery_date ?? 'N/A',
-            'mf_id'          => optional($checkStatus->item)->mfid ?? 'N/A',
-            'trailer_name' => optional($checkStatus->item->getTrailer)->name ?? 'N/A',
-            // 'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
-            // 'fabric_image'   => $imageUrl ?? 'N/A',
-            'order_by'       => ($checkStatus->item->getOrder->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
-            'order_date' => optional($checkStatus->item)->created_at ?? 'N/A',
-            'outsidefabric' => $checkStatus->ordersdetail->order_add_from  == '1' ? false : true,
-            'fabric_img' => $allImage,
-            'garment_img' => $garmentAllImage,
-            'block_assign' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? true : false,
-            'block_no' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? $checkStatus->ordersdetail->inhouse_order_block_no : 'N/A',
-        ];
+            ///************* garment phot0 */
 
-        if ($checkStatus->inhouse_status == '1') {
-            $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, "item_current_status" => 8]);
 
-            if ($updateRecive) {
-                $response =  apiResponse(
-                    $this->success_code,
-                    $this->success,
-                    "Item received successfully",
-                    $data
-                );
+            $garmentImages = optional($checkStatus->item)->garment_photo ?? '[]';
+            $GarmentImagesArray = is_string($garmentImages) ? json_decode($garmentImages, true) : $garmentImages;
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $GarmentImagesArray = [];
+            }
+
+            $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
+            if (isset($garmentAllImage)) {
+                foreach ($garmentAllImage as $img) {
+                    $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                }
+            }
+            $data = [
+                'order_id' => optional($checkStatus->item)->order_id ?? 'N/A',
+                'order_no' => optional($checkStatus->item->getOrder)->order_no ?? 'N/A',
+                'item_received'  => $checkStatus->quality_status == '1' ? false : true,
+                'item_name'      => optional($checkStatus->item->getGarments)->name ?? 'N/A',
+                'item_id'        => optional($checkStatus->item)->id ?? 'N/A',
+                'salesman_name'  => optional($checkStatus->salesman)->name ?? 'N/A',
+                'salesman_contact'  => optional($checkStatus->salesman)->contact ?? 'N/A',
+                'role'  => optional($checkStatus->salesman->role)->name ?? 'N/A',
+                'customer_id'    => optional($checkStatus->customer)->customer_id ?? 'N/A',
+                'customer_name'  => optional($checkStatus->customer)->name ?? 'N/A',
+                'delivery_date'  => optional($checkStatus->item)->delivery_date ?? 'N/A',
+                'mf_id'          => optional($checkStatus->item)->mfid ?? 'N/A',
+                'trailer_name' => optional($checkStatus->item->getTrailer)->name ?? 'N/A',
+                // 'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
+                // 'fabric_image'   => $imageUrl ?? 'N/A',
+                'order_by'       => ($checkStatus->item->getOrder->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
+                'order_date' => optional($checkStatus->item)->created_at ?? 'N/A',
+                'outsidefabric' => $checkStatus->ordersdetail->order_add_from  == '1' ? false : true,
+                'fabric_img' => $allImage,
+                'garment_img' => $garmentAllImage,
+                'block_assign' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? true : false,
+                'block_no' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? $checkStatus->ordersdetail->inhouse_order_block_no : 'N/A',
+            ];
+
+            if ($checkStatus->inhouse_status == '1') {
+                $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, "item_current_status" => 8]);
+
+                if ($updateRecive) {
+                    $response =  apiResponse(
+                        $this->success_code,
+                        $this->success,
+                        "Item received successfully",
+                        $data
+                    );
+                } else {
+                    $response =  apiResponse(
+                        $this->success_code,
+                        $this->success,
+                        "Item  not received successfully please try again",
+                    );
+                }
             } else {
                 $response =  apiResponse(
                     $this->success_code,
                     $this->success,
-                    "Item  not received successfully please try again",
+                    "Data fetch successfully",
+                    $data
                 );
             }
+        } else {
+            $response = apiResponse($this->error_code, $this->error, "Invalid Qr Code");
+        }
+
+        return $response;
+    }
+    public function blockAssing(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'order_id' => 'required|exists:orders,id',
+            'block_no' => 'required',
+            'customer_id' => 'required',
+            'order_no' => 'required'
+
+        ]);
+        if ($validator->fails()) {
+            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+        }
+        $orderId = $request->order_id;
+        $blockNo = $request->block_no;
+        $update = Order::where('id', $orderId)->update(['inhouse_order_block_no' => $blockNo]);
+        if ($update) {
+            $data = [
+                'order_no' => $request->order_no,
+                'customer_id' => $request->customer_id,
+                'block_no' => $request->block_no,
+
+            ];
+            $response =  apiResponse(
+                $this->success_code,
+                $this->success,
+                "Block assign successfully",
+                $data
+            );
         } else {
             $response =  apiResponse(
                 $this->success_code,
                 $this->success,
-                "Data fetch successfully",
-                $data
+                "Block not assign successfully",
+
             );
         }
         return $response;
     }
- public function blockAssing(Request $request){
-    $validator = Validator::make($request->all(), [
-        'order_id' => 'required|exists:orders,id',
-        'block_no' => 'required',
-         'customer_id' => 'required',
-          'order_no' => 'required'
-        
-    ]);
-    if ($validator->fails()) {
-        return apiResponse($this->error_code, $this->error, $validator->errors()->first());
-    }
-    $orderId = $request->order_id;
-    $blockNo = $request->block_no;
-    $update = Order::where('id',$orderId)->update(['inhouse_order_block_no'=> $blockNo ]);
-    if($update){
-        $data = [
-            'order_no'=>$request->order_no,
-            'customer_id'=>$request->customer_id,
-            'block_no'=>$request->block_no,
-            
-        ];
-        $response =  apiResponse(
-            $this->success_code,
-            $this->success,
-            "Block assign successfully",
-            $data
-        );
-    }
-    else{
-        $response =  apiResponse(
-            $this->success_code,
-            $this->success,
-            "Block not assign successfully",
-            
-        );
-    }
-    return $response;
+    public function trailOrderList()
+    {
+        try {
+            $search = request()->input('search');
+            $page = request()->input('page', 1);
+            $pageLength = request()->input('page_length', 10);
+            $query = OrderItemStatus::whereIn('inhouse_status', [4])
+                ->with('customer')
+                ->select('customer_id') // Select only customer_id to avoid MySQL errors
+                ->distinct();
 
- }
- public function trailOrderList(){
-    try {
-        $search = request()->input('search');
-        $page = request()->input('page', 1);
-        $pageLength = request()->input('page_length', 10);
-        $query = OrderItemStatus::whereIn('inhouse_status', [4])
-            ->with('customer')
-            ->select('customer_id') // Select only customer_id to avoid MySQL errors
-            ->distinct(); 
-      
-        if ($search) {
-            $query->whereHas('customer', function ($q) use ($search) {
-                $q->where('id', 'LIKE', "%$search%")
-                    ->orWhere('customer_id', 'LIKE', "%$search%")
-                    ->orWhere('name', 'LIKE', "%$search%")
-                    ->orWhere('contact', 'LIKE', "%$search%");
-            });
-        }
-    
-       
-        $fabricCollecterRequestData = $query->paginate($pageLength, ['*'], 'page', $page);
-    
-        
-        if ($fabricCollecterRequestData->isNotEmpty()) {
-            $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) {
-                return [
-                    'customer_id'            => optional($orderStatus->customer)->customer_id ?? 'N/A',
-                    'customer_id_primarykey' => optional($orderStatus->customer)->id ?? 'N/A',
-                    'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
-                    'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
+            if ($search) {
+                $query->whereHas('customer', function ($q) use ($search) {
+                    $q->where('id', 'LIKE', "%$search%")
+                        ->orWhere('customer_id', 'LIKE', "%$search%")
+                        ->orWhere('name', 'LIKE', "%$search%")
+                        ->orWhere('contact', 'LIKE', "%$search%");
+                });
+            }
+
+
+            $fabricCollecterRequestData = $query->paginate($pageLength, ['*'], 'page', $page);
+
+
+            if ($fabricCollecterRequestData->isNotEmpty()) {
+                $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) {
+                    return [
+                        'customer_id'            => optional($orderStatus->customer)->customer_id ?? 'N/A',
+                        'customer_id_primarykey' => optional($orderStatus->customer)->id ?? 'N/A',
+                        'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
+                        'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
+                    ];
+                });
+
+                $responseData = [
+                    'item_data'    => $data,
+                    'current_page' => $fabricCollecterRequestData->currentPage(),
+                    'total_pages'  => $fabricCollecterRequestData->lastPage(),
+                    'per_page'     => $fabricCollecterRequestData->perPage(),
                 ];
-            });
-    
-            $responseData = [
-                'item_data'    => $data,
-                'current_page' => $fabricCollecterRequestData->currentPage(),
-                'total_pages'  => $fabricCollecterRequestData->lastPage(),
-                'per_page'     => $fabricCollecterRequestData->perPage(),
-            ];
-    
-            $message = $data->isNotEmpty() ? "Data retrieved successfully" : "No data found";
-        } else {
-            $responseData = [];
-            $message = "No unique customers found";
+
+                $message = $data->isNotEmpty() ? "Data retrieved successfully" : "No data found";
+            } else {
+                $responseData = [];
+                $message = "No unique customers found";
+            }
+
+
+            $response = apiResponse($this->success_code, $this->success, $message, $responseData);
+        } catch (\Exception $e) {
+            Log::channel('Exception')->error("trailOrderList FUNCTION EXCEPTION : " . $e->getMessage());
+            $response = apiResponse($this->error_code, $this->error, "Something went wrong", []);
         }
-    
-    
-        $response = apiResponse($this->success_code, $this->success, $message, $responseData);
-    
-    } catch (\Exception $e) {
-        Log::channel('Exception')->error("trailOrderList FUNCTION EXCEPTION : " . $e->getMessage());
-        $response = apiResponse($this->error_code, $this->error, "Something went wrong", []);
+
+        // Log final response
+        Log::channel('Inhouse')->info("trailOrderList Response: " . json_encode($response));
+        return $response;
     }
-    
-    // Log final response
-    Log::channel('Inhouse')->info("trailOrderList Response: " . json_encode($response));
-    return $response;
-    
-
- }
- public function trailOrderdetails(Request $request){
-
- }
+    public function trailOrderdetails(Request $request) {}
     public function getS3urls($file)
     {
         if (isset($file)) {
