@@ -192,7 +192,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-assign-item-to-quality-check',[FactoryHeadController::class,'getAssignItemToQualityCheck']);
 
 
-    #----------------------------Tailor Routes------------------------------------
+    #----------------------------------------Tailor Routes--------------------------------------------
     Route::get('tailors-list',[TailorController::class,'index']);
     Route::get('tailor-profile/{id}',[TailorController::class,'view']);
     Route::post('create-tailor',[TailorController::class,'store']);
@@ -201,7 +201,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('tailors-transactions',[TailorController::class,'transaction']);
     Route::get('view-transactions-details/{transactionId}',[TailorController::class,'viewTransactionDetails']);
 
-    /*--------------------------------------------Trail Routes------------------------------------*/
+    /*--------------------------------------------Trail Routes------------------------------------------*/
     Route::get('get-customer-list-trail',[TrailController::class,'index']);
     Route::get('get-customer-orders-trail/{customerId}',[TrailController::class,'customerOrderList']);
     Route::get('get-customer-orders-detail-trail/{orderId}',[TrailController::class,'customerOrderDetailsList']);
