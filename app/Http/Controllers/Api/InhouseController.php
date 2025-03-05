@@ -82,7 +82,7 @@ class InhouseController extends Controller
                         'delivery_date'  => optional($orderStatus->item)->delivery_date ?? 'N/A',
                         'mf_id'          => optional($orderStatus->item)->mfid ?? 'N/A',
                         'trailer_name' => optional($orderStatus->item->getTrailer)->name ?? 'N/A',
-                        'reciving_date'=>optional($orderStatus)->inhouse_receiving_date  ?? 'N/A',
+                        'reciving_date' => optional($orderStatus)->inhouse_receiving_date  ?? 'N/A',
                         // 'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                         // 'fabric_image'   => $imageUrl ?? 'N/A',
                         'order_by'       => ($orderStatus->item->getOrder->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
@@ -181,7 +181,7 @@ class InhouseController extends Controller
                 ];
 
                 if ($checkStatus->inhouse_status == '1') {
-                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, "item_current_status" => 8,'inhouse_receiving_date'=> now()]);
+                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, "item_current_status" => 8, 'inhouse_receiving_date' => now()]);
 
                     if ($updateRecive) {
                         $response =  apiResponse(
@@ -465,8 +465,7 @@ class InhouseController extends Controller
             $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
         }
         Log::channel('Inhouse')->info(" trailOrderdetails Response: " . json_encode($response));
-     return $response;
-       
+        return $response;
     }
     public function trailOrderConform($qr)
     {
@@ -640,7 +639,7 @@ class InhouseController extends Controller
 
                 ];
             }
-            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->whereIn('inhouse_status', [7,8])->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->get();
+            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->whereIn('inhouse_status', [7, 8])->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->get();
             $itemDetails = [];
 
             foreach ($checkStatus as $itemdata) {
@@ -843,7 +842,7 @@ class InhouseController extends Controller
             $customerId = $request->customer_id;
             $orderId = $request->order_id;
             $orders = Order::where('customer_id', $customerId)->where('id', $orderId)
-                ->with('orderDetail.getGarmentscount', 'orderDetail.getInventory', 'salesman','customer') // Load related garments
+                ->with('orderDetail.getGarmentscount', 'orderDetail.getInventory', 'salesman', 'customer') // Load related garments
                 ->get();
             $orderDetailsArray = [];
 
@@ -865,15 +864,15 @@ class InhouseController extends Controller
                     'total_item' => $order->total_item,
                     'left_items' => $count,
                     'selsman_name' => $order->salesman->name,
-                    'customer_name'=>$order->customer->name,
-                    'customer_contact'=>$order->customer->contact,
+                    'customer_name' => $order->customer->name,
+                    'customer_contact' => $order->customer->contact,
                     'booking_date' => $order->created_at,
                     'delivery_date' => $order->delivery_date,
                     'garments' => $garmentCounts,
 
                 ];
             }
-            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getTrailer'])->get();
+            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments', 'item.getTrailer'])->get();
             $itemDetails = [];
             $statusLabels = [
                 1 => 'Advance Bill Completed',
@@ -938,8 +937,8 @@ class InhouseController extends Controller
                     'item_name' => optional($itemdata->item->getGarments)->name,
                     'item_id' => $itemdata->item->id,
                     'mf_id' => $itemdata->item->mfid,
-                    'trailer_name'=>optional($itemdata->item->getTrailer)->name,
-                    'current_status' => $statusLabels[$itemdata->item_current_status] ?? 'Unknown Status', 
+                    'trailer_name' => optional($itemdata->item->getTrailer)->name,
+                    'current_status' => $statusLabels[$itemdata->item_current_status] ?? 'Unknown Status',
                     'garment_photo' => $garmentPhoto,
                     'febric_photo' => $fabricImage,
                     'garment_audio' => $audioUrl
@@ -956,6 +955,61 @@ class InhouseController extends Controller
             $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
         }
         Log::channel('Inhouse')->info(" delayedOrderdetails Response: " . json_encode($response));
+        return $response;
+    }
+
+    public function orderSentToTrail(Request $request)
+    {;
+        Log::channel('Inhouse')->info(" orderSentToTrail Request: " . json_encode($request->all()));
+        $validator = Validator::make($request->all(), [
+            'item_id' => 'required|array', // Ensure item_id is an array
+            'item_id.*' => 'exists:order_details,id' // Validate that each item_id exists in the orders table
+        ]);
+
+        if ($validator->fails()) {
+            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+        }
+        try {
+            $update = OrderItemStatus::whereIn('item_id', $request->item_id)->update([
+                'inhouse_status' => 6, // Assuming 9 = "Inhouse" status
+            ]);
+            if ($update) {
+                $response = apiResponse($this->success_code, $this->success, "Order sent to trail successfully ");
+            } else {
+                $response = apiResponse($this->error_code, $this->error, "Order not sent successfully please try again");
+            }
+        } catch (\Exception $e) {
+            Log::channel('Exception')->info("orderSentToTrail FUNCTION EXCEPTION : " . $e->getMessage());
+            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+        }
+        Log::channel('Inhouse')->info(" orderSentToTrail Response: " . json_encode($response));
+        return $response;
+    }
+    public function orderSentToDelivery(Request $request)
+    {
+        Log::channel('Inhouse')->info(" orderSentToDelivery Request: " . json_encode($request->all()));
+        $validator = Validator::make($request->all(), [
+            'item_id' => 'required|array', // Ensure item_id is an array
+            'item_id.*' => 'exists:order_details,id' // Validate that each item_id exists in the orders table
+        ]);
+
+        if ($validator->fails()) {
+            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+        }
+        try {
+            $update = OrderItemStatus::whereIn('id', $request->item_id)->update([
+                'inhouse_status' => 9, // Assuming 9 = "Inhouse" status
+            ]);
+            if ($update) {
+                $response = apiResponse($this->success_code, $this->success, "Order sent to trail successfully ");
+            } else {
+                $response = apiResponse($this->error_code, $this->error, "Order not sent successfully please try again");
+            }
+        } catch (\Exception $e) {
+            Log::channel('Exception')->info("orderSentToDelivery FUNCTION EXCEPTION : " . $e->getMessage());
+            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+        }
+        Log::channel('Inhouse')->info(" orderSentToDelivery Response: " . json_encode($response));
         return $response;
     }
 }
