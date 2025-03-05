@@ -291,6 +291,10 @@ class InhouseController extends Controller
                         'customer_id_primarykey' => optional($orderStatus->customer)->id ?? 'N/A',
                         'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
+                        'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
+                        'customer_profile' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
+                            
+                           
                     ];
                 });
 
@@ -395,6 +399,7 @@ class InhouseController extends Controller
                     'selsman_name' => $order->salesman->name,
                     'booking_date' => $order->created_at,
                     'delivery_date' => $order->delivery_date,
+                    'plateform_no' => $order->inhouse_order_block_no,
                     'garments' => $garmentCounts,
 
                 ];
@@ -531,6 +536,8 @@ class InhouseController extends Controller
                         'customer_id_primarykey' => optional($orderStatus->customer)->id ?? 'N/A',
                         'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
+                        'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
+                        'customer_profile' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
                     ];
                 });
 
@@ -635,6 +642,7 @@ class InhouseController extends Controller
                     'selsman_name' => $order->salesman->name,
                     'booking_date' => $order->created_at,
                     'delivery_date' => $order->delivery_date,
+                    'plateform_no' => $order->inhouse_order_block_no,
                     'garments' => $garmentCounts,
 
                 ];
@@ -762,6 +770,8 @@ class InhouseController extends Controller
                         'customer_id_primarykey' => optional($orderStatus->customer)->id ?? 'N/A',
                         'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
+                        'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
+                        'customer_profile' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
                     ];
                 });
 
@@ -813,6 +823,7 @@ class InhouseController extends Controller
                         'total_item' => $ordr->total_item,
                         'booking_date' => $ordr->created_at,
                         'delivery_date' => $ordr->delivery_date,
+                        'plateform_no' => $ordr->inhouse_order_block_no,
                         'left_items' => $count
                     ];
                 }
