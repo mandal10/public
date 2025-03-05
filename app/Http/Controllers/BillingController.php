@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
 use Illuminate\Http\Request;
 
 class BillingController extends Controller
@@ -18,9 +19,10 @@ class BillingController extends Controller
     {
         return view('Billing.customer-order-details');
     }
-    public function CreditBillHistoryList ()
+    public function CreditBillHistoryList($customerSlug)
     {
-        return view('Billing.credit-bill-history-list');
+       $customer =  Customer::firstWhere('slug',$customerSlug);
+        return view('Billing.credit-bill-history-list')->with(['customer' => $customer]);
     }
     public function FabricSelling ()
     {

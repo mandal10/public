@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\Contracts\DataTable;
 use Yajra\DataTables\Facades\DataTables;
 
 class AdvanceCustomerController extends Controller
@@ -274,10 +275,51 @@ class AdvanceCustomerController extends Controller
      * @param takes customer slug
      * @return datatable
      */
-    public function CreditBill (Request $request,$customerSlug)
+    public function CreditBill(Request $request,$customerSlug)
     {
         try{
-            return view('Billing.advanceCustomer.credit-bill');
+            $customer = $this->customer->firstWhere('slug',$customerSlug);
+            if(!$customer)
+            {
+                $notification = [
+                    'alert-type' => "error",
+                    'message'    => 'An error occurred. Please try again later.',
+                ];
+                return redirect()->back()->with($notification);
+            }
+            $orderLists = $this->order->with(['orderDetail','salesman','getPayments','customer'])
+                                      ->withSum('getPayments as t_paid_amount' ,'paid_amount')
+                                      ->where('customer_id',$customer->id);
+            if(!$orderLists)
+            {
+                $notification = [
+                    'alert-type' => "error",
+                    'message'    => 'An error occurred. Please try again later.',
+                ];
+                return redirect()->back()->with($notification);
+            }
+            if($request->ajax())
+            {
+                $orderListData = DataTables::of($orderLists)
+                                 ->editColumn('pending',function($row){
+                                    return ($row->total_payment - $row->t_paid_amount) ?? 0;
+                                 })
+                                 ->addColumn('action',function($row){
+                                    return  '<div class="table_view_icon">
+                                                    <a data-toggle="modal" data-target="#PayAdvance"
+                                                        class="user_link mr-3"> Pay</a>
+                                                    <a class="view_icon_table"
+                                                        href="'. route('credit-bill-history-list',['id' => $row->customer->slug]) .'">
+                                                        <img src="'. url('/assets/images/view-icon.svg') .'"
+                                                            alt="view-icon">
+                                                    </a>
+                                            </div>';
+                                 })
+                                 ->rawColumns(['pending','action'])
+                                 ->make(true);
+                return $orderListData;
+            }
+            return view('Billing.advanceCustomer.credit-bill')->with(['customer' => $customer]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
