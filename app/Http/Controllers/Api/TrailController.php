@@ -286,10 +286,10 @@ class TrailController extends Controller
             {
                 
                 $orderItemDetail[] = [
-                                        'customer_id'        => $orderlItemsDetail->customer_id ??'',
-                                        'customer_no'        => $orderlItemsDetail->customer->customer_id ??'',
-                                        'customer_name'      => $orderlItemsDetail->customer->name ??'',
-                                        'avtar'              => $orderlItemsDetail->customer->avtar ??'',
+                                        'id'          => $orderlItemsDetail->customer_id ??'',
+                                        'customer_id' => $orderlItemsDetail->customer->customer_id ??'',
+                                        'name'        => $orderlItemsDetail->customer->name ??'',
+                                        'avtar'       => $orderlItemsDetail->customer->avtar ??'',
                                     ];
             }
             return response()->json([
