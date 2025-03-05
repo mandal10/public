@@ -399,7 +399,7 @@ class InhouseController extends Controller
 
                 ];
             }
-            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->where('inhouse_status', [4, 5])->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->get();
+            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->whereIn('inhouse_status', [4, 5])->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->get();
             $itemDetails = [];
 
             foreach ($checkStatus as $itemdata) {
@@ -448,7 +448,7 @@ class InhouseController extends Controller
                     'item_name' => optional($itemdata->item->getGarments)->name,
                     'item_id' => $itemdata->item->id,
                     'mf_id' => $itemdata->item->mfid,
-                    'approve_status' => $itemdata->inhouse_status > 4 ? true : false,
+                    'approve_status' => $itemdata->inhouse_status == 5 ? true : false,
                     'garment_photo' => $garmentPhoto,
                     'febric_photo' => $fabricImage,
                     'garment_audio' => $audioUrl
@@ -640,7 +640,7 @@ class InhouseController extends Controller
 
                 ];
             }
-            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->where('inhouse_status', '7')->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->get();
+            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->whereIn('inhouse_status', [7,8])->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->get();
             $itemDetails = [];
 
             foreach ($checkStatus as $itemdata) {
@@ -689,7 +689,7 @@ class InhouseController extends Controller
                     'item_name' => optional($itemdata->item->getGarments)->name,
                     'item_id' => $itemdata->item->id,
                     'mf_id' => $itemdata->item->mfid,
-                    'approve_status' => $itemdata->inhouse_status > 4 ? true : false,
+                    'approve_status' => $itemdata->inhouse_status == 8 ? true : false,
                     'garment_photo' => $garmentPhoto,
                     'febric_photo' => $fabricImage,
                     'garment_audio' => $audioUrl
