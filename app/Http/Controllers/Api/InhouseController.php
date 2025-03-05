@@ -82,6 +82,7 @@ class InhouseController extends Controller
                         'delivery_date'  => optional($orderStatus->item)->delivery_date ?? 'N/A',
                         'mf_id'          => optional($orderStatus->item)->mfid ?? 'N/A',
                         'trailer_name' => optional($orderStatus->item->getTrailer)->name ?? 'N/A',
+                        'reciving_date'=>optional($orderStatus)->inhouse_receiving_date  ?? 'N/A',
                         // 'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                         // 'fabric_image'   => $imageUrl ?? 'N/A',
                         'order_by'       => ($orderStatus->item->getOrder->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
