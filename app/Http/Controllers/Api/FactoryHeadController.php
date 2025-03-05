@@ -577,6 +577,7 @@ class FactoryHeadController extends Controller
                                     ->orWhere('customers.name','like',"%{$search}%");
                 });
             }
+            
             $getOrderSendToQualityChecks = $getOrderSendToQualityChecks->paginate($request->per_page,['*'],'page',$request->page_no);
             $orderItemDetail = [];
             foreach($getOrderSendToQualityChecks as $getOrderSendToTailor)
@@ -614,5 +615,6 @@ class FactoryHeadController extends Controller
                                     ],$this->error_code);
         } 
     }
+    
 
 } 
