@@ -399,7 +399,7 @@ class InhouseController extends Controller
 
                 ];
             }
-            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->where('inhouse_status', [4, 5])->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->get();
+            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->whereIn('inhouse_status', [4, 5])->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->get();
             $itemDetails = [];
 
             foreach ($checkStatus as $itemdata) {
