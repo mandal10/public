@@ -392,6 +392,7 @@ class FactoryHeadController extends Controller
             {
                 $orderItemDetail[] = [
                                         'item_status_id'        => $getOrderSendToTailor->id ??'',
+                                        'item_id'               => $getOrderSendToTailor->item_id ??'',
                                         'order_id'              => $getOrderSendToTailor->order_id ??'',
                                         'customer_no'           => $getOrderSendToTailor->customer->customer_id ??'',
                                         'salesman_contact'      => $getOrderSendToTailor->item->getUserDetails->contact ??'',
@@ -406,7 +407,7 @@ class FactoryHeadController extends Controller
                                         'order_receiving_date'  => Carbon::parse($getOrderSendToTailor->created_at)->format('Y-m-d') ??'',
                                         'garment_images'        => json_decode($getOrderSendToTailor->item->garment_photo) ??'',
                                         'audio'                 => json_decode($getOrderSendToTailor->item->garment_audio) ??'',
-                                        'receive_status'        => ($getOrderSendToTailor->factory_head_status == 5) ? "Received" : "-" ??'',
+                                        'receive_status'        => ($getOrderSendToTailor->factory_head_status == 5) ? 1 : 0 ??'', #1 means received and 0 means not received from tailor
                                      ]; 
             }
          
@@ -417,7 +418,7 @@ class FactoryHeadController extends Controller
                                         'data'          => $orderItemDetail,
                                     ],$this->success_code);
         }catch(\Throwable $e){
-            $this->logServices->createErrorLog("Assign tailor to item in Factory Head App -".$e->getMessage()); 
+            $this->logServices->createErrorLog("Get all assign to tailor in Factory Head App -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
@@ -438,10 +439,10 @@ class FactoryHeadController extends Controller
             $getOrderItemStatus = $this->orderItemStatus->where('item_qr',$itemQrCode)->first();
             if($getOrderItemStatus){
             
-                if($getOrderItemStatus->factory_head_status == 4){
+                if($getOrderItemStatus->factory_head_status == 4){  
                     $updateDetails = [
                                         'factory_head_status' => 5 ??'', #order received from tailor 5
-                                        'quality_status'      => 1 ??'', #order send to qc 1
+                                        #'quality_status'      => 1 ??'', #order send to qc 1
                                         'item_current_status' => 6 ??'', #current status factory head 6
                                      ];
                     $getOrderItemStatus->update($updateDetails);
@@ -469,7 +470,7 @@ class FactoryHeadController extends Controller
                                         ],$this->error_code);
             }
         }catch(\Throwable $e){
-            $this->logServices->createErrorLog("Assign tailor to item in Factory Head App -".$e->getMessage()); 
+            $this->logServices->createErrorLog("Receive item from tailor in Factory Head App -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
@@ -478,6 +479,140 @@ class FactoryHeadController extends Controller
         } 
     }
     
-    
+    /**
+     * @method Reassign item to tailor
+     * @param  tailor id and order item id
+     * @return response
+     */
+    public function reassignToTailor(Request $request)
+    {
+        try{
+            $getOrderItem = $this->orderDetail->whereId($request->item_id)->first();
+            if(!empty($getOrderItem)){
+                $itemData = [
+                               'assign_to_tailor_date'      => Carbon::now()->format('Y-m-d')??'',
+                               'receiving_date_from_tailor' => $request->receiving_date ??'',
+                               'tailor_amount'              => $request->extra_amount ??'',
+                               'assign_to'                  => $request->tailor_id ??'',
+                               'assign_by'                  => $this->apiMaskedServices->userId() ??'',
+                            ];
+                $getOrderItem->update($itemData);
 
-}
+                #Update factory head status to reaasign tailor
+                $this->orderItemStatus->where('item_id',$request->item_id)->update([
+                                                                                     'factory_head_status' => 9
+                                                                                   ]);
+
+                return response()->json([
+                                           'status_code'    => $this->success_code,
+                                           'status'         => $this->success,
+                                           'message'        => 'Tailor Reassign Successfully.', 
+                                           'tailor_name'    => $request->tailor_name ??"",
+                                           'article_name'   => $getOrderItem->getGarments->name ??'',
+                                           'receiving_date' => $request->receiving_date ??'',
+                                        
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'    => $this->success_code,
+                                            'status'         => $this->success,
+                                            'message'       => 'No Data Found.', 
+                                        ],$this->success_code); 
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Reassign tailor in Factory Head App -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        } 
+    }
+    
+    /**
+     * @method Assign item to Quality Check
+     * @param 
+     * @return response
+     */
+    public function assignItemToQualityCheck()
+    {
+        try{
+                #Update item status send request to qc from factory head(Assign all received item from tailor assign to Qc)
+                $this->orderItemStatus->where('factory_head_status',5)->update([
+                                                                                    'factory_head_status' => 6 ??'',
+                                                                                    'quality_status'      => 1 ??'',
+                                                                               ]);
+
+                return response()->json([
+                                           'status_code'    => $this->success_code,
+                                           'status'         => $this->success,
+                                           'message'        => 'Quality Check Assign Successfully.', 
+                                        ],$this->success_code);
+            
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Assign all received item from tailor assign to Qc in Factory Head App -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        } 
+    }
+    
+    /**
+     * @method Get Assign item to Quality Check
+     * @param 
+     * @return response
+     */
+    public function getAssignItemToQualityCheck(Request $request)
+    {
+        try{
+                
+            $getOrderSendToQualityChecks = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.quality_status')->whereIn('quality_status',[1,2])->latest();
+            $search = $request->search ??'';
+            if($search){
+                $getOrderSendToQualityChecks->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderSendToQualityChecks) use($search){
+                        $getOrderSendToQualityChecks->where('customers.contact','like',"%{$search}%")
+                                    ->orWhere('customers.customer_id','like',"%{$search}%")
+                                    ->orWhere('customers.name','like',"%{$search}%");
+                });
+            }
+            $getOrderSendToQualityChecks = $getOrderSendToQualityChecks->paginate($request->per_page,['*'],'page',$request->page_no);
+            $orderItemDetail = [];
+            foreach($getOrderSendToQualityChecks as $getOrderSendToTailor)
+            {
+                $orderItemDetail[] = [
+                                        'item_status_id'        => $getOrderSendToTailor->id ??'',
+                                        'item_id'               => $getOrderSendToTailor->item_id ??'',
+                                        'order_id'              => $getOrderSendToTailor->order_id ??'',
+                                        'customer_no'           => $getOrderSendToTailor->customer->customer_id ??'',
+                                        'salesman_contact'      => $getOrderSendToTailor->item->getUserDetails->contact ??'',
+                                        'order_by'              => ($getOrderSendToTailor->item->getOrder->order_add_from == 1)  ? $getOrderSendToTailor->item->getUserDetails->name." | Salesman" : $getOrderSendToTailor->item->getUserDetails->name." | Measurment" ??'',
+                                        'item_name'             => ($getOrderSendToTailor->item->inventory_id) ? $getOrderSendToTailor->item->getGarments->name.' | '. $getOrderSendToTailor->item->getInventory->article_no : $getOrderSendToTailor->item->getGarments->name ??'',
+                                        'order_no'              => $getOrderSendToTailor->ordersdetail->order_no ??'',
+                                        'delivery_date'         => $getOrderSendToTailor->item->delivery_date ??'',
+                                        'order_receiving_date'  => Carbon::parse($getOrderSendToTailor->created_at)->format('Y-m-d') ??'',
+                                        'garment_images'        => json_decode($getOrderSendToTailor->item->garment_photo) ??'',
+                                        'audio'                 => json_decode($getOrderSendToTailor->item->garment_audio) ??'',
+                                        'receive_status'        => ($getOrderSendToTailor->quality_status == 2) ? 1 : 0 ??'', #1 means qc received and 0 means qc not received from Factory Head
+                                     ]; 
+            }
+         
+            return response()->json([
+                                        'status_code'   => $this->success_code,
+                                        'status'        => $this->success,
+                                        'message'       => 'Item Fetched Successfully.', 
+                                        'data'          => $orderItemDetail,
+                                    ],$this->success_code);
+            
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get All Assign item to Qc in Factory Head App -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        } 
+    }
+
+} 
