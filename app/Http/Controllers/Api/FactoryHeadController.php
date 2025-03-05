@@ -377,7 +377,7 @@ class FactoryHeadController extends Controller
     public function getTailorOrder(Request $request)
     {
         try{
-            $getOrderSendToTailors = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id')->where(['factory_head_status'=> 4])->latest();
+            $getOrderSendToTailors = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status')->whereIn('factory_head_status',[4,5])->latest();
             $search = $request->search ??'';
             if($search){
                 $getOrderSendToTailors->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderSendToTailors) use($search){
@@ -406,7 +406,8 @@ class FactoryHeadController extends Controller
                                         'order_receiving_date'  => Carbon::parse($getOrderSendToTailor->created_at)->format('Y-m-d') ??'',
                                         'garment_images'        => json_decode($getOrderSendToTailor->item->garment_photo) ??'',
                                         'audio'                 => json_decode($getOrderSendToTailor->item->garment_audio) ??'',
-                                    ]; 
+                                        'receive_status'        => ($getOrderSendToTailor->factory_head_status == 5) ? "Received" : "-" ??'',
+                                     ]; 
             }
          
             return response()->json([
@@ -440,6 +441,7 @@ class FactoryHeadController extends Controller
                 if($getOrderItemStatus->factory_head_status == 4){
                     $updateDetails = [
                                         'factory_head_status' => 5 ??'', #order received from tailor 5
+                                        'quality_status'      => 1 ??'', #order send to qc 1
                                         'item_current_status' => 6 ??'', #current status factory head 6
                                      ];
                     $getOrderItemStatus->update($updateDetails);
@@ -452,13 +454,13 @@ class FactoryHeadController extends Controller
                                                 'type'          => 1,
                                                 'message'       => 'Item Received Successfully.', 
                                             ],$this->success_code);
-                    }else{
-                        return response()->json([
-                                                    'status_code'  => $this->error_code,
-                                                    'status'       => $this->error,
-                                                    'message'      => 'Invalid QR Code.', 
-                                                ],$this->error_code);
-                    }
+                }else{
+                    return response()->json([
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
+                                                'message'      => 'Item Already Received.', 
+                                            ],$this->error_code);
+                }
             }else{
                 return response()->json([
                                             'status_code'  => $this->error_code,
@@ -475,6 +477,7 @@ class FactoryHeadController extends Controller
                                     ],$this->error_code);
         } 
     }
-
+    
+    
 
 }
