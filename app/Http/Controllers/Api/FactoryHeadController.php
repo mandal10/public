@@ -568,7 +568,7 @@ class FactoryHeadController extends Controller
     {
         try{
                 
-            $getOrderSendToQualityChecks = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.quality_status')->whereIn('quality_status',[1,2])->latest();
+            $getOrderSendToQualityChecks = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.quality_status','order_item_statuses.item_current_status')->whereIn('quality_status',[1,2])->latest();
             $search = $request->search ??'';
             if($search){
                 $getOrderSendToQualityChecks->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderSendToQualityChecks) use($search){
@@ -596,7 +596,8 @@ class FactoryHeadController extends Controller
                                         'garment_images'        => json_decode($getOrderSendToTailor->item->garment_photo) ??'',
                                         'audio'                 => json_decode($getOrderSendToTailor->item->garment_audio) ??'',
                                         'receive_status'        => ($getOrderSendToTailor->quality_status == 2) ? 1 : 0 ??'', #1 means qc received and 0 means qc not received from Factory Head
-                                     ]; 
+                                        'current_status'        =>  $this->apiMaskedServices->getOrderStaus($getOrderSendToTailor->item_current_status)??'Quality Check',
+                                    ]; 
             }
          
             return response()->json([
