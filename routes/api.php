@@ -271,4 +271,7 @@ Route::get('order-from-delivery',[InhouseController::class,'deliveryOrderList'])
 Route::post('order-list-delivery-details',[InhouseController::class,'deliveryOrderIdList']);
 Route::post('order-delivery-details',[InhouseController::class,'deliveryOrderdetails']);
 Route::get('order-conform-from-delivery/{qr}',[InhouseController::class,'deliveryOrderConform']);
+Route::get('delayed-order-list',[InhouseController::class,'delayedOrderList']);
+Route::post('order-list-delayed-order-details',[InhouseController::class,'dslayedOrderIdList']);
+Route::post('order-delayed-order-details',[InhouseController::class,'delayedOrderdetails']);
 });
