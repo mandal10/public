@@ -7,7 +7,7 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
-                        <a href="{{ route('credit-bill') }}" class="back_arrow">
+                        <a href="{{ route('credit-bill',['id' => $customer->slug]) }}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
@@ -23,7 +23,7 @@
                                 <a class="Outstanding_btn">
                                     Outstanding Bal. : 1,00,000
                                 </a>
-                                <a href="{{ route('billing-history',['id' => 'eEPLLurz7E']) }}" class="add_btn">
+                                <a href="{{ route('billing-history',['id' => $customer->slug]) }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                     Bill History
                                 </a>
@@ -33,10 +33,10 @@
                                         <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
                                     </button>
                                     <div class="dropdown-menu order_history_drop">
-                                        <a href="{{ route('order-history') }}">
+                                        <a href="{{ route('order-history',['id' => $customer->slug]) }}">
                                             <img src="{{ url('assets/images/history.svg') }}" alt="history">
                                             Order History</a>
-                                        <a href="{{ route('credit-bill') }}">
+                                        <a href="{{ route('credit-bill',['id' => $customer->slug]) }}">
                                             <img src="{{ url('assets/images/creadit.svg') }}" alt="creadit">
                                             Credit Bill</a>
                                     </div>
