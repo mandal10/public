@@ -290,7 +290,7 @@ class TrailController extends Controller
                                         'customer_id' => $orderlItemsDetail->customer->customer_id ??'',
                                         'name'        => $orderlItemsDetail->customer->name ??'',
                                         'avtar'       => $orderlItemsDetail->customer->avtar ??'',
-                                    ];
+                                     ];
             }
             return response()->json([
                                         'status_code'        => $this->success_code,
