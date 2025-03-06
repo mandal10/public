@@ -189,14 +189,16 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-order-item-detail-factory-head/{orderItemId}',[FactoryHeadController::class,'getItemDetails']);
     Route::post('assign-tailor-to-item-factory-head',[FactoryHeadController::class,'assignTailorToItem']);
     Route::get('get-item-assign-to-tailor-factory-head',[FactoryHeadController::class,'getTailorOrder']);
-    Route::get('received-item-from-tailor-factory-head/{orderItemStatusQrCode}',[FactoryHeadController::class,'receivedItemFromTailor']);
+    Route::get('received-item-from-tailor-factory-head/{orderItemStatusQrCode}/{type}',[FactoryHeadController::class,'receivedItemFromTailor']);
     Route::post('reassign-tailor-factory-head',[FactoryHeadController::class,'reassignToTailor']);
+
     /*----------------------------------Qualityin Check api in Factory Head App Routes------------*/
-    Route::get('assign-item-to-quality-check',[FactoryHeadController::class,'assignItemToQualityCheck']);
+    Route::get('assign-item-to-quality-check/{type}',[FactoryHeadController::class,'assignItemToQualityCheck']);
     Route::get('get-assign-item-to-quality-check',[FactoryHeadController::class,'getAssignItemToQualityCheck']);
     Route::get('get-item-return-from-quality-check',[FactoryHeadController::class,'getItemReturnFromQualityCheck']);
     Route::get('get-reassign-tailor-item-return-from-quality-check',[FactoryHeadController::class,'getItemReassignToTailorReturnFromQualityCheck']);
-    Route::get('received-reassign-item-from-qc-factory-head/{orderItemStatusQrCode}',[FactoryHeadController::class,'receivedReassignItemFromFactoryHead']);
+    Route::get('receive-reassign-item-from-qc/{orderItemStatusQrCode}',[FactoryHeadController::class,'receivedReassignItemFromQc']);
+
 
     #----------------------------------------Tailor Routes--------------------------------------------
     Route::get('tailors-list',[TailorController::class,'index']);

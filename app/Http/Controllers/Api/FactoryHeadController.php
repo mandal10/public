@@ -433,34 +433,59 @@ class FactoryHeadController extends Controller
      * @param  item qr code
      * @return response
      */
-    public function receivedItemFromTailor($itemQrCode)
+    public function receivedItemFromTailor($itemQrCode,$type)
     {
         try{
             $getOrderItemStatus = $this->orderItemStatus->where('item_qr',$itemQrCode)->first();
             if($getOrderItemStatus){
-            
-                if($getOrderItemStatus->factory_head_status == 4){  
-                    $updateDetails = [
-                                        'factory_head_status' => 5 ??'', #order received from tailor 5
-                                        #'quality_status'      => 1 ??'', #order send to qc 1
-                                        'item_current_status' => 6 ??'', #current status factory head 6
-                                     ];
-                    $getOrderItemStatus->update($updateDetails);
+                
+                if($type == 1){
+                    if($getOrderItemStatus->factory_head_status == 4){  
+                        $updateDetails = [
+                                            'factory_head_status' => 5 ??'', #order received from tailor 5
+                                            #'quality_status'      => 1 ??'', #order send to qc 1
+                                            'item_current_status' => 6 ??'', #current status factory head 6
+                                        ];
+                        $getOrderItemStatus->update($updateDetails);
 
-                    $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>6]);
+                        $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>6]);
 
-                    return response()->json([
-                                                'status_code'   => $this->success_code,
-                                                'status'        => $this->success,
-                                                'type'          => 1,
-                                                'message'       => 'Item Received Successfully.', 
-                                            ],$this->success_code);
+                        return response()->json([
+                                                    'status_code'   => $this->success_code,
+                                                    'status'        => $this->success,
+                                                    'type'          => 1,
+                                                    'message'       => 'Item Received Successfully.', 
+                                                ],$this->success_code);
+                    }else{
+                        return response()->json([
+                                                    'status_code'  => $this->error_code,
+                                                    'status'       => $this->error,
+                                                    'message'      => 'Item Already Received.', 
+                                                ],$this->error_code);
+                    }
                 }else{
-                    return response()->json([
-                                                'status_code'  => $this->error_code,
-                                                'status'       => $this->error,
-                                                'message'      => 'Item Already Received.', 
-                                            ],$this->error_code);
+                    if($getOrderItemStatus->factory_head_status == 10){  
+                        $updateDetails = [
+                                            'factory_head_status' => 11 ??'', #order received from tailor 5
+                                            'item_current_status' => 6 ??'', #current status factory head 6
+                                        ];
+                        $getOrderItemStatus->update($updateDetails);
+
+                        $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>6]);
+
+                        return response()->json([
+                                                    'status_code'   => $this->success_code,
+                                                    'status'        => $this->success,
+                                                    'type'          => 1,
+                                                    'message'       => 'Item Received Successfully.', 
+                                                ],$this->success_code);
+                    }else{
+                        return response()->json([
+                                                    'status_code'  => $this->error_code,
+                                                    'status'       => $this->error,
+                                                    'message'      => 'Item Already Received.', 
+                                                ],$this->error_code);
+                    }
                 }
             }else{
                 return response()->json([
@@ -500,7 +525,7 @@ class FactoryHeadController extends Controller
 
                 #Update factory head status to reaasign tailor
                 $this->orderItemStatus->where('item_id',$request->item_id)->update([
-                                                                                     'factory_head_status' => 9
+                                                                                     'factory_head_status' => 10
                                                                                    ]);
 
                 return response()->json([
@@ -531,23 +556,38 @@ class FactoryHeadController extends Controller
     
     /**
      * @method Assign item to Quality Check
-     * @param 
+     * @param  type 1 for assign item to qc first time and 2 for again assign after re-received from tailor
      * @return response
      */
-    public function assignItemToQualityCheck()
+    public function assignItemToQualityCheck($type)
     {
         try{
-                #Update item status send request to qc from factory head(Assign all received item from tailor assign to Qc)
-                $this->orderItemStatus->where('factory_head_status',5)->update([
-                                                                                    'factory_head_status' => 6 ??'',
-                                                                                    'quality_status'      => 1 ??'',
-                                                                               ]);
+                if($type == 1){
+                    #Update item status send request to qc from factory head(Assign all received item from tailor assign to Qc)
+                    $this->orderItemStatus->where('factory_head_status',5)->update([
+                                                                                            'factory_head_status' => 6 ??'',
+                                                                                            'quality_status'      => 1 ??'',
+                                                                                    ]);
 
-                return response()->json([
-                                           'status_code'    => $this->success_code,
-                                           'status'         => $this->success,
-                                           'message'        => 'Quality Check Assign Successfully.', 
-                                        ],$this->success_code);
+                    return response()->json([
+                                                'status_code'    => $this->success_code,
+                                                'status'         => $this->success,
+                                                'message'        => 'Quality Check Assign Successfully.', 
+                                            ],$this->success_code);
+                }else{
+                    #Update item status send request to qc from factory head(Assign all re-received item from tailor re-assign to Qc)
+                    $this->orderItemStatus->where('factory_head_status',11)->update([
+                                                                                        'factory_head_status' => 12 ??'',
+                                                                                        'quality_status'      => 7 ??'',
+                                                                                    ]);
+
+                    return response()->json([
+                                                'status_code'    => $this->success_code,
+                                                'status'         => $this->success,
+                                                'message'        => 'Quality Check Re-assign Successfully.', 
+                                            ],$this->success_code);
+                }
+                
             
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Assign all received item from tailor assign to Qc in Factory Head App -".$e->getMessage()); 
@@ -734,16 +774,16 @@ class FactoryHeadController extends Controller
      * @param QRcode
      * @return response
      */
-    public function receivedReassignItemFromFactoryHead($itemQrCode)
+    public function receivedReassignItemFromQc($itemQrCode)
     {
         try{
             $getOrderItemStatus = $this->orderItemStatus->where('item_qr',$itemQrCode)->first();
             if($getOrderItemStatus){
             
-                if($getOrderItemStatus->factory_head_status == 4){  
+                if($getOrderItemStatus->factory_head_status == 8){  
                     $updateDetails = [
-                                        'factory_head_status' => 5 ??'', #order received from tailor 5
-                                        #'quality_status'      => 1 ??'', #order send to qc 1
+                                        'factory_head_status' => 9 ??'', #order received from tailor 5
+                                        'quality_status'      => 5 ??'', #order send to qc 1
                                         'item_current_status' => 6 ??'', #current status factory head 6
                                      ];
                     $getOrderItemStatus->update($updateDetails);
@@ -779,4 +819,6 @@ class FactoryHeadController extends Controller
                                     ],$this->error_code);
         } 
     }
+
+    
 } 
