@@ -817,7 +817,7 @@ class InventoryController extends Controller
      * @param item id
      * @return response
      */
-    public function getOrderByItem(Request $request)
+    public function getItemByInventory(Request $request)
     {
         try{
             $inventoryQuery = DB::table('inventories')->select(DB::raw('selling_price*qty as total_selling'),'inventories.id','inventories.images','inventories.selling_price','inventories.mfid','inventories.article_no')->where('inventories.item_id',$request->id)->latest();
