@@ -43,6 +43,8 @@ class OrderDetail extends Model
                            'pattern_cutter_assign_to',
                            'trim_assign_to',
                            'altration_assign_to',
+                           'altration_assign_by',
+                           'altration_amount',
                            'status',
                            'discount_voucher',
                            'discount_amount',

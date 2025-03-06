@@ -20,7 +20,7 @@ use App\Http\Controllers\Api\FabricSellingController;
 use App\Http\Controllers\Api\IncentiveController;
 use App\Http\Controllers\Api\PatternCutterController;
 use App\Http\Controllers\Api\FactoryHeadController;
-use App\Http\Controllers\Api\trimsController;
+use App\Http\Controllers\Api\trimsController;   
 use App\Http\Controllers\Api\TailorController;
 use App\Http\Controllers\Api\QualityController;
 use App\Http\Controllers\Api\AlterationController;
@@ -47,7 +47,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*-----------------------------------Dashboard Routes(Inventory App Api)-----------------------------------*/
     Route::get('dashboard',[LoginController::class,'dashboard']);
     
-    /*-----------------------------------Get Orders by Item(suting, shrirting)  Routes(Inventory App Api)-----------------------------------*/
+    /*-----------------------------------Get Inventory by Item(suting, shrirting)  Routes(Inventory App Api)-----------------------------------*/
     Route::get('get-item-by-inventory',[InventoryController::class,'getItemByInventory']);
 
     /*-----------------------------------Vendor Routes(Inventory App Api)-----------------------------------*/
@@ -195,6 +195,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('assign-item-to-quality-check',[FactoryHeadController::class,'assignItemToQualityCheck']);
     Route::get('get-assign-item-to-quality-check',[FactoryHeadController::class,'getAssignItemToQualityCheck']);
     Route::get('get-item-return-from-quality-check',[FactoryHeadController::class,'getItemReturnFromQualityCheck']);
+    Route::get('get-reassign-tailor-item-return-from-quality-check',[FactoryHeadController::class,'getItemReassignToTailorReturnFromQualityCheck']);
 
 
     #----------------------------------------Tailor Routes--------------------------------------------
