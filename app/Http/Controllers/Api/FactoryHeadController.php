@@ -665,7 +665,7 @@ class FactoryHeadController extends Controller
     public function getItemReturnFromQualityCheck(Request $request)
     {
         try{
-            $getOrderSendToQualityChecks = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.quality_status','order_item_statuses.item_current_status')->whereIn('factory_head_status',[8,9])->latest();
+            $getOrderSendToQualityChecks = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.item_current_status')->whereIn('factory_head_status',[8,9])->latest();
             $search = $request->search ??'';
             if($search){
                 $getOrderSendToQualityChecks->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderSendToQualityChecks) use($search){
@@ -692,7 +692,7 @@ class FactoryHeadController extends Controller
                                         'order_receiving_date'  => Carbon::parse($getOrderSendToTailor->created_at)->format('Y-m-d') ??'',
                                         'garment_images'        => json_decode($getOrderSendToTailor->item->garment_photo) ??'',
                                         'audio'                 => json_decode($getOrderSendToTailor->item->garment_audio) ??'',
-                                        'receive_status'        => ($getOrderSendToTailor->quality_status == 9) ? 1 : 0 ??'', #1 means Factory head received and 0 means Fh not received from qc
+                                        'receive_status'        => ($getOrderSendToTailor->factory_head_status == 9) ? 1 : 0 ??'', #1 means Factory head received and 0 means Fh not received from qc
                                         'current_status'        =>  $this->apiMaskedServices->getOrderStaus($getOrderSendToTailor->item_current_status)?? '',
                                     ]; 
             }
