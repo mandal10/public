@@ -48,7 +48,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('dashboard',[LoginController::class,'dashboard']);
     
     /*-----------------------------------Get Orders by Item(suting, shrirting)  Routes(Inventory App Api)-----------------------------------*/
-    Route::get('get-order-by-item',[InventoryController::class,'getOrderByItem']);
+    Route::get('get-item-by-inventory',[InventoryController::class,'getItemByInventory']);
 
     /*-----------------------------------Vendor Routes(Inventory App Api)-----------------------------------*/
     Route::get('get-vendors',[VendorController::class,'index']);
