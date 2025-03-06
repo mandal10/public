@@ -45,6 +45,9 @@ class OrderDetail extends Model
                            'altration_assign_to',
                            'altration_assign_by',
                            'altration_amount',
+                           'alteration_assign_date',
+                           'receiving_from_alteration_date',
+                           'receive_status_from_alteration',
                            'status',
                            'discount_voucher',
                            'discount_amount',
@@ -59,7 +62,7 @@ class OrderDetail extends Model
                            'added_by',
                            'updated_by'
                         ];
-                        
+                                            
                         
     /**                    
      * @method Get Inventory details
