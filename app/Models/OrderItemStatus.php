@@ -28,6 +28,7 @@ class OrderItemStatus extends Model
                           'delivery_status',
                           'billing_status',
                           'item_current_status',
+                          'inhouse_receiving_date'
                         ];
 
   public function customer()

@@ -43,6 +43,11 @@ class OrderDetail extends Model
                            'pattern_cutter_assign_to',
                            'trim_assign_to',
                            'altration_assign_to',
+                           'altration_assign_by',
+                           'altration_amount',
+                           'alteration_assign_date',
+                           'receiving_from_alteration_date',
+                           'receive_status_from_alteration',
                            'status',
                            'discount_voucher',
                            'discount_amount',
@@ -57,7 +62,7 @@ class OrderDetail extends Model
                            'added_by',
                            'updated_by'
                         ];
-                        
+                                            
                         
     /**                    
      * @method Get Inventory details
@@ -143,6 +148,14 @@ class OrderDetail extends Model
     public function getGarmentscount(): BelongsTo
     {
         return $this->belongsTo(Garments::class, 'garment_type', 'id');
+    }
+
+    /**
+     * @method  Get tailor information
+     */
+    public function getTrailor():BelongsTo
+    {
+        return $this->belongsTo(Tailor::class,'assign_to','id');
     }
 
 

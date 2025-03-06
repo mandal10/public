@@ -76,7 +76,7 @@ class QualityController extends Controller
                         'item_name'      => optional($orderStatus->item->getGarments)->name ?? 'N/A',
                         'item_id'        => optional($orderStatus->item)->id ?? 'N/A',
                         'salesman_name'  => optional($orderStatus->salesman)->name ?? 'N/A',
-                        'salesman_name'  => optional($orderStatus->salesman)->contact ?? 'N/A',
+                        'salesman_contact'  => optional($orderStatus->salesman)->contact ?? 'N/A',
                         'role'  => optional($orderStatus->salesman->role)->name ?? 'N/A',
                         'customer_id'    => optional($orderStatus->customer)->customer_id ?? 'N/A',
                         'customer_name'  => optional($orderStatus->customer)->name ?? 'N/A',
