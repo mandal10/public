@@ -19,11 +19,7 @@ class BillingController extends Controller
     {
         return view('Billing.customer-order-details');
     }
-    public function CreditBillHistoryList($customerSlug)
-    {
-       $customer =  Customer::firstWhere('slug',$customerSlug);
-        return view('Billing.credit-bill-history-list')->with(['customer' => $customer]);
-    }
+   
     public function FabricSelling ()
     {
         return view('Billing.fabric-selling');
@@ -32,5 +28,8 @@ class BillingController extends Controller
     {
         return view('Billing.fabric-selling-details');
     }
+
+
+    
  
 }

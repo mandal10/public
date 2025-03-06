@@ -269,74 +269,6 @@ class AdvanceCustomerController extends Controller
             return redirect()->back()->with($notification);
         }
     }
-
-    /**
-     * @method helps to get credit bills list
-     * @param takes customer slug
-     * @return datatable
-     */
-    public function CreditBill(Request $request,$customerSlug)
-    {
-        try{
-            $customer = $this->customer->withSum('orders as total_order_pay_amount','total_payment')
-                                       ->withSum('getPayments as t_paid_amount' ,'paid_amount')
-                                       ->firstWhere('slug',$customerSlug);
-            if(!$customer)
-            {
-                $notification = [
-                    'alert-type' => "error",
-                    'message'    => 'An error occurred. Please try again later.',
-                ];
-                return redirect()->back()->with($notification);
-            }
-            $orderLists = $this->order->with(['orderDetail','salesman','getPayments','customer'])
-                                      ->withSum('getPayments as t_paid_amount' ,'paid_amount')
-                                      ->where('customer_id',$customer->id);
-           
-        
-            //                          dd($pendingCustomer);
-
-            if(!$orderLists)
-            {
-                $notification = [
-                    'alert-type' => "error",
-                    'message'    => 'An error occurred. Please try again later.',
-                ];
-                return redirect()->back()->with($notification);
-            }
-            if($request->ajax())
-            {
-                $orderListData = DataTables::of($orderLists)
-                                 ->addColumn('pending',function($row){
-                                    return ($row->total_payment - $row->t_paid_amount) ?? 0;
-                                 })
-                                 ->addColumn('action',function($row){
-                                    return  '<div class="table_view_icon">
-                                                    <a onclick="openPayModal('.addslashes($row->order_no).','.addslashes($row->total_payment).','.addslashes($row->t_paid_amount).','.addslashes($row->advance_payment).',\''.$row->slug.'\')"
-                                                        class="user_link mr-3"> Pay</a>
-                                                    <a class="view_icon_table"
-                                                        href="'. route('credit-bill-history-list',['id' => $row->customer->slug]) .'">
-                                                        <img src="'. url('/assets/images/view-icon.svg') .'"
-                                                            alt="view-icon">
-                                                    </a>
-                                            </div>';
-                                 })
-                                 ->rawColumns(['pending','action'])
-                                 ->make(true);
-                return $orderListData;
-            }
-            return view('Billing.advanceCustomer.credit-bill')->with(['customer' => $customer]);
-        }catch(\Throwable $e)
-        {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
-                'message'    => 'An error occurred. Please try again later.',
-                'alert-type' => 'error'
-                ];
-            return redirect()->back()->with($notification);
-        }
-    }
-
     /**
      * @method helps to check credit coupon(GET)
      * @param request
@@ -684,5 +616,97 @@ class AdvanceCustomerController extends Controller
             return redirect()->back()->with($notification);
         }
 }
+
+/********************  Credit Bill *************** */
+/**
+     * @method helps to get credit bills list
+     * @param takes customer slug
+     * @return datatable
+     */
+    public function CreditBill(Request $request,$customerSlug)
+    {
+        try{
+            $customer = $this->customer->withSum('orders as total_order_pay_amount','total_payment')
+                                       ->withSum('getPayments as t_paid_amount' ,'paid_amount')
+                                       ->firstWhere('slug',$customerSlug);
+            if(!$customer)
+            {
+                $notification = [
+                    'alert-type' => "error",
+                    'message'    => 'An error occurred. Please try again later.',
+                ];
+                return redirect()->back()->with($notification);
+            }
+            $orderLists = $this->order->with(['orderDetail','salesman','getPayments','customer'])
+                                      ->withSum('getPayments as t_paid_amount' ,'paid_amount')
+                                      ->where('customer_id',$customer->id);
+           
+        
+            //                          dd($pendingCustomer);
+
+            if(!$orderLists)
+            {
+                $notification = [
+                    'alert-type' => "error",
+                    'message'    => 'An error occurred. Please try again later.',
+                ];
+                return redirect()->back()->with($notification);
+            }
+            if($request->ajax())
+            {
+                $orderListData = DataTables::of($orderLists)
+                                 ->addColumn('pending',function($row){
+                                    return ($row->total_payment - $row->t_paid_amount) ?? 0;
+                                 })
+                                 ->addColumn('action',function($row){
+                                    return  '<div class="table_view_icon">
+                                                    <a onclick="openPayModal('.addslashes($row->order_no).','.addslashes($row->total_payment).','.addslashes($row->t_paid_amount).','.addslashes($row->advance_payment).',\''.$row->slug.'\')"
+                                                        class="user_link mr-3"> Pay</a>
+                                                    <a class="view_icon_table"
+                                                        href="'. route('credit-bill-history-list',['id' => $row->customer->slug]) .'">
+                                                        <img src="'. url('/assets/images/view-icon.svg') .'"
+                                                            alt="view-icon">
+                                                    </a>
+                                            </div>';
+                                 })
+                                 ->rawColumns(['pending','action'])
+                                 ->make(true);
+                return $orderListData;
+            }
+            return view('Billing.creditBill.credit-bill')->with(['customer' => $customer]);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    /**
+     * @method helps to get the credit bill history page (GET)
+     * @param takes customer slug
+     * @return view
+     */
+    public function CreditBillHistoryList($customerSlug)
+    {
+        try{
+            $customer =  Customer::firstWhere('slug',$customerSlug);
+            // dd($customer);
+            return view('Billing.creditBill.credit-bill-history-list')->with(['customer' => $customer]);
+        }
+        catch(\Throwable $e)
+       {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+            return redirect()->back()->with($notification);
+       }
+    
+    }
+
 
 }

@@ -188,6 +188,7 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/advance-customer-details/{id}', [AdvanceCustomerController::class, 'AdvanceCustomerDetails'])->name('advance-customer-details');
     Route::get('/billing-history/{id}', [AdvanceCustomerController::class, 'BillingHistory'])->name('billing-history');
     Route::get('/credit-bill/{id}', [AdvanceCustomerController::class, 'CreditBill'])->name('credit-bill');
+    Route::get('/credit-bill-history-list/{id}', [AdvanceCustomerController::class, 'CreditBillHistoryList'])->name('credit-bill-history-list');
     Route::get('check-credit-coupon',[AdvanceCustomerController::class,'checkCreditCoupon'])->name('check-credit-coupon');
     Route::get('submit-advance-payment',[AdvanceCustomerController::class,'advanceRecieved'])->name('submit-advance-payment');
 
@@ -212,7 +213,6 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/dashboard', [BillingController::class, 'Dashboard'])->name('dashboard');
     Route::get('/cash-listing', [BillingController::class, 'CashListing'])->name('cash-listing');
     Route::get('/customer-order-details', [BillingController::class, 'CustomerOrderDetails'])->name('customer-order-details');
-    Route::get('/credit-bill-history-list/{id}', [BillingController::class, 'CreditBillHistoryList'])->name('credit-bill-history-list');
     Route::get('/fabric-selling', [BillingController::class, 'FabricSelling'])->name('fabric-selling');
     Route::get('/fabric-selling-details', [BillingController::class, 'FabricSellingDetails'])->name('fabric-selling-details');
 
