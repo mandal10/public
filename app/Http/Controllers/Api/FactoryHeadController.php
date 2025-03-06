@@ -728,6 +728,55 @@ class FactoryHeadController extends Controller
                                     ],$this->error_code);
         } 
     }
+    
+    /**
+     * @method Receive return item from  Quality Check
+     * @param QRcode
+     * @return response
+     */
+    public function receivedReassignItemFromFactoryHead($itemQrCode)
+    {
+        try{
+            $getOrderItemStatus = $this->orderItemStatus->where('item_qr',$itemQrCode)->first();
+            if($getOrderItemStatus){
+            
+                if($getOrderItemStatus->factory_head_status == 4){  
+                    $updateDetails = [
+                                        'factory_head_status' => 5 ??'', #order received from tailor 5
+                                        #'quality_status'      => 1 ??'', #order send to qc 1
+                                        'item_current_status' => 6 ??'', #current status factory head 6
+                                     ];
+                    $getOrderItemStatus->update($updateDetails);
 
+                    $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>6]);
 
+                    return response()->json([
+                                                'status_code'   => $this->success_code,
+                                                'status'        => $this->success,
+                                                'type'          => 1,
+                                                'message'       => 'Item Received Successfully.', 
+                                            ],$this->success_code);
+                }else{
+                    return response()->json([
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
+                                                'message'      => 'Item Already Received.', 
+                                            ],$this->error_code);
+                }
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Invalid QR Code.', 
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Receive return item from  Quality Check in Factory Head App -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        } 
+    }
 } 
