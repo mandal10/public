@@ -401,7 +401,7 @@ class FactoryHeadController extends Controller
                                         'order_no'              => $getOrderSendToTailor->ordersdetail->order_no ??'',
                                         'embroidery'            => ($getOrderSendToTailor->item->embroidery_amount == 0) ? "No" : "Yes" ??'',
                                         'mfid'                  => ($getOrderSendToTailor->item->inventory_id) ? $getOrderSendToTailor->item->getInventory->mfid : '-' ??'',
-                                        'tailor_name'           => $getOrderSendToTailor->item->getTrailer->name ??'',
+                                        'tailor_name'           => $getOrderSendToTailor->item->getTrailor->name ??'',
                                         'tailor_receiving_date' => $getOrderSendToTailor->item->receiving_date_from_tailor ??'',
                                         'delivery_date'         => $getOrderSendToTailor->item->delivery_date ??'',
                                         'order_receiving_date'  => Carbon::parse($getOrderSendToTailor->created_at)->format('Y-m-d') ??'',
@@ -617,5 +617,59 @@ class FactoryHeadController extends Controller
         } 
     }
     
-
+    /**
+     * @method Get Assign item to Quality Check
+     * @param 
+     * @return response
+     */
+    public function getItemReturnFromQualityCheck(Request $request)
+    {
+        try{
+            $getOrderSendToQualityChecks = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.quality_status','order_item_statuses.item_current_status')->whereIn('factory_head_status',[8,9,10,11])->latest();
+            $search = $request->search ??'';
+            if($search){
+                $getOrderSendToQualityChecks->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderSendToQualityChecks) use($search){
+                        $getOrderSendToQualityChecks->where('customers.contact','like',"%{$search}%")
+                                    ->orWhere('customers.customer_id','like',"%{$search}%")
+                                    ->orWhere('customers.name','like',"%{$search}%");
+                });
+            }
+            
+            $getOrderSendToQualityChecks = $getOrderSendToQualityChecks->paginate($request->per_page,['*'],'page',$request->page_no);
+            $orderItemDetail = [];
+            foreach($getOrderSendToQualityChecks as $getOrderSendToTailor)
+            {
+                $orderItemDetail[] = [
+                                        'item_status_id'        => $getOrderSendToTailor->id ??'',
+                                        'item_id'               => $getOrderSendToTailor->item_id ??'',
+                                        'order_id'              => $getOrderSendToTailor->order_id ??'',
+                                        'customer_no'           => $getOrderSendToTailor->customer->customer_id ??'',
+                                        'salesman_contact'      => $getOrderSendToTailor->item->getUserDetails->contact ??'',
+                                        'order_by'              => ($getOrderSendToTailor->item->getOrder->order_add_from == 1)  ? $getOrderSendToTailor->item->getUserDetails->name." | Salesman" : $getOrderSendToTailor->item->getUserDetails->name." | Measurment" ??'',
+                                        'item_name'             => ($getOrderSendToTailor->item->inventory_id) ? $getOrderSendToTailor->item->getGarments->name.' | '. $getOrderSendToTailor->item->getInventory->article_no : $getOrderSendToTailor->item->getGarments->name ??'',
+                                        'order_no'              => $getOrderSendToTailor->ordersdetail->order_no ??'',
+                                        'delivery_date'         => $getOrderSendToTailor->item->delivery_date ??'',
+                                        'order_receiving_date'  => Carbon::parse($getOrderSendToTailor->created_at)->format('Y-m-d') ??'',
+                                        'garment_images'        => json_decode($getOrderSendToTailor->item->garment_photo) ??'',
+                                        'audio'                 => json_decode($getOrderSendToTailor->item->garment_audio) ??'',
+                                        'receive_status'        => ($getOrderSendToTailor->quality_status == 9) ? 1 : 0 ??'', #1 means Factory head received and 0 means Fh not received from qc
+                                        'current_status'        =>  $this->apiMaskedServices->getOrderStaus($getOrderSendToTailor->item_current_status)?? '',
+                                    ]; 
+            }
+         
+            return response()->json([
+                                        'status_code'   => $this->success_code,
+                                        'status'        => $this->success,
+                                        'message'       => 'Item Fetched Successfully.', 
+                                        'data'          => $orderItemDetail,
+                                    ],$this->success_code);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get item return from Qc in Factory Head App -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        } 
+    }
 } 

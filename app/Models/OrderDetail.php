@@ -145,5 +145,13 @@ class OrderDetail extends Model
         return $this->belongsTo(Garments::class, 'garment_type', 'id');
     }
 
+    /**
+     * @method  Get tailor information
+     */
+    public function getTrailor():BelongsTo
+    {
+        return $this->belongsTo(Tailor::class,'assign_to','id');
+    }
+
 
 }
