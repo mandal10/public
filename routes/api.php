@@ -246,8 +246,7 @@ Route::get('order-item-histoory-trims',[trimsController::class,'getHistoryOrderT
 // Route::get('order-item-reciving-update',[Fabriccollectorcontroller::class,'recivedOrderList']);
  Route::get('order-item-reciving-update-list-trims/{qr}',[trimsController::class,'recivedOrderListTrims']);
 Route::post('factoryhead-assing',[trimsController::class,'fcAssign']);
-Route::post('qc-add-audio',[trimsController::class,'qcAddAudio'])->name('qc-add-audio');
-Route::post('qc-add-image',[trimsController::class,'qcAddImage'])->name('qc-add-image');
+
 
 
 //**----------------------------------------Quality routes------------------------------*//
