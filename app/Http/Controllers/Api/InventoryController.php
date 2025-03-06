@@ -820,7 +820,7 @@ class InventoryController extends Controller
     public function getItemByInventory(Request $request)
     {
         try{
-            $inventoryQuery = DB::table('inventories')->select(DB::raw('selling_price*qty as total_selling'),'inventories.id','inventories.images','inventories.selling_price','inventories.mfid','inventories.article_no')->where('inventories.item_id',$request->id)->latest();
+            $inventoryQuery = DB::table('inventories')->select('inventories.id','inventories.qty','inventories.images','inventories.selling_price','inventories.mfid','inventories.article_no')->where('inventories.item_id',$request->id)->latest();
             $serachKey = $request->search;
             if($serachKey){
                 $inventoryQuery->where(function($inventoryQuery) use ($serachKey){
@@ -843,8 +843,8 @@ class InventoryController extends Controller
                                             'mfid'          => $getInventoryItem->mfid??'',
                                             'article_no'    => $getInventoryItem->article_no??'',
                                             'selling_price' => $getInventoryItem->selling_price??'',
+                                            'qty'           => $getInventoryItem->qty ??'',
                                             'images'        => json_decode($getInventoryItem->images) ??'',
-                                            'total_selling' => $getInventoryItem->total_selling ??'',
                                           ];
             }                                            
             return response()->json([
