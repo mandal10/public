@@ -215,6 +215,8 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/credit-bill-history-list/{id}', [BillingController::class, 'CreditBillHistoryList'])->name('credit-bill-history-list');
     Route::get('/fabric-selling', [BillingController::class, 'FabricSelling'])->name('fabric-selling');
     Route::get('/fabric-selling-details', [BillingController::class, 'FabricSellingDetails'])->name('fabric-selling-details');
+
+    Route::get('submit-credit-bill-payment',[AdvanceCustomerController::class,'payCreditBill'])->name('submit-credit-bill-payment');
 });
 
 
