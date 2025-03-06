@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\OrderItemStatus;
 use App\Models\User;
 use App\Models\OrderDetail;
+use App\Services\UploadImage;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -378,5 +379,83 @@ class TrimsController extends Controller
             $url = null;
         }
         return $url;
+    }
+
+
+    /**
+     * @method helps to upload audio of qc
+     * @param takes request
+     * @return response in json
+     */
+    public function qcAddAudio(Request $request)
+    {
+            $validator = Validator::make($request->all(),[
+                'qc_audio'   => 'required|mimes:mp3,mpeg,wav,ogg,aac,x-hx-aac-adts|max:2048',
+            ]);
+            if ($validator->fails()) {
+                return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+            }
+        try {
+            if ($request->hasFile('qc_audio')) {
+                $qcAudio = UploadImage::uploadImagesToS3('qc/audio', $request->file('qc_audio')) ?? '';
+            }
+            return response()->json([
+                'meta'    => [
+                    'code'    =>  200,
+                    'status'  => 'success',
+                    'message' => 'Files saved successfully',
+                    'data'    => [
+                        'qcAudio' => isset($qcAudio) ? $qcAudio : '',
+                    ]
+                   ]
+            ]);
+        }catch(\Exception $e)
+        {
+            $this->logServices->createErrorLog("In trimsController -> qcAddAudioAndImage()".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+     /**
+     * @method helps to upload image of qc
+     * @param takes request
+     * @return response in json
+     */
+    public function qcAddImage(Request $request)
+    {
+        $validator = Validator::make($request->all(),[
+            'qc_image'  => 'required|file|image|mimes:jpeg,jpg|max:2048',
+        ]);
+        if ($validator->fails()) {
+            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+        }
+    try {
+        
+        if($request->hasFile('qc_image'))
+        {
+            $qcImage = UploadImage::uploadImagesToS3('qc/image', $request->file('qc_image')) ?? '';
+        }
+        return response()->json([
+            'meta'    => [
+                'code'    =>  200,
+                'status'  => 'success',
+                'message' => 'Files saved successfully',
+                'data'    => [
+                    'qcImage' => isset($qcImage) ? $qcImage : '',
+                ]
+               ]
+        ]);
+    }catch(\Exception $e)
+    {
+        $this->logServices->createErrorLog("In trimsController -> qcAddAudioAndImage()".$e->getMessage()); 
+        return response()->json([
+                                    'status_code'  => $this->error_code,
+                                    'status'       => $this->error,
+                                    'message'      => 'Something went wrong', 
+                                ],$this->error_code);
+    }
     }
 }
