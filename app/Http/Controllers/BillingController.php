@@ -7,10 +7,7 @@ use Illuminate\Http\Request;
 
 class BillingController extends Controller
 {
-    public function Dashboard ()
-    {
-        return view('Billing.dashboard');
-    }
+    
     public function CashListing ()
     {
         return view('Billing.cash-listing');
