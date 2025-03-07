@@ -93,6 +93,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::post('update-bills',[BillingController::class,'update']);
     Route::get('get-vendor-bill-list/{vendorId}',[BillingController::class,'getBillDetailOfVendors']);
     Route::get('get-bill-article-list/{billId}',[BillingController::class,'getBillArticleList']);
+    Route::post('update-bills-with-article',[BillingController::class,'updateBillWithArticle']);
 
     /*-----------------------------------Get Order Routes(Inventory App Api)-----------------------------------*/
     Route::get('get-salesman-list',[OrderController::class,'index']);
