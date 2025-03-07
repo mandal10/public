@@ -200,23 +200,23 @@ class BillingController extends Controller
                 }
                 
                 $billData = [
-                                'id'             => $billDetails->id ??'',
-                                'vendor_id'      => $billDetails->vendor_id ??'',
-                                'vendor_name'    => $billDetails->getVendor->company_name ??'',
-                                'bill_no'        => $billDetails->bill_no ??'',
-                                'bill_date'      => $billDetails->bill_date ??'',
-                                'receiving_date' => $billDetails->receiving_date ??'',
-                                'gst'            => $billDetails->gst ??'',
+                                'id'               => $billDetails->id ??'',
+                                'vendor_id'        => $billDetails->vendor_id ??'',
+                                'vendor_name'      => $billDetails->getVendor->company_name ??'',
+                                'bill_no'          => $billDetails->bill_no ??'',
+                                'bill_date'        => $billDetails->bill_date ??'',
+                                'receiving_date'   => $billDetails->receiving_date ??'',
+                                'gst'              => $billDetails->gst ??'',
                                 //'sgst'           => $billDetails->sgst ??'',
                                 //'cgst'           => $billDetails->cgst ??'',
-                                'sub_total'      => $subTotal ??'',
-                                'discount'       => $billDetails->discount ??'',
-                                'tax_amount'     => $billDetails->tax_amount ??'',
-                                'freight_amt'    => $billDetails->freight_amt ??'',
-                                'freight_id'     => $billDetails->freight_id ??'',
+                                'sub_total'        => $billDetails->sub_total ??'',
+                                'discount'         => $billDetails->discount ??'',
+                                'tax_amount'       => $billDetails->tax_amount ??'',
+                                'freight_amt'      => $billDetails->freight_amt ??'',
+                                'freight_id'       => $billDetails->freight_id ??'',
                                 'total_freight_amt' => $billDetails->total_freight_amt ??'',
-                                'other_charges'  => $billDetails->other_charges ??'',
-                                'net_amount'     => $totalAmount + $billDetails->tax_amount + $billDetails->total_freight_amt + $billDetails->other_charges  ??'',
+                                'other_charges'     => $billDetails->other_charges ??'',
+                                'net_amount'        =>$billDetails->net_amount ??'',
                             ];
 
                 return response()->json([
