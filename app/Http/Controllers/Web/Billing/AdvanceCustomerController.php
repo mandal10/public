@@ -68,6 +68,7 @@ class AdvanceCustomerController extends Controller
         $this->payment          = $payment;
         $this->inventory        = $inventory;
         $this->inventoryHistory = $inventoryHistory;
+        $this->notification     = $notification;
     }
     /**
      * @method helps to get All Customers(GET)
@@ -637,13 +638,11 @@ class AdvanceCustomerController extends Controller
                 ];
                 return redirect()->back()->with($notification);
             }
-            $orderLists = $this->order->with(['orderDetail','salesman','getPayments','customer'])
-                                      ->withSum('getPayments as t_paid_amount' ,'paid_amount')
-                                      ->where('customer_id',$customer->id);
-           
-        
-            //                          dd($pendingCustomer);
-
+       
+            $orderLists = $this->order->with(['orderDetail', 'salesman', 'getPayments', 'customer'])
+                                        ->withSum('getPayments as t_paid_amount', 'paid_amount')
+                                        ->havingRaw('total_payment - t_paid_amount > 0')
+                                        ->where('customer_id',$customer->id);
             if(!$orderLists)
             {
                 $notification = [
