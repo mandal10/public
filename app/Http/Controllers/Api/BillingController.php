@@ -469,6 +469,143 @@ class BillingController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method Update bill details with article
+     * @param
+     * @return   
+     */
+    public function updateBillWithArticle(UpdateBillRequest $request)
+    {
+        try{
 
+            if($request->discount > 0){
+                
+                $total_amt = 0;
+                $total_tax_amt = 0;
+                if(count($request->article)){
+                    
+                    foreach($request->article as $getArticle){
 
+                        $article_amt = $getArticle['qty'] * $getArticle['buying_price'] ?? 0; #Article total amount
+
+                        $discount_amt = round(($article_amt * $request->discount/100),2) ?? 0; #Discount amount
+
+                        $amt_after_dis = round(($article_amt - $discount_amt),2) ?? 0;  #Amount after discount
+                        
+                        $total_amt = $total_amt + $amt_after_dis; #Calculate total amt after discount
+
+                        $tax_amt = $amt_after_dis * ($getArticle['sgst'] + $getArticle['cgst'])/100 ?? 0; # tax amount
+                        $total_tax_amt = $total_tax_amt  + $tax_amt; #Calculate total tax amount
+                        
+                        $total_amt_after_gst = $amt_after_dis + $tax_amt;
+                         
+                        $articleDetail = [
+                                            'bill_id'               => $request->id ??'',
+                                            'artical_no'            => $getArticle['artical_no'] ??'',
+                                            'qty'                   => $getArticle['qty'] ??'',
+                                            'buying_price'          => $getArticle['buying_price'] ??'',
+                                            'sub_total_amount'      => $article_amt ??'',
+                                            'discount'              => $request->discount ??'',
+                                            'amount_after_discount' => $amt_after_dis ??'',
+                                            'sgst'                  => $getArticle['sgst'] ??'',
+                                            'cgst'                  => $getArticle['cgst'] ??'',
+                                            'total_amount'          => round($total_amt_after_gst,2) ??'',
+                                            'hsn_code'              => $getArticle['hsn_code'] ??'',
+                                            'added_by'              => $this->apiMaskedServices->userId() ??'',
+                                         ];
+
+                        $this->billDetail->whereId($getArticle['bill_detail_id'])->update($articleDetail);
+                    }
+                }
+
+                $billDetail = [
+                                'vendor_id'      => $request->vendor_id ??'',
+                                'bill_no'        => $request->bill_no ??'',
+                                'bill_date'      => $request->bill_date ??'',
+                                'receiving_date' => $request->receiving_date ??'',
+                                'gst'            => $request->gst ??'',
+                                'sub_total'      => $total_amt ??'',
+                                'discount'       => $request->discount ??'',
+                                'tax_amount'     => $total_tax_amt ??'',
+                                'freight_amt'    => $request->freight_amt ??'',
+                                'freight_id'     => $request->freight_id ??'',
+                                'total_freight_amt' => $request->total_freight_amt ??'',
+                                'other_charges'  => $request->other_charges ??'',
+                                'net_amount'     => round(($total_amt + $total_tax_amt + $request->total_freight_amt + $request->other_charges),2) ?? 0,
+                                'updated_by'     => $this->apiMaskedServices->userId() ??'',
+                              ];
+                $this->bill->whereId($request->id)->update($billDetail);
+                
+            }else{
+                $total_amt = 0;
+                $total_tax_amt = 0;
+                if(count($request->article)){
+                    
+                    foreach($request->article as $getArticle){
+
+                        $article_amt = $getArticle['qty'] * $getArticle['buying_price'] ?? 0; #Article total amount
+
+                        $discount_amt = round(($article_amt * $getArticle['discount']/100),2) ?? 0; #Discount amount
+
+                        $amt_after_dis = round(($article_amt - $discount_amt),2) ?? 0; #Amount after discount
+                        
+                        $total_amt = $total_amt + $amt_after_dis; #Calculate total amt after discount
+
+                        $tax_amt = $amt_after_dis * ($getArticle['sgst'] + $getArticle['cgst'])/100 ?? 0; # tax amount
+                        $total_tax_amt = $total_tax_amt  + $tax_amt; #Calculate total tax amount
+                        
+                        $total_amt_after_gst =$amt_after_dis + $tax_amt;
+                         
+                        $articleDetail = [
+                                            'bill_id'               => $request->id ??'',
+                                            'artical_no'            => $getArticle['artical_no'] ??'',
+                                            'qty'                   => $getArticle['qty'] ??'',
+                                            'buying_price'          => $getArticle['buying_price'] ??'',
+                                            'sub_total_amount'      => $article_amt ??'',
+                                            'discount'              => $getArticle['discount'] ??'',
+                                            'amount_after_discount' => $amt_after_dis ??'',
+                                            'sgst'                  => $getArticle['sgst'] ??'',
+                                            'cgst'                  => $getArticle['cgst'] ??'',
+                                            'total_amount'          => round($total_amt_after_gst,2) ??'',
+                                            'hsn_code'              => $getArticle['hsn_code'] ??'',
+                                            'added_by'              => $this->apiMaskedServices->userId() ??'',
+                                        ];
+
+                        $this->billDetail->whereId($getArticle['bill_detail_id'])->update($articleDetail);
+                    }
+                }
+
+                $billDetail = [
+                                'vendor_id'      => $request->vendor_id ??'',
+                                'bill_no'        => $request->bill_no ??'',
+                                'bill_date'      => $request->bill_date ??'',
+                                'receiving_date' => $request->receiving_date ??'',
+                                'gst'            => $request->gst ??'',
+                                'sub_total'      => $total_amt ??'',
+                                'discount'       => $request->discount ??'',
+                                'tax_amount'     => $total_tax_amt ??'',
+                                'freight_amt'    => $request->freight_amt ??'',
+                                'freight_id'     => $request->freight_id ??'',
+                                'total_freight_amt' => $request->total_freight_amt ??'',
+                                'other_charges'  => $request->other_charges ??'',
+                                'net_amount'     => round(($total_amt + $total_tax_amt + $request->total_freight_amt + $request->other_charges),2) ?? 0,
+                                'updated_by'     => $this->apiMaskedServices->userId() ??'',
+                              ];
+                $this->bill->whereId($request->id)->update($billDetail);
+            }
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Bill Details Updated Successfully.', 
+                                    ],$this->success_code);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Update Bill Details Function".$e->getMessage().'--'.$e->getLine()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }  
