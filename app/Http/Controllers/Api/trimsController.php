@@ -426,7 +426,7 @@ class TrimsController extends Controller
     public function qcAddImage(Request $request)
     {
         $validator = Validator::make($request->all(),[
-            'qc_image'  => 'required|file|image|mimes:jpeg,jpg|max:2048',
+            'qc_image'  => 'required|file|image|mimes:jpeg,jpg,png|max:2048',
         ]);
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());

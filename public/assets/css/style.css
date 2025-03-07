@@ -1971,9 +1971,12 @@ div#swal2-content {
 }
 #DataTables_Table_0_filter input
 {
-   border-radius: 50px;
-   border: 1px solid grey;
-   margin-left: 5px;
+   border-radius   : 50px;
+   border          : 1px solid #202B47B2;
+   margin-left     : 5px;
+   padding-left    : 10px;
+   padding-right   : 10px;
+   color: #202B47B2;
 }
 
 .payment_box img {

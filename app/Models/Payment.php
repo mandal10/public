@@ -45,5 +45,14 @@ class Payment extends Model
    {
        return $this->belongsTo(CreditCoupon::class, 'credit_coupon_id');
    }
+    /**
+     * @method helps to define relation between customer and its order related payments
+     * @param
+     * @return relation
+     */
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class, 'customer_id');
+    }
 
 }
