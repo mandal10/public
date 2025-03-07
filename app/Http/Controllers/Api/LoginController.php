@@ -145,7 +145,7 @@ class LoginController extends Controller
             $orderSummary['totalValue']  = $getOrders->sum('total_payment');
             
             $getInventoryItems = DB::table('inventories')->join('items', 'inventories.item_id', '=', 'items.id')
-                                                         ->select('inventories.id','item_id','items.name', DB::raw('count(*) as orders'),DB::raw('SUM(selling_price*qty ) as total_value'))
+                                                         ->select('items.id','item_id','items.name', DB::raw('count(*) as orders'),DB::raw('SUM(selling_price*qty ) as total_value'))
                                                          ->groupBy('inventories.item_id','items.name')
                                                          ->get();
            
