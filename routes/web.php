@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\Web\Billing\AdvanceCustomerController;
 use App\Http\Controllers\Web\Billing\AllCustomersController;
+use App\Http\Controllers\Web\Billing\BillingDashboardController;
 use App\Http\Controllers\Web\Billing\CreditListController;
 use App\Http\Controllers\Web\Billing\DeliveryCustomerController;
 use App\Http\Controllers\Web\Billing\OrderHistoryController;
@@ -210,7 +211,11 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/delivery-customer-details/{id}', [DeliveryCustomerController::class, 'DeliveryCustomerDetails'])->name('delivery-customer-details');
     Route::get('submit-delivery-payment',[DeliveryCustomerController::class,'DeliveryAmountRecieved'])->name('submit-delivery-payment');
 
-    Route::get('/dashboard', [BillingController::class, 'Dashboard'])->name('dashboard');
+    #Billing daashboard
+    Route::get('/dashboard', [BillingDashboardController::class, 'Dashboard'])->name('dashboard');
+    Route::get('get-petty-cash-list',[BillingDashboardController::class,'showPettyCashList'])->name('get-petty-cash-list');
+    Route::post('add-petty-cash',[BillingDashboardController::class,'addPettyCash'])->name('add-petty-cash');
+
     Route::get('/cash-listing', [BillingController::class, 'CashListing'])->name('cash-listing');
     Route::get('/customer-order-details', [BillingController::class, 'CustomerOrderDetails'])->name('customer-order-details');
     Route::get('/fabric-selling', [BillingController::class, 'FabricSelling'])->name('fabric-selling');
