@@ -209,4 +209,43 @@ class FabricSellingController extends Controller
         }
     }
 
+    /**
+     * @method  Get Fabric selling Details
+     * @param fabricSellingId
+     * @return 
+     */
+    public function getFabricSellingDetail($fabricSellingId)
+    {
+        try{
+            $getFabricSellingDetails = $this->fabricSelling->select('id','order_no','customer_name','contact','total_amount','total_item','created_at')->whereId($fabricSellingId)->first();
+            $fabricOrderDetail = [];
+            if(!empty($getFabricSellingDetails)){
+                $fabricOrderDetail = [
+                                        'id'            => $getFabricSellingDetails->id ??'',
+                                        'order_no'      => $getFabricSellingDetails->order_no ??'',
+                                        'customer_name' => $getFabricSellingDetails->customer_name ??'',
+                                        'contact'       => $getFabricSellingDetails->contact ??'',
+                                        'total_amount'  => $getFabricSellingDetails->total_amount ??'',
+                                        'total_item'    => $getFabricSellingDetails->total_item ??'',
+                                        'booking_date'  => Carbon::parse($getFabricSellingDetails->created_at)->format('Y-m-d') ??'',
+                                       ];
+            }
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Fabric selling details.', 
+                                        'data'               => $fabricOrderDetail,
+                                    ],$this->success_code);
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Fabric Selling detail Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    
 }

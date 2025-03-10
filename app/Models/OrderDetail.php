@@ -27,6 +27,8 @@ class OrderDetail extends Model
                            'fabric_amount',
                            'buttons',
                            'quality',
+                           'good_quality',
+                           'kacha_quality',
                            'embroidery_amount',
                            'extra_amount',
                            'total_amount',
