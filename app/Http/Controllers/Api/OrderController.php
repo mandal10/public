@@ -97,10 +97,10 @@ class OrderController extends Controller
             $getRole = $this->role->select('id')->where('name','Salesman')->first();
             $usersQuery = $this->user->where('role_id',$getRole->id);
 
-            $serachKey = $request->search;
-            if($serachKey){
-                $usersQuery->where(function($usersQuery) use ($serachKey){
-                    $usersQuery->where('name','like',"%{$serachKey}%");
+            $searchKey = $request->search;
+            if($searchKey){
+                $usersQuery->where(function($usersQuery) use ($searchKey){
+                    $usersQuery->where('name','like',"%{$searchKey}%");
                 });
             }
             
@@ -162,11 +162,11 @@ class OrderController extends Controller
                                                  'measurment_status'             => 1,
                                                  'order_add_from'                => 1
                                                 ])->latest();
-            $serachKey = $request->search;
-            if($serachKey){
-                $orderQuery->join('customers','orders.customer_id','=','customers.id')->where(function($orderQuery) use ($serachKey){
-                    $orderQuery->where('customers.customer_id','like',"%{$serachKey}%")
-                    ->orWhere('customers.name','like',"%{$serachKey}%");
+            $searchKey = $request->search;
+            if($searchKey){
+                $orderQuery->join('customers','orders.customer_id','=','customers.id')->where(function($orderQuery) use ($searchKey){
+                    $orderQuery->where('customers.customer_id','like',"%{$searchKey}%")
+                    ->orWhere('customers.name','like',"%{$searchKey}%");
                 });
             }
             
@@ -396,12 +396,12 @@ class OrderController extends Controller
     {
         try{
                 $getOrdersQuery =DB::table('orders')->select('orders.customer_id',DB::raw('count(orders.id) as orders'))->whereNotNull('orders.customer_id')->where(['orders.status' => 0, 'orders.added_by' => $this->apiMaskedServices->userId()])->orderBy('orders.id', 'desc');
-                $serachKey = $request->search;
-                if($serachKey){
-                    $getOrdersQuery->join('customers','customers.id','=','orders.customer_id')->where(function($getOrdersQuery)  use($serachKey){
-                          $getOrdersQuery->where('customers.contact','like','%' . $serachKey . '%')
-                                        ->orWhere('customers.customer_id','like','%' . $serachKey . '%')
-                                        ->orWhere('customers.name','like','%' . $serachKey . '%');
+                $searchKey = $request->search;
+                if($searchKey){
+                    $getOrdersQuery->join('customers','customers.id','=','orders.customer_id')->where(function($getOrdersQuery)  use($searchKey){
+                          $getOrdersQuery->where('customers.contact','like','%' . $searchKey . '%')
+                                        ->orWhere('customers.customer_id','like','%' . $searchKey . '%')
+                                        ->orWhere('customers.name','like','%' . $searchKey . '%');
                     });
                 }
                 $getOrdersQuery = $getOrdersQuery->groupBy('orders.customer_id');
@@ -582,7 +582,9 @@ class OrderController extends Controller
                                             'qty'                   => $item['qty'] ?? 0,   
                                             'stitching_amount'      => $item['stitching_amount'] ?? 0, 
                                             'buttons'               => $item['buttons'] ?? 0, 
-                                            'quality'               => $item['quality'] ?? 1, 
+                                            'quality'               => $item['quality'] ?? 0, 
+                                            // 'good_quality'          => $item['good_quality'] ?? 0, 
+                                            // 'kacha_quality'         => $item['kacha_quality'] ?? 0, 
                                             'embroidery_amount'     => $item['embroidery_amount'] ??0, 
                                             'extra_amount'          => $item['extra_amount'] ?? 0, 
                                             'fabric_amount'         => $item['fabric_amount'] ?? 0, 
@@ -645,7 +647,9 @@ class OrderController extends Controller
                                             'qty'                   => $item['qty'] ?? 0,   
                                             'stitching_amount'      => $item['stitching_amount'] ?? 0, 
                                             'buttons'               => $item['buttons'] ?? 0, 
-                                            'quality'               => $item['quality'] ?? 1, 
+                                            'quality'               => $item['quality'] ?? 0, 
+                                            // 'good_quality'          => $item['good_quality'] ?? 0, 
+                                            // 'kacha_quality'         => $item['kacha_quality'] ?? 0,  
                                             'embroidery_amount'     => $item['embroidery_amount'] ??0, 
                                             'extra_amount'          => $item['extra_amount'] ?? 0, 
                                             'total_amount'          => $item['total_amount'] ?? 0, 
@@ -1054,10 +1058,10 @@ class OrderController extends Controller
     {
         try{
             $getOrderListQuery = $this->order->select('id','order_no','total_item','created_at')->whereNull('customer_id')->where('added_by',$this->apiMaskedServices->userId())->latest();
-            $serachKey = $request->search;
-                if($serachKey){
-                    $getOrderListQuery->where(function($getOrderListQuery)  use($serachKey){
-                          $getOrderListQuery->where('order_no','like','%' . $serachKey . '%');
+            $searchKey = $request->search;
+                if($searchKey){
+                    $getOrderListQuery->where(function($getOrderListQuery)  use($searchKey){
+                          $getOrderListQuery->where('order_no','like','%' . $searchKey . '%');
                     });
                 }
 
