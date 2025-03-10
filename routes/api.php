@@ -171,9 +171,10 @@ Route::group(['middleware'=>'authenticateApi'],function(){
 
     /*--------------------------------------Fabric Selling Routes(Salesman App Api)----------------------------------------*/
     Route::get('fabric-order-list',[FabricSellingController::class,'index']);
+    Route::get('fabric-selling-details/{fabricSellingId}',[FabricSellingController::class,'getFabricSellingDetail']);
     Route::get('fabric-order-item-list/{fabricOrderId}',[FabricSellingController::class,'getFabricSellingItem']);
     Route::post('create-fabric-order',[FabricSellingController::class,'storeFabricSelling']);
- 
+    
     /*--------------------------------------Apply Coupon Routes(Salesman App Api)-----------------------------------*/
     Route::post('apply-voucher',[DiscountController::class,'applyVoucher']);
     
