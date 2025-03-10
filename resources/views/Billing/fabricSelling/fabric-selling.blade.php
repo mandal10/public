@@ -17,18 +17,22 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th scope="col">S.No.</th>
                                                     <th scope="col">Customer Name</th>
+                                                    <th scope="col">Order No.</th>
                                                     <th scope="col">Total Item</th>
                                                     <th scope="col">Total Amount</th>
                                                     <th scope="col">Salesman Name</th>
                                                     <th scope="col">Payment Status</th>
                                                 </tr>
                                             </thead>
-                                            <tbody class="table_tbody">
+                                            <table class="table_tbody">
+
+                                            </table>
+                                            {{-- <tbody class="table_tbody">
                                                 <tr>
                                                     <td>01</td>
                                                     <td>
@@ -41,6 +45,7 @@
                                                             </div>
                                                         </a>
                                                     </td>
+                                                    <td>3</td>
                                                     <td>2</td>
                                                     <td>6000</td>
                                                     <td>Praveen</td>
@@ -87,7 +92,7 @@
                                                     </td>
 
                                                 </tr>
-                                            </tbody>
+                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -98,4 +103,49 @@
             </div>
         </div>
     </section>
+    <script>
+        var table;
+        $(document).ready(function(){
+            table = new $(".data-table").DataTable({
+                'processing'      : true,
+                'serverSide'      : true,
+                'ordering'        : false,
+                'stateSave'       : true,
+                'bLengthChange'   : true,
+                'searching'       : true,
+                'info'            : true,
+                'language'        : { "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',},
+                 ajax             : {
+                              url : "{{route('fabric-selling')}}"      
+                 },
+                 "columns": [
+                    {
+                        "data": "id",
+                       "render":function(data, type, row, meta)
+                      {
+                       return meta.settings._iDisplayStart + meta.row + 1;
+                      }
+                   },
+                   {
+                       "data": "customer_name"
+                   },
+                   {
+                       "data": "order_no"
+                   },
+                   {
+                       "data": "total_item"
+                   },
+                   {
+                       "data": "total_amount"
+                   },
+                   {
+                      "data" : "added_by"
+                   },
+                   {
+                      "data" : "payment_status"
+                   }
+           ]
+            });
+        });
+    </script>
 @endsection

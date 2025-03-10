@@ -17,14 +17,8 @@ class BillingController extends Controller
         return view('Billing.customer-order-details');
     }
    
-    public function FabricSelling ()
-    {
-        return view('Billing.fabric-selling');
-    }
-    public function FabricSellingDetails ()
-    {
-        return view('Billing.fabric-selling-details');
-    }
+    
+    
 
 
     

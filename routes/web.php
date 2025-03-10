@@ -8,6 +8,7 @@ use App\Http\Controllers\Web\Billing\AllCustomersController;
 use App\Http\Controllers\Web\Billing\BillingDashboardController;
 use App\Http\Controllers\Web\Billing\CreditListController;
 use App\Http\Controllers\Web\Billing\DeliveryCustomerController;
+use App\Http\Controllers\Web\Billing\FabricSellingController as BillingFabricSellingController;
 use App\Http\Controllers\Web\Billing\OrderHistoryController;
 use App\Http\Controllers\Web\CouponController;
 use App\Http\Controllers\Web\CreditCouponController;
@@ -216,10 +217,13 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('get-petty-cash-list',[BillingDashboardController::class,'showPettyCashList'])->name('get-petty-cash-list');
     Route::post('add-petty-cash',[BillingDashboardController::class,'addPettyCash'])->name('add-petty-cash');
 
+    #Fabric selling
+    Route::get('/fabric-selling', [BillingFabricSellingController::class, 'FabricSelling'])->name('fabric-selling');
+    Route::get('/fabric-selling-details/{id}', [BillingFabricSellingController::class, 'FabricSellingDetails'])->name('fabric-selling-details');
+    Route::get('fabric-selling-payment',[BillingFabricSellingController::class,'fabricSellingPaymentRecieved'])->name('fabric-selling-payment');
+    
     Route::get('/cash-listing', [BillingController::class, 'CashListing'])->name('cash-listing');
     Route::get('/customer-order-details', [BillingController::class, 'CustomerOrderDetails'])->name('customer-order-details');
-    Route::get('/fabric-selling', [BillingController::class, 'FabricSelling'])->name('fabric-selling');
-    Route::get('/fabric-selling-details', [BillingController::class, 'FabricSellingDetails'])->name('fabric-selling-details');
 
     Route::get('submit-credit-bill-payment',[AdvanceCustomerController::class,'payCreditBill'])->name('submit-credit-bill-payment');
 });
