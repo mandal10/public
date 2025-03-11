@@ -43,7 +43,7 @@ class QualityController extends Controller
 
             // Build query with conditions
             $query = OrderItemStatus::whereIn('quality_status', [1, 2, 3])
-                ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getTrailer']); // Use `inventory`, NOT `getInventory`
+                ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getTrailer'])->orderBy('updated_at', 'desc'); 
 
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
@@ -428,7 +428,7 @@ class QualityController extends Controller
 
         // Build query with conditions
         $query = OrderItemStatus::whereIn('quality_status', [5, 6, 7, 8])
-            ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getTrailer']); // Use `inventory`, NOT `getInventory`
+            ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getTrailer'])->orderBy('updated_at', 'desc');
 
         if ($search) {
             $query->whereHas('customer', function ($q) use ($search) {
@@ -644,6 +644,12 @@ class QualityController extends Controller
                     $this->success,
                     "Data retrieved successfully",
                     $data
+                );
+            }else{
+                $response =  apiResponse(
+                    $this->error_code,
+                     $this->error,
+                    "Invalid Qr Code",
                 );
             }
         }else{
