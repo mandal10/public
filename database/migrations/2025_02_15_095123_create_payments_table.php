@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('slug')->nullable()->index();
             $table->string('order_id')->nullable()->index();
+            $table->string('fabric_selling_order_id')->nullable()->index();
             $table->string('customer_id')->nullable()->index();
             $table->string('credit_coupon_id')->nullable()->index();
             $table->string('bill_no')->nullable()->index();

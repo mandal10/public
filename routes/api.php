@@ -217,9 +217,17 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-customer-orders-detail-trail/{orderId}',[TrailController::class,'customerOrderDetailsList']);
     Route::get('trail-request-list',[TrailController::class,'itemTrialRequest']);
     
+    #Get customer List whose order item are confirm for trail from inhouse
     Route::get('get-trail-confirm-item-from-inhouse',[TrailController::class,'getConfirmItemFromInhouse']);
+    #Get Item send from inhouse for trail
     Route::get('item-received-for-trail-from-inhouse/{customerId}',[TrailController::class,'getItemReceivedForTrailFromInhouse']);
+    #Scan item to received at trail from inhouse
     Route::get('received-item-from-inhouse-in-trail/{itemQrCode}',[TrailController::class,'receivedItemSentFromInhouseForTrail']);
+    #Send item for delivery from trail
+    Route::get('send-item-for-delivery-from-trail/{itemStatusId}',[TrailController::class,'sendItemForDeliveryFromTrail']);
+    #Get item send for delivery from trail
+    Route::get('get-item-send-for-delivery-from-trail',[TrailController::class,'getItemListSendForDelivery']);
+
 
     /*-----------------------------------Delete Image From S3 Routes(All App Api)------------------------------------------*/
     Route::post('delete-assets',[LoginController::class,'deleteAssets']);
