@@ -296,6 +296,13 @@ class QualityController extends Controller
                         "Data retrieved successfully",
                         $data
                     );
+                }else{
+                    $response =  apiResponse(
+                        $this->error_code,
+                         $this->error,
+                        "Invaid Qr Code",
+                       
+                    ); 
                 }
             }else{
                 $response =  apiResponse(

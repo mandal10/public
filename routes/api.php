@@ -272,6 +272,7 @@ Route::get('order-item-histoory-trims',[trimsController::class,'getHistoryOrderT
 Route::post('factoryhead-assing',[trimsController::class,'fcAssign']);
 
 
+
 //**----------------------------------------Quality routes------------------------------*//
 Route::get('order-item-quality',[QualityController::class,'punchOrderListQuality']);
 Route::get('order-item-reciving-update-list-quality/{qr}',[QualityController::class,'recivedOrderListQuality']);
@@ -291,11 +292,11 @@ Route::post('block-assing',[InhouseController::class,'blockAssing']);
 Route::get('order-from-trail',[InhouseController::class,'trailOrderList']);
 Route::post('order-list-trail-details',[InhouseController::class,'trailOrderIdList']);
 Route::post('order-trail-details',[InhouseController::class,'trailOrderdetails']);
-Route::get('order-conform-from-trail/{qr}',[InhouseController::class,'trailOrderConform']);
+Route::post('order-conform-from-trail/{qr}',[InhouseController::class,'trailOrderConform']);
 Route::get('order-from-delivery',[InhouseController::class,'deliveryOrderList']);
 Route::post('order-list-delivery-details',[InhouseController::class,'deliveryOrderIdList']);
 Route::post('order-delivery-details',[InhouseController::class,'deliveryOrderdetails']);
-Route::get('order-conform-from-delivery/{qr}',[InhouseController::class,'deliveryOrderConform']);
+Route::post('order-conform-from-delivery/{qr}',[InhouseController::class,'deliveryOrderConform']);
 
 /****** added by mukesh two routes */
 Route::post('qc-add-audio',[trimsController::class,'qcAddAudio'])->name('qc-add-audio');
