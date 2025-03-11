@@ -60,8 +60,10 @@ class CreditListController extends Controller
                                   $query->whereNotNull('credit_coupon_amount');
                             })->withSum(['orders as t_credit' => function ($query) {
                                 $query->whereNotNull('credit_coupon_amount');
-                            }], 'credit_coupon_amount');
-                            
+                            }], 'credit_coupon_amount')
+                            ->withSum('orders as t_orders_payment','total_payment')
+                            ->withSum('getPayments as t_paid_amount','paid_amount');     
+
             if(!$customers)
             {
                 $notification = [
@@ -82,10 +84,17 @@ class CreditListController extends Controller
                             </div>';
                 })
                 ->addColumn('total_credit',function($row){
-                    return isset($row->t_credit) ? $row->t_credit : '0';
+                    return isset($row->t_credit) ? " ₹" .$row->t_credit : '0';
                 })
                 ->addColumn('pending_credit',function($row){
-                    return '0';
+                    $ordersTotalPayment = (int)$row->t_orders_payment;
+                    $ordersTotalPendingAmount = ($ordersTotalPayment - $row->t_paid_amount) ?? 0;
+                    if($row->t_credit < $ordersTotalPendingAmount)
+                    {
+                        return " ₹".$row->t_credit ?? 0;
+                    }else{
+                        return " ₹".$ordersTotalPendingAmount ?? 0;
+                    }
                 })
                 ->rawColumns(['customer_name','total_credit','pending_credit'])
                     ->make(true);

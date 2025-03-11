@@ -1,0 +1,316 @@
+<?php
+
+namespace App\Http\Controllers\Web\Billing;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\CreditCoupon;
+use App\Models\Customer;
+use App\Models\FabricSelling;
+use App\Models\FabricSellingItem;
+use App\Models\Inventory;
+use App\Models\InventoryHistory;
+use App\Models\Notification;
+use App\Models\Order;
+use App\Models\OrderDetail;
+use App\Models\OrderItemStatus;
+use App\Models\Payment;
+use App\Services\AuthInfo;
+use App\Services\LogServices;
+use App\Trait\StatusTrait;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\Facades\DataTables;
+
+class FabricSellingController extends Controller
+{
+    use StatusTrait;
+
+    #Bind Customer Model
+    protected $customer;
+
+    #Bind LogServices
+    protected $logServices;
+
+    #Name of Controller
+    protected $controller = "FabricSellingController";
+
+    #Bind Credit Coupon Model
+    protected $creditCoupon;
+
+    #Bind AuthInfo Service;
+    protected $authInfo;
+
+    #Bind Payment Model
+    protected $payment;
+
+    #Bind Inventory Model
+    protected $inventory;
+
+    #Bind fabric Selling Model
+    protected $fabricSelling;
+
+    #Bind fabric selling items model
+    protected $fabricSellingItems;
+
+    #Bind Inventory History Model
+    protected $inventoryHistory;
+
+    #Bind Notification Model
+    protected $notification;
+
+    public function __construct(LogServices $logServices,Customer $customer,CreditCoupon $creditCoupon,AuthInfo $authInfo,
+                                        Payment $payment,Inventory $inventory,FabricSelling $fabricSelling,
+                                        FabricSellingItem $fabricSellingItems,InventoryHistory $inventoryHistory,
+                                        Notification $notification
+                                    )
+    {
+        $this->customer            = $customer;
+        $this->logServices         = $logServices;
+        $this->creditCoupon        = $creditCoupon;
+        $this->authInfo            = $authInfo;
+        $this->payment             = $payment;
+        $this->inventory           = $inventory;
+        $this->fabricSelling       = $fabricSelling;
+        $this->fabricSellingItems  = $fabricSellingItems;
+        $this->inventoryHistory    = $inventoryHistory;
+        $this->notification        = $notification;
+    }
+    /**
+     * @method helps to get the list of fabric selling customers (GET)
+     * @param takes $request
+     * @return dataTable
+     */
+    public function FabricSelling(Request $request)
+    {
+        try{
+           $fabricCustomers = $this->fabricSelling->with('getFabricSellingItems','getSalesman');
+           if(!$fabricCustomers)
+           {
+                $notification = [
+                    'message'    => "Data not found",
+                    'alert-type' => "error",
+                ];
+                return redirect()->back()->with($notification);
+           }
+            if($request->ajax())
+            {
+                $customersList = DataTables::of($fabricCustomers)
+                ->editColumn('customer_name',function($row){
+                    return   '<a class="user_link" href="'. route('fabric-selling-details',['id' => $row->slug]) .'">
+                                '.$row->customer_name.'
+                            </a>';
+                })
+                ->editColumn('payment_status',function($row){
+                    if($row->payment_status == 0)
+                    {
+                        return '<p class="panding_status">Pending</p>';
+                    }else{
+                        return  '<p class="paid_status">Paid</p>';
+                    }
+                })
+                ->editColumn('added_by',function($row){
+                    return isset($row->getSalesman) ? $row->getSalesman->name : 'NA';
+                })
+                ->filterColumn('customer_name', function($query, $keyword) {
+                    $sql = "customer_name like ?";
+                    $query->whereRaw($sql, ["%{$keyword}%"]);
+                })
+                ->rawColumns(['added_by','payment_status','customer_name'])
+                ->make(true);
+                return $customersList;
+            }
+            return view('Billing.fabricSelling.fabric-selling');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+     /**
+     * @method helps to get the detail of fabric (GET)
+     * @param takes slug of fabric selling
+     * @return view
+     */
+    public function FabricSellingDetails($fabricSellingSlug)
+    {
+        try{
+            $fabricCustmer  = $this->fabricSelling->with('getSalesman')->firstWhere('slug',$fabricSellingSlug);
+            if(!$fabricCustmer)
+            {
+                $notification = [
+                    'message'    => "Custmer not found!!",
+                    'alert-type' => "error",
+                ];
+                return redirect()->back()->with($notification);
+            }
+           $relatedItems =  $this->fabricSellingItems->with('getInventory')->where('fabric_selling_id',$fabricCustmer->id)->get();
+           if(!$relatedItems)
+           {
+                $notification = [
+                    'message'    => "Item's details not found!!",
+                    'alert-type' => "error",
+                ];
+                return redirect()->back()->with($notification);
+           }
+            $payment         = $this->payment->where('fabric_selling_order_id',$fabricCustmer->id)->get();
+            $totalPaidAmount = isset($payment) ? $payment->sum('paid_amount') : 0;
+            if((int)$fabricCustmer->total_amount == $totalPaidAmount)
+            {
+                //make flag true means payment fully done
+                $fullPaymentDone = true;
+            }else{
+                $fullPaymentDone = false;
+            }
+            return view('Billing.fabricSelling.fabric-selling-details')->with(['relatedItems' => $relatedItems,'fabricCustomer' => $fabricCustmer,'fullPaymentDone' => $fullPaymentDone,'totalPaidAmount' => $totalPaidAmount]);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+     /**
+     * @method helps to submit advance payment(GET)
+     * @param request
+     * @return 
+     */
+    public function fabricSellingPaymentRecieved(Request $request)
+    {
+        DB::beginTransaction();
+        try{
+            $paymentType        = [];
+            $paidAmountArray    = [];
+
+            $upiAmount          = $request->upiAmount;
+            $cardAmount         = $request->cardAmount;
+            $cashAmount         = $request->cashAmount;
+            $fabricSellingSlug  = $request->fabric_selling_slug;
+
+            $fabricSellingOrder = $this->fabricSelling->with('getFabricSellingItems')->firstWhere(['slug' => $fabricSellingSlug]);
+            
+            if (!$fabricSellingOrder) {
+                return response()->json(['status' => false, 'error' => "Order not found"], 404);
+            }
+            $orderTotalAmount      = $fabricSellingOrder->total_amount;
+            $minAmountRequired     = $orderTotalAmount;
+
+            if(!isset($upiAmount) && !isset($cashAmount) && !isset($cardAmount))
+            {
+                return response()->json(['status' => false, 'error' => "Please choose one of the payment option and fill some amount"], 400);
+            }
+
+            $totalPaidAmount = (isset($upiAmount) ? (int)$upiAmount : 0) + (isset($cardAmount) ? (int)$cardAmount : 0) + (isset($cashAmount) ? (int)$cashAmount : 0);
+            if($totalPaidAmount < $minAmountRequired)
+            {
+                return response()->json(['status' => false, 'error' => "The amount you're paying is lower than the item's total cost which is" ." ₹". number_format($minAmountRequired,2) ."."], 400);
+            }
+            if( $totalPaidAmount > $orderTotalAmount)
+            {
+                return response()->json(['status' => false, 'error' => "The amount you're paying is greater than the item's total cost or the pending amount."], 400);
+            }
+            if(isset($cashAmount))
+            {
+                $paidAmountArray = Arr::add($paidAmountArray, 'cash', $cashAmount);
+                $paymentType[] = 1;
+            }
+            if(isset($cardAmount))
+            {
+                $paidAmountArray = Arr::add($paidAmountArray, 'card', $cardAmount);
+                 $paymentType[] = 2;
+            }
+            if(isset($upiAmount)){
+                $paidAmountArray = Arr::add($paidAmountArray, 'upi', $upiAmount);
+                $paymentType[] = 3;
+            }
+            $actualPaymentWithoutCoupon = $totalPaidAmount;
+
+            #4 . in payment table add payment data
+            $amountWithoutGst = $this->calculateActualAmount($orderTotalAmount);
+            $gstAmountIs      = $orderTotalAmount - (int)$amountWithoutGst;
+    
+            $paymentData = [
+                'slug'                      => str()->random(10),
+                'fabric_selling_order_id'   => $fabricSellingOrder->id,
+                'amount_with_payment_type'  => json_encode($paidAmountArray),
+                'paid_amount'               => isset($actualPaymentWithoutCoupon) ? (int)($actualPaymentWithoutCoupon) : 0 ,
+                'payment_type'              => json_encode($paymentType),
+                'payment_status'            =>  2,
+                'bill_no'                   => 'BILL'.rand(2,50),
+                'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
+                'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
+                // 'credit_coupon_id'          =>  $creditCoupon ? $firstCreditCoupon->id : null,
+            ];
+            $this->payment->create($paymentData);
+             #reduce inventory qty after payment
+             $allItemsRelatedToFabricSellingOrder = $fabricSellingOrder->getFabricSellingItems;
+             if(isset($allItemsRelatedToFabricSellingOrder) && sizeof($allItemsRelatedToFabricSellingOrder) > 0)
+             {
+                foreach($allItemsRelatedToFabricSellingOrder as $item)
+                {
+                   $relevantInventory              =  $this->inventory->firstWhere('id',$item->inventory_id);
+                   if($relevantInventory)
+                   {
+                       $inventoryQuantityToUpdate      =  $relevantInventory->qty - $item->qty;
+                       $relevantInventory->update(['qty' => $inventoryQuantityToUpdate]);
+                   }
+                   
+                 # creating inventory history
+                        $inventoryHistoryData = [
+                            'slug'          => str()->random(10),
+                            'inventory_id'  => $item->inventory_id,
+                            'type'          => 3,
+                            'out_date'      => now(),
+                            'qty'           => $item->qty ?? 0,
+                            'total_qty'     => $relevantInventory->qty ?? 0,
+                            'amount'        => (($relevantInventory->qty * $relevantInventory->selling_price) ?? 0),
+                            'updated_by'    => $this->authInfo->getUserId() ?? Auth::user()->id,
+                        ];
+                    $this->inventoryHistory->create($inventoryHistoryData);
+                }   
+             }
+             $initialPayment = $this->payment->where('fabric_selling_order_id',$fabricSellingOrder->id)->get();
+             if($initialPayment)
+             {
+                 $tillPaidAmount  = $initialPayment->sum('paid_amount');
+             }
+             #Create Notification for order create after payment done
+             $notificationData = [
+                    'type'         => 2,
+                    'order_id'     => $fabricSellingOrder->id,
+                    'description'  => $fabricSellingOrder->order_no."-Order Created Successfully." ??'',
+             ];
+             $this->notification->create($notificationData);
+             DB::commit();
+            return response()->json(['status' => true,'data_saved' => true, 'success' => "Payment recieved successfully",'totalAmountPaid' => isset($tillPaidAmount) ? (int)($tillPaidAmount) : 0 ],200);
+        }catch(\Throwable $e)
+        {
+            DB::rollBack();
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' advanceRecieved() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+     /**
+     * @method helps to get actual amount from amountwithGst
+     * @param totalAmountWithGst
+     * @return actual amount without gst
+     */
+    public function calculateActualAmount($amountWithGst)
+    {
+        $x = ($amountWithGst * 100)/105;
+        return $x;
+    }
+
+}

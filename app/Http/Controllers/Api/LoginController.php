@@ -87,11 +87,11 @@ class LoginController extends Controller
                     $data['name']  =  $user->name;
                     $data['role']  =  $user->getRole->name; 
                     $data['id']    =  $user->id;
-                    $this->logServices->createInfoLog("User login successfully.-".$user->name); 
+                    $this->logServices->createInfoLog("Logged in successfully.-".$user->name); 
                     return response()->json([
                                                 'status_code'  => $this->success_code,
                                                 'status'       => $this->success,
-                                                'message'      => 'User Login Successfully',
+                                                'message'      => 'Logged in successfully',
                                                 'token'        => $token,
                                                 'data'         => $data
                                             ],$this->success_code);
@@ -101,7 +101,7 @@ class LoginController extends Controller
                     return response()->json([
                                                 'status_code'  => $this->error_code,
                                                 'status'       => $this->error,
-                                                'message'      => 'User is blocked', 
+                                                'message'      => 'Account is blocked.', 
                                             ],$this->error_code);
                 }
                 
@@ -144,11 +144,15 @@ class LoginController extends Controller
             $orderSummary['totalQty']    = $this->orderDetail->select('id','qty')->sum('qty');
             $orderSummary['totalValue']  = $getOrders->sum('total_payment');
             
-            $getInventoryItems = DB::table('inventories')->join('items', 'inventories.item_id', '=', 'items.id')->select('item_id','items.name', DB::raw('count(*) as orders'),DB::raw('SUM(selling_price*qty ) as total_value'))->groupBy('inventories.item_id','items.name')->get();
+            $getInventoryItems = DB::table('inventories')->join('items', 'inventories.item_id', '=', 'items.id')
+                                                         ->select('items.id','item_id','items.name', DB::raw('count(*) as orders'),DB::raw('SUM(selling_price*qty ) as total_value'))
+                                                         ->groupBy('inventories.item_id','items.name')
+                                                         ->get();
            
             $inventoryItemDetails =[];
             foreach($getInventoryItems as $getInventoryItem){
                 $inventoryItemDetails[] =[
+                                           'id'         => $getInventoryItem->id ??'',
                                            'name'       => $getInventoryItem->name ??'',
                                            'orders'     => $getInventoryItem->orders??'',
                                            'totalValue' => round($getInventoryItem->total_value,2)??'',

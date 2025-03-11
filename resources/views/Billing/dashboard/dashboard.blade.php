@@ -93,36 +93,23 @@
                         </div>
                         <div class="heading_box">
                             <h1>Petty Cash</h1>
-                            <a data-toggle="modal" data-target="#AddPettyCash" class="add_btn">+ Add</a>
+                           <button id="open_petty_cash_modal" data-toggle="modal" data-target="#AddPettyCash" class="d-none"></button>
+                            <a onclick="openPettyModal()"  class="add_btn">+ Add</a>
                         </div>
                         <div class="table_main_section">
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
+                                                    <th scope="col">#S.No.</th>
                                                     <th scope="col">Amount</th>
                                                     <th scope="col">Payment Type</th>
                                                     <th scope="col">Remark</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>₹100</td>
-                                                    <td>Piyush Singh</td>
-                                                    <td>Transportation</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>₹400</td>
-                                                    <td>Piyush Singh</td>
-                                                    <td>Transportation</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>₹300</td>
-                                                    <td>Piyush Singh</td>
-                                                    <td>Transportation</td>
-                                                </tr>
                                             </tbody>
                                         </table>
                                     </div>
@@ -138,25 +125,135 @@
                     <div class="modal-content">
                         <div class="modal-header deleteModalHeader">
                             <h4 class="modal-title">Add Petty Cash</h4>
-                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            <button type="button" id="petty_modal_close" class="close" data-dismiss="modal">&times;</button>
                         </div>
                         <div class="modal-body delete_modal_body">
+                            <form id="petty_cash_form" method="POST" role="form" enctype="multipart/form-data">
+                                @csrf
                             <div class="input_box">
                                 <label for="">Amount</label>
-                                <input type="text" name="amount" id="amount" placeholder="Amount">
+                                <input type="number" min="0" oninput="validity.valid||(value='');" name="amount" id="amount" placeholder="Amount" >
+                                <p class="arror_text" id="petty_amount"></p>
+                            </div>
+                            <div class="input_box mb-2">
+                                <label for="">Payment method</label>
+                                <select name="payment_method" id="payment_method" >
+                                    <option value="">Please select payment method</option>
+                                    <option value="cash">Cash</option>
+                                    <option value="card">Card</option>
+                                    <option value="upi">Upi</option>
+                                </select>
+                                <p class="arror_text" id="petty_payment_method"></p>
                             </div>
                             <div class="input_box mb-0">
                                 <label for="">Remarks</label>
-                                <textarea name="remarks" id="remarks" cols="30" placeholder="Transportation"></textarea>
+                                <textarea name="remarks" id="remarks" cols="30" placeholder="Remarks" ></textarea>
+                                <p class="arror_text" id="petty_remarks"></p>
                             </div>
                         </div>
                         <div class="modal-footer delete_modal_footer" style="justify-content: end !important;">
-                            <button type="button" class="Confirm_btn">Submit</button>
+                            <button type="submit" class="Confirm_btn">Submit</button>
                             <button type="button" class="Cancel_btn" data-dismiss="modal">Cancel</button>
                         </div>
+                    </form>
                     </div>
                 </div>
             </div>
         </div>
     </section>
+    <script>
+        var table;  
+   $(document).ready(function() {
+       table = new $('.data-table').DataTable({
+           "processing": true,
+           "serverSide": true,
+           "ordering": false,
+           "stateSave": true,
+           "bLengthChange": true,
+           "searching": true, 
+           "info": true,
+           "language": {
+               "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+           },
+           ajax: {
+               url: "{{route('get-petty-cash-list')}}",
+           },
+           "columns": [
+                    {
+                        "data": "id",
+                       "render":function(data, type, row, meta)
+                      {
+                       return meta.settings._iDisplayStart + meta.row + 1;
+                      }
+                   },
+                   {
+                       "data": "amount"
+                   },
+                   {
+                       "data": "payment_type"
+                   },
+                   {
+                       "data": "remark"
+                   },
+           ]
+       });
+   });
+</script>
+    <script>
+        function openPettyModal()
+        {
+            document.getElementById("petty_cash_form").reset();
+            $("#petty_amount").html("");
+            $("#petty_payment_method").html("");
+            $("#petty_remarks").html("");  
+            $("#open_petty_cash_modal").click();
+        }
+    </script>
+
+    <script>
+    $(document).ready(function() {
+        $('#petty_cash_form').submit(function(e) {
+            e.preventDefault();
+           const formData = new FormData(this);
+            $.ajax({
+                type        : 'POST',
+                url         : "{{ route('add-petty-cash') }}",
+                data        : formData,
+                dataType    : 'json',
+                processData : false, 
+                contentType : false,
+                success: function(response) {
+                    if(response.status)
+                    {
+                        table.draw();
+                        toastr.success(response.success);
+                        $("#petty_modal_close").click();
+                    }else{
+                        toastr.error(response.error);
+                    }
+                },
+                error: function(xhr, status, error) {
+                        if(xhr.responseJSON.errors.amount)
+                        {
+                            $("#petty_amount").html(xhr.responseJSON.errors.amount[0]);
+                        }else{
+                            $("#petty_amount").html("");
+                        }   
+                        if(xhr.responseJSON.errors.payment_method)
+                        {
+                            $("#petty_payment_method").html(xhr.responseJSON.errors.payment_method[0]);
+                        }else{
+                            $("#petty_payment_method").html("");
+                        }
+                        if(xhr.responseJSON.errors.remarks )
+                        {
+                            $("#petty_remarks").html(xhr.responseJSON.errors.remarks[0]);              
+                        }else{
+                            $("#petty_remarks").html("");     
+                        }  
+                }
+            });
+        });
+    });
+</script>
 @endsection

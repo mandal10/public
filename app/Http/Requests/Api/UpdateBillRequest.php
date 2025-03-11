@@ -43,6 +43,14 @@ class UpdateBillRequest extends FormRequest
                 'total_freight_amt'               => 'required|numeric|min:0',
                 'other_charges'                   => 'required|numeric|min:0',
                 'net_amount'                      => 'required|numeric|min:0',
+                'article.*.artical_no'            =>'required',
+                'article.*.qty'                   =>'required',
+                'article.*.buying_price'          =>'required',
+                'article.*.sgst'                  =>'required',
+                'article.*.cgst'                  =>'required',
+                'article.*.hsn_code'              =>'required',
+                'article.*.bill_detail_id'        =>'required',
+                'article.*.discount'              =>'required',
               ];
     }
     
@@ -75,6 +83,14 @@ class UpdateBillRequest extends FormRequest
                     'other_charges.min'                        => "Other charges must be atleast 0",
                     'net_amount.required'                      => "Net amount field is required.",
                     'net_amount.min'                           => "Net amount must be atleast 0",
+                    'article.*.artical_no.required'            => 'Article no is required.',
+                    'article.*.qty.required'                   => 'Quantity is required.',
+                    'article.*.buying_price.required'          => 'Buying Price is required.',
+                    'article.*.sgst.required'                  => 'Sgst is required.',
+                    'article.*.cgst.required'                  => 'Cgst is required.',
+                    'article.*.hsn_code.required'              => 'Hsn Code is required.',
+                    'article.*.bill_detail_id.required'        => 'Bill Detail id is required.',
+                    'article.*.discount.required'              => 'Article Discount is required.',
                 ];
     }
 

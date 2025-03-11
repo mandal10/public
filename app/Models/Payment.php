@@ -14,6 +14,7 @@ class Payment extends Model
     protected $fillable = [
                             'slug',
                             'order_id',
+                            'fabric_selling_order_id',
                             'customer_id',
                             'item_id',
                             'credit_coupon_id',
@@ -45,5 +46,14 @@ class Payment extends Model
    {
        return $this->belongsTo(CreditCoupon::class, 'credit_coupon_id');
    }
+    /**
+     * @method helps to define relation between customer and its order related payments
+     * @param
+     * @return relation
+     */
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class, 'customer_id');
+    }
 
 }

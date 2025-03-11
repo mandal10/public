@@ -5,8 +5,10 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\Web\Billing\AdvanceCustomerController;
 use App\Http\Controllers\Web\Billing\AllCustomersController;
+use App\Http\Controllers\Web\Billing\BillingDashboardController;
 use App\Http\Controllers\Web\Billing\CreditListController;
 use App\Http\Controllers\Web\Billing\DeliveryCustomerController;
+use App\Http\Controllers\Web\Billing\FabricSellingController as BillingFabricSellingController;
 use App\Http\Controllers\Web\Billing\OrderHistoryController;
 use App\Http\Controllers\Web\CouponController;
 use App\Http\Controllers\Web\CreditCouponController;
@@ -188,6 +190,7 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/advance-customer-details/{id}', [AdvanceCustomerController::class, 'AdvanceCustomerDetails'])->name('advance-customer-details');
     Route::get('/billing-history/{id}', [AdvanceCustomerController::class, 'BillingHistory'])->name('billing-history');
     Route::get('/credit-bill/{id}', [AdvanceCustomerController::class, 'CreditBill'])->name('credit-bill');
+    Route::get('/credit-bill-history-list/{id}', [AdvanceCustomerController::class, 'CreditBillHistoryList'])->name('credit-bill-history-list');
     Route::get('check-credit-coupon',[AdvanceCustomerController::class,'checkCreditCoupon'])->name('check-credit-coupon');
     Route::get('submit-advance-payment',[AdvanceCustomerController::class,'advanceRecieved'])->name('submit-advance-payment');
 
@@ -209,12 +212,20 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/delivery-customer-details/{id}', [DeliveryCustomerController::class, 'DeliveryCustomerDetails'])->name('delivery-customer-details');
     Route::get('submit-delivery-payment',[DeliveryCustomerController::class,'DeliveryAmountRecieved'])->name('submit-delivery-payment');
 
-    Route::get('/dashboard', [BillingController::class, 'Dashboard'])->name('dashboard');
+    #Billing daashboard
+    Route::get('/dashboard', [BillingDashboardController::class, 'Dashboard'])->name('dashboard');
+    Route::get('get-petty-cash-list',[BillingDashboardController::class,'showPettyCashList'])->name('get-petty-cash-list');
+    Route::post('add-petty-cash',[BillingDashboardController::class,'addPettyCash'])->name('add-petty-cash');
+
+    #Fabric selling
+    Route::get('/fabric-selling', [BillingFabricSellingController::class, 'FabricSelling'])->name('fabric-selling');
+    Route::get('/fabric-selling-details/{id}', [BillingFabricSellingController::class, 'FabricSellingDetails'])->name('fabric-selling-details');
+    Route::get('fabric-selling-payment',[BillingFabricSellingController::class,'fabricSellingPaymentRecieved'])->name('fabric-selling-payment');
+    
     Route::get('/cash-listing', [BillingController::class, 'CashListing'])->name('cash-listing');
     Route::get('/customer-order-details', [BillingController::class, 'CustomerOrderDetails'])->name('customer-order-details');
-    Route::get('/credit-bill-history-list/{id}', [BillingController::class, 'CreditBillHistoryList'])->name('credit-bill-history-list');
-    Route::get('/fabric-selling', [BillingController::class, 'FabricSelling'])->name('fabric-selling');
-    Route::get('/fabric-selling-details', [BillingController::class, 'FabricSellingDetails'])->name('fabric-selling-details');
+
+    Route::get('submit-credit-bill-payment',[AdvanceCustomerController::class,'payCreditBill'])->name('submit-credit-bill-payment');
 });
 
 

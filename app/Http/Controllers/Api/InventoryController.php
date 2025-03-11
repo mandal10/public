@@ -18,6 +18,7 @@ use App\Http\Requests\Api\InventoryImageRequest;
 use App\Http\Requests\Api\InventoryRestockRequest;
 use App\Http\Requests\Api\InventoryUpdateRequest;
 use Carbon\Carbon;
+use DB;
 
 class InventoryController extends Controller
 {
@@ -803,6 +804,60 @@ class InventoryController extends Controller
                                     ],$this->success_code);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Inventory Qr List Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Get order by inventory item
+     * @param item id
+     * @return response
+     */
+    public function getItemByInventory(Request $request)
+    {
+        try{
+            $inventoryQuery = DB::table('inventories')->select('inventories.id','inventories.qty','inventories.images','inventories.selling_price','inventories.mfid','inventories.article_no')->where('inventories.item_id',$request->id)->latest();
+            $serachKey = $request->search;
+            if($serachKey){
+                $inventoryQuery->where(function($inventoryQuery) use ($serachKey){
+                    $inventoryQuery->where('mfid','like',"%{$serachKey}%")
+                    ->orWhere('article_no','like',"%{$serachKey}%")
+                    ->orWhere('qty','like',"%{$serachKey}%")
+                    ->orWhere('selling_price','like',"%{$serachKey}%");
+                });
+            }
+            $inventoryDetails = $this->inventory->select('qty','selling_price','total_price')->where('item_id',$request->id)->get();
+            $totalPrice       = $inventoryDetails->sum('total_price');
+            $totalItems       = count($inventoryDetails);
+            $totalQty         = $inventoryDetails->sum('qty');
+
+            $getInventoryItems = $inventoryQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+            $inventoryItemDetails =[];
+            foreach($getInventoryItems as $getInventoryItem){
+                $inventoryItemDetails[] = [
+                                            'id'            => $getInventoryItem->id ??'',
+                                            'mfid'          => $getInventoryItem->mfid??'',
+                                            'article_no'    => $getInventoryItem->article_no??'',
+                                            'selling_price' => $getInventoryItem->selling_price??'',
+                                            'qty'           => $getInventoryItem->qty ??'',
+                                            'images'        => json_decode($getInventoryItem->images) ??'',
+                                          ];
+            }                                            
+            return response()->json([
+                                        'status_code'            => $this->success_code,
+                                        'status'                 => $this->success,
+                                        'message'                => 'Inventory Details Fetched Successfully',
+                                        'inventoryItemDetails'   => $inventoryItemDetails,
+                                        'totalPrice'             => $totalPrice ?? 0,
+                                        'totalItems'             => $totalItems ?? 0,
+                                        'totalQty'               => $totalQty ?? 0,
+                                    ],$this->success_code);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get inventory list on behalf of order item -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,

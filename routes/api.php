@@ -20,7 +20,7 @@ use App\Http\Controllers\Api\FabricSellingController;
 use App\Http\Controllers\Api\IncentiveController;
 use App\Http\Controllers\Api\PatternCutterController;
 use App\Http\Controllers\Api\FactoryHeadController;
-use App\Http\Controllers\Api\trimsController;
+use App\Http\Controllers\Api\trimsController;   
 use App\Http\Controllers\Api\TailorController;
 use App\Http\Controllers\Api\QualityController;
 use App\Http\Controllers\Api\AlterationController;
@@ -46,6 +46,9 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     
     /*-----------------------------------Dashboard Routes(Inventory App Api)-----------------------------------*/
     Route::get('dashboard',[LoginController::class,'dashboard']);
+    
+    /*-----------------------------------Get Inventory by Item(suting, shrirting)  Routes(Inventory App Api)-----------------------------------*/
+    Route::get('get-item-by-inventory',[InventoryController::class,'getItemByInventory']);
 
     /*-----------------------------------Vendor Routes(Inventory App Api)-----------------------------------*/
     Route::get('get-vendors',[VendorController::class,'index']);
@@ -90,6 +93,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::post('update-bills',[BillingController::class,'update']);
     Route::get('get-vendor-bill-list/{vendorId}',[BillingController::class,'getBillDetailOfVendors']);
     Route::get('get-bill-article-list/{billId}',[BillingController::class,'getBillArticleList']);
+    Route::post('update-bills-with-article',[BillingController::class,'updateBillWithArticle']);
 
     /*-----------------------------------Get Order Routes(Inventory App Api)-----------------------------------*/
     Route::get('get-salesman-list',[OrderController::class,'index']);
@@ -167,9 +171,10 @@ Route::group(['middleware'=>'authenticateApi'],function(){
 
     /*--------------------------------------Fabric Selling Routes(Salesman App Api)----------------------------------------*/
     Route::get('fabric-order-list',[FabricSellingController::class,'index']);
+    Route::get('fabric-selling-details/{fabricSellingId}',[FabricSellingController::class,'getFabricSellingDetail']);
     Route::get('fabric-order-item-list/{fabricOrderId}',[FabricSellingController::class,'getFabricSellingItem']);
     Route::post('create-fabric-order',[FabricSellingController::class,'storeFabricSelling']);
- 
+    
     /*--------------------------------------Apply Coupon Routes(Salesman App Api)-----------------------------------*/
     Route::post('apply-voucher',[DiscountController::class,'applyVoucher']);
     
@@ -186,9 +191,18 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-order-item-detail-factory-head/{orderItemId}',[FactoryHeadController::class,'getItemDetails']);
     Route::post('assign-tailor-to-item-factory-head',[FactoryHeadController::class,'assignTailorToItem']);
     Route::get('get-item-assign-to-tailor-factory-head',[FactoryHeadController::class,'getTailorOrder']);
-    Route::get('received-item-from-tailor-factory-head/{orderItemStatusQrCode}',[FactoryHeadController::class,'receivedItemFromTailor']);
+    Route::get('received-item-from-tailor-factory-head/{orderItemStatusQrCode}/{type}',[FactoryHeadController::class,'receivedItemFromTailor']);
+    Route::post('reassign-tailor-factory-head',[FactoryHeadController::class,'reassignToTailor']);
 
-    #----------------------------Tailor Routes------------------------------------
+    /*----------------------------------Qualityin Check api in Factory Head App Routes------------*/
+    Route::get('assign-item-to-quality-check/{type}',[FactoryHeadController::class,'assignItemToQualityCheck']);
+    Route::get('get-assign-item-to-quality-check',[FactoryHeadController::class,'getAssignItemToQualityCheck']);
+    Route::get('get-item-return-from-quality-check',[FactoryHeadController::class,'getItemReturnFromQualityCheck']);
+    Route::get('get-reassign-tailor-item-return-from-quality-check',[FactoryHeadController::class,'getItemReassignToTailorReturnFromQualityCheck']);
+    Route::get('receive-reassign-item-from-qc/{orderItemStatusQrCode}',[FactoryHeadController::class,'receivedReassignItemFromQc']);
+
+
+    #----------------------------------------Tailor Routes--------------------------------------------
     Route::get('tailors-list',[TailorController::class,'index']);
     Route::get('tailor-profile/{id}',[TailorController::class,'view']);
     Route::post('create-tailor',[TailorController::class,'store']);
@@ -197,13 +211,14 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('tailors-transactions',[TailorController::class,'transaction']);
     Route::get('view-transactions-details/{transactionId}',[TailorController::class,'viewTransactionDetails']);
 
-    /*--------------------------------------------Trail Routes------------------------------------*/
+    /*--------------------------------------------Trail Routes------------------------------------------*/
     Route::get('get-customer-list-trail',[TrailController::class,'index']);
     Route::get('get-customer-orders-trail/{customerId}',[TrailController::class,'customerOrderList']);
     Route::get('get-customer-orders-detail-trail/{orderId}',[TrailController::class,'customerOrderDetailsList']);
     Route::get('trail-request-list',[TrailController::class,'itemTrialRequest']);
     
     Route::get('get-trail-confirm-item-from-inhouse',[TrailController::class,'getConfirmItemFromInhouse']);
+    Route::get('item-received-for-trail-from-inhouse/{customerId}',[TrailController::class,'getItemReceivedForTrailFromInhouse']);
 
     /*-----------------------------------Delete Image From S3 Routes(All App Api)------------------------------------------*/
     Route::post('delete-assets',[LoginController::class,'deleteAssets']);
@@ -273,6 +288,12 @@ Route::get('order-from-delivery',[InhouseController::class,'deliveryOrderList'])
 Route::post('order-list-delivery-details',[InhouseController::class,'deliveryOrderIdList']);
 Route::post('order-delivery-details',[InhouseController::class,'deliveryOrderdetails']);
 Route::post('order-conform-from-delivery/{qr}',[InhouseController::class,'deliveryOrderConform']);
+
+/****** added by mukesh two routes */
+Route::post('qc-add-audio',[trimsController::class,'qcAddAudio'])->name('qc-add-audio');
+Route::post('qc-add-image',[trimsController::class,'qcAddImage'])->name('qc-add-image');
+
+
 Route::get('delayed-order-list',[InhouseController::class,'delayedOrderList']);
 Route::post('order-list-delayed-order-details',[InhouseController::class,'dslayedOrderIdList']);
 Route::post('order-delayed-order-details',[InhouseController::class,'delayedOrderdetails']);

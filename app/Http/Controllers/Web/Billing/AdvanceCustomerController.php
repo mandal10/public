@@ -68,6 +68,7 @@ class AdvanceCustomerController extends Controller
         $this->payment          = $payment;
         $this->inventory        = $inventory;
         $this->inventoryHistory = $inventoryHistory;
+        $this->notification     = $notification;
     }
     /**
      * @method helps to get All Customers(GET)
@@ -269,68 +270,6 @@ class AdvanceCustomerController extends Controller
             return redirect()->back()->with($notification);
         }
     }
-
-    /**
-     * @method helps to get credit bills list
-     * @param takes customer slug
-     * @return datatable
-     */
-    public function CreditBill(Request $request,$customerSlug)
-    {
-        try{
-            $customer = $this->customer->firstWhere('slug',$customerSlug);
-            if(!$customer)
-            {
-                $notification = [
-                    'alert-type' => "error",
-                    'message'    => 'An error occurred. Please try again later.',
-                ];
-                return redirect()->back()->with($notification);
-            }
-            $orderLists = $this->order->with(['orderDetail','salesman','getPayments','customer'])
-                                      ->withSum('getPayments as t_paid_amount' ,'paid_amount')
-                                      ->where('customer_id',$customer->id);
-            if(!$orderLists)
-            {
-                $notification = [
-                    'alert-type' => "error",
-                    'message'    => 'An error occurred. Please try again later.',
-                ];
-                return redirect()->back()->with($notification);
-            }
-            if($request->ajax())
-            {
-                $orderListData = DataTables::of($orderLists)
-                                 ->editColumn('pending',function($row){
-                                    return ($row->total_payment - $row->t_paid_amount) ?? 0;
-                                 })
-                                 ->addColumn('action',function($row){
-                                    return  '<div class="table_view_icon">
-                                                    <a data-toggle="modal" data-target="#PayAdvance"
-                                                        class="user_link mr-3"> Pay</a>
-                                                    <a class="view_icon_table"
-                                                        href="'. route('credit-bill-history-list',['id' => $row->customer->slug]) .'">
-                                                        <img src="'. url('/assets/images/view-icon.svg') .'"
-                                                            alt="view-icon">
-                                                    </a>
-                                            </div>';
-                                 })
-                                 ->rawColumns(['pending','action'])
-                                 ->make(true);
-                return $orderListData;
-            }
-            return view('Billing.advanceCustomer.credit-bill')->with(['customer' => $customer]);
-        }catch(\Throwable $e)
-        {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
-                'message'    => 'An error occurred. Please try again later.',
-                'alert-type' => 'error'
-                ];
-            return redirect()->back()->with($notification);
-        }
-    }
-
     /**
      * @method helps to check credit coupon(GET)
      * @param request
@@ -585,4 +524,188 @@ class AdvanceCustomerController extends Controller
         $x = ($amountWithGst * 100)/105;
         return $x;
     }
+
+    /**
+     * @method helps to recieve credit bill payment
+     * @param takes request data
+     * @return response in json
+     */
+    public function payCreditBill(Request $request)
+    {   
+            DB::beginTransaction();
+            try{
+                $paymentType        = [];
+                $paidAmountArray    = [];
+    
+                $upiAmount          = $request->upiAmount;
+                $cardAmount         = $request->cardAmount;
+                $cashAmount         = $request->cashAmount;
+                $orderSlug          = $request->order_slug;
+                $needToPay          = $request->pending_payment;
+    
+                $order1 = $this->order->firstWhere(['slug' => $orderSlug, 'customer_id' => $request->customer_id]);
+                if (!$order1) {
+                    return response()->json(['status' => false, 'error' => "Order not found"], 404);
+                }
+               
+                $orderTotalAmount   = $order1->total_payment;
+                $needToPay          = isset($needToPay) ? $needToPay : 0 ;
+    
+                if(!isset($upiAmount) && !isset($cashAmount) && !isset($cardAmount))
+                {
+                    return response()->json(['status' => false, 'error' => "Please choose one of the payment option and fill some amount"], 400);
+                }
+               
+                $totalPaidAmount = (isset($upiAmount) ? (int)$upiAmount : 0) + (isset($cardAmount) ? (int)$cardAmount : 0) + (isset($cashAmount) ? (int)$cashAmount : 0);
+    
+                // if($totalPaidAmount < $needToPay)
+                // {
+                //     return response()->json(['status' => false, 'error' => "The amount you're paying is lower than the item's total cost or the pending amount which is" ." ₹". $needToPay ."."], 400);
+                // }
+                if( $totalPaidAmount > $needToPay)
+                {
+                    return response()->json(['status' => false, 'error' => "The amount you're paying is greater than the item's total cost or the pending amount."], 400);
+                }
+    
+                if(isset($cashAmount))
+                {
+                    $paidAmountArray = Arr::add($paidAmountArray, 'cash', $cashAmount);
+                    $paymentType[] = 1;
+                }
+                if(isset($cardAmount))
+                {
+                    $paidAmountArray = Arr::add($paidAmountArray, 'card', $cardAmount);
+                     $paymentType[] = 2;
+                }
+                if(isset($upiAmount)){
+                    $paidAmountArray = Arr::add($paidAmountArray, 'upi', $upiAmount);
+                    $paymentType[] = 3;
+                }    
+                #now we will make status change or will add some data in related tables
+                #1 . in payment table add payment data
+                $amountWithoutGst = $this->calculateActualAmount($orderTotalAmount);
+                $gstAmountIs      = $orderTotalAmount - (int)$amountWithoutGst;
+        
+                $paymentData = [
+                    'slug'                      => str()->random(10),
+                    'order_id'                  => $order1->id,
+                    'customer_id'               => $request->customer_id,
+                    'amount_with_payment_type'  => json_encode($paidAmountArray),
+                    'paid_amount'               => isset($totalPaidAmount) ? (int)($totalPaidAmount) : 0 ,
+                    'payment_type'              => json_encode($paymentType),
+                    'payment_status'            =>  2,
+                    'bill_no'                   => 'BILL'.rand(2,50),
+                    'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
+                    'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
+                ];
+                $currentPaymentMade  = $totalPaidAmount;
+                $this->payment->create($paymentData);
+                    $olderPayments = $this->payment->where('customer_id',$request->customer_id)->get();
+                    if($olderPayments)
+                    {
+                        $latestPaidAmount  = $olderPayments->sum('paid_amount');
+                    }
+                    DB::commit();
+                return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($latestPaidAmount) ? (int)($latestPaidAmount) : 0,'currentPaymentMade' => $currentPaymentMade ?? 0],200);
+    }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' advanceRecieved() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+}
+
+/********************  Credit Bill *************** */
+/**
+     * @method helps to get credit bills list
+     * @param takes customer slug
+     * @return datatable
+     */
+    public function CreditBill(Request $request,$customerSlug)
+    {
+        try{
+            $customer = $this->customer->withSum('orders as total_order_pay_amount','total_payment')
+                                       ->withSum('getPayments as t_paid_amount' ,'paid_amount')
+                                       ->firstWhere('slug',$customerSlug);
+            if(!$customer)
+            {
+                $notification = [
+                    'alert-type' => "error",
+                    'message'    => 'An error occurred. Please try again later.',
+                ];
+                return redirect()->back()->with($notification);
+            }
+       
+            $orderLists = $this->order->with(['orderDetail', 'salesman', 'getPayments', 'customer'])
+                                        ->withSum('getPayments as t_paid_amount', 'paid_amount')
+                                        ->havingRaw('total_payment - t_paid_amount > 0')
+                                        ->where('customer_id',$customer->id);
+            if(!$orderLists)
+            {
+                $notification = [
+                    'alert-type' => "error",
+                    'message'    => 'An error occurred. Please try again later.',
+                ];
+                return redirect()->back()->with($notification);
+            }
+            if($request->ajax())
+            {
+                $orderListData = DataTables::of($orderLists)
+                                 ->addColumn('pending',function($row){
+                                    return ($row->total_payment - $row->t_paid_amount) ?? 0;
+                                 })
+                                 ->addColumn('action',function($row){
+                                    return  '<div class="table_view_icon">
+                                                    <a onclick="openPayModal('.addslashes($row->order_no).','.addslashes($row->total_payment).','.addslashes($row->t_paid_amount).','.addslashes($row->advance_payment).',\''.$row->slug.'\')"
+                                                        class="user_link mr-3"> Pay</a>
+                                                    <a class="view_icon_table"
+                                                        href="'. route('credit-bill-history-list',['id' => $row->customer->slug]) .'">
+                                                        <img src="'. url('/assets/images/view-icon.svg') .'"
+                                                            alt="view-icon">
+                                                    </a>
+                                            </div>';
+                                 })
+                                 ->rawColumns(['pending','action'])
+                                 ->make(true);
+                return $orderListData;
+            }
+            return view('Billing.creditBill.credit-bill')->with(['customer' => $customer]);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    /**
+     * @method helps to get the credit bill history page (GET)
+     * @param takes customer slug
+     * @return view
+     */
+    public function CreditBillHistoryList($customerSlug)
+    {
+        try{
+            $customer =  Customer::firstWhere('slug',$customerSlug);
+            // dd($customer);
+            return view('Billing.creditBill.credit-bill-history-list')->with(['customer' => $customer]);
+        }
+        catch(\Throwable $e)
+       {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+                ];
+            return redirect()->back()->with($notification);
+       }
+    
+    }
+
+
 }
