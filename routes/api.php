@@ -219,6 +219,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     
     Route::get('get-trail-confirm-item-from-inhouse',[TrailController::class,'getConfirmItemFromInhouse']);
     Route::get('item-received-for-trail-from-inhouse/{customerId}',[TrailController::class,'getItemReceivedForTrailFromInhouse']);
+    Route::get('received-item-from-inhouse-in-trail/{itemQrCode}',[TrailController::class,'receivedItemSentFromInhouseForTrail']);
 
     /*-----------------------------------Delete Image From S3 Routes(All App Api)------------------------------------------*/
     Route::post('delete-assets',[LoginController::class,'deleteAssets']);
