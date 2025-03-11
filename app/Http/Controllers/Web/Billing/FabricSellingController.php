@@ -313,4 +313,82 @@ class FabricSellingController extends Controller
         return $x;
     }
 
+    /**
+     * @method helps to get fabric selling billing history page (GET)
+     * @param fabric selling slug
+     * @return datatable
+     */
+    public function getBillHistory($fabricSellingSlug,Request $request)
+    {
+        try{
+            $referer = $request->header('referer');
+            $fabricSellingData = $this->fabricSelling->with('getFabricSellingItems')
+                                                      ->withSum('getPayments as t_paid_amount','paid_amount')
+                                                      ->firstWhere('slug',$fabricSellingSlug);
+            if(!$fabricSellingData)
+            {
+                $notification = [
+                    'message'    => "Fabric selling record not found!!",
+                    'alert-type' => "error",
+                ];
+                return redirect()->back()->with($notification);
+            }
+            $fabricSellingBillHistory = $this->payment->with('fabricSellingOrder','fabricSellingOrder.getFabricSellingItems')->where('fabric_selling_order_id',$fabricSellingData->id);
+            if($request->ajax())
+            {
+                $billData = DataTables::of($fabricSellingBillHistory)
+                ->editColumn('total_item',function($row){
+                    return isset($row->fabricSellingOrder->getFabricSellingItems) ? count($row->fabricSellingOrder->getFabricSellingItems) : 0;
+                })
+                ->editColumn('payment_type',function($row){
+                    if(isset($row->payment_type) && !empty($row->payment_type))
+                    {
+                        $paymentMode = json_decode($row->payment_type,true);
+                        foreach($paymentMode as $type)
+                        {
+                            $paymentTypes = [];
+                            $paymentTypes[] = $type == '1' ? "Cash Payment" :
+                            ($type == '2' ? "Card Payment" : 
+                            ($type == '3' ? "Upi Payment" :
+                             "Credit Coupon payment"));
+                        }   
+                        return $paymentTypes;
+                    }
+                })
+                ->editColumn('created_at',function($row){
+                    return date('d-m-Y',strtotime($row->created_at));
+                })
+                ->editColumn('total_amount',function($row){
+                    return isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->total_amount : 0;
+                })
+                ->addColumn ('action',function($row){
+                    return  '<div class="table_view_icon">
+                            <a class="view_icon_table"
+                                href="#">
+                                <img src="'. url('/assets/images/printer.svg') .'"
+                                    alt="view-icon">
+                            </a>
+                            <a class="view_icon_table"
+                                href="#">
+                                <img src="'. url('/assets/images/view-icon.svg') .'"
+                                    alt="view-icon">
+                            </a>
+                      </div>';
+                })
+                ->rawColumns(['total_item','total_amount','payment_type','created_at','action'])
+                ->make(true);
+                return $billData;
+            }
+            return view('Billing.fabricSelling.billingHistory')->with(['referer' => $referer,'fabricSellingData' => $fabricSellingData]);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller ,'MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
 }

@@ -48,5 +48,15 @@ class FabricSelling extends Model
              {
                return $this->hasMany(FabricSellingItem::class,'fabric_selling_id','id');
              }
+
+               /**
+               * @method helps to define relation between fabric Selling and payment
+               * @param nothing
+               * @return relation
+               */
+              public function getPayments():HasMany
+              {
+                  return $this->hasMany(Payment::class,'fabric_selling_order_id','id');
+              }
 }
 

@@ -55,5 +55,14 @@ class Payment extends Model
     {
         return $this->belongsTo(Customer::class, 'customer_id');
     }
+     /**
+     * @method helps to define relation between payment and fabric selling order related payments
+     * @param
+     * @return relation
+     */
+    public function fabricSellingOrder():BelongsTo
+    {
+        return $this->belongsTo(FabricSelling::class,'fabric_selling_order_id');
+    }
 
 }
