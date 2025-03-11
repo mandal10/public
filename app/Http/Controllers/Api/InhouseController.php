@@ -472,10 +472,18 @@ class InhouseController extends Controller
         Log::channel('Inhouse')->info(" trailOrderdetails Response: " . json_encode($response));
         return $response;
     }
-    public function trailOrderConform($qr)
+    public function trailOrderConform(Request $request ,$qr)
     {
+        Log::channel('Inhouse')->info(" trailOrderConform Request: " . json_encode($request->all()));
+        $validator = Validator::make($request->all(), [
+            'order_id' => 'required|exists:orders,id',
+        ]);
+
+        if ($validator->fails()) {
+            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+        }
         try {
-            $item = OrderItemStatus::where('item_qr', $qr)->whereIn('inhouse_status', [4, 5])->first();
+            $item = OrderItemStatus::where('item_qr', $qr)->where('order_id',$request->order_id)->whereIn('inhouse_status', [4, 5])->first();
             if ($item) {
                 $update =  $item->update([
                     'inhouse_status' => '5', // Replace 'column_name' with the actual column
@@ -715,10 +723,18 @@ class InhouseController extends Controller
         Log::channel('Inhouse')->info(" deliveryOrderdetails Response: " . json_encode($response));
         return $response;
     }
-    public function deliveryOrderConform($qr)
+    public function deliveryOrderConform(Request $request, $qr)
     {
+        Log::channel('Inhouse')->info(" deliveryOrderConform Request: " . json_encode($request->all()));
+        $validator = Validator::make($request->all(), [
+            'order_id' => 'required|exists:orders,id',
+        ]);
+
+        if ($validator->fails()) {
+            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+        }
         try {
-            $item = OrderItemStatus::where('item_qr', $qr)->whereIn('inhouse_status', [7, 8])->first();
+            $item = OrderItemStatus::where('item_qr', $qr)->where('order_id',$request->order_id)->whereIn('inhouse_status', [7, 8])->first();
             if ($item) {
                 $update =  $item->update([
                     'inhouse_status' => '8', // Replace 'column_name' with the actual column
@@ -970,7 +986,7 @@ class InhouseController extends Controller
     }
 
     public function orderSentToTrail(Request $request)
-    {;
+    {
         Log::channel('Inhouse')->info(" orderSentToTrail Request: " . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
             'item_id' => 'required|array', // Ensure item_id is an array

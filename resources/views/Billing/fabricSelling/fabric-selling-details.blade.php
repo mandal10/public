@@ -26,11 +26,11 @@
                                 <a class="Outstanding_btn" id="Outstanding_btn">
                                     Outstanding Bal. : {{isset($fabricCustomer) && isset($totalPaidAmount) ? number_format(((int)$fabricCustomer->total_amount - $totalPaidAmount),2) : 0}}
                                 </a>
-                                <a href="{{ route('billing-history',['id' => 'eEPLLurz7E']) }}" class="add_btn">
+                                <a href="{{ route('fabric-selling-bill-history',['id' => $fabricCustomer->slug]) }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                     Bill History
                                 </a>
-
+{{-- 
                                 <div class="dropdown billing_history">
                                     <button class=" dropdown-toggle" type="button" data-toggle="dropdown">
                                         <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
@@ -43,7 +43,7 @@
                                             <img src="{{ url('assets/images/creadit.svg') }}" alt="creadit">
                                             Credit Bill</a>
                                     </div>
-                                </div>
+                                </div> --}}
                             </div>
                         </div>
 
