@@ -432,6 +432,49 @@ class TrailController extends Controller
         }
     }
     
+    /**
+     * @method Get item detail for delivery on scan qr from trail
+     * @param item Qr Code
+     * @return item details 
+     */
+    public function scanItemQrToGetDetailForDeliveryFromTrail($itemQrCode)
+    {
+        try{
+            $getItemDetails = $this->orderItemStatus->where(['item_qr'=>$itemQrCode,'trail_status'=>3])->first();
+            if(!empty($getItemDetails)){
+                $orderItemDetail = [
+                                        'id'                 =>  $getItemDetails->id ??'',
+                                        'item_name'          => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getGarments->name.' | '. $getItemDetails->item->getInventory->article_no : $getItemDetails->item->getGarments->name ??'',
+                                        'tailor_name'        => $getItemDetails->item->getTrailor->name ??'',
+                                        'mfid'               => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getInventory->mfid : '-' ??'',
+                                        'garment_photo'      => json_decode($getItemDetails->item->garment_photo) ?? "",
+                                        'garment_video'      => json_decode($getItemDetails->item->garment_video) ?? "",
+                                        'fabric_image'       => json_decode($getItemDetails->item->fabric_image) ?? "",
+                                        #'received_status'    => ($getItemDetails->trail_status == 2) ? 1 :0 ?? "",
+                                    ];
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Item detail fetched successfully.', 
+                                            'data'               => $orderItemDetail,
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Either Item is already sent for delivery or altration.', 
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get item detail for delivery on scan qr from trail function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
     /** 
      * @method Send item for delivery from trail App 
      * @param item id
@@ -468,7 +511,7 @@ class TrailController extends Controller
     
     /**
      * @method Get item list send for delivery from trail
-     * @param 
+     * @param pagination ,search,etc
      * @return 
      */
     public function getItemListSendForDelivery(Request $request)
@@ -517,14 +560,28 @@ class TrailController extends Controller
     }
 
     /**
-     * @method Pull back item from delivery
-     * @param 
+     * @method Pull back item send for delivery from trail if not received 
+     * @param item status id
      * @return 
      */
-    public function pullBackFromDelivery()
+    public function pullBackFromDelivery($itemStatusId)
     {
         try{
-           
+            $getItemDetails = $this->orderItemStatus->whereId($itemStatusId)->where('trail_status',6)->first();
+            if(!empty($getItemDetails)){
+                    $getItemDetails->update(['trail_status' => 3,'delivery_status' => 0]);
+                    return response()->json([
+                                                'status_code'        => $this->success_code,
+                                                'status'             => $this->success,
+                                                'message'            => 'Item pull back successfully.', 
+                                            ],$this->success_code);                        
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Item can not pull back.', 
+                                        ],$this->error_code);
+            }
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Pull back item from delivery in trail function -".$e->getMessage()); 
             return response()->json([
