@@ -84,7 +84,7 @@ class TrailController extends Controller
                                             'contact'           =>$getCustomerDetails->contact ??'',
                                             'avtar'             =>$getCustomerDetails->avtar ??'',
                                             'customer_id'       =>$getCustomerDetails->customer_id ??'',
-                                        ];
+                                      ];
                 }
                 return response()->json([
                                             'status_code'           => $this->success_code,
@@ -308,6 +308,127 @@ class TrailController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method Get item received for trail from inhouse
+     * @param
+     * @return item order wise
+     */
+    public function getItemReceivedForTrailFromInhouse($customerId)
+    {
+        try{
+            $getOrderLists = $this->orderItemStatus->select('order_id','id')->where('customer_id',$customerId)->whereIn('trail_status',[2,3])->groupBy('order_id')->get();
+            
+            $customerOrderList = [];
+            if(count($getOrderLists)){
 
+                $orderDetails = [];
+                foreach($getOrderLists as $getOrderList){
+                    #Get Order detail
+                    $getOrderDetails = $this->order->whereId($getOrderList->order_id)->first();
 
+                    #Get total delivered Items
+                    $totalDeliveredItems = $this->orderItemStatus->where(['order_id'=>$getOrderList->order_id,'billing_status'=>2,'item_current_status'=>0])->count();
+                    
+                    #Get garment details
+                    $getGarmentDetails = $this->orderDetail->select(DB::Raw('Count(id) as total_garment'),'garment_type')->where('order_id',$getOrderList->order_id)->groupBy('garment_type')->get();
+                    
+                    $garmentDetails = [];
+                    if(count($getGarmentDetails)){
+
+                        foreach($getGarmentDetails as $getGarment){
+                            $garmentDetails[] = [
+                                                    $getGarment->getGarments->name ??'Garment Name'  =>$getGarment->total_garment ?? 0,
+                                                ];
+                        }
+                    }
+
+                    if(!empty($getOrderDetails)){
+                        $orderDetails = [
+                                            'id'            => $getOrderDetails->id ??'',
+                                            'order_no'      => $getOrderDetails->order_no ??'',
+                                            'total_item'    => $getOrderDetails->total_item ??'',
+                                            'item_left'     => $getOrderDetails->total_item - $totalDeliveredItems ?? 0,
+                                            'salesman'      => ($getOrderDetails->order_add_from == 1) ? $getOrderDetails->salesman->name : "-" ??"",
+                                            'delivery_date' => $getOrderDetails->delivery_date ??'',
+                                            'order_date'    => Carbon::parse($getOrderDetails->created_at)->format('Y-m-d')??'',
+                                            'garment'       => $garmentDetails
+                                        ];
+                    }
+
+                    #Get order item status details
+                    $orderDetailStatus = $this->orderItemStatus->where('order_id',$getOrderList->order_id)->get();
+                    $orderItemDetail = [];
+                    foreach($orderDetailStatus as $orderDetailStatu){
+                        $orderItemDetail[] = [
+                                               'id'                 =>  $orderDetailStatu->id ??'',
+                                               'item_name'          => ($orderDetailStatu->item->inventory_id) ? $orderDetailStatu->item->getGarments->name.' | '. $orderDetailStatu->item->getInventory->article_no : $orderDetailStatu->item->getGarments->name ??'',
+                                               'tailor_name'        => $orderDetailStatu->item->getTrailor->name ??'',
+                                               'mfid'               => ($orderDetailStatu->item->inventory_id) ? $orderDetailStatu->item->getInventory->mfid : '-' ??'',
+                                               'garment_photo'      => json_decode($orderDetailStatu->item->garment_photo) ?? "",
+                                               'garment_video'      => json_decode($orderDetailStatu->item->garment_video) ?? "",
+                                               'fabric_image'       => json_decode($orderDetailStatu->item->fabric_image) ?? "",
+                                               'received_status'    => ($orderDetailStatu->trail_status == 3) ? 1 :0 ?? "",
+                                             ];
+                    }
+
+                    $orderItemDetail;
+                    $customerOrderList[] = ['order_detail'=>$orderDetails,'item_details'=>$orderItemDetail];
+                }
+
+            }
+            
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Item received for trail.', 
+                                        'data'               => $customerOrderList,
+                                    ],$this->success_code);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get item received for trail from inhouse function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    } 
+    
+    /**
+     * @method Receive item from inhouse in trail
+     * @param item Qr Code
+     * @return
+     */
+    public function receivedItemSentFromInhouseForTrail($itemQrCode)
+    {
+        try{
+            $getItemDetails = $this->orderItemStatus->where(['item_qr'=>$itemQrCode,'trail_status'=>2])->first();
+            if(!empty($getItemDetails)){
+                $getItemDetails->update([
+                                          'inhouse_status'      =>6,
+                                          'trail_status'        =>3,
+                                          'item_current_status' =>9
+                                        ]);
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Item received successfully.', 
+                                            'data'               => $customerOrderList,
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Item is Not Confirm from inhouse for trail.', 
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Receive item from inhouse in trail function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }
