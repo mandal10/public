@@ -383,7 +383,6 @@ class TrailController extends Controller
                                         'status'             => $this->success,
                                         'message'            => 'Item received for trail.', 
                                         'data'               => $customerOrderList,
-                                        'getGarment'         =>$getGarment
                                     ],$this->success_code);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get item received for trail from inhouse function -".$e->getMessage()); 
