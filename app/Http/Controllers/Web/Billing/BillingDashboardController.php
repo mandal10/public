@@ -75,20 +75,20 @@ class BillingDashboardController extends Controller
      * @param nothing
      * @return view
      */
-    public function Dashboard()
-    {
-        try{
-            return view('Billing.dashboard.dashboard');
-        }catch(\Exception $e)
-        {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-            $notification = [
-                    'message'    => 'An error occurred. Please try again later.',
-                    'alert-type' => 'error'
-            ];
-          return redirect()->back()->with($notification);
-        }
-    }
+    // public function Dashboard()
+    // {
+    //     try{
+    //         return view('Billing.dashboard.dashboard');
+    //     }catch(\Exception $e)
+    //     {
+    //         $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+    //         $notification = [
+    //                 'message'    => 'An error occurred. Please try again later.',
+    //                 'alert-type' => 'error'
+    //         ];
+    //       return redirect()->back()->with($notification);
+    //     }
+    // }
     /**
      * @method helps to store petty cash info (POST)
      * @param request of form data
@@ -126,23 +126,76 @@ class BillingDashboardController extends Controller
      * @param request
      * @return list through yajra
      */
-    public function showPettyCashList(Request $request)
+    public function Dashboard(Request $request)
     {
         try{
-            $pettyCashList =  $this->pettyCash::whereDate('created_at' ,'>=',Carbon::parse('first day of this month'))->orderBy('id','DESC');
+            $cardPayment   = 0;
+            $cashPayment   = 0;
+            $upiPayment    = 0;
+            $totalExpenses = 0;
+
+            $pettyCashList =  $this->pettyCash->orderBy('id','DESC');
+            if(isset($request->fromDate) && isset($request->toDate))
+            {   
+                $pettyCashLists   = $pettyCashList->whereDate('created_at','>=',$request->fromDate)
+                                                  ->whereDate('created_at','<=',$request->toDate);
+                $filteredPayments =  $this->payment->whereDate('created_at','>=',$request->fromDate)
+                                                   ->whereDate('created_at','<=',$request->toDate)->get();
+                if(isset($filteredPayments) && sizeof($filteredPayments) > 0)
+                foreach($filteredPayments as $index => $value)
+                    {
+                    $paymentWithType =  json_decode($value['amount_with_payment_type'],true);
+                    if($paymentWithType != null)
+                        {
+                            $cashPayment     += isset($paymentWithType['cash']) ? (int)$paymentWithType['cash'] : 0;
+                            $cardPayment     += isset($paymentWithType['card']) ? (int)$paymentWithType['card'] : 0;
+                            $upiPayment      += isset($paymentWithType['upi'])  ? (int)$paymentWithType['upi'] : 0;
+                        }
+                    }
+
+                    $pettyCashData = $this->pettyCash->whereDate('created_at','>=',$request->fromDate)
+                                                    ->whereDate('created_at','<=',$request->toDate)->get();
+                    if($pettyCashData)
+                    {
+                        $totalExpenses = $pettyCashData->sum('amount');
+                    }
+            }else{
+               $pettyCashLists  =  $pettyCashList->whereDate('created_at' ,'=',Carbon::now());
+               $todaysPayment   =  $this->payment->whereDate('created_at','=',Carbon::now())->get();
+               if(isset($todaysPayment) && sizeof($todaysPayment) > 0)
+               foreach($todaysPayment as $index => $value)
+                {
+                   $paymentWithType =  json_decode($value['amount_with_payment_type'],true);
+                   if($paymentWithType != null)
+                   {
+                        $cashPayment     += isset($paymentWithType['cash']) ? (int)$paymentWithType['cash'] : 0;
+                        $cardPayment     += isset($paymentWithType['card']) ? (int)$paymentWithType['card'] : 0;
+                        $upiPayment      += isset($paymentWithType['upi'])  ? (int)$paymentWithType['upi'] : 0;
+                   }
+                }
+                $pettyCashData = $this->pettyCash->whereDate('created_at','=',Carbon::now())->get();
+                if($pettyCashData)
+                {
+                    $totalExpenses = $pettyCashData->sum('amount');
+                }
+            }
+            $totalCredit = isset($cashPayment) && isset($cardPayment) && isset($upiPayment)? $cashPayment + $upiPayment + $cardPayment : 0;
+            $totalClosingBalance = isset($totalCredit) && isset($totalExpenses) ? $totalCredit - $totalExpenses : 0;
            if($request->ajax())
            {
-                $pettyData = DataTables::of($pettyCashList)
+                $pettyData = DataTables::of($pettyCashLists)
                 ->editColumn('amount',function($row){
                     return " ₹".$row->amount;
                 })
                 ->editColumn('payment_type',function($row){
                     return str()->ucfirst($row->payment_type);
                 })
+                ->with(['cashPayment' => $cashPayment,'cardPayment' => $cardPayment,'upiPayment' => $upiPayment,'totalCredit' => $totalCredit,'totalExpenses' => isset($totalExpenses) ? $totalExpenses : 0,'totalClosingBalance' => isset($totalClosingBalance) ? $totalClosingBalance : 0])
                 ->rawColumns(['amount','payment_type'])
                 ->make(true);
                 return $pettyData;
            }
+           return view('Billing.dashboard.dashboard')->with(['cashPayment' => $cashPayment,'cardPayment' => $cardPayment ,'upiPayment' => $upiPayment]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
