@@ -87,11 +87,11 @@ class LoginController extends Controller
                     $data['name']  =  $user->name;
                     $data['role']  =  $user->getRole->name; 
                     $data['id']    =  $user->id;
-                    $this->logServices->createInfoLog("User login successfully.-".$user->name); 
+                    $this->logServices->createInfoLog("Logged in successfully.-".$user->name); 
                     return response()->json([
                                                 'status_code'  => $this->success_code,
                                                 'status'       => $this->success,
-                                                'message'      => 'User Login Successfully',
+                                                'message'      => 'Logged in successfully',
                                                 'token'        => $token,
                                                 'data'         => $data
                                             ],$this->success_code);
@@ -101,7 +101,7 @@ class LoginController extends Controller
                     return response()->json([
                                                 'status_code'  => $this->error_code,
                                                 'status'       => $this->error,
-                                                'message'      => 'User is blocked', 
+                                                'message'      => 'Account is blocked.', 
                                             ],$this->error_code);
                 }
                 
