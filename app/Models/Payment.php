@@ -14,6 +14,7 @@ class Payment extends Model
     protected $fillable = [
                             'slug',
                             'order_id',
+                            'fabric_selling_order_id',
                             'customer_id',
                             'item_id',
                             'credit_coupon_id',
