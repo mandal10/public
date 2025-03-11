@@ -317,11 +317,7 @@ class TrailController extends Controller
     public function getItemReceivedForTrailFromInhouse($customerId)
     {
         try{
-            $getOrderLists = $this->orderItemStatus->select('order_id','id')->where([
-                                                                                        'customer_id'   =>$customerId,
-                                                                                        'trail_status'  => 2
-                                                                                    ])->groupBy('order_id')
-                                                                                      ->get();
+            $getOrderLists = $this->orderItemStatus->select('order_id','id')->where('customer_id',$customerId)->whereIn('trail_status',[2,3])->groupBy('order_id')->get();
             
             $customerOrderList = [];
             if(count($getOrderLists)){
@@ -356,6 +352,7 @@ class TrailController extends Controller
                                                'garment_photo'      => json_decode($orderDetailStatu->item->garment_photo) ?? "",
                                                'garment_video'      => json_decode($orderDetailStatu->item->garment_video) ?? "",
                                                'fabric_image'       => json_decode($orderDetailStatu->item->fabric_image) ?? "",
+                                               'received_status'    => ($orderDetailStatu->trail_status == 3) ? 1 :0 ?? "",
                                              ];
                     }
 
