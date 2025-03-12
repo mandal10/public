@@ -18,7 +18,7 @@
                                     +91 {{isset($fabricItems) ? $fabricItems->contact : ''}}
                                 </a>
                                 
-                                <a href="{{route('fabric-selling-bill-history')}}" class="add_btn">
+                                <a href="{{route('fabric-selling-billing-history')}}" class="add_btn">
                                     <img src="{{url('/assets/images/history-icon1.svg')}}" alt="history icon">
                                     View Bill History
                                 </a>

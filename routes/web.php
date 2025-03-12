@@ -151,7 +151,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     #Fabric Selling
     Route::get('/fabric-selling', [FabricSellingController::class, 'FabricSelling'])->name('fabric-selling');
     Route::get('/fabric-selling-view/{id}', [FabricSellingController::class, 'FabricSellingView'])->name('fabric-selling-view');
-    Route::get('/fabric-selling-bill-history', [FabricSellingController::class, 'FabricSellingBillHistory'])->name('fabric-selling-bill-history');
+    Route::get('/fabric-selling-billing-history', [FabricSellingController::class, 'FabricSellingBillHistory'])->name('fabric-selling-billing-history');
     
     #Report -- Salesman
     Route::get('/salesman-report', [SalesmanReportController::class, 'SalesmanReport'])->name('salesman-report');

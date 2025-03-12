@@ -8,6 +8,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\LogServices;
 use Illuminate\Http\Request;
+use Yajra\DataTables\Facades\DataTables;
 
 class SalesmanReportController extends Controller
 {
@@ -50,9 +51,18 @@ class SalesmanReportController extends Controller
                     ];
                  return redirect()->back()->with($notification);
             }
-            $allSalesman    = $this->user->where('role_id',$salesmanRoleId)->pluck('id')->toArray();
-            $orders         = $this->order->whereIn('added_by',$allSalesman)->get();
-                // dd($allSalesman,$orders);
+            $allSalesmanIds    = isset($salesmanRoleId) ? $this->user->where('role_id',$salesmanRoleId)->pluck('id')->toArray() : [];
+            $salesmanData      = isset($salesmanRoleId) ? $this->user->where('role_id',$salesmanRoleId)->get() : [];
+            
+            dd($salesmanData);
+            $salesmanOrders  = $this->order->with('salesman')->whereIn('added_by',$allSalesmanIds);
+            if($request->ajax())
+            {
+                DataTables::of($salesmanOrders)->make(true);
+            }
+            
+            // dd($orders);
+                dd($allSalesman,$orders);
 
 
 
