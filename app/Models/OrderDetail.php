@@ -85,17 +85,7 @@ class OrderDetail extends Model
     {
         return $this->belongsTo(Order::class, 'order_id');
     }
-
-     /**                    
-     * @method helps to get define relation between orderDetail item name and measurementDetail key
-     * @param
-     * @return detail
-     */
-    public function lengthMeasurement(): HasOne
-    {
-        return $this->hasOne(MeasurmentDetail::class, 'key', 'item_name');
-    }
-    
+ 
     /**                    
      * @method Get Garment details from grament table
      * @param

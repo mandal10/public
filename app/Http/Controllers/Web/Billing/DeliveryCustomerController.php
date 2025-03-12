@@ -77,18 +77,25 @@ class DeliveryCustomerController extends Controller
         try{
             $customers = $this->customer->whereHas('orders', function($query) {
                 $query->where('advance_payment_status', 1);
-            })->whereHas('orders.orderDetail', function($query){
-                 $query->where('status', 11);
-                })->with([
+            })
+            // ->whereHas('orders.orderDetail', function($query){
+            //      $query->where('status', 11);
+            //     })
+                ->whereHas('orders.orderItemStatus', function($query){
+                    $query->where(['delivery_status'=> 6,'billing_status' => 1]);
+                   })
+                ->with([
                     'orders' => function($query){
-                        $query->whereHas('orderDetail',function($query2){
-                            $query2->where('status', 11);
+                        // $query->whereHas('orderDetail',function($query2){
+                        //     $query2->where('status', 11);
+                        // });
+                        $query->whereHas('orderItemStatus',function($query2){
+                            $query2->where(['delivery_status'=> 6,'billing_status' => 1]);
                         });
                     },
                     'orders.salesman',
                     'orders.customer'
                 ])->orderBy('created_at', 'DESC');
-    
                 if(!$customers->get())
                 {
                     $notification = [
@@ -147,9 +154,14 @@ class DeliveryCustomerController extends Controller
                     ];
                     return redirect()->back()->with($notification);
                 }
-             $orderSummary = $this->order->whereHas('orderDetail',function($query){
-                                                    $query->where('status', 11);
-                                                })->with('salesman')
+             $orderSummary = $this->order
+            //  ->whereHas('orderDetail',function($query){
+            //                                         $query->where('status', 11);
+            //                                     })
+            ->whereHas('orderItemStatus', function($query){
+                $query->where(['delivery_status'=> 6,'billing_status' => 1]);
+               })
+                                                ->with('salesman')
                                                   ->withSum('getPayments as t_paid_amount' ,'paid_amount')
                                                   ->where([
                                                         'customer_id'            => $customer->id,
@@ -199,11 +211,14 @@ class DeliveryCustomerController extends Controller
     public function DeliveryCustomerDetails(Request $request,$orderSlug)
     {
         try{
-            $orderSummary = $this->order->whereHas('orderDetail',function($query){
-                                                    $query->where('status', 11);
-                                                })->with(['salesman','customer','orderDetail.getGarments','orderDetail' => function($query2){
-                                                    $query2->where('status',11);
-                                                }])
+            $orderSummary = $this->order
+            // ->whereHas('orderDetail',function($query){
+            //                                         $query->where('status', 11);
+            //                                     })
+            ->whereHas('orderItemStatus', function($query){
+                $query->where(['delivery_status'=> 6,'billing_status' => 1]);
+               })
+                                                ->with(['salesman','customer','orderDetail.getGarments','orderDetail'])
                                                 ->withSum('getPayments as t_paid_amount' ,'paid_amount')
                                                 ->firstWhere([
                                                         'slug'                   => $orderSlug,
@@ -367,10 +382,11 @@ class DeliveryCustomerController extends Controller
                     $orderItemStatus   =  $this->orderItemStatus->firstWhere('item_id', $id);
                     if($orderItemStatus)
                     {
-                        $this->orderItemStatus->where('order_id', $order1->id)->update(['billing_status' => 2]);
+                        $this->orderItemStatus->where('order_id', $order1->id)->update(['billing_status' => 2,'delivery_status' => 7]);
                     }
                 }
             }
+
                 $olderPayments = $this->payment->where('order_id',$order1->id)->get();
                 if($olderPayments)
                 {

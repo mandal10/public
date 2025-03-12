@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Garments extends Model
@@ -22,4 +23,14 @@ class Garments extends Model
                             'updated_by',
                             'deleted_by'
                         ];
+
+     /**                    
+     * @method helps to get define relation between Garment's name and measurementDetail key
+     * @param
+     * @return detail
+     */
+    public function lengthMeasurement(): HasOne
+    {
+        return $this->hasOne(MeasurmentDetail::class, 'key', 'name');
+    }
 }

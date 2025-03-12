@@ -100,4 +100,14 @@ class Order extends Model
         return $this->hasMany(Payment::class,'order_id','id');
     }
 
+    /**
+     * @method helps to define relation between Order and order item status
+     * @param nothing
+     * @return relation
+     */
+    public function orderItemStatus():HasMany
+    {
+        return $this->hasMany(OrderItemStatus::class,'order_id','id');
+    }
+
 }
