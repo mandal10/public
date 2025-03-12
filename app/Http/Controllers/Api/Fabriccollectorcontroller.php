@@ -42,7 +42,7 @@ class Fabriccollectorcontroller extends Controller
 
         // Build query with conditions
         $query = OrderItemStatus::whereNotIn('fabric_collector_status',[0, 4])
-            ->with(['customer', 'salesman.role', 'item.getInventory','item.getGarments']); // Use `inventory`, NOT `getInventory`
+            ->with(['customer', 'salesman.role', 'item.getInventory','item.getGarments'])->orderBy('updated_at', 'desc');
 
         if ($search) {
             $query->whereHas('customer', function ($q) use ($search) {
@@ -328,9 +328,9 @@ class Fabriccollectorcontroller extends Controller
                 
             }else{
                 $response =  apiResponse(
-                    $this->success_code,
-                    $this->success,
-                    "This item has been forwarded to the pattern cutter. ",
+                    $this->error_code,
+                 $this->error,
+                "Invalid Qr Code",
 
                 ); 
             }
@@ -392,7 +392,7 @@ class Fabriccollectorcontroller extends Controller
         $today = Carbon::now();
         if ($search) {
             $query = OrderItemStatus::where('fabric_collector_status', '4')
-                ->with(['customer', 'salesman.role', 'item.getInventory']);
+                ->with(['customer', 'salesman.role', 'item.getInventory'])->orderBy('created_at', 'desc');
         } else {
             $query = OrderItemStatus::where('fabric_collector_status', '4')->whereDate('updated_at', $today)
                 ->with(['customer', 'salesman.role', 'item.getInventory']);

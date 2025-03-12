@@ -43,7 +43,7 @@ class TrimsController extends Controller
 
             // Build query with conditions
             $query = OrderItemStatus::whereNotIn('trims_status', [0, 4])
-                ->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments']); // Use `inventory`, NOT `getInventory`
+                ->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->orderBy('updated_at', 'desc');
 
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
@@ -246,11 +246,7 @@ class TrimsController extends Controller
                         $data
                     );
                 }else{
-                    $response =  apiResponse(
-                        $this->success_code,
-                        $this->success,
-                        "Data retrieved successfully",
-                    );
+                    $response = apiResponse($this->error_code, $this->error, "Invalid Qr Code");
                 }
             }else{
                 $response = apiResponse($this->error_code, $this->error, "Invalid Qr Code");
@@ -305,7 +301,7 @@ class TrimsController extends Controller
         $today = Carbon::now();
         if ($search) {
             $query = OrderItemStatus::where('trims_status', '4')
-                ->with(['customer', 'salesman.role', 'item.getInventory']);
+                ->with(['customer', 'salesman.role', 'item.getInventory'])->orderBy('created_at', 'desc');;
         } else {
             $query = OrderItemStatus::where('trims_status', '4')->whereDate('updated_at', $today)
                 ->with(['customer', 'salesman.role', 'item.getInventory']);
