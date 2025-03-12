@@ -234,6 +234,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     
     #Get Alteration List in Trail-------------------------------
     Route::get('get-alteration-list-in-trail',[TrailController::class,'getAlterationList']);
+    #Get item detail for alteration in Trail-------------------------------
+    Route::get('get-item-detail-for-alteration-in-trail/{itemQrCode}',[TrailController::class,'getAltrationDetail']);
     
     /*-----------------------------------Delete Image From S3 Routes(All App Api)------------------------------------------*/
     Route::post('delete-assets',[LoginController::class,'deleteAssets']);

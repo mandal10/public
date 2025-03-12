@@ -14,6 +14,7 @@ use App\Services\ApiMaskedServices;
 use Carbon\Carbon;
 use DB;
 use App\Models\Customer;
+use App\Models\User;
 
 class TrailController extends Controller
 {
@@ -25,6 +26,9 @@ class TrailController extends Controller
     #Bind Model Order
     protected $order;
     
+    #Bind Model User
+    protected $user;
+
     #Bind Model Customer
     protected $customer;
 
@@ -45,8 +49,9 @@ class TrailController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, Order $order, Customer $customer, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices)
+    public function __construct(LogServices $logServices, Order $order, Customer $customer, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices,User $user)
     {
+        $this->user                 = $user;
         $this->order                = $order;
         $this->customer             = $customer;
         $this->logServices          = $logServices;
@@ -652,11 +657,35 @@ class TrailController extends Controller
         try{
             $getItemDetails = $this->orderItemStatus->where('item_qr',$ItemQrCode)->first();
             if(!empty($getItemDetails)){
+                    $orderDetail =  [
+                                        'id'                 =>  $getItemDetails->id ??'',
+                                        'customer_no'        =>  $getItemDetails->customer->customer_id ??'',
+                                        'item_name'          => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getGarments->name.' | '. $getItemDetails->item->getInventory->article_no : $getItemDetails->item->getGarments->name ??'',
+                                        'garment_photo'      => json_decode($getItemDetails->item->garment_photo) ?? "",
+                                        'garment_video'      => json_decode($getItemDetails->item->garment_video) ?? "",
+                                        'fabric_image'       => json_decode($getItemDetails->item->fabric_image) ?? "",
+                                    ];
                     if($getItemDetails->trail_status == 3){
+                        $getAlterMan = $this->user->join('order_details','order_details.altration_assign_to','=','users.id')->select(DB::Raw('Count(order_details.id) as total'),'users.name')->where('role_id',11)->get();
+                        $altermanData = [];
+                        if(count($getAlterMan)){
+                            $altermanData = $getAlterMan->map(function($alterMan){
+                                dd($alterMan);
+                                return [
+                                        'name'   => $alterMan->name ??'',
+                                        'count'  => $alterMan->total ??'', 
+                                       ];
+                            });
+                        }
+                        
                         return response()->json([
                                                     'status_code'        => $this->success_code,
                                                     'status'             => $this->success,
                                                     'message'            => 'Item pull back successfully.', 
+                                                    'data'               => '',
+                                                    'alter_man_list'     => $altermanData,
+                                                    'customer_name'      => $getItemDetails->customer->name ??'',
+                                                    'customer_no'        => $getItemDetails->customer->customer_id ??'',
                                                 ],$this->success_code);
                     }else if($getItemDetails->trail_status == 4){
                         return response()->json([
