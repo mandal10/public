@@ -232,8 +232,8 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     #Pull back item send for delivery from trail if not received 
     Route::get('pull-item-from-delivery-in-trail/{itemStatusId}',[TrailController::class,'pullBackFromDelivery']);
     
-    #Get Altration List in Trail-------------------------------
-    Route::get('get-altration-list-in-trail',[TrailController::class,'getAltrationList']);
+    #Get Alteration List in Trail-------------------------------
+    Route::get('get-alteration-list-in-trail',[TrailController::class,'getAlterationList']);
     
     /*-----------------------------------Delete Image From S3 Routes(All App Api)------------------------------------------*/
     Route::post('delete-assets',[LoginController::class,'deleteAssets']);

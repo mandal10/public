@@ -338,7 +338,8 @@ class TrailController extends Controller
 
                         foreach($getGarmentDetails as $getGarment){
                             $garmentDetails[] = [
-                                                    $getGarment->getGarments->name ??'Garment Name'  =>$getGarment->total_garment ?? 0,
+                                                    'name'  =>$getGarment->getGarments->name ??'Garment Name' ,
+                                                    'total' =>$getGarment->total_garment ?? 0,
                                                 ];
                         }
                     }
@@ -593,16 +594,16 @@ class TrailController extends Controller
     }
     
     /**
-     * @method Get Altration list
+     * @method Get Alteration list
      * @param 
      * @return return response
      */
-    public function getAltrationList(Request $request)
+    public function getAlterationList(Request $request)
     {
         try{
-            $altrationItemsQuery = OrderDetail::with(['getOrder', 'getGarments', 'getInventory', 'getAltrationAssignTo'])
-                                                    ->whereNotNull('altration_assign_to')
-                                                    ->latest();
+            $altrationItemsQuery = $this->orderDetail->with(['getOrder', 'getGarments', 'getInventory', 'getAltrationAssignTo'])
+                                                     ->whereNotNull('altration_assign_to')
+                                                     ->latest();
 
                     $serachKey = $request->search;
                     if ($serachKey) {
@@ -641,6 +642,47 @@ class TrailController extends Controller
         }
     }
     
-    //public function get
+    /**
+     * @method Get Item detail for altration
+     * @param item qr code
+     * @return response
+     */
+    public function getAltrationDetail($ItemQrCode)
+    {
+        try{
+            $getItemDetails = $this->orderItemStatus->where('item_qr',$ItemQrCode)->first();
+            if(!empty($getItemDetails)){
+                    if($getItemDetails->trail_status == 3){
+                        return response()->json([
+                                                    'status_code'        => $this->success_code,
+                                                    'status'             => $this->success,
+                                                    'message'            => 'Item pull back successfully.', 
+                                                ],$this->success_code);
+                    }else if($getItemDetails->trail_status == 4){
+                        return response()->json([
+                                                    'status_code'        => $this->success_code,
+                                                    'status'             => $this->success,
+                                                    'message'            => 'Item pull back successfully.', 
+                                                ],$this->success_code);
+                    }else{
+
+                    }
+                                            
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Item Not Found.', 
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get item detail for altration in trail function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 
 }
