@@ -159,6 +159,14 @@ class OrderDetail extends Model
     {
         return $this->belongsTo(Tailor::class,'assign_to','id');
     }
+    
+    /**
+     * @method  Get Altration information
+     */
+    public function getAltrationAssignTo():BelongsTo
+    {
+        return $this->belongsTo(User::class,'altration_assign_to');
+    }
 
 
 }

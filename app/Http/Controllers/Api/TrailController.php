@@ -591,4 +591,55 @@ class TrailController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method Get Altration list
+     * @param 
+     * @return return response
+     */
+    public function getAltrationList(Request $request)
+    {
+        try{
+            $altrationItemsQuery = OrderDetail::with(['getOrder', 'getGarments', 'getInventory', 'getAltrationAssignTo'])
+                                                    ->whereNotNull('altration_assign_to')
+                                                    ->latest();
+
+                    $serachKey = $request->search;
+                    if ($serachKey) {
+                        $altrationItemsQuery->whereHas('getOrder.customer', function($query) use ($serachKey) {
+                            $query->where('contact', 'like', '%' . $serachKey . '%')
+                                ->orWhere('customer_id', 'like', '%' . $serachKey . '%')
+                                ->orWhere('name', 'like', '%' . $serachKey . '%');
+                        });
+                    }
+
+                    $altrationItems = $altrationItemsQuery->paginate($request->per_page ?? 10, ['*'], 'page', $request->page_no ?? 1);
+
+                    $altrationList = $altrationItems->map(function($altrationItem) {
+                        return [
+                                    'id'                   => $altrationItem->id ?? '',
+                                    'order_no'             => $altrationItem->getOrder->order_no ?? '',
+                                    'item_name'            => ($altrationItem->inventory_id) ? $altrationItem->getGarments->name.' | '. $altrationItem->getInventory->article_no : $altrationItem->getGarments->name ??'',
+                                    'alteration_assign_to' => $altrationItem->getAltrationAssignTo->name ?? '',
+                                    'customer_name'        => $altrationItem->getOrder->customer->name.' | '.$altrationItem->getOrder->customer->customer_id ?? '',
+                                ];
+                    });
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Altration Fetched successfully.', 
+                                            'data'               => $altrationList,
+                                        ],$this->success_code);                        
+            
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get altration list in trail function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+
 }
