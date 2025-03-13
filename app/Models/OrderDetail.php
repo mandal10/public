@@ -61,6 +61,8 @@ class OrderDetail extends Model
                            'qc_images',
                            'trial_audio',
                            'trial_images',
+                           'alteration_images',
+                           'alteration_audio',
                            'added_by',
                            'updated_by'
                         ];

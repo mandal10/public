@@ -88,7 +88,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*-----------------------------------Billing Routes(Inventory App Api)---------------------------------*/
     Route::get('get-bills',[BillingController::class,'index']);
     Route::post('create-bills',[BillingController::class,'store']);
-    Route::get('get-bill-details/{billId}',[BillingController::class,'getBillDetail']);
+    Route::get('  /{billId}',[BillingController::class,'getBillDetail']);
     Route::post('update-bills-article',[BillingController::class,'updateBillArticle']);
     Route::post('update-bills',[BillingController::class,'update']);
     Route::get('get-vendor-bill-list/{vendorId}',[BillingController::class,'getBillDetailOfVendors']);
@@ -236,7 +236,15 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-alteration-list-in-trail',[TrailController::class,'getAlterationList']);
     #Get item detail for alteration in Trail-------------------------------
     Route::get('get-item-detail-for-alteration-in-trail/{itemQrCode}',[TrailController::class,'getAltrationDetail']);
+    #Assign item for alteration in Trail-------------------------------
+    Route::post('assign-item-for-alteration-in-trail',[TrailController::class,'assignForAltration']);
+    #Get Alter man list in Trail-------------------------------
+    Route::get('get-alterman-list-in-trail',[TrailController::class,'getAlterManList']);
     
+    #Pull back in alteration(either send to delivery or reassign) item in Trail-------------------------------
+    Route::post('pullback-for-alteration-in-trail',[TrailController::class,'pullBackFromAlteration']);
+
+
     /*-----------------------------------Delete Image From S3 Routes(All App Api)------------------------------------------*/
     Route::post('delete-assets',[LoginController::class,'deleteAssets']);
 

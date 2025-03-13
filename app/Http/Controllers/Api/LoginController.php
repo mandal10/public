@@ -225,7 +225,7 @@ class LoginController extends Controller
                            ];
             $this->user->whereId($this->apiMaskedServices->userId())->update($userDetails);
             return response()->json([
-                                        'status_code'  => $this->success_code,
+                                        'status_code'  => $this->success_code,   
                                         'status'       => $this->success,
                                         'message'      => 'Profile Updated Successfully',
                                     ],$this->success_code);
