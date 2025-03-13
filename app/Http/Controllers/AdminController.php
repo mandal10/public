@@ -114,6 +114,8 @@ class AdminController extends Controller
     {
         return view('Admin.Reports.factory-head-alteration-report');
     }
+
+
     public function Inhouse()
     {
         return view('Admin.Reports.inhouse');
@@ -126,6 +128,8 @@ class AdminController extends Controller
     {
         return view('Admin.Reports.inhouse-expiry-view');
     }
+
+
     public function DelayedOrder()
     {
         return view('Admin.Reports.delayed-order');
@@ -134,6 +138,8 @@ class AdminController extends Controller
     {
         return view('Admin.Reports.delayed-order-view');
     }
+
+
     public function ItemTrackReport()
     {
         return view('Admin.Reports.item-track-report');
@@ -146,10 +152,14 @@ class AdminController extends Controller
     {
         return view('Admin.Reports.item-track-report-history');
     }
+
+
     public function AlterationDelayed()
     {
         return view('Admin.Reports.alteration-delayed');
     }
+
+    
     public function BillingReport()
     {
         return view('Admin.Reports.billing-report');

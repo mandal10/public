@@ -167,7 +167,10 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     #Report -- Pattern Cutter Report
     Route::get('/pattern-cutter', [PatterCutterReportController::class, 'PatternCutter'])->name('pattern-cutter');
     Route::get('/pattern-cutter-complete-list', [PatterCutterReportController::class, 'PatternCutterCompleteList'])->name('pattern-cutter-complete-list');
-    Route::get('/pattern-cutter-panding-list', [PatterCutterReportController::class, 'PatternCutterPandingList'])->name('pattern-cutter-panding-list');
+    Route::get('/pattern-cutter-pending-list', [PatterCutterReportController::class, 'PatternCutterPandingList'])->name('pattern-cutter-panding-list');
+    Route::get('render-partial-view',[PatterCutterReportController::class,'partialPendingView'])->name('render-partial-view');
+    Route::get('render-complete-partial-view',[PatterCutterReportController::class,'partialCompleteView'])->name('render-complete-partial-view');
+    Route::get('pattern-cutter-pending-list-data',[PatterCutterReportController::class,'pendingViewTable'])->name('pattern-cutter-pending-list-data');
 
 
     Route::get('/factory-head', [AdminController::class, 'FactoryHead'])->name('factory-head');
