@@ -99,30 +99,9 @@ class AdminController extends Controller
  
   
   
-    public function SalesmanIncentiveReport()
-    {
-        return view('Admin.Reports.salesman-incentive-report');
-    }
-    public function SalesmanIncentiveReportList()
-    {
-        return view('Admin.Reports.salesman-incentive-report-list');
-    }
-    public function ReportGarment()
-    {
-        return view('Admin.Reports.report-garment');
-    }
-    public function PatternCutter()
-    {
-        return view('Admin.Reports.pattern-cutter');
-    }
-    public function PatternCutterPandingList()
-    {
-        return view('Admin.Reports.pattern-cutter-panding-list');
-    }
-    public function PatternCutterCompleteList()
-    {
-        return view('Admin.Reports.pattern-cutter-complete-list');
-    }
+    
+   
+    
     public function FactoryHead()
     {
         return view('Admin.Reports.factory-head');

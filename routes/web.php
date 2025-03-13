@@ -23,7 +23,9 @@ use App\Http\Controllers\Web\ItemController;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\MeasurementTimeController;
 use App\Http\Controllers\Web\OrderController;
+use App\Http\Controllers\Web\ReportsControllers\GarmentReportController;
 use App\Http\Controllers\Web\ReportsControllers\InventoryReportController;
+use App\Http\Controllers\Web\ReportsControllers\PatterCutterReportController;
 use App\Http\Controllers\Web\ReportsControllers\SalesmanReportController;
 use App\Http\Controllers\Web\TailorController;
 use App\Http\Controllers\Web\UserProfileController;
@@ -155,15 +157,19 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     
     #Report -- Salesman
     Route::get('/salesman-report', [SalesmanReportController::class, 'SalesmanReport'])->name('salesman-report');
-    Route::get('/salesman-report-list', [SalesmanReportController::class, 'SalesmanReportList'])->name('salesman-report-list');
+    Route::get('/salesman-report-list/{id}', [SalesmanReportController::class, 'SalesmanReportList'])->name('salesman-report-list');
+    Route::get('/salesman-incentive', [SalesmanReportController::class, 'SalesmanIncentiveReport'])->name('salesman-incentive');
+    Route::get('/salesman-incentive-list/{id}', [SalesmanReportController::class, 'SalesmanIncentiveReportList'])->name('salesman-incentive-list');
+
+    #Report -- Garment
+    Route::get('/report-garment', [GarmentReportController::class, 'ReportGarment'])->name('report-garment');
+
+    #Report -- Pattern Cutter Report
+    Route::get('/pattern-cutter', [PatterCutterReportController::class, 'PatternCutter'])->name('pattern-cutter');
+    Route::get('/pattern-cutter-complete-list', [PatterCutterReportController::class, 'PatternCutterCompleteList'])->name('pattern-cutter-complete-list');
+    Route::get('/pattern-cutter-panding-list', [PatterCutterReportController::class, 'PatternCutterPandingList'])->name('pattern-cutter-panding-list');
 
 
-    Route::get('/report-garment', [AdminController::class, 'ReportGarment'])->name('report-garment');
-    Route::get('/salesman-incentive', [AdminController::class, 'SalesmanIncentiveReport'])->name('salesman-incentive');
-    Route::get('/salesman-incentive-list', [AdminController::class, 'SalesmanIncentiveReportList'])->name('salesman-incentive-list');
-    Route::get('/pattern-cutter', [AdminController::class, 'PatternCutter'])->name('pattern-cutter');
-    Route::get('/pattern-cutter-complete-list', [AdminController::class, 'PatternCutterCompleteList'])->name('pattern-cutter-complete-list');
-    Route::get('/pattern-cutter-panding-list', [AdminController::class, 'PatternCutterPandingList'])->name('pattern-cutter-panding-list');
     Route::get('/factory-head', [AdminController::class, 'FactoryHead'])->name('factory-head');
     Route::get('/factory-head-tailor-report', [AdminController::class, 'FactoryHeadTailor'])->name('factory-head-tailor-report');
     Route::get('/factory-head-alteration-report', [AdminController::class, 'FactoryHeadAlteration'])->name('factory-head-alteration-report');
