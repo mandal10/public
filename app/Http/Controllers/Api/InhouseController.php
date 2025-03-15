@@ -900,7 +900,6 @@ class InhouseController extends Controller
                 ];
             }
             $checkStatus = OrderItemStatus::where('order_id',  $orderId)->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments', 'item.getTrailer'])->get();
-            dd($checkStatus);
             $itemDetails = [];
             $statusLabels = [
                 1 => 'Advance Bill Completed',
