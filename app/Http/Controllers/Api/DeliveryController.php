@@ -35,62 +35,62 @@ class DeliveryController extends Controller
     }
     public function customerListDelivery(){
         try {
-
             $userId = $this->apiMaskedServices->userId();
-
+    
             $search = request()->input('search');
             $page = request()->input('page', 1);
             $pageLength = request()->input('page_length', 10);
-
-            // Build query with conditions
+    
+            // Retrieve unique customer IDs from orders
             $uniqueCustomerIds = Order::whereNotNull('customer_id')
-            ->distinct()
-            ->orderBy('customer_id', 'desc')
-            ->pluck('customer_id');
+                ->distinct()
+                ->pluck('customer_id');
+    
+            // Query customers based on unique IDs
             $query = Customer::whereIn('id', $uniqueCustomerIds);
+    
+            // Apply search filters if provided
             if ($search) {
-                $query->whereHas('customer', function ($q) use ($search) {
+                $query->where(function ($q) use ($search) {
                     $q->where('id', 'LIKE', "%$search%")
-                        ->orWhere('customer_id', 'LIKE', "%$search%")
-                        ->orWhere('name', 'LIKE', "%$search%")
-                        ->orWhere('contact', 'LIKE', "%$search%");
+                      ->orWhere('customer_id', 'LIKE', "%$search%")
+                      ->orWhere('name', 'LIKE', "%$search%")
+                      ->orWhere('contact', 'LIKE', "%$search%");
                 });
             }
-
-            // Get paginated results
-            $ordersPaginated = $query->paginate($pageLength, ['*'], 'page', $page);
-            $orderCount = $ordersPaginated->total();
-
-            if ($ordersPaginated->isNotEmpty()) {
-                $responseData = $ordersPaginated->groupBy(function ($order) {
-                    return $order->customer->id;
-                })->map(function ($ordersGroup) {
+    
+            // Paginate the results
+            $customersPaginated = $query->orderBy('id', 'desc')->paginate($pageLength, ['*'], 'page', $page);
+    
+            // Format the paginated results
+            if ($customersPaginated->isNotEmpty()) {
+                $responseData = $customersPaginated->map(function ($customer) {
                     return [
-                        'customer_id_primarykey' => $ordersGroup->first()->customer->id,
-                        'customer_id' => $ordersGroup->first()->customer->customer_id,
-                        'customer_name' => $ordersGroup->first()->customer->name,
-                        'customer_mob' => $ordersGroup->first()->customer->contact,
-                        'profile_picture' => $this->getS3urls($ordersGroup->first()->customer->avtar),
-                        'created_at'=>$ordersGroup->first()->customer->created_at,
+                        'customer_id_primarykey' => $customer->id,
+                        'customer_id' => $customer->customer_id,
+                        'customer_name' => $customer->name,
+                        'customer_mob' => $customer->contact,
+                        'profile_picture' => $this->getS3urls($customer->avtar),
+                        'created_at' => $customer->created_at,
                     ];
                 });
-
-                $responseData = [
-                    'customerData' => $responseData->values()->toArray(),
-                    'total_order_count' => $orderCount,
+    
+                $response = [
+                    'customerData' => $responseData->toArray(),
+                    'total_order_count' => $customersPaginated->total(),
                     'user_id' => $userId,
-                    'current_page' => $ordersPaginated->currentPage(),
-                    'total_pages' => $ordersPaginated->lastPage(),
-                    'per_page' => $ordersPaginated->perPage(),
+                    'current_page' => $customersPaginated->currentPage(),
+                    'total_pages' => $customersPaginated->lastPage(),
+                    'per_page' => $customersPaginated->perPage(),
                 ];
-
-                $response = apiResponse($this->success_code, $this->success, "Data retrieved successfully", $responseData);
+    
+                $response = apiResponse($this->success_code, $this->success, "Data retrieved successfully", $response);
             } else {
                 $response = apiResponse($this->success_code, $this->success, "No orders found", []);
             }
         } catch (\Exception $e) {
             Log::channel('Exception')->info("Delivery FUNCTION EXCEPTION : " . $e->getMessage());
-            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+            $response = apiResponse($this->error_code, $this->error, "Something went wrong", []);
         }
         Log::channel('Delivery')->info(" Delivery Response: " . json_encode($response));
         return $response;
