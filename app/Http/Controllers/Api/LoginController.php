@@ -187,10 +187,11 @@ class LoginController extends Controller
         try{
 
             $userDetails = [
-                                'name'    => $this->apiMaskedServices->userName() ??'',
-                                'email'   => $this->apiMaskedServices->userEmail() ??'',
-                                'contact' => $this->apiMaskedServices->userContact() ??'',
-                                'avtar'   => $this->imageBaseurl.$this->apiMaskedServices->userAvtar() ??'',
+                                'name'       => $this->apiMaskedServices->userName() ??'',
+                                'email'      => $this->apiMaskedServices->userEmail() ??'',
+                                'contact'    => $this->apiMaskedServices->userContact() ??'',
+                                'avtar'      => $this->apiMaskedServices->userAvtar() ??'',
+                                'base_url'   => $this->imageBaseurl ??'',
                            ];
             return response()->json([
                                         'status_code'  => $this->success_code,
@@ -224,7 +225,7 @@ class LoginController extends Controller
                            ];
             $this->user->whereId($this->apiMaskedServices->userId())->update($userDetails);
             return response()->json([
-                                        'status_code'  => $this->success_code,
+                                        'status_code'  => $this->success_code,   
                                         'status'       => $this->success,
                                         'message'      => 'Profile Updated Successfully',
                                     ],$this->success_code);

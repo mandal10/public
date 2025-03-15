@@ -52,7 +52,7 @@ class CreditCouponController extends Controller
     public function CreditCoupon(Request $request)
     {
         try{
-            $creditCouponList = $this->creditCoupon->with('getCustomer')->get();
+            $creditCouponList = $this->creditCoupon->with('getCustomer');
             if($request->ajax())
             {
                 $creditCoupons = DataTables::of($creditCouponList)
@@ -63,11 +63,11 @@ class CreditCouponController extends Controller
                     return isset($row->order_id) ? $row->order_id : '---';
                 })
                 ->addColumn('customer_name', function($row) {
-                    return $row->getCustomer->name;
+                    return isset($row->getCustomer) ? $row->getCustomer->name : 'NA';
                    })
-                   ->addColumn('customer_contact', function($row) {
-                    return $row->getCustomer->contact;
-                   })
+                ->addColumn('customer_contact', function($row) {
+                return isset($row->getCustomer) ? $row->getCustomer->contact : 'NA';
+                })
                 ->addColumn('status', function($row) {
                     return '<label class="switch_togal">
                                        <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">

@@ -7,9 +7,9 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
-                        <a href="{{ route('credit-bill',['id' => $customer->slug]) }}" class="back_arrow">
+                        {{-- <a href="{{ route('credit-bill',['id' => $customer->slug]) }}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
-                        </a>
+                        </a> --}}
                         <div class="heading_box">
                             <div class="billing_customer_img">
                                 @if(isset($customer) && ($customer->avtar == null || $customer->avtar == ''))
@@ -25,7 +25,7 @@
                             </div>
                             <div class="date_filter_box mobile_responsive">
                                 <a class="Outstanding_btn">
-                                    Outstanding Bal. : 1,00,000
+                                    Outstanding Bal. : {{isset($outstandingPayment) ? number_format($outstandingPayment,2) : 0}}
                                 </a>
                                 <a href="{{ route('billing-history',['id' => $customer->slug]) }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
@@ -52,46 +52,20 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
+                                                    <th scope="col">#S.NO.</th>
                                                     <th scope="col">Order ID</th>
                                                     <th scope="col">Bill No.</th>
-                                                    <th scope="col">Payment Type</th>
                                                     <th scope="col">Total Amount</th>
-                                                    <th scope="col">GST</th>
-                                                    <th scope="col">Grand Total</th>
+                                                    <th scope="col">Paid Amount</th>
+                                                    <th scope="col">Pending Amount</th>
+                                                    <th scope="col">Payment Type</th>
                                                     <th scope="col">Created at</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>#0002</td>
-                                                    <td>000001234</td>
-                                                    <td>Cash</td>
-                                                    <td>4760.90</td>
-                                                    <td>5</td>
-                                                    <td>5000</td>
-                                                    <td>31-12-2024, 14:00:52</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>#0003</td>
-                                                    <td>000001234</td>
-                                                    <td>Cash</td>
-                                                    <td>4760.90</td>
-                                                    <td>5</td>
-                                                    <td>5000</td>
-                                                    <td>31-12-2024, 14:00:52</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>#0003</td>
-                                                    <td>000001234</td>
-                                                    <td>Cash</td>
-                                                    <td>4760.90</td>
-                                                    <td>5</td>
-                                                    <td>5000</td>
-                                                    <td>31-12-2024, 14:00:52</td>
-                                                </tr>
                                             </tbody>
                                         </table>
                                     </div>
@@ -103,4 +77,56 @@
             </div>
         </div>
     </section>
+    <script>
+        var table;
+        let currentUrl        = window.location.href;
+        let slug              = currentUrl.split("/").pop();
+        let url               = `{{ url('billing/credit-bill-history-list') }}/${slug}`;    
+        $(document).ready(function() {
+            table = new $('.data-table').DataTable({
+                "processing": true,
+                "serverSide": true,
+                "ordering": false,
+                "bLengthChange": true,
+                "stateSave": true,
+                "searching": false, 
+                "info": true,
+                "language": {
+                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+                },
+                ajax: {
+                    url: url,
+                },
+           "columns": [{
+                   "data": "id",
+                   "render":function(data, type, row, meta)
+                   {
+                    return meta.settings._iDisplayStart + meta.row + 1;
+                   }
+               },
+               {
+                   "data"  : "order_no"
+               },
+               {
+                   "data"  : "bill_no",
+               },
+               {
+                   "data"  : "total_payment"
+               },
+               {
+                   "data"  : "paid_amount",
+               },
+               {
+                   "data"  : "pending"
+               },
+               {
+                    "data" : "payment_type"
+               },
+               {
+                    "data" : "created_at"
+               },
+           ]
+       });
+        });
+</script>
 @endsection

@@ -24,10 +24,10 @@
                                 <a class="Outstanding_btn" id="outstanding_bal">
                                     Outstanding Bal. : ₹{{number_format(isset($totalOutstandingBalance) ? $totalOutstandingBalance : 0)}}
                                 </a>
-                                {{-- <a href="{{ route('billing-history',['id' => $slug]) }}" class="add_btn">
+                                <a href="{{ route('billing-history',['id' => $slug]) }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                     Bill History
-                                </a> --}}
+                                </a>
 
                                 <div class="dropdown billing_history">
                                     <button class=" dropdown-toggle" type="button" data-toggle="dropdown">

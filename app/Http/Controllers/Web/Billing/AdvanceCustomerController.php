@@ -16,7 +16,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Yajra\DataTables\Contracts\DataTable;
 use Yajra\DataTables\Facades\DataTables;
 
 class AdvanceCustomerController extends Controller
@@ -662,7 +661,7 @@ class AdvanceCustomerController extends Controller
                                                     <a onclick="openPayModal('.addslashes($row->order_no).','.addslashes($row->total_payment).','.addslashes($row->t_paid_amount).','.addslashes($row->advance_payment).',\''.$row->slug.'\')"
                                                         class="user_link mr-3"> Pay</a>
                                                     <a class="view_icon_table"
-                                                        href="'. route('credit-bill-history-list',['id' => $row->customer->slug]) .'">
+                                                        href="'. route('credit-bill-history-list',['id' => $row->slug]) .'">
                                                         <img src="'. url('/assets/images/view-icon.svg') .'"
                                                             alt="view-icon">
                                                     </a>
@@ -688,12 +687,60 @@ class AdvanceCustomerController extends Controller
      * @param takes customer slug
      * @return view
      */
-    public function CreditBillHistoryList($customerSlug)
+    public function CreditBillHistoryList($orderSlug,Request $request)
     {
         try{
-            $customer =  Customer::firstWhere('slug',$customerSlug);
-            // dd($customer);
-            return view('Billing.creditBill.credit-bill-history-list')->with(['customer' => $customer]);
+           $order =  $this->order->with('customer')->firstWhere('slug',$orderSlug);
+           if(!$order)
+           {
+                $notification = [
+                    'message'    => "Order not found",
+                    'alert-type' => "error",
+                ];
+                return redirect()->back()->with($notification);
+           }
+            $customer  = $order->customer;
+            $paymentRelatedToOrder = $this->payment->with('getOrder')->where('order_id',$order->id);
+            if($request->ajax())
+            {
+                $paymentHistory =  DataTables::of($paymentRelatedToOrder)
+                ->editColumn('order_no',function($row){
+                    return isset($row->getOrder) ? $row->getOrder->order_no : 'NA';
+                })
+                ->editColumn('total_payment',function($row){
+                    return isset($row->getOrder) ? $row->getOrder->total_payment : 0;
+                })
+                ->editColumn('pending',function($row){
+                    return isset($row->getOrder) ? (($row->getOrder->total_payment - $row->paid_amount) ?? 0) : 0;
+                })
+                ->editColumn('created_at',function($row){
+                    return date('d-m-Y',strtotime($row->created_at));
+                })
+                ->editColumn('payment_type',function($row){
+                    if(isset($row->payment_type) && !empty($row->payment_type))
+                    {
+                        $paymentType = json_decode($row->payment_type,true);
+                        $paymentMode = [];
+                        foreach($paymentType as $type)
+                        {
+                            $paymentMode[] = $type == '1' ? "Cash Payment" :
+                             ($type == '2' ? "Card Payment" : 
+                             ($type == '3' ? "Upi Payment" :
+                              "Credit Coupon payment"));
+                        }
+                        return $paymentMode;
+                    }
+                    return "NA";
+               })
+                ->rawColumns(['order_no','total_payment','pending','created_at'])
+                ->make(true);
+                return $paymentHistory;
+            }
+            $customerWithAllOrderAndRelatedPayments = $this->customer->withSum('orders as total_order_pay_amount','total_payment')
+                                        ->withSum('getPayments as t_paid_amount' ,'paid_amount')
+                                        ->firstWhere('slug',$customer->slug);
+            $outstandingPayment = ($customerWithAllOrderAndRelatedPayments->total_order_pay_amount - $customerWithAllOrderAndRelatedPayments->t_paid_amount) ?? 0;
+            return view('Billing.creditBill.credit-bill-history-list')->with(['customer' => $customer,'outstandingPayment' => $outstandingPayment]);
         }
         catch(\Throwable $e)
        {

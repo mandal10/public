@@ -317,6 +317,9 @@
                                     </div>
                                 </div>
                             </div>
+                            {{-- @php
+                                dd($orderItems);
+                            @endphp --}}
                         <div class="row">
                             <div class="col-md-12">
                                 <div id="main">
@@ -331,7 +334,7 @@
                                                     <img class=""
                                                         src="{{ url('/assets/images/garment.png') }}"
                                                         alt="Reports-icon" />
-                                                        {{ isset($item) ? $item->item_name : ('Item'.$loop->iteration) }}
+                                                        {{ isset($item->getGarments) ? $item->getGarments->name : ('Item'.$loop->iteration) }}
                                                 </a>
                                             </div>
                                             <div id="Garment{{$loop->iteration}}"   class="collapse @if($errors->any()) show @endif" aria-labelledby="GarmentDetails{{$loop->iteration}}"
@@ -342,7 +345,7 @@
                                                             <p class="item_name">Item name</p>
                                                             {{-- <input class="item_Shirt" type="text" name="" id="" placeholder="Item Name"> --}}
                                                             <p class="item_Shirt">
-                                                                {{ isset($item) ? $item->item_name : 'Item Name' }}</p>
+                                                                {{ isset($item->getGarments) ? $item->getGarments->name : 'Item Name' }}</p>
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Fabric ID</p>
@@ -499,15 +502,15 @@
                                                         <div class="item_name_box1">
                                                             @if(isset($item) && $item->status != 0)
                                                             <p class="item_name">Item Length <i class="fas fa-pencil-alt"></i></p>
-                                                                <input class="item_Shirt" value="{{ isset($item->lengthMeasurement) ? $item->lengthMeasurement->value : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][length_value]" id="length_value_{{$index}}" placeholder="Enter Item Length">
+                                                                <input class="item_Shirt" value="{{ isset($item->getGarments->lengthMeasurement) ? $item->getGarments->lengthMeasurement->value : '' }}" type="number" min="0" oninput="validity.valid||(value='');" name="orderItems[{{ $index }}][length_value]" id="length_value_{{$index}}" placeholder="Enter Item Length">
                                                                 @if ($errors->has("orderItems.$index.length_value"))
                                                                 <p class="arror_text">Required and Numeric format</p>
                                                                @endif
                                                             @else
                                                             <p class="item_name">Item Length</p>
-                                                            <input class="item_Shirt" value="{{ isset($item->lengthMeasurement) ? $item->lengthMeasurement->value : '' }}" type="number"  name="orderItems[{{ $index }}][length_value]" id="length_value_{{$index}}" placeholder="Enter Item Length" readonly>
+                                                            <input class="item_Shirt" value="{{ isset($item->getGarments->lengthMeasurement) ? $item->getGarments->lengthMeasurement->value : '' }}" type="number"  name="orderItems[{{ $index }}][length_value]" id="length_value_{{$index}}" placeholder="Enter Item Length" readonly>
                                                             @endif
-                                                                <input type="hidden"  value="{{ isset($item->lengthMeasurement) ? $item->lengthMeasurement->id : '' }}" name="orderItems[{{ $index }}][measurement_detail_id]">
+                                                                <input type="hidden"  value="{{ isset($item->getGarments->lengthMeasurement) ? $item->getGarments->lengthMeasurement->id : '' }}" name="orderItems[{{ $index }}][measurement_detail_id]">
                                                         </div>
                                                        
                                                     </div>

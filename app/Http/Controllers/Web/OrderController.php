@@ -31,7 +31,7 @@ class OrderController extends Controller
     protected $logServices;
 
     #controller name
-    protected $controller = "CustomerController";
+    protected $controller = "OrderController";
 
     # Bind s3
     protected $s3;
@@ -298,7 +298,7 @@ class OrderController extends Controller
                                                                                  
                 $salesman                = $this->user->firstWhere('id' ,$order->added_by); 
 
-                $orderDetails            = $this->orderDetail->with('lengthMeasurement')->where(['order_id' => $order->id])->get();
+                $orderDetails            = $this->orderDetail->with('getGarments.lengthMeasurement')->where(['order_id' => $order->id])->get();
                 $measurements            = $this->measurement->with('measurementDetail')
                                                                                     ->where('order_id', $order->id)
                                                                                     ->whereIn('measurment_type', [1, 2, 3])
@@ -354,7 +354,7 @@ class OrderController extends Controller
                 ];
                 return $data;
             }catch(\Throwable $e){
-                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller .' in getCustomerOrderData()','MFD_Web');
                 $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'

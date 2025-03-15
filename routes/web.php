@@ -151,7 +151,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     #Fabric Selling
     Route::get('/fabric-selling', [FabricSellingController::class, 'FabricSelling'])->name('fabric-selling');
     Route::get('/fabric-selling-view/{id}', [FabricSellingController::class, 'FabricSellingView'])->name('fabric-selling-view');
-    Route::get('/fabric-selling-bill-history', [FabricSellingController::class, 'FabricSellingBillHistory'])->name('fabric-selling-bill-history');
+    Route::get('/fabric-selling-billing-history', [FabricSellingController::class, 'FabricSellingBillHistory'])->name('fabric-selling-billing-history');
     
     #Report -- Salesman
     Route::get('/salesman-report', [SalesmanReportController::class, 'SalesmanReport'])->name('salesman-report');
@@ -221,6 +221,7 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/fabric-selling', [BillingFabricSellingController::class, 'FabricSelling'])->name('fabric-selling');
     Route::get('/fabric-selling-details/{id}', [BillingFabricSellingController::class, 'FabricSellingDetails'])->name('fabric-selling-details');
     Route::get('fabric-selling-payment',[BillingFabricSellingController::class,'fabricSellingPaymentRecieved'])->name('fabric-selling-payment');
+    Route::get('fabric-selling-bill-history/{id}',[BillingFabricSellingController::class,'getBillHistory'])->name('fabric-selling-bill-history');
     
     Route::get('/cash-listing', [BillingController::class, 'CashListing'])->name('cash-listing');
     Route::get('/customer-order-details', [BillingController::class, 'CustomerOrderDetails'])->name('customer-order-details');

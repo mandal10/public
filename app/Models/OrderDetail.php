@@ -61,6 +61,8 @@ class OrderDetail extends Model
                            'qc_images',
                            'trial_audio',
                            'trial_images',
+                           'alteration_images',
+                           'alteration_audio',
                            'added_by',
                            'updated_by'
                         ];
@@ -85,17 +87,7 @@ class OrderDetail extends Model
     {
         return $this->belongsTo(Order::class, 'order_id');
     }
-
-     /**                    
-     * @method helps to get define relation between orderDetail item name and measurementDetail key
-     * @param
-     * @return detail
-     */
-    public function lengthMeasurement(): HasOne
-    {
-        return $this->hasOne(MeasurmentDetail::class, 'key', 'item_name');
-    }
-    
+ 
     /**                    
      * @method Get Garment details from grament table
      * @param
@@ -158,6 +150,14 @@ class OrderDetail extends Model
     public function getTrailor():BelongsTo
     {
         return $this->belongsTo(Tailor::class,'assign_to','id');
+    }
+    
+    /**
+     * @method  Get Altration information
+     */
+    public function getAltrationAssignTo():BelongsTo
+    {
+        return $this->belongsTo(User::class,'altration_assign_to');
     }
 
 

@@ -89,7 +89,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*-----------------------------------Billing Routes(Inventory App Api)---------------------------------*/
     Route::get('get-bills',[BillingController::class,'index']);
     Route::post('create-bills',[BillingController::class,'store']);
-    Route::get('get-bill-details/{billId}',[BillingController::class,'getBillDetail']);
+    Route::get('  /{billId}',[BillingController::class,'getBillDetail']);
     Route::post('update-bills-article',[BillingController::class,'updateBillArticle']);
     Route::post('update-bills',[BillingController::class,'update']);
     Route::get('get-vendor-bill-list/{vendorId}',[BillingController::class,'getBillDetailOfVendors']);
@@ -218,9 +218,33 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-customer-orders-detail-trail/{orderId}',[TrailController::class,'customerOrderDetailsList']);
     Route::get('trail-request-list',[TrailController::class,'itemTrialRequest']);
     
+    #Get customer List whose order item are confirm for trail from inhouse
     Route::get('get-trail-confirm-item-from-inhouse',[TrailController::class,'getConfirmItemFromInhouse']);
+    #Get Item send from inhouse for trail
     Route::get('item-received-for-trail-from-inhouse/{customerId}',[TrailController::class,'getItemReceivedForTrailFromInhouse']);
+    #Scan item to received at trail from inhouse
     Route::get('received-item-from-inhouse-in-trail/{itemQrCode}',[TrailController::class,'receivedItemSentFromInhouseForTrail']);
+    #Get item detail for delivery on scan qr from trail
+    Route::get('scan-itemQr-to-get-detail-for-delivery/{itemQrCode}',[TrailController::class,'scanItemQrToGetDetailForDeliveryFromTrail']);
+    #Send item for delivery from trail
+    Route::get('send-item-for-delivery-from-trail/{itemStatusId}',[TrailController::class,'sendItemForDeliveryFromTrail']);
+    #Get item send for delivery from trail
+    Route::get('get-item-send-for-delivery-from-trail',[TrailController::class,'getItemListSendForDelivery']);
+    #Pull back item send for delivery from trail if not received 
+    Route::get('pull-item-from-delivery-in-trail/{itemStatusId}',[TrailController::class,'pullBackFromDelivery']);
+    
+    #Get Alteration List in Trail-------------------------------
+    Route::get('get-alteration-list-in-trail',[TrailController::class,'getAlterationList']);
+    #Get item detail for alteration in Trail-------------------------------
+    Route::get('get-item-detail-for-alteration-in-trail/{itemQrCode}',[TrailController::class,'getAltrationDetail']);
+    #Assign item for alteration in Trail-------------------------------
+    Route::post('assign-item-for-alteration-in-trail',[TrailController::class,'assignForAltration']);
+    #Get Alter man list in Trail-------------------------------
+    Route::get('get-alterman-list-in-trail',[TrailController::class,'getAlterManList']);
+    
+    #Pull back in alteration(either send to delivery or reassign) item in Trail-------------------------------
+    Route::post('pullback-for-alteration-in-trail',[TrailController::class,'pullBackFromAlteration']);
+
 
     /*-----------------------------------Delete Image From S3 Routes(All App Api)------------------------------------------*/
     Route::post('delete-assets',[LoginController::class,'deleteAssets']);

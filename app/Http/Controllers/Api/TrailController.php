@@ -14,6 +14,7 @@ use App\Services\ApiMaskedServices;
 use Carbon\Carbon;
 use DB;
 use App\Models\Customer;
+use App\Models\User;
 
 class TrailController extends Controller
 {
@@ -25,6 +26,9 @@ class TrailController extends Controller
     #Bind Model Order
     protected $order;
     
+    #Bind Model User
+    protected $user;
+
     #Bind Model Customer
     protected $customer;
 
@@ -45,8 +49,9 @@ class TrailController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, Order $order, Customer $customer, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices)
+    public function __construct(LogServices $logServices, Order $order, Customer $customer, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices,User $user)
     {
+        $this->user                 = $user;
         $this->order                = $order;
         $this->customer             = $customer;
         $this->logServices          = $logServices;
@@ -338,7 +343,8 @@ class TrailController extends Controller
 
                         foreach($getGarmentDetails as $getGarment){
                             $garmentDetails[] = [
-                                                    $getGarment->getGarments->name ??'Garment Name'  =>$getGarment->total_garment ?? 0,
+                                                    'name'  =>$getGarment->getGarments->name ??'Garment Name' ,
+                                                    'total' =>$getGarment->total_garment ?? 0,
                                                 ];
                         }
                     }
@@ -419,7 +425,7 @@ class TrailController extends Controller
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
-                                            'message'      => 'Item is Not Confirm from inhouse for trail.', 
+                                            'message'      => 'Item is not confirm from inhouse for trail.', 
                                         ],$this->error_code);
             }
         }catch(\Throwable $e){
@@ -431,4 +437,434 @@ class TrailController extends Controller
                                     ],$this->error_code);
         }
     }
-}
+    
+    /**
+     * @method Get item detail for delivery on scan qr from trail
+     * @param item Qr Code
+     * @return item details 
+     */
+    public function scanItemQrToGetDetailForDeliveryFromTrail($itemQrCode)
+    {
+        try{
+            $getItemDetails = $this->orderItemStatus->where(['item_qr'=>$itemQrCode,'trail_status'=>3])->first();
+            if(!empty($getItemDetails)){
+                $orderItemDetail = [
+                                        'id'                 =>  $getItemDetails->id ??'',
+                                        'item_name'          => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getGarments->name.' | '. $getItemDetails->item->getInventory->article_no : $getItemDetails->item->getGarments->name ??'',
+                                        'tailor_name'        => $getItemDetails->item->getTrailor->name ??'',
+                                        'mfid'               => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getInventory->mfid : '-' ??'',
+                                        'garment_photo'      => json_decode($getItemDetails->item->garment_photo) ?? "",
+                                        'garment_video'      => json_decode($getItemDetails->item->garment_video) ?? "",
+                                        'fabric_image'       => json_decode($getItemDetails->item->fabric_image) ?? "",
+                                        #'received_status'    => ($getItemDetails->trail_status == 2) ? 1 :0 ?? "",
+                                    ];
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Item detail fetched successfully.', 
+                                            'data'               => $orderItemDetail,
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Either Item is already sent for delivery or altration.', 
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get item detail for delivery on scan qr from trail function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /** 
+     * @method Send item for delivery from trail App 
+     * @param item id
+     * @return response
+     */
+    public function sendItemForDeliveryFromTrail($itemStatusId)
+    {
+        try{
+            $getItemDetails = $this->orderItemStatus->whereId($itemStatusId)->where('trail_status',3)->first();
+            if(!empty($getItemDetails)){
+                    $getItemDetails->update(['trail_status' => 6,'delivery_status' => 4]);
+                    return response()->json([
+                                                'status_code'        => $this->success_code,
+                                                'status'             => $this->success,
+                                                'message'            => 'Item requested for delivery successfully.', 
+                                            ],$this->success_code);                        
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Item is not available for delivery.', 
+                                        ],$this->error_code);
+            }
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Send item for delivery function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Get item list send for delivery from trail
+     * @param pagination ,search,etc
+     * @return 
+     */
+    public function getItemListSendForDelivery(Request $request)
+    {
+        try{
+            $getItemSendForDeliveryQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id')->whereIn('trail_status',[6,7])->latest();
+                $serachKey = $request->search;
+                if($serachKey){
+                    $getItemSendForDeliveryQuery->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getItemSendForDeliveryQuery)  use($serachKey){
+                          $getItemSendForDeliveryQuery->where('customers.contact','like','%' . $serachKey . '%')
+                                        ->orWhere('customers.customer_id','like','%' . $serachKey . '%')
+                                        ->orWhere('customers.name','like','%' . $serachKey . '%');
+                    });
+                }
+                $getItemSendForDeliveryQuery = $getItemSendForDeliveryQuery->paginate($request->per_page ?? 10,['*'],'page',$request->page_no ?? 1);
+
+            $orderItemDetail = [];
+            foreach($getItemSendForDeliveryQuery as $getItemSendForDelivery){
+                $orderItemDetail[] = [
+                                        'id'                 =>  $getItemSendForDelivery->id ??'',
+                                        'item_name'          => ($getItemSendForDelivery->item->inventory_id) ? $getItemSendForDelivery->item->getGarments->name.' | '. $getItemSendForDelivery->item->getInventory->article_no : $getItemSendForDelivery->item->getGarments->name ??'',
+                                        'tailor_name'        => $getItemSendForDelivery->item->getTrailor->name ??'',
+                                        'mfid'               => ($getItemSendForDelivery->item->inventory_id) ? $getItemSendForDelivery->item->getInventory->mfid : '-' ??'',
+                                        'garment_photo'      => json_decode($getItemSendForDelivery->item->garment_photo) ?? "",
+                                        'garment_video'      => json_decode($getItemSendForDelivery->item->garment_video) ?? "",
+                                        'fabric_image'       => json_decode($getItemSendForDelivery->item->fabric_image) ?? "",
+                                        'received_status'    => ($getItemSendForDelivery->trail_status == 7) ? 1 :0 ?? "",
+                                     ];
+            }
+           
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Delivery item list.', 
+                                        'data'               => $orderItemDetail,
+                                    ],$this->success_code);                        
+            
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get item send for delivery from trail function -".$e->getMessage().'---'.$e->getLine()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Pull back item send for delivery from trail if not received 
+     * @param item status id
+     * @return 
+     */
+    public function pullBackFromDelivery($itemStatusId)
+    {
+        try{
+            $getItemDetails = $this->orderItemStatus->whereId($itemStatusId)->where('trail_status',6)->first();
+            if(!empty($getItemDetails)){
+                    $getItemDetails->update(['trail_status' => 3,'delivery_status' => 0]);
+                    return response()->json([
+                                                'status_code'        => $this->success_code,
+                                                'status'             => $this->success,
+                                                'message'            => 'Item pull back successfully.', 
+                                            ],$this->success_code);                        
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Item can not pull back.', 
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Pull back item from delivery in trail function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Get Alteration list
+     * @param 
+     * @return return response
+     */
+    public function getAlterationList(Request $request)
+    {
+        try{
+            $altrationItemsQuery = $this->orderDetail->with(['getOrder', 'getGarments', 'getInventory', 'getAltrationAssignTo'])
+                                                     ->whereNotNull('altration_assign_to')
+                                                     ->latest();
+
+                    $serachKey = $request->search;
+                    if ($serachKey) {
+                        $altrationItemsQuery->whereHas('getOrder.customer', function($query) use ($serachKey) {
+                            $query->where('contact', 'like', '%' . $serachKey . '%')
+                                ->orWhere('customer_id', 'like', '%' . $serachKey . '%')
+                                ->orWhere('name', 'like', '%' . $serachKey . '%');
+                        });
+                    }
+
+                    $altrationItems = $altrationItemsQuery->paginate($request->per_page ?? 10, ['*'], 'page', $request->page_no ?? 1);
+
+                    $altrationList = $altrationItems->map(function($altrationItem) {
+                        return [
+                                    'id'                   => $altrationItem->id ?? '',
+                                    'order_no'             => $altrationItem->getOrder->order_no ?? '',
+                                    'item_name'            => ($altrationItem->inventory_id) ? $altrationItem->getGarments->name.' | '. $altrationItem->getInventory->article_no : $altrationItem->getGarments->name ??'',
+                                    'alteration_assign_to' => $altrationItem->getAltrationAssignTo->name ?? '',
+                                    'customer_name'        => $altrationItem->getOrder->customer->name.' | '.$altrationItem->getOrder->customer->customer_id ?? '',
+                                ];
+                    });
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Altration Fetched successfully.', 
+                                            'data'               => $altrationList,
+                                        ],$this->success_code);                        
+            
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get altration list in trail function -".$e->getMessage().''.$e->getLine()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Get Item detail for altration
+     * @param item qr code
+     * @return response
+     */
+    public function getAltrationDetail($ItemQrCode)
+    {
+        try{
+            $getItemDetails = $this->orderItemStatus->where('item_qr',$ItemQrCode)->first();
+            if(!empty($getItemDetails)){
+                    $orderDetails =  [
+                                        'id'                 =>  $getItemDetails->id ??'',
+                                        'item_id'            =>  $getItemDetails->item_id ??'',
+                                        'customer_no'        =>  $getItemDetails->customer->customer_id ??'',
+                                        'item_name'          => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getGarments->name.' | '. $getItemDetails->item->getInventory->article_no : $getItemDetails->item->getGarments->name ??'',
+                                        'garment_photo'      => json_decode($getItemDetails->item->garment_photo) ?? "",
+                                        'garment_video'      => json_decode($getItemDetails->item->garment_video) ?? "",
+                                        'fabric_image'       => json_decode($getItemDetails->item->fabric_image) ?? "",
+                                    ];
+                    if($getItemDetails->trail_status == 3){
+                        $getAlterMan = $this->user->where('role_id',11)->get();
+                        $altermanData = [];
+                        if(count($getAlterMan)){
+                            $altermanData = $getAlterMan->map(function($alterMan){
+                                $getAlterDetails = $this->orderDetail->where('altration_assign_to',$alterMan->id)->get();
+
+                                return [
+                                        'id'     => $alterMan->id ??'',   
+                                        'name'   => $alterMan->name ??'',
+                                        'count'  => count($getAlterDetails) ??'', 
+                                       ];
+                            });
+                        }
+                        
+                        return response()->json([
+                                                    'status_code'        => $this->success_code,
+                                                    'status'             => $this->success,
+                                                    'message'            => 'Item pull back successfully.', 
+                                                    'data'               => $orderDetails,
+                                                    'alter_man_list'     => $altermanData,
+                                                    'customer_name'      => $getItemDetails->customer->name ??'',
+                                                    'customer_no'        => $getItemDetails->customer->customer_id ??'',
+                                                ],$this->success_code);
+                    }else if($getItemDetails->trail_status == 4){
+                        return response()->json([
+                                                    'status_code'        => $this->success_code,
+                                                    'status'             => $this->success,
+                                                    'message'            => 'Item pull back successfully.', 
+                                                ],$this->success_code);
+                    }else{
+
+                    }
+                                            
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Item Not Found.', 
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get item detail for altration in trail function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Assign item for alteration
+     * @param alter nam id and item id
+     * @return
+     */
+    public function assignForAltration(Request $request)
+    {
+        try{
+            $getOrderDetail = $this->orderDetail->whereId($request->item_id)->first();
+            if(!empty($getOrderDetail)){
+                if($request->alterman_id){
+                    $getOrderDetail->update([
+                                                'altration_assign_to'           => $request->alterman_id ??'',
+                                                'altration_assign_by'           => $this->apiMaskedServices->userId() ??'',
+                                                'alteration_assign_date'        => Carbon::now()->format('Y-m-d') ??'',
+                                                'receive_status_from_alteration'=> 0 ??'',
+                                                'alteration_audio'              => $request->alteration_audio ?? Null,
+                                                'alteration_images'             => $request->alteration_images ??Null,
+                                            ]);
+
+                        return response()->json([
+                                                'status_code'        => $this->success_code,
+                                                'status'             => $this->success,
+                                                'message'            => 'Item assign for alteration.', 
+                                            ],$this->success_code);
+                }else{
+                    return response()->json([
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
+                                                'message'      => 'Please select alter man.', 
+                                            ],$this->error_code);
+                }
+                
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Item Detail Not Found.', 
+                                        ],$this->error_code);
+            }
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Assign item for alteration in trail function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Get alter man list
+     * @param 
+     * @return list
+     */
+    public function getAlterManList()
+    {
+        try{
+            $getAlterMan = $this->user->where('role_id',11)->get();
+            if(count($getAlterMan)){
+                $altermanData = $getAlterMan->map(function($alterMan){
+                    return [
+                            'id'     => $alterMan->id ??'',   
+                            'name'   => $alterMan->name ??'',
+                           ];
+                });
+                
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Alter man list.',
+                                            'data'               => $altermanData, 
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'No Alter man Found.', 
+                                        ],$this->error_code);
+            }
+            
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Alter man List in trail function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Pullback in Alteration(Reassign or send for delivery)
+     * @param alterman Id and staus
+     * @return response
+     */
+    public function pullBackFromAlteration(Request $request)
+    { 
+        try{
+            if($request->status == 2){
+                #$getItemDetails = $this->orderItemStatus->where('item_id',$itemStatusId)->where('trail_status',4)->first();
+                $getItemDetails = $this->orderItemStatus->where('item_id',$request->item_id)->first();
+                if(!empty($getItemDetails)){
+                        $getItemDetails->update(['trail_status' => 6,'delivery_status' => 4]);
+                        return response()->json([
+                                                    'status_code'        => $this->success_code,
+                                                    'status'             => $this->success,
+                                                    'message'            => 'Item requested for delivery successfully.', 
+                                                ],$this->success_code);                        
+                }else{
+                    return response()->json([
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
+                                                'message'      => 'Item is not available for delivery.', 
+                                            ],$this->error_code);
+                }
+            }else{
+                $getOrderDetail = $this->orderDetail->whereId($request->item_id)->first();
+                if(!empty($getOrderDetail)){
+                    $this->orderDetail->whereId($request->item_id)->update([
+                                                                                'altration_assign_to'           => $request->alterman_id ??'',
+                                                                                'altration_assign_by'           => $this->apiMaskedServices->userId() ??'',
+                                                                                'alteration_assign_date'        => Carbon::now()->format('Y-m-d') ??'',
+                                                                                'receive_status_from_alteration'=> 0 ??'',
+                                                                            ]);
+                    return response()->json([
+                                                'status_code'        => $this->success_code,
+                                                'status'             => $this->success,
+                                                'message'            => 'Item reassign for alter successfully.', 
+                                            ],$this->success_code);  
+                }else{
+                    return response()->json([
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
+                                                'message'      => 'Alter man not available.', 
+                                            ],$this->error_code);
+                }
+        
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Pull back from alteration in trail function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+} 

@@ -278,6 +278,7 @@ class CustomerController extends Controller
      */
     public function updateCustomerOrderItems(UpdateOrderItemsRequest $request,$slug)
     {
+    
             $measurementDetails = [];
             $totalStichingPrice = 0;
             $totalAmount        = 0;
@@ -339,7 +340,6 @@ class CustomerController extends Controller
                     $this->measurementDetails->where(['order_id' => $request->order_id, 'measurement_type' => 2, 'key' => $key])
                         ->update(['value' => $value]);
                 }
-                
                 // Update lower body measurement details
                 foreach ($lowerBodyMeasurementDetails as $key => $value) {
                     $this->measurementDetails->where(['order_id' => $request->order_id, 'measurement_type' => 3, 'key' => $key])
@@ -425,7 +425,7 @@ class CustomerController extends Controller
                                                                                  
                 $salesman                = $this->user->firstWhere('id' ,$order->added_by); 
 
-                $orderDetails            = $this->orderDetail->with('lengthMeasurement','getGarments')->where(['order_id' => $order->id])->get();
+                $orderDetails            = $this->orderDetail->with('getGarments.lengthMeasurement','getGarments')->where(['order_id' => $order->id])->get();
                 $measurements            = $this->measurement->with('measurementDetail')
                                                                                     ->where('order_id', $order->id)
                                                                                     ->whereIn('measurment_type', [1, 2, 3])
