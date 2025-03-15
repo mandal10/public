@@ -43,9 +43,11 @@ class DeliveryController extends Controller
             $pageLength = request()->input('page_length', 10);
 
             // Build query with conditions
-            $query = Order::whereNotNull('customer_id')
-                ->with('customer')
-                ->orderBy('id', 'DESC');
+            $uniqueCustomerIds = Order::whereNotNull('customer_id')
+            ->distinct()
+            ->orderBy('customer_id', 'desc')
+            ->pluck('customer_id');
+            $query = Customer::whereIn('id', $uniqueCustomerIds);
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
                     $q->where('id', 'LIKE', "%$search%")
