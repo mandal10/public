@@ -173,6 +173,12 @@ return [
             'level' => 'info',
             'days' => 28,
         ],
+        'Delivery' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/delivery/delivery.log'),
+            'level' => 'info',
+            'days' => 28,
+        ],
     ],
 
 ];
