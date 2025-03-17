@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\AlterationController;
 use App\Http\Controllers\Api\trailerController;
 use App\Http\Controllers\Api\InhouseController;
 use App\Http\Controllers\Api\TrailController;
+use App\Http\Controllers\Api\DeliveryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -324,4 +325,14 @@ Route::post('order-list-delayed-order-details',[InhouseController::class,'dslaye
 Route::post('order-delayed-order-details',[InhouseController::class,'delayedOrderdetails']);
 Route::post('order-sent-to-trail',[InhouseController::class,'orderSentToTrail']);
 Route::post('order-sent-to-delivery',[InhouseController::class,'orderSentToDelivery']);
+
+//********************************** delivery routes ********************************************** */
+Route::get('all-customer-list',[DeliveryController::class,'customerListDelivery']);
+Route::post('delivery-order-details',[DeliveryController::class,'deliveryOrderDetails']);
+Route::post('delivery-order-item-details',[DeliveryController::class,'deliveryOrderItemDetails']);
+Route::post('item-request-for-delivery',[DeliveryController::class,'itemRequestForDelivery']);
+Route::get('all-request-for-delivery',[DeliveryController::class,'deliveryRequestOredr']);
+Route::post('request-for-delivery-order-details',[DeliveryController::class,'requestFordeliveryOrderDetails']);
+Route::post('request-for-delivery-order-items-details',[DeliveryController::class,'deliveryRequestOredrDetails']);
+Route::get('delivery-request-order-reciving/{qr}',[DeliveryController::class,'deliveryRequestOrderReciving']);
 });
