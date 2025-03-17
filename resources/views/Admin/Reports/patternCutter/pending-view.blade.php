@@ -11,55 +11,7 @@
                     </tr>
                 </thead>
                 <tbody class="table_tbody">
-
                 </tbody>
-                {{-- <tbody class="table_tbody">
-                    <tr>
-                        <td>01</td>
-                        <td>Ankul Prashad</td>
-                        <td>50</td>
-                        <td>Mukesh</td>
-                        <td>
-                            <div class="table_view_icon">
-                                <a class="view_icon_table"
-                                    href="{{ route('pattern-cutter-panding-list') }}">
-                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                        alt="view-icon">
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>02</td>
-                        <td>Shubham</td>
-                        <td>30</td>
-                        <td>Mukesh</td>
-                        <td>
-                            <div class="table_view_icon">
-                                <a class="view_icon_table"
-                                    href="{{ route('pattern-cutter-panding-list') }}">
-                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                        alt="view-icon">
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>03</td>
-                        <td>Manish Sharma</td>
-                        <td>10</td>
-                        <td>Mukesh</td>
-                        <td>
-                            <div class="table_view_icon">
-                                <a class="view_icon_table"
-                                    href="{{ route('pattern-cutter-panding-list') }}">
-                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                        alt="view-icon">
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody> --}}
             </table>
         </div>
     </div>
@@ -105,24 +57,24 @@
                        "data": "name"
                    },
                    {
-                       "data": "total_order"
+                       "data": "total_article"
                    },
                    {
-                       "data": "total_amount"
+                       "data": "action"
                    },
                ],  
                 dom: 'lBfrtip',
                 buttons: [{
                     extend: 'pdf',
-                    title: 'Patter Cutter Report',
-                    filename: 'Patter Cutter Report'
+                    title: 'Pattern Cutter Report',
+                    filename: 'Pattern Cutter Report'
                 }, {
                     extend: 'excel',
-                    title: 'Patter Cutter Report',
-                    filename: 'Patter Cutter Report'
+                    title: 'Pattern Cutter Report',
+                    filename: 'Pattern Cutter Report'
                 }, {
                     extend: 'csv',
-                    filename: 'Patter Cutter Report'
+                    filename: 'Pattern Cutter Report'
                 }],
            });
         });

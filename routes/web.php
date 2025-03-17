@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Api\PatternCutterController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\Web\Billing\AdvanceCustomerController;
 use App\Http\Controllers\Web\Billing\AllCustomersController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\MeasurementTimeController;
 use App\Http\Controllers\Web\OrderController;
 use App\Http\Controllers\Web\ReportsControllers\GarmentReportController;
+use App\Http\Controllers\Web\ReportsControllers\InhouseReportController;
 use App\Http\Controllers\Web\ReportsControllers\InventoryReportController;
 use App\Http\Controllers\Web\ReportsControllers\PatterCutterReportController;
 use App\Http\Controllers\Web\ReportsControllers\SalesmanReportController;
@@ -166,19 +168,27 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
 
     #Report -- Pattern Cutter Report
     Route::get('/pattern-cutter', [PatterCutterReportController::class, 'PatternCutter'])->name('pattern-cutter');
-    Route::get('/pattern-cutter-complete-list', [PatterCutterReportController::class, 'PatternCutterCompleteList'])->name('pattern-cutter-complete-list');
-    Route::get('/pattern-cutter-pending-list', [PatterCutterReportController::class, 'PatternCutterPandingList'])->name('pattern-cutter-panding-list');
-    Route::get('render-partial-view',[PatterCutterReportController::class,'partialPendingView'])->name('render-partial-view');
+    Route::get('/pattern-cutter-complete-list/{id}', [PatterCutterReportController::class, 'PatternCutterCompleteList'])->name('pattern-cutter-complete-list');
+    Route::get('/pattern-cutter-pending-list/{id}', [PatterCutterReportController::class, 'PatternCutterPandingList'])->name('pattern-cutter-panding-list');
+    Route::get('render-partial-view',[PatterCutterReportController::class,'renderPartialView'])->name('render-partial-view');
     Route::get('render-complete-partial-view',[PatterCutterReportController::class,'partialCompleteView'])->name('render-complete-partial-view');
     Route::get('pattern-cutter-pending-list-data',[PatterCutterReportController::class,'pendingViewTable'])->name('pattern-cutter-pending-list-data');
+    Route::get('pattern-cutter-complete-list-data',[PatterCutterReportController::class,'completeViewTable'])->name('pattern-cutter-complete-list-data');
+
+    #Report -- Inhouse Report
+    Route::get('/inhouse', [InhouseReportController::class, 'Inhouse'])->name('inhouse');
+    Route::get('/inhouse-non-expiry-view', [InhouseReportController::class, 'InhouseNonExpiryView'])->name('inhouse-non-expiry-view');
+    Route::get('/inhouse-expiry-view', [InhouseReportController::class, 'InhouseExpiryView'])->name('inhouse-expiry-view');
+    Route::get('render-inhouse-partial-view',[InhouseReportController::class,'renderPartialView'])->name('render-inhouse-partial-view');
+
+
+
 
 
     Route::get('/factory-head', [AdminController::class, 'FactoryHead'])->name('factory-head');
     Route::get('/factory-head-tailor-report', [AdminController::class, 'FactoryHeadTailor'])->name('factory-head-tailor-report');
     Route::get('/factory-head-alteration-report', [AdminController::class, 'FactoryHeadAlteration'])->name('factory-head-alteration-report');
-    Route::get('/inhouse', [AdminController::class, 'Inhouse'])->name('inhouse');
-    Route::get('/inhouse-non-expiry-view', [AdminController::class, 'InhouseNonExpiryView'])->name('inhouse-non-expiry-view');
-    Route::get('/inhouse-expiry-view', [AdminController::class, 'InhouseExpiryView'])->name('inhouse-expiry-view');
+    
     Route::get('/delayed-order', [AdminController::class, 'DelayedOrder'])->name('delayed-order');
     Route::get('/delayed-order-view', [AdminController::class, 'DelayedOrderView'])->name('delayed-order-view');
     Route::get('/item-track-report', [AdminController::class, 'ItemTrackReport'])->name('item-track-report');

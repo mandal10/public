@@ -116,18 +116,7 @@ class AdminController extends Controller
     }
 
 
-    public function Inhouse()
-    {
-        return view('Admin.Reports.inhouse');
-    }
-    public function InhouseNonExpiryView()
-    {
-        return view('Admin.Reports.inhouse-non-expiry-view');
-    }
-    public function InhouseExpiryView()
-    {
-        return view('Admin.Reports.inhouse-expiry-view');
-    }
+   
 
 
     public function DelayedOrder()
