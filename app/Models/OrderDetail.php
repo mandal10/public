@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -160,5 +162,13 @@ class OrderDetail extends Model
         return $this->belongsTo(User::class,'altration_assign_to');
     }
 
-
+    //helps to check non expiry items 
+        public function scopeNonExpiryItems($query)
+        {
+            return $query->whereHas('getOrderDetailStatus', function($subQuery) {
+                   $subQuery->where('item_current_status', '>=', 8)
+                         ->whereRaw('inhouse_receiving_date = DATE_SUB(order_details.delivery_date, INTERVAL 2 DAY)');
+            })->where('status', '!=', 0);
+        }
+    
 }

@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Web\ReportsControllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use App\Models\OrderDetail;
 use App\Models\OrderItemStatus;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\LogServices;
+use Carbon\Carbon;
 use Yajra\DataTables\Facades\DataTables;
 
 class InhouseReportController extends Controller
@@ -28,16 +30,20 @@ class InhouseReportController extends Controller
      #Bind order item status model
      protected $orderItemStatus;
 
+     #Bind order Model
+     protected $order;
+
      #Bind the class Name as controller name
      protected $controller = "InhouseReportController";
      
-     public function __construct(LogServices $logServices,Role $role,User $user,OrderDetail $orderDetail,OrderItemStatus $orderItemStatus)
+     public function __construct(LogServices $logServices,Role $role,User $user,OrderDetail $orderDetail,OrderItemStatus $orderItemStatus,Order $order)
      {
          $this->logServices     = $logServices;
          $this->role            = $role;
          $this->user            = $user;
          $this->orderDetail     = $orderDetail;
          $this->orderItemStatus = $orderItemStatus;
+         $this->order           = $order;
      }
     /**
      * @method helps to get the inhouse reports
@@ -110,6 +116,7 @@ class InhouseReportController extends Controller
                 return response()->json(['status' => true, 'id' => 'expiry', 'table_view' => $table_view]);
             }
             else{
+                
                 $table_view = view('Admin.Reports.inhouse.partialNonExpiryView')->render();
                 return response()->json(['status' => true, 'id' => 'non_expiry', 'table_view' => $table_view]);
             }
@@ -122,5 +129,93 @@ class InhouseReportController extends Controller
             ];
          return redirect()->back()->with($notification);
         }
+    }
+
+    /**
+     * @method helps to fetch non expiry orders (GET)
+     * @param request
+     * @return dataTable 
+     */
+    public function renderNonExpiry(Request $request)
+    {
+        try{
+            $nonExpireOrders = $this->order->with('getCustomer:id,customer_id,name,contact','salesman','getPayments')
+                  ->withSum('getPayments as t_paid_amount', 'paid_amount')
+                    ->whereHas('orderDetail', function($q1) {
+                        $q1->nonExpiryItems();
+                    })
+                    ->with(['orderDetail' => function($q) {
+                        $q->nonExpiryItems();
+                    }])
+                    ->withCount(['orderDetail as orderDetailCount' => function ($q) {
+                        $q->nonExpiryItems();
+                    }])
+                    ->where('status', 0)
+                    ->havingRaw('total_item = orderDetailCount');
+
+            if($request->ajax())
+            {
+               $nonExpireOrder =  DataTables::of($nonExpireOrders)
+               ->addColumn('customer_id',function($row){
+                    return isset($row->getCustomer) ? $row->getCustomer->customer_id : 'NA';
+                 })
+                 ->addColumn('customer_name',function($row){
+                    return isset($row->getCustomer) ? $row->getCustomer->name : 'NA';
+                 })
+                 ->addColumn('customer_contact',function($row){
+                    return isset($row->getCustomer) ? $row->getCustomer->contact : 'NA';
+                 })
+                 ->editColumn('created_at',function($row){
+                    return date('Y-m-d',strtotime($row->created_at));
+                 })
+                 ->addColumn('added_by',function($row){
+                    return isset($row->salesman) ? $row->salesman->name : 'NA';
+                 })
+                 ->addColumn('paid_amount',function($row){
+                    return $row->t_paid_amount ?? 0;
+                 })
+                 ->addColumn('due_amount',function($row){
+                    return ($row->total_payment - $row->t_paid_amount) ?? 0;
+                 })
+                 ->editColumn('status',function($row){
+                    if($row->status == 0)
+                    {
+                        return '<p class="panding_status">Pending</p>';
+                    }else{
+                        return '<p class="paid_status">Delivered</p>';
+                    }
+                 })
+                 ->addColumn('action',function($row){
+                    return ' <div class="table_view_icon">
+                                <a class="view_icon_table"
+                                    href="'. route('inhouse-non-expiry-view',['id' => $row->slug]) .'">
+                                    <img src="'. url('/assets/images/view-icon.svg') .'"
+                                        alt="view-icon">
+                                </a>
+                            </div>';
+                 })
+                 ->rawColumns(['customer_id','customer_name','customer_contact','created_at','added_by','paid_amount','due_amount','action','status'])
+                   ->make('true');
+               return $nonExpireOrder;
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). ' In.'.$this->controller . ' in renderNonExpiry()','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+           return redirect()->back()->with($notification);
+        }
+    }
+
+    /**
+     * @method helps to fetch expiry orders (GET)
+     * @param request
+     * @return dataTable 
+     */
+    public function renderExpiry(Request $request)
+    {
+        dd("here we are 2");
     }
 }

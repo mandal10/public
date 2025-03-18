@@ -128,7 +128,7 @@
                "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
            },
            ajax: {
-               url: "{{route('inhouse-non-expiry')}}",
+               url: "{{route('inhouse-partial-non-expiry')}}",
                data: function(d) {
                     d.fromDate = fromDate;
                     d.toDate   = toDate;
@@ -166,19 +166,19 @@
                    "data": "due_amount"
                },
                {
-                   "data": "order_date"
+                   "data": "created_at"
                },
                {
                    "data": "delivery_date"
                },
                {
-                   "data": "total_garments"
+                   "data": "total_item"
                },
                {
                    "data": "added_by"
                },
                {
-                   "data": "order_status"
+                   "data": "status"
                },
                {
                    "data": "action"
@@ -188,7 +188,7 @@
             buttons: [{
                 extend: 'pdf',
                 title: 'Inhouse Report',
-                filename: 'Patter Cutter Report'
+                filename: 'Inhouse Cutter Report'
             }, {
                 extend: 'excel',
                 title: 'Inhouse  Report',
