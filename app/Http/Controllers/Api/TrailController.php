@@ -419,7 +419,6 @@ class TrailController extends Controller
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
                                             'message'            => 'Item received successfully.', 
-                                            'data'               => $customerOrderList,
                                         ],$this->success_code);
             }else{
                 return response()->json([
@@ -692,12 +691,16 @@ class TrailController extends Controller
                                                 ],$this->success_code);
                     }else if($getItemDetails->trail_status == 4){
                         return response()->json([
-                                                    'status_code'        => $this->success_code,
-                                                    'status'             => $this->success,
-                                                    'message'            => 'Item pull back successfully.', 
+                                                    'status_code'        => $this->error_code,
+                                                    'status'             => $this->error,
+                                                    'message'            => 'Item is already assign For alteration.', 
                                                 ],$this->success_code);
                     }else{
-
+                        return response()->json([
+                                                    'status_code'        => $this->error_code,
+                                                    'status'             => $this->error,
+                                                    'message'            => 'Item is already assign For alteration.', 
+                                                ],$this->success_code);
                     }
                                             
             }else{
@@ -860,6 +863,40 @@ class TrailController extends Controller
             }
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Pull back from alteration in trail function -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    
+    /**
+     * @method Send Request to inhouse for trail from trail app
+     * @param item id
+     * @return success response
+     */
+    public function SendRequestForTrail($item_id)
+    {
+        try{
+            $getItemDetails = $this->orderItemStatus->where('item_id',$item_id)->first();
+                if(!empty($getItemDetails)){
+                        $getItemDetails->update(['inhouse_status' => 4,'trail_status' => 1]);
+                        return response()->json([
+                                                    'status_code'        => $this->success_code,
+                                                    'status'             => $this->success,
+                                                    'message'            => 'Requested For Trail Successfully.', 
+                                                ],$this->success_code);                        
+                }else{
+                    return response()->json([
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
+                                                'message'      => 'Item is not available Trail.', 
+                                            ],$this->error_code);
+                }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Send request to inhouse for trail from trail app -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,

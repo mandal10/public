@@ -110,4 +110,14 @@ class Order extends Model
         return $this->hasMany(OrderItemStatus::class,'order_id','id');
     }
 
+    /**
+     * @method helps to define relation between orders and its salesman incentive
+     * @param nothing
+     * @return relation 
+     */
+    public function getIncentive():HasOne
+    {
+        return $this->hasOne(Incentive::class,'order_id','id');
+    }
+
 }

@@ -40,6 +40,7 @@
             </div>
         </div>
     </section>
+    @include('Admin.Reports.partialScript')   
     <script>
         var table;
        $(document).ready(function() {
@@ -94,7 +95,20 @@
                     let back_url   = `{{url('admin/inventory-report-list')}}/${slug}`;
                     $("#back_url").attr('href',back_url);
 
-                }
+                },  
+                dom: 'lBfrtip',
+                buttons: [{
+                    extend: 'pdf',
+                    title: 'Inventory Report',
+                    filename: 'Inventory'
+                }, {
+                    extend: 'excel',
+                    title: 'Inventory Report',
+                    filename: 'Inventory'
+                }, {
+                    extend: 'csv',
+                    filename: 'Inventory'
+                }],
            });
        });
    </script>
