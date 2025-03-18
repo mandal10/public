@@ -35,7 +35,8 @@ class TailorController extends Controller
              $tailorData = $this->tailor->orderBy('id','DESC');
              if(isset($request->fromDate) && isset($request->toDate))
              {   
-                 $tailorData = $tailorData->whereBetween('created_at', [$request->fromDate, $request->toDate]);
+                 $tailorData = $tailorData->whereDate('created_at', '>=',$request->fromDate)
+                                            ->whereDate('created_at','<=',$request->toDate);
              }
              if ($request->ajax()) {
                  $garments = DataTables::of($tailorData) 

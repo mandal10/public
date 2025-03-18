@@ -21,7 +21,7 @@
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
                                         <input onfocus="(type='date')" class="btnCal-click" type="text" name="toDate"
-                                        id="toDate" placeholder="To Date">
+                                          id="toDate" placeholder="To Date">
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
@@ -39,53 +39,12 @@
                                                     <th class="SN_no" scope="col">S.No.</th>
                                                     <th scope="col">Salesman Name</th>
                                                     <th scope="col">Total Order</th>
-                                                    <th scope="col">Amount</th>
+                                                    <th scope="col">Total Amount</th>
                                                     <th scope="col">Action</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
                                             </tbody>
-                                            {{-- <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td>Shubham</td>
-                                                    <td>Ankul Prashad</td>
-                                                    <td>Manish Sharma</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="{{route('salesman-report-list')}}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>Shubham</td>
-                                                    <td>Ankul Prashad</td>
-                                                    <td>Manish Sharma</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="{{route('salesman-report-list')}}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>Shubham</td>
-                                                    <td>Ankul Prashad</td>
-                                                    <td>Manish Sharma</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table" href="{{route('salesman-report-list')}}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -140,7 +99,7 @@
                        "data": "total_order"
                    },
                    {
-                       "data": "amount"
+                       "data": "total_amount"
                    },
                    {
                        "data": "action"
