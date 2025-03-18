@@ -97,7 +97,7 @@ class DeliveryController extends Controller
     }
     public function deliveryOrderDetails(Request $request)
     {
-        Log::channel('Delivery')->info(" Delivery Request: " . json_encode($request->all()));
+        Log::channel('Delivery')->info(" deliveryOrderDetails Request: " . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
             'customer_id' => 'required',
 
@@ -127,10 +127,10 @@ class DeliveryController extends Controller
                 $response = apiResponse($this->success_code, $this->success, "No order list find for this customer");
             }
         } catch (\Exception $e) {
-            Log::channel('Exception')->info("Delivery FUNCTION EXCEPTION : " . $e->getMessage());
+            Log::channel('Exception')->info("deliveryOrderDetails FUNCTION EXCEPTION : " . $e->getMessage());
             $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
         }
-        Log::channel('Delivery')->info(" Delivery Response: " . json_encode($response));
+        Log::channel('Delivery')->info(" deliveryOrderDetails Response: " . json_encode($response));
         return $response;
     }
     public function deliveryOrderItemDetails(Request $request)
@@ -318,7 +318,7 @@ class DeliveryController extends Controller
                         'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
                         'customer_mob'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
-                        'customer_profile' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
+                        'profile_picture' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
                         'order_count' => $orderCounts[$orderStatus->customer->customer_id] ?? 0,
 
 
@@ -349,7 +349,7 @@ class DeliveryController extends Controller
     }
     public function requestFordeliveryOrderDetails(Request $request)
     {
-        Log::channel('Delivery')->info(" Delivery Request: " . json_encode($request->all()));
+        Log::channel('Delivery')->info(" requestFordeliveryOrderDetails Request: " . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
             'customer_id' => 'required',
         ]);
@@ -378,10 +378,10 @@ class DeliveryController extends Controller
                 $response = apiResponse($this->success_code, $this->success, "No order list find for this customer");
             }
         } catch (\Exception $e) {
-            Log::channel('Exception')->info("Delivery FUNCTION EXCEPTION : " . $e->getMessage());
+            Log::channel('Exception')->info("requestFordeliveryOrderDetails FUNCTION EXCEPTION : " . $e->getMessage());
             $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
         }
-        Log::channel('Delivery')->info(" Delivery Response: " . json_encode($response));
+        Log::channel('Delivery')->info(" requestFordeliveryOrderDetails Response: " . json_encode($response));
         return $response;
     }
     public function deliveryRequestOredrDetails(Request $request)
@@ -616,7 +616,7 @@ class DeliveryController extends Controller
                         'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
                         'customer_mob'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
-                        'customer_profile' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
+                        'profile_picture' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
                         'order_count' => $orderCounts[$orderStatus->customer->customer_id] ?? 0,
 
                     ];
