@@ -68,14 +68,14 @@ class GarmentPrepController extends Controller
                 }
                 return view('Admin.Settings.GarmentPrep.garment-prep-details')->with(['garmentPrepTimeData' => $garmentPrepTimeData]);
             }catch(\Throwable $e)
-                {
-                    $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                    $notification = [
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' GarmentPrepDetails() function','MFD_Web');
+                $notification = [
                     'message'    => 'An error occurred. Please try again later.',
                     'alert-type' => 'error'
-                    ];
-                    return redirect()->back()->with($notification);
-                }
+                ];
+                return redirect()->back()->with($notification);
+            }
         }
          /**
          * @method helps to get garment prep time add page(GET)
@@ -95,11 +95,12 @@ class GarmentPrepController extends Controller
                         return redirect()->back()->with($notification);
                 }
                 return view('Admin.Settings.GarmentPrep.add-garment-prep')->with(['items' => $garment]);
-            }catch(\Throwable $e){
-                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' AddGarmentPrep() function','MFD_Web');
                 $notification = [
-                'message'    => 'An error occurred. Please try again later.',
-                'alert-type' => 'error'
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
                 ];
                 return redirect()->back()->with($notification);
             }
@@ -123,11 +124,12 @@ class GarmentPrepController extends Controller
                         return redirect()->back()->with($notification);
                 }
                 return view('Admin.Settings.GarmentPrep.edit-garment-prep')->with(['garmentPrep' => $garmentPrep,'items' => $garments]);
-            }catch(\Throwable $e){
-                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' EditGarmentPrep() function','MFD_Web');
                 $notification = [
-                'message'    => 'An error occurred. Please try again later.',
-                'alert-type' => 'error'
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
                 ];
                 return redirect()->back()->with($notification);
             }
@@ -165,10 +167,10 @@ class GarmentPrepController extends Controller
             
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' storeGarmentPrep() function','MFD_Web');
             $notification = [
-            'message'    => 'An error occurred. Please try again later.',
-            'alert-type' => 'error'
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
             ];
             return redirect()->back()->with($notification);
         }
@@ -206,10 +208,10 @@ class GarmentPrepController extends Controller
             
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateGarmentPrepTime() function','MFD_Web');
             $notification = [
-            'message'    => 'An error occurred. Please try again later.',
-            'alert-type' => 'error'
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
             ];
             return redirect()->back()->with($notification);
         }
@@ -238,10 +240,10 @@ class GarmentPrepController extends Controller
         }
         catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' changeGarmentPrepStatus() function','MFD_Web');
             $notification = [
-            'message'    => 'An error occurred. Please try again later.',
-            'alert-type' => 'error'
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
             ];
             return redirect()->back()->with($notification);
         }

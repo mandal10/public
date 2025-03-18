@@ -24,83 +24,7 @@
                 <tbody class="table_tbody">
 
                 </tbody>
-                {{-- <tbody class="table_tbody">
-                    <tr>
-                        <td>01</td>
-                        <td>#0002</td>
-                        <td>Piyu_0001</td>
-                        <td>Piyush Singh</td>
-                        <td>9501736242</td>
-                        <td>2000</td>
-                        <td>500</td>
-                        <td>1500</td>
-                        <td>15/10/2024</td>
-                        <td>20/10/2024</td>
-                        <td>02</td>
-                        <td>1500</td>
-                        <td>Avneesh Kumar</td>
-                        <td>Fabric Cutter</td>
-                        <td>
-                            <div class="table_view_icon">
-                                <a class="view_icon_table"
-                                    href="{{ route('inhouse-non-expiry-view') }}">
-                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                        alt="view-icon">
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>02</td>
-                        <td>#0003</td>
-                        <td>Piyu_0001</td>
-                        <td>Piyush Singh</td>
-                        <td>9501736242</td>
-                        <td>2000</td>
-                        <td>500</td>
-                        <td>1500</td>
-                        <td>15/10/2024</td>
-                        <td>20/10/2024</td>
-                        <td>02</td>
-                        <td>1500</td>
-                        <td>Avneesh Kumar</td>
-                        <td>Fabric Cutter</td>
-                        <td>
-                            <div class="table_view_icon">
-                                <a class="view_icon_table"
-                                    href="{{ route('inhouse-non-expiry-view') }}">
-                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                        alt="view-icon">
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>03</td>
-                        <td>#0004</td>
-                        <td>Piyu_0001</td>
-                        <td>Piyush Singh</td>
-                        <td>9501736242</td>
-                        <td>2000</td>
-                        <td>500</td>
-                        <td>1500</td>
-                        <td>15/10/2024</td>
-                        <td>20/10/2024</td>
-                        <td>02</td>
-                        <td>1500</td>
-                        <td>Avneesh Kumar</td>
-                        <td>Fabric Cutter</td>
-                        <td>
-                            <div class="table_view_icon">
-                                <a class="view_icon_table"
-                                    href="{{ route('inhouse-non-expiry-view') }}">
-                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                        alt="view-icon">
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody> --}}
+            
             </table>
         </div>
     </div>
@@ -128,7 +52,7 @@
                "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
            },
            ajax: {
-               url: "{{route('inhouse-non-expiry')}}",
+               url: "{{route('inhouse-partial-non-expiry')}}",
                data: function(d) {
                     d.fromDate = fromDate;
                     d.toDate   = toDate;
@@ -166,19 +90,19 @@
                    "data": "due_amount"
                },
                {
-                   "data": "order_date"
+                   "data": "created_at"
                },
                {
                    "data": "delivery_date"
                },
                {
-                   "data": "total_garments"
+                   "data": "total_item"
                },
                {
                    "data": "added_by"
                },
                {
-                   "data": "order_status"
+                   "data": "status"
                },
                {
                    "data": "action"
@@ -188,7 +112,7 @@
             buttons: [{
                 extend: 'pdf',
                 title: 'Inhouse Report',
-                filename: 'Patter Cutter Report'
+                filename: 'Inhouse Cutter Report'
             }, {
                 extend: 'excel',
                 title: 'Inhouse  Report',

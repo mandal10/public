@@ -118,12 +118,12 @@ class AllCustomersController extends Controller
             return view('Billing.allCustomer.all-customer');
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' AllCustomer() function','MFD_Web');
+            $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-                ];
-          return redirect()->back()->with($notification);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
 
@@ -180,12 +180,12 @@ class AllCustomersController extends Controller
             return view('Billing.allCustomer.customer-order-list')->with(['totalOutstandingBalance' => $totalOutstandingBalance,'customer' => $customer]);
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CustomerOrderList() function','MFD_Web');
+            $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-                ];
-          return redirect()->back()->with($notification);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
 
@@ -215,12 +215,12 @@ class AllCustomersController extends Controller
             return view('Billing.allCustomer.order-history-details')->with(['order' => $order,'paidAmount' => $paidAmount,'backUrlReferer' => $backUrlReferer,'totalItemCount' => $totalItemCount,'advanceAmount' => $advanceAmount]);
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' OrderHistoryDetails() function','MFD_Web');
+            $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-                ];
-           return redirect()->back()->with($notification);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
       /**

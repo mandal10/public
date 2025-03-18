@@ -73,11 +73,11 @@ class FabricSellingController extends Controller
            return view('Admin.Fabric.fabric-selling');
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' FabricSelling() function','MFD_Web');
+            $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-                ];
+            ];
             return redirect()->back()->with($notification);
         }
     }
@@ -101,13 +101,13 @@ class FabricSellingController extends Controller
             return view('Admin.Fabric.fabric-selling-view')->with(['fabricItems' => $fabricItems]);
          }catch(\Throwable $e)
          {
-             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                 $notification = [
-                 'message'    => 'An error occurred. Please try again later.',
-                 'alert-type' => 'error'
-                 ];
-             return redirect()->back()->with($notification);
-         }
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' FabricSellingView() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
      /**
      * @method helps to get history page of fabric selling(GET)
@@ -120,12 +120,12 @@ class FabricSellingController extends Controller
             return view('Admin.Fabric.fabric-selling-bill-history');
          }catch(\Throwable $e)
          {
-             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                 $notification = [
-                 'message'    => 'An error occurred. Please try again later.',
-                 'alert-type' => 'error'
-                 ];
-             return redirect()->back()->with($notification);
-         }
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' FabricSellingBillHistory() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
 }

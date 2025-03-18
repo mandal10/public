@@ -177,10 +177,15 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
 
     #Report -- Inhouse Report
     Route::get('/inhouse', [InhouseReportController::class, 'Inhouse'])->name('inhouse');
-    Route::get('/inhouse-non-expiry-view', [InhouseReportController::class, 'InhouseNonExpiryView'])->name('inhouse-non-expiry-view');
-    Route::get('/inhouse-expiry-view', [InhouseReportController::class, 'InhouseExpiryView'])->name('inhouse-expiry-view');
+    Route::get('/inhouse-non-expiry-view/{id}', [InhouseReportController::class, 'InhouseNonExpiryView'])->name('inhouse-non-expiry-view');
+    Route::get('/inhouse-expiry-view/{id}', [InhouseReportController::class, 'InhouseExpiryView'])->name('inhouse-expiry-view');
     Route::get('render-inhouse-partial-view',[InhouseReportController::class,'renderPartialView'])->name('render-inhouse-partial-view');
+    Route::get('inhouse-partial-non-expiry',[InhouseReportController::class,'renderNonExpiry'])->name('inhouse-partial-non-expiry');
+    Route::get('inhouse-partial-expiry',[InhouseReportController::class,'renderExpiry'])->name('inhouse-partial-expiry');
 
+    #Report -- Delayed Orders
+    Route::get('/delayed-order', [AdminController::class, 'DelayedOrder'])->name('delayed-order');
+    Route::get('/delayed-order-view', [AdminController::class, 'DelayedOrderView'])->name('delayed-order-view');
 
 
 
@@ -189,8 +194,6 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/factory-head-tailor-report', [AdminController::class, 'FactoryHeadTailor'])->name('factory-head-tailor-report');
     Route::get('/factory-head-alteration-report', [AdminController::class, 'FactoryHeadAlteration'])->name('factory-head-alteration-report');
     
-    Route::get('/delayed-order', [AdminController::class, 'DelayedOrder'])->name('delayed-order');
-    Route::get('/delayed-order-view', [AdminController::class, 'DelayedOrderView'])->name('delayed-order-view');
     Route::get('/item-track-report', [AdminController::class, 'ItemTrackReport'])->name('item-track-report');
     Route::get('/item-track-report-order-details', [AdminController::class, 'ItemTrackReportOrderDetails'])->name('item-track-report-order-details');
     Route::get('/item-track-report-history', [AdminController::class, 'ItemTrackReportHistory'])->name('item-track-report-history');
