@@ -35,6 +35,7 @@ class CreateOrderRequest extends FormRequest
                     'stitching_amount'                 => 'required|numeric|min:0',
                     'discount_amount'                  => 'numeric',
                     'total_payment'                    => 'required|numeric',
+                    'final_delivery_date'              => 'required|date_format:Y-m-d',
                     'item.*.vendor_id'                 => 'required',
                     'item.*.inventory_id'              => 'required',
                     'item.*.artical_no'                => 'required',
@@ -50,7 +51,8 @@ class CreateOrderRequest extends FormRequest
                     'item.*.extra_amount'              => 'required|numeric',
                     'item.*.fabric_amount'             => 'required|numeric',
                     'item.*.total_amount'              => 'required|numeric',
-                    'item.*.delivery_date'             => 'required|date_format:Y-m-d',
+                    #'item.*.delivery_date'             => 'required|date_format:Y-m-d',
+                    'item.*.delivery_date'             => 'nullable|date_format:Y-m-d',
                   ];
         }else{
             return [
@@ -58,6 +60,7 @@ class CreateOrderRequest extends FormRequest
                     'stitching_amount'                 => 'required|numeric|min:0',
                     'discount_amount'                  => 'numeric',
                     'total_payment'                    => 'required|numeric',
+                    'final_delivery_date'              => 'required|date_format:Y-m-d',
                     'item.*.garment_type'              => 'required',
                     'item.*.qty'                       => 'required|numeric',
                     'item.*.stitching_amount'          => 'required|numeric',
@@ -68,7 +71,7 @@ class CreateOrderRequest extends FormRequest
                     'item.*.embroidery_amount'         => 'required|numeric',
                     'item.*.extra_amount'              => 'required|numeric',
                     'item.*.total_amount'              => 'required|numeric',
-                    'item.*.delivery_date'             => 'required|date_format:Y-m-d',
+                    'item.*.delivery_date'             => 'nullable|date_format:Y-m-d',
                   ];
         }
         
@@ -84,6 +87,8 @@ class CreateOrderRequest extends FormRequest
                     'stitching_amount.numeric'          => "Stitching amount must be number.",
                     'discount_amount.numeric'           => "Discount amount must be number.",
                     'total_payment.required'            => "Total payment field is required.",
+                    'final_delivery_date.required'      => "Final Delivery date field is required.",
+                    'final_delivery_date.date_format'   => "Final Delivery date format must be Y-m-d",
                     'item.*.vendor_id.required'         => "Vendor id is required.",
                     'item.*.inventory_id.required'      => "Inventory id is required.",
                     'item.*.vendor_id.required'         => "Vendor id is required.",
