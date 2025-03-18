@@ -70,25 +70,7 @@ class BillingDashboardController extends Controller
         $this->payment         = $payment;
         $this->pettyCash       = $pettyCash;
     }
-    /**
-     * @method helps to get the billing dashboard (GET)
-     * @param nothing
-     * @return view
-     */
-    // public function Dashboard()
-    // {
-    //     try{
-    //         return view('Billing.dashboard.dashboard');
-    //     }catch(\Exception $e)
-    //     {
-    //         $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-    //         $notification = [
-    //                 'message'    => 'An error occurred. Please try again later.',
-    //                 'alert-type' => 'error'
-    //         ];
-    //       return redirect()->back()->with($notification);
-    //     }
-    // }
+ 
     /**
      * @method helps to store petty cash info (POST)
      * @param request of form data

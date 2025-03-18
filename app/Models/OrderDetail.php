@@ -166,9 +166,20 @@ class OrderDetail extends Model
         public function scopeNonExpiryItems($query)
         {
             return $query->whereHas('getOrderDetailStatus', function($subQuery) {
-                   $subQuery->where('item_current_status', '>=', 8)
+                   $subQuery->whereBetween('item_current_status',[8,12])
                          ->whereRaw('inhouse_receiving_date = DATE_SUB(order_details.delivery_date, INTERVAL 2 DAY)');
             })->where('status', '!=', 0);
         }
+
+         //helps to check  expiry items 
+         public function scopeExpiryItems($query)
+         {
+             return $query->whereHas('getOrderDetailStatus', function($subQuery) {
+                    $subQuery->whereBetween('item_current_status',[8,12])
+                          ->whereRaw('inhouse_receiving_date != DATE_SUB(order_details.delivery_date, INTERVAL 2 DAY)');
+             })->where('status', '!=', 0);
+         }
+
+   
     
 }

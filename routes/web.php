@@ -178,9 +178,10 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     #Report -- Inhouse Report
     Route::get('/inhouse', [InhouseReportController::class, 'Inhouse'])->name('inhouse');
     Route::get('/inhouse-non-expiry-view/{id}', [InhouseReportController::class, 'InhouseNonExpiryView'])->name('inhouse-non-expiry-view');
-    Route::get('/inhouse-expiry-view', [InhouseReportController::class, 'InhouseExpiryView'])->name('inhouse-expiry-view');
+    Route::get('/inhouse-expiry-view/{id}', [InhouseReportController::class, 'InhouseExpiryView'])->name('inhouse-expiry-view');
     Route::get('render-inhouse-partial-view',[InhouseReportController::class,'renderPartialView'])->name('render-inhouse-partial-view');
     Route::get('inhouse-partial-non-expiry',[InhouseReportController::class,'renderNonExpiry'])->name('inhouse-partial-non-expiry');
+    Route::get('inhouse-partial-expiry',[InhouseReportController::class,'renderExpiry'])->name('inhouse-partial-expiry');
 
 
 
