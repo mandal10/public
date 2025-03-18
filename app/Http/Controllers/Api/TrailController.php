@@ -419,7 +419,6 @@ class TrailController extends Controller
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
                                             'message'            => 'Item received successfully.', 
-                                            'data'               => $customerOrderList,
                                         ],$this->success_code);
             }else{
                 return response()->json([
@@ -692,12 +691,16 @@ class TrailController extends Controller
                                                 ],$this->success_code);
                     }else if($getItemDetails->trail_status == 4){
                         return response()->json([
-                                                    'status_code'        => $this->success_code,
-                                                    'status'             => $this->success,
-                                                    'message'            => 'Item pull back successfully.', 
+                                                    'status_code'        => $this->error_code,
+                                                    'status'             => $this->error,
+                                                    'message'            => 'Item is already assign For alteration.', 
                                                 ],$this->success_code);
                     }else{
-
+                        return response()->json([
+                                                    'status_code'        => $this->error_code,
+                                                    'status'             => $this->error,
+                                                    'message'            => 'Item is already assign For alteration.', 
+                                                ],$this->success_code);
                     }
                                             
             }else{

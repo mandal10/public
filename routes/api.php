@@ -89,7 +89,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*-----------------------------------Billing Routes(Inventory App Api)---------------------------------*/
     Route::get('get-bills',[BillingController::class,'index']);
     Route::post('create-bills',[BillingController::class,'store']);
-    Route::get('  /{billId}',[BillingController::class,'getBillDetail']);
+    Route::get('get-bill-details/{billId}',[BillingController::class,'getBillDetail']);
     Route::post('update-bills-article',[BillingController::class,'updateBillArticle']);
     Route::post('update-bills',[BillingController::class,'update']);
     Route::get('get-vendor-bill-list/{vendorId}',[BillingController::class,'getBillDetailOfVendors']);
@@ -194,6 +194,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-item-assign-to-tailor-factory-head',[FactoryHeadController::class,'getTailorOrder']);
     Route::get('received-item-from-tailor-factory-head/{orderItemStatusQrCode}/{type}',[FactoryHeadController::class,'receivedItemFromTailor']);
     Route::post('reassign-tailor-factory-head',[FactoryHeadController::class,'reassignToTailor']);
+    #Route::get('get-alteration-detail-in-factory-head/{itemDetailId}',[FactoryHeadController::class,'getAlterationDetails']);
 
     /*----------------------------------Qualityin Check api in Factory Head App Routes------------*/
     Route::get('assign-item-to-quality-check/{type}',[FactoryHeadController::class,'assignItemToQualityCheck']);
@@ -335,4 +336,4 @@ Route::get('all-request-for-delivery',[DeliveryController::class,'deliveryReques
 Route::post('request-for-delivery-order-details',[DeliveryController::class,'requestFordeliveryOrderDetails']);
 Route::post('request-for-delivery-order-items-details',[DeliveryController::class,'deliveryRequestOredrDetails']);
 Route::get('delivery-request-order-reciving/{qr}',[DeliveryController::class,'deliveryRequestOrderReciving']);
-});
+ });

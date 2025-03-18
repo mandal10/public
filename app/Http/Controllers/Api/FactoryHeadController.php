@@ -819,6 +819,52 @@ class FactoryHeadController extends Controller
                                     ],$this->error_code);
         } 
     }
+    
+    /**
+     * @method Get item Detail assign for alteration
+     * @param
+     * @return alteration list
+     */
+    public function getAlterationDetails($itemDetailId)
+    {
+        try{
+            $getItemDetails = $this->orderDetail->with(['getOrder', 'getGarments', 'getInventory', 'getAltrationAssignTo'])
+                                        ->whereId($itemDetailId)
+                                        ->first();
+            if(!empty($getItemDetails)){
+                $orderDetails =  [
+                                    'id'                 =>  $getItemDetails->id ??'',
+                                    'item_id'            =>  $getItemDetails->id ??'',
+                                    'customer_no'        =>  $getItemDetails->getOrder->getCustomer->customer_id ??'',
+                                    'item_name'          => ($getItemDetails->inventory_id) ? $getItemDetails->getGarments->name.' | '. $getItemDetails->getInventory->article_no : $getItemDetails->getGarments->name ??'',
+                                    'garment_photo'      => json_decode($getItemDetails->garment_photo) ?? "",
+                                    'garment_video'      => json_decode($getItemDetails->garment_video) ?? "",
+                                    'fabric_image'       => json_decode($getItemDetails->fabric_image) ?? "",
+                                    'alteration_image'   => json_decode($getItemDetails->alteration_images) ?? "",
+                                    'alteration_audio'   => json_decode($getItemDetails->alteration_audio) ?? "",
+                                ];
 
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Item Detail Fetched.', 
+                                            'data'               => $orderDetails,
+                                        ],$this->success_code); 
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Item Not Found.', 
+                                        ],$this->error_code);
+            }    
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get item Detail assign for alteration in Factory Head App -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        } 
+    }
     
 } 
