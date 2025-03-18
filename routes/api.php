@@ -218,11 +218,13 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-customer-orders-trail/{customerId}',[TrailController::class,'customerOrderList']);
     Route::get('get-customer-orders-detail-trail/{orderId}',[TrailController::class,'customerOrderDetailsList']);
     Route::get('trail-request-list',[TrailController::class,'itemTrialRequest']);
-    
+    #Send request for trail in trail app
+    Route::get('request-for-trail/{orderItemId}',[TrailController::class,'SendRequestForTrail']);
+
     #Get customer List whose order item are confirm for trail from inhouse
     Route::get('get-trail-confirm-item-from-inhouse',[TrailController::class,'getConfirmItemFromInhouse']);
     #Get Item send from inhouse for trail
-    Route::get('item-received-for-trail-from-inhouse/{customerId}',[TrailController::class,'getItemReceivedForTrailFromInhouse']);
+    Route::get('item-received-for-trail-from-inhouse/{customerId}',[TrailController::class,'getItemReceivedForTrailFromInhouse']);  
     #Scan item to received at trail from inhouse
     Route::get('received-item-from-inhouse-in-trail/{itemQrCode}',[TrailController::class,'receivedItemSentFromInhouseForTrail']);
     #Get item detail for delivery on scan qr from trail

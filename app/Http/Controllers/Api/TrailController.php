@@ -870,4 +870,38 @@ class TrailController extends Controller
                                     ],$this->error_code);
         }
     }
+
+    
+    /**
+     * @method Send Request to inhouse for trail from trail app
+     * @param item id
+     * @return success response
+     */
+    public function SendRequestForTrail($item_id)
+    {
+        try{
+            $getItemDetails = $this->orderItemStatus->where('item_id',$item_id)->first();
+                if(!empty($getItemDetails)){
+                        $getItemDetails->update(['inhouse_status' => 4,'trail_status' => 1]);
+                        return response()->json([
+                                                    'status_code'        => $this->success_code,
+                                                    'status'             => $this->success,
+                                                    'message'            => 'Requested For Trail Successfully.', 
+                                                ],$this->success_code);                        
+                }else{
+                    return response()->json([
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
+                                                'message'      => 'Item is not available Trail.', 
+                                            ],$this->error_code);
+                }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Send request to inhouse for trail from trail app -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 } 
