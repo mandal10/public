@@ -103,12 +103,12 @@ class CreditListController extends Controller
             return view('Billing.creditList.credit-list');
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CreditList() function','MFD_Web');
             $notification = [
-            'message'    => 'An error occurred. Please try again later.',
-            'alert-type' => 'error'
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
             ];
-          return redirect()->back()->with($notification);
+            return redirect()->back()->with($notification);
         }
     }
 }

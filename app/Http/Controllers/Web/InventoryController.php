@@ -91,14 +91,14 @@ class InventoryController extends Controller
             }
             return view('Admin.Inventory.inventory')->with(['inventory' => $inventory->get()]);
         }catch(\Throwable $e)
-            {
-                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' inventory() function','MFD_Web');
+            $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-                ];
-                return redirect()->back()->with($notification);
-            }
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
      /**
      * @method helps to view inventory (get)
@@ -116,13 +116,14 @@ class InventoryController extends Controller
                 ]);
             }
         return view('Admin.Inventory.inventory-view')->with(['inventory' => $inventorRecord]);
-        }catch(\Throwable $e){
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' inventoryView() function','MFD_Web');
             $notification = [
-            'message'    => 'An error occurred. Please try again later.',
-            'alert-type' => 'error'
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
             ];
-            return redirect()->back()->withErrors($notification);
+            return redirect()->back()->with($notification);
         }
     }
      /**
@@ -149,14 +150,15 @@ class InventoryController extends Controller
                  ];
                  return redirect()->back()->with($notification);
             } 
-         }catch(\Throwable $e){
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-             $notification = [
-             'message'    => 'An error occurred. Please try again later.',
-             'alert-type' => 'error'
-             ];
-             return redirect()->back()->with($notification);
-         }
+         }catch(\Throwable $e)
+         {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' inventoryEdit() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
     /**
      * @method helps to update inventory (POST)
@@ -224,14 +226,15 @@ class InventoryController extends Controller
             $param = $inventory->slug;
             return to_route('inventory-edit', [$param])->with($notification, $updateSuccess ? 200 : 400);
         
-        }catch(\Throwable $e){
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-             $notification = [
-             'message'    => 'An error occurred. Please try again later.',
-             'alert-type' => 'error'
-             ];
-             return redirect()->back()->withErrors($notification);
-         }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' inventoryUpdate() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
 
      /**
@@ -265,14 +268,15 @@ class InventoryController extends Controller
             return $updateSuccess ?  response()->json(['success' => 'Image removed  successfully','status' => true],200)
              : response()->json(['error' => 'something went wrong','status' => false],400);
         }
-        catch(\Throwable $e){
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-             $notification = [
-             'message'    => 'An error occurred. Please try again later.',
-             'alert-type' => 'error'
-             ];
-             return redirect()->back()->withErrors($notification);
-         }
+        catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' deleteInventoryImage() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
 
     public function inventoryBillData(Request $request)
@@ -288,14 +292,15 @@ class InventoryController extends Controller
             }
             $inventoryStock = $this->inventoryStock->firstWhere('bill_no',$bill);
             return response()->json(['status' => true,'inventoryStock' => $inventoryStock,]);
-        }  catch(\Throwable $e){
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-             $notification = [
-             'message'    => 'An error occurred. Please try again later.',
-             'alert-type' => 'error'
-             ];
-             return redirect()->back()->withErrors($notification);
-         }
+        }  catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' inventoryBillData() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
 
      /**
@@ -322,11 +327,12 @@ class InventoryController extends Controller
             }
         }catch(\Exception $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-            return redirect()->back()->with([
-                'message' => 'An error occurred: ' . $e->getMessage(),
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' changeStatus() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-            ], 400);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
 }

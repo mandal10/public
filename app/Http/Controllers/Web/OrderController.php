@@ -126,8 +126,9 @@ class OrderController extends Controller
                 return $order;
             }
             return view('Admin.Orders.orders');
-        }catch(\Throwable $e){
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' orders() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -146,8 +147,9 @@ class OrderController extends Controller
         try{
             $data = $this->getCustomerOrderData($slug);
             return view('Admin.Orders.running-orders-view')->with($data);
-        }catch(\Throwable $e){
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' RunningOrdersView() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -165,8 +167,9 @@ class OrderController extends Controller
         try{
             $data = $this->getCustomerOrderData($slug);
             return view('Admin.Orders.running-orders-edit')->with($data);
-        }catch(\Throwable $e){
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' RunningOrdersEdit() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -192,8 +195,9 @@ class OrderController extends Controller
                 return redirect()->back()->with($notification);
             }
             return view('Admin.Orders.complete-order-view')->with(['order' => $order]);
-        }catch(\Throwable $e){
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CompleteOrdersView() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -220,8 +224,9 @@ class OrderController extends Controller
                 return redirect()->back()->with($notification);
             }
             return view('Admin.Orders.complete-order-edit')->with(['order' => $order]);
-        }catch(\Throwable $e){
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CompleteOrdersEdit() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -280,7 +285,7 @@ class OrderController extends Controller
         catch(\Exception $e)
         {
             DB::rollBack();
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller . ' inside deleteOrder()','MFD_Web');
             return response()->json(['success' => 'An error occurred. Please try again later','status' => true],400);
         }
     }

@@ -18,7 +18,7 @@ class VendorController extends Controller
     protected $logServices;
     
     // controller name
-    protected $controller = "UserProfileController";
+    protected $controller = "VendorController";
 
     public function __construct(Vendor $vendor,LogServices $logServices)
     {
@@ -44,14 +44,14 @@ class VendorController extends Controller
         }
         return view('Admin.vendor.vendorIndex')->with(['vendor' => $vendor->get()]);
     }catch(\Throwable $e)
-        {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-            $notification = [
+    {
+        $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' vendor() function','MFD_Web');
+        $notification = [
             'message'    => 'An error occurred. Please try again later.',
             'alert-type' => 'error'
-            ];
-            return redirect()->back()->with($notification);
-        }
+        ];
+        return redirect()->back()->with($notification);
+    }
     }
     /**
      * @method (GET) helps to change vendor status
@@ -74,12 +74,12 @@ class VendorController extends Controller
                 }
         }catch(\Exception $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' changeVendorStatus() function','MFD_Web');
             $notification = [
-             'message'    => 'An error occurred. Please try again later.',
-             'alert-type' => 'error'
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
             ];
-             return redirect()->back()->withErrors($notification);
+            return redirect()->back()->with($notification);
         }
     }
 }

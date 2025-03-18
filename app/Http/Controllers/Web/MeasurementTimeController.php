@@ -74,14 +74,14 @@ class MeasurementTimeController extends Controller
              }
              return view('Admin.Settings.Measurement.measurement');
          }catch(\Throwable $e)
-             {
-                 $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                 $notification = [
-                 'message'    => 'An error occurred. Please try again later.',
-                 'alert-type' => 'error'
-                 ];
-                 return redirect()->back()->with($notification);
-             }
+         {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' Measurement() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
      }
     /**
      * @method helps to get Measurement time Add page(GET)
@@ -96,14 +96,14 @@ class MeasurementTimeController extends Controller
             $tailorList        = $this->user->where('role_id',$measurementRoleId)->get();
             return view('Admin.Settings.Measurement.add-measurement')->with(['tailorList' => $tailorList]);
         }catch(\Throwable $e)
-             {
-                 $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                 $notification = [
-                 'message'    => 'An error occurred. Please try again later.',
-                 'alert-type' => 'error'
-                 ];
-                 return redirect()->back()->with($notification);
-             }
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' AddMeasurement() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
      }
 
     /**
@@ -128,14 +128,14 @@ class MeasurementTimeController extends Controller
               }
              return view('Admin.Settings.Measurement.edit-measurement')->with(['measurementTimeData' => $measurementTimeData,'tailorList' => $tailorList]);
          }catch(\Throwable $e)
-             {
-                 $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                 $notification = [
-                 'message'    => 'An error occurred. Please try again later.',
-                 'alert-type' => 'error'
-                 ];
-                 return redirect()->back()->with($notification);
-             }
+         {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' EditMeasurement() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
      }
 
      /**
@@ -171,10 +171,10 @@ class MeasurementTimeController extends Controller
             
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' storeMeasurementTime() function','MFD_Web');
             $notification = [
-            'message'    => 'An error occurred. Please try again later.',
-            'alert-type' => 'error'
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
             ];
             return redirect()->back()->with($notification);
         }
@@ -207,10 +207,10 @@ class MeasurementTimeController extends Controller
             return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateMeasurementTime() function','MFD_Web');
             $notification = [
-            'message'    => 'An error occurred. Please try again later.',
-            'alert-type' => 'error'
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
             ];
             return redirect()->back()->with($notification);
         }

@@ -63,13 +63,14 @@ class FreightHsnController extends Controller
                     return $freightHsn;
                 }
             return view('Admin.Settings.FreightHsn.freightHsnIndex');
-            }catch(\Throwable $e){
-                    $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                    $notification = [
-                        'message'    => 'An error occurred. Please try again later.',
-                        'alert-type' => 'error'
-                        ];
-                    return redirect()->back()->with($notification);
+            }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' indexHsn() function','MFD_Web');
+                $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
             }
         }
         /**
@@ -98,14 +99,15 @@ class FreightHsnController extends Controller
                     ], 404);
                 }
                 return view('Admin.Settings.FreightHsn.freightHsnEdit')->with(['freightHsn' => $freightHsn]);
-                }catch(\Throwable $e){
-                    $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                }catch(\Throwable $e)
+                {
+                    $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' editHsn() function','MFD_Web');
                     $notification = [
                         'message'    => 'An error occurred. Please try again later.',
                         'alert-type' => 'error'
-                        ];
+                    ];
                     return redirect()->back()->with($notification);
-            }
+                }
         }
     /**
      * @method helps to store freight hsn(POST)
@@ -129,11 +131,12 @@ class FreightHsnController extends Controller
             return redirect()->back()->with($notification, $freightCreated ? 200 : 400);
         }catch(\Exception $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-            return redirect()->back()->with([
-                'message' => 'An error occurred: ' . $e->getMessage(),
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' storeHsn() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-            ], 400);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
      /**
@@ -158,11 +161,12 @@ class FreightHsnController extends Controller
             }
         }catch(\Exception $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-            return redirect()->back()->with([
-                'message' => 'An error occurred: ' . $e->getMessage(),
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' changeStatus() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-            ], 400);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
     /**
@@ -192,11 +196,12 @@ class FreightHsnController extends Controller
             return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
         }catch(\Exception $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-            return redirect()->back()->with([
-                'message' => 'An error occurred: ' . $e->getMessage(),
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateHsn() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-            ], 400);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
 }

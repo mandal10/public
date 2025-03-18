@@ -129,12 +129,12 @@ class DeliveryCustomerController extends Controller
         }
         catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' DeliveryCustomer() function','MFD_Web');
+            $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-                ];
-          return redirect()->back()->with($notification);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
     /**
@@ -195,12 +195,12 @@ class DeliveryCustomerController extends Controller
             return view('billing.deliveryCustomer.customer-delivery-order-list')->with(['customer' => $customer]);
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' DeliveryCustomerOrderList() function','MFD_Web');
+            $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-                ];
-           return redirect()->back()->with($notification);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
      /**
@@ -237,12 +237,12 @@ class DeliveryCustomerController extends Controller
         }
         catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' DeliveryCustomerDetails() function','MFD_Web');
+            $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-                ];
-          return redirect()->back()->with($notification);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
     /**
@@ -398,11 +398,11 @@ class DeliveryCustomerController extends Controller
         }catch(\Throwable $e)
         {
             DB::rollBack();
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
-                    'message'    => 'An error occurred. Please try again later.',
-                    'alert-type' => 'error'
-                ];
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' DeliveryAmountRecieved() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
             return redirect()->back()->with($notification);
         }
     }

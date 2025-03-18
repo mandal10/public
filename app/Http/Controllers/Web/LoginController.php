@@ -72,13 +72,14 @@ class LoginController extends Controller
                     ];
                     return redirect()->back()->with($notification,400);
                 }
-        } catch (\Throwable $e) {
-              $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-               $notification = [
+        } catch (\Throwable $e) 
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' authenticate() function','MFD_Web');
+            $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-               ];
-                return redirect()->back()->with($notification);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
     /**
@@ -99,8 +100,12 @@ class LoginController extends Controller
         }
         catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-            return redirect()->back()->withErrors(['error' => 'An error occurred. Please try again later.']);
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' logout() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
         }
     }
 }

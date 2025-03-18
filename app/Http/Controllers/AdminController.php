@@ -119,14 +119,7 @@ class AdminController extends Controller
    
 
 
-    public function DelayedOrder()
-    {
-        return view('Admin.Reports.delayed-order');
-    }
-    public function DelayedOrderView()
-    {
-        return view('Admin.Reports.delayed-order-view');
-    }
+   
 
 
     public function ItemTrackReport()
