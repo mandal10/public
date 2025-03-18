@@ -85,12 +85,14 @@ class UserProfileController extends Controller
                 'alert-type' => $updateSuccess ? 'success' : 'error'
             ];
             return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
-        } catch (\Exception $e) {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-            return redirect()->back()->with([
-                'message' => 'An error occurred: ' . $e->getMessage(),
+        } catch (\Exception $e) 
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateUserProfile() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-            ], 400);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
 
@@ -125,14 +127,14 @@ class UserProfileController extends Controller
             }
             return view('Admin.User.users')->with(['users' => $user->get()]);
         }catch(\Throwable $e)
-            {
-                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' users() function','MFD_Web');
+            $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-                ];
-                return redirect()->back()->with($notification);
-            }
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
      /**
      * @method helps to get users add page (GET)
@@ -154,14 +156,14 @@ class UserProfileController extends Controller
                     return redirect()->back()->with($notification);
             }
         }catch(\Throwable $e)
-            {
-                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' userAdd() function','MFD_Web');
+            $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-                ];
-                return redirect()->back()->with($notification);
-            }
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
     /**
      * @method helps to get users edit page (GET)
@@ -184,14 +186,14 @@ class UserProfileController extends Controller
                     return redirect()->back()->with($notification);
             }
         }catch(\Throwable $e)
-            {
-                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' userEdit() function','MFD_Web');
+            $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-                ];
-                return redirect()->back()->with($notification);
-            }
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
       /**
      * @method change user status (GET)
@@ -215,11 +217,12 @@ class UserProfileController extends Controller
             }
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-            return redirect()->back()->with([
-                'message' => 'An error occurred: ' . $e->getMessage(),
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' changeUserStatus() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-            ], 400);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
     /**
@@ -251,11 +254,12 @@ class UserProfileController extends Controller
             return redirect()->back()->with($notification, $userCreated ? 200 : 400);
         }catch(\Exception $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-            return redirect()->back()->with([
-                'message' => 'An error occurred: ' . $e->getMessage(),
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' storeUser() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-            ], 400);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
 
@@ -299,11 +303,12 @@ class UserProfileController extends Controller
             return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
         }catch(\Exception $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-            return redirect()->back()->with([
-                'message' => 'An error occurred: ' . $e->getMessage(),
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateUser() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-            ], 400);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
 

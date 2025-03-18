@@ -89,11 +89,11 @@ class CouponController extends Controller
             return view('Admin.Coupon.coupon-code')->with(['coupon' => $couponData->get()]);
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CouponCode() function','MFD_Web');
+            $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-                ];
+            ];
             return redirect()->back()->with($notification);
         }
     }
@@ -127,12 +127,12 @@ class CouponController extends Controller
         }
         catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' storeCoupon() function','MFD_Web');
+            $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-                ];
-           return redirect()->back()->with($notification);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
 
@@ -157,11 +157,11 @@ class CouponController extends Controller
         }
         catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CouponEdit() function','MFD_Web');
+            $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-                ];
+            ];
             return redirect()->back()->with($notification);
         }
     }
@@ -195,11 +195,12 @@ class CouponController extends Controller
           return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-            return redirect()->back()->with([
-                'message' => 'An error occurred: ' . $e->getMessage(),
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateCoupon() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-            ], 400);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
 
@@ -243,11 +244,12 @@ class CouponController extends Controller
         }
         catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-            return redirect()->back()->with([
-                'message' => 'An error occurred: ' . $e->getMessage(),
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CouponUsedList() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-            ], 400);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
 
@@ -272,13 +274,14 @@ class CouponController extends Controller
                                 }
             }
      } catch(\Throwable $e)
-        {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-            return redirect()->back()->with([
-                'message' => 'An error occurred: ' . $e->getMessage(),
-                'alert-type' => 'error'
-            ], 400);
-        }
+     {
+        $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' changeStatus() function','MFD_Web');
+        $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+        ];
+        return redirect()->back()->with($notification);
+    }
     }
 
 }

@@ -101,11 +101,11 @@ class OrderHistoryController extends Controller
             return view('Billing.orderHistory.order-history')->with(['customer' => $customer,'totalOutstandingBalance' => $totalOutstandingBalance]);
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' OrderHistory() function','MFD_Web');
+            $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-                ];
+            ];
             return redirect()->back()->with($notification);
         }
     }

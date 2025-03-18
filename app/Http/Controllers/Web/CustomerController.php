@@ -106,8 +106,9 @@ class CustomerController extends Controller
                 return $customers;
             }
             return view('Admin.Customers.customer')->with(['customers' => $customer->get()]);
-        }catch(\Throwable $e){
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' customer() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -149,8 +150,9 @@ class CustomerController extends Controller
                     return $customerWithAllOrders;
             }        
             return view('Admin.Customers.customer-all-order')->with(['customerAllOrders' => $customerWithAllOrders->get()]);
-        }catch(\Throwable $e){
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' customerAllOrder() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -177,14 +179,15 @@ class CustomerController extends Controller
                     return redirect()->back()->with($notification);
             }
             return view('Admin.Customers.customer-profile-edit')->with(['customer' => $customer]);
-         }catch(\Throwable $e){
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-             $notification = [
-             'message'    => 'An error occurred. Please try again later.',
-             'alert-type' => 'error'
-             ];
-             return redirect()->back()->with($notification);
-         }
+         }catch(\Throwable $e)
+         {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' customerProfileEdit() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
 
      /**
@@ -197,14 +200,15 @@ class CustomerController extends Controller
         try{
             $data = $this->getCustomerOrderData($slug);
             return view('Admin.Customers.customer-view-order-detail')->with($data);
-         }catch(\Throwable $e){
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-             $notification = [
-             'message'    => 'An error occurred. Please try again later.',
-             'alert-type' => 'error'
-             ];
-             return redirect()->back()->with($notification);
-         }
+         }catch(\Throwable $e)
+         {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' customerViewOrderDetail() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
 
      /**
@@ -218,14 +222,15 @@ class CustomerController extends Controller
              $data = $this->getCustomerOrderData($slug);
             return view('Admin.Customers.customer-edit-order-detail')
                           ->with($data);
-         }catch(\Throwable $e){
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-             $notification = [
-             'message'    => 'An error occurred. Please try again later.',
-             'alert-type' => 'error'
-             ];
-             return redirect()->back()->with($notification);
-         }
+         }catch(\Throwable $e)
+         {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' customerEditOrderDetail() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
     /**
      * @method helps to update customer profile(POST)
@@ -262,10 +267,10 @@ class CustomerController extends Controller
             return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateCustomerProfile() function','MFD_Web');
             $notification = [
-            'message'    => 'An error occurred. Please try again later.',
-            'alert-type' => 'error'
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
             ];
             return redirect()->back()->with($notification);
         }
@@ -395,7 +400,7 @@ class CustomerController extends Controller
                 $updateSuccess = true;
             } catch (\Throwable $e) {
                     $updateSuccess = false;
-                    $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+                    $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller . ' inside updateCustomerOrderItems()','MFD_Web');
                     $notification = [
                     'message'    => 'An error occurred. Please try again later.',
                     'alert-type' => 'error'
@@ -480,11 +485,12 @@ class CustomerController extends Controller
                             'order'                    => $order,
                 ];
                 return $data;
-            }catch(\Throwable $e){
-                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' getCustomerOrderData() function','MFD_Web');
                 $notification = [
-                'message'    => 'An error occurred. Please try again later.',
-                'alert-type' => 'error'
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
                 ];
                 return redirect()->back()->with($notification);
             }
