@@ -70,7 +70,7 @@ class DeliveryController extends Controller
                         'customer_mob' => $customer->contact,
                         'profile_picture' => $this->getS3urls($customer->avtar),
                         'created_at' => $customer->created_at,
-                        'order_count' => $orderCounts[$customer->id] ?? 0, // Default to 0 if no orders
+                        'order_count' => $orderCounts[$customer->id] ?? 0,
                     ];
                 });
 
@@ -88,11 +88,11 @@ class DeliveryController extends Controller
                 $response = apiResponse($this->success_code, $this->success, "No orders found", []);
             }
         } catch (\Exception $e) {
-            Log::channel('Exception')->info("Delivery FUNCTION EXCEPTION : " . $e->getMessage());
+            Log::channel('Exception')->info("customerListDelivery FUNCTION EXCEPTION : " . $e->getMessage());
             $response = apiResponse($this->error_code, $this->error, "Something went wrong", []);
         }
 
-        Log::channel('Delivery')->info(" Delivery Response: " . json_encode($response));
+        Log::channel('Delivery')->info(" customerListDelivery Response: " . json_encode($response));
         return $response;
     }
     public function deliveryOrderDetails(Request $request)
@@ -307,7 +307,11 @@ class DeliveryController extends Controller
 
 
             if ($fabricCollecterRequestData->isNotEmpty()) {
-                $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) {
+                $orderCounts = Order::whereIn('customer_id', $fabricCollecterRequestData->pluck('id'))
+                    ->groupBy('customer_id')
+                    ->selectRaw('customer_id, COUNT(*) as order_count')
+                    ->pluck('order_count', 'customer_id');
+                $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) use ($orderCounts) {
                     return [
                         'customer_id'            => optional($orderStatus->customer)->customer_id ?? 'N/A',
                         'customer_id_primarykey' => optional($orderStatus->customer)->id ?? 'N/A',
@@ -315,6 +319,7 @@ class DeliveryController extends Controller
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
                         'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
                         'customer_profile' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
+                        'order_count' => $orderCounts[$orderStatus->customer->customer_id] ?? 0,
 
 
                     ];
@@ -347,7 +352,6 @@ class DeliveryController extends Controller
         Log::channel('Delivery')->info(" Delivery Request: " . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
             'customer_id' => 'required',
-
         ]);
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
@@ -495,6 +499,10 @@ class DeliveryController extends Controller
                     'garment_photo' => $garmentPhoto,
                     'current_status' => $statusLabels[$itemdata->item_current_status] ?? 'Unknown Status',
                     'febric_photo' => $fabricImage,
+                    'embroidery_amount'       => optional($itemdata->item)->embroidery_amount,
+                    'steaching_amount'       => optional($itemdata->item)->stitching_amount,
+                    'fev_quantity'       => optional($itemdata->item)->qty,
+                    'total_amount'       => optional($itemdata->item)->total_amount,
 
                 ];
             }
@@ -597,7 +605,11 @@ class DeliveryController extends Controller
 
 
             if ($fabricCollecterRequestData->isNotEmpty()) {
-                $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) {
+                $orderCounts = Order::whereIn('customer_id', $fabricCollecterRequestData->pluck('id'))
+                    ->groupBy('customer_id')
+                    ->selectRaw('customer_id, COUNT(*) as order_count')
+                    ->pluck('order_count', 'customer_id');
+                $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) use ($orderCounts) {
                     return [
                         'customer_id'            => optional($orderStatus->customer)->customer_id ?? 'N/A',
                         'customer_id_primarykey' => optional($orderStatus->customer)->id ?? 'N/A',
@@ -605,7 +617,7 @@ class DeliveryController extends Controller
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
                         'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
                         'customer_profile' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
-
+                        'order_count' => $orderCounts[$orderStatus->customer->customer_id] ?? 0,
 
                     ];
                 });
