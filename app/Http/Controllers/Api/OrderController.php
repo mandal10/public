@@ -548,7 +548,7 @@ class OrderController extends Controller
     {
         try{
             DB::beginTransaction();
-            $getFinalDeliveryDate= null; #Final order delivery date
+            $getFinalDeliveryDate= Carbon::parse($request->final_delivery_date); #Final order delivery date
 
             #1 For order from salesman and 2 for order from measurment
             if($request->order_type == 1){
@@ -564,13 +564,21 @@ class OrderController extends Controller
                                     'stitching_amount'  => $request->stitching_amount ?? 0,
                                     'discount_coupon'   => $request->discount_coupon ??"",
                                     'discount_amount'   => $request->discount_amount ?? 0,
-                                    'delivery_date'     => $request->delivery_date ??"",
+                                    'delivery_date'     => $getFinalDeliveryDate ??"",
                                     'total_payment'     => $request->total_payment ?? 0,
                                     'added_by'          => $this->apiMaskedServices->userId() ??'',
                                  ];
                 $getOrderDetails = $this->order->create($customerOrder);
                 
                 foreach($request->item as $item){
+                    
+                    #Get final delivery date for order
+                    if($item['delivery_date']){
+                        $item_delivery_date = $getFinalDeliveryDate;
+                    }else{
+                        $item_delivery_date = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? $getFinalDeliveryDate : Carbon::parse($item['delivery_date']);
+                    }
+
                     $customerOrderItem = [
                                             'slug'                  => $this->slugServices->mediumSlug() ??"",
                                             'order_id'              => $getOrderDetails->id ??'', 
@@ -590,7 +598,7 @@ class OrderController extends Controller
                                             'fabric_amount'         => $item['fabric_amount'] ?? 0, 
                                             'total_amount'          => $item['total_amount'] ?? 0, 
                                             'booking_date'          => Carbon::now()->format('Y-m-d') ??'', 
-                                            'delivery_date'         => $item['delivery_date'] ?? Carbon::now()->format('Y-m-d'), 
+                                            'delivery_date'         => $item_delivery_date ?? Null, 
                                             'garment_photo'         => $item['garment_photo'] ?? NULL, 
                                             'garment_video'         => $item['garment_video'] ?? NULL,
                                             'garment_audio'         => $item['garment_audio'] ?? NULL,
@@ -607,24 +615,20 @@ class OrderController extends Controller
                                                         'salesman_id'          => $this->apiMaskedServices->userId() ??'',
                                                    ]);
 
-                    #Get final delivery date for order
-                    if($getFinalDeliveryDate == null){
-                        $getFinalDeliveryDate = Carbon::parse($item['delivery_date']);
-                    }else{
-                        $getFinalDeliveryDate = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? $getFinalDeliveryDate : Carbon::parse($item['delivery_date']);
-                    }
-
+                    
                     #Create order history activity
                     OrderActivity::createOrderActivity($getOrderDetails->id,$getItemDetail->id,$this->apiMaskedServices->userId(),$request->customer_id);
                     
 
                 }
+
                 #Update final delivery date
-                $getOrderDetails->update(['delivery_date'=>$getFinalDeliveryDate]);
+                #$getOrderDetails->update(['delivery_date'=>$getFinalDeliveryDate]);
+
             }else{
                 $customerOrder = [
                                     'slug'              => $this->slugServices->mediumSlug() ??"",
-                                    'customer_id'       => $request->customer_id ?? null,
+                                    'customer_id'       => $request->customer_id ?? Null,
                                     'order_no'          => str_pad($this->order->count()+1, 4, '0', STR_PAD_LEFT) ??"",
                                     'order_type'        => 1 ??"", #Here order_type represent normal order by salesman(1) or fabric selling(2)
                                     'order_add_from'    => $request->order_type ??"", #here order_type represent order added by salesman or measurment
@@ -633,13 +637,21 @@ class OrderController extends Controller
                                     'stitching_amount'  => $request->stitching_amount ?? 0,
                                     'discount_coupon'   => $request->discount_coupon ??"",
                                     'discount_amount'   => $request->discount_amount ?? 0,
-                                    'delivery_date'     => $request->delivery_date ??"",
+                                    'delivery_date'     => $getFinalDeliveryDate ?? Null,
                                     'total_payment'     => $request->total_payment ?? 0,
                                     'added_by'          => $this->apiMaskedServices->userId() ??'',
                                  ];
                 $getOrderDetails = $this->order->create($customerOrder);
 
                 foreach($request->item as $item){
+
+                    #Get final delivery date for order
+                    if($item['delivery_date']){
+                        $item_delivery_date = $getFinalDeliveryDate;
+                    }else{
+                        $item_delivery_date = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? $getFinalDeliveryDate : Carbon::parse($item['delivery_date']);
+                    }
+
                     $customerOrderItem = [
                                             'slug'                  => $this->slugServices->mediumSlug() ??"",
                                             'order_id'              => $getOrderDetails->id ??'', 
@@ -654,7 +666,7 @@ class OrderController extends Controller
                                             'extra_amount'          => $item['extra_amount'] ?? 0, 
                                             'total_amount'          => $item['total_amount'] ?? 0, 
                                             'booking_date'          => Carbon::now()->format('Y-m-d') ??'', 
-                                            'delivery_date'         => $item['delivery_date'] ?? Carbon::now()->format('Y-m-d'), 
+                                            'delivery_date'         => $item_delivery_date ?? Null, 
                                             'garment_photo'         => $item['garment_photo'] ?? NULL, 
                                             'garment_video'         => $item['garment_video'] ?? NULL, 
                                             'garment_audio'         => $item['garment_audio'] ?? NULL,
@@ -673,18 +685,18 @@ class OrderController extends Controller
                                                     ]);
 
                     #Get final delivery date for order
-                    if($getFinalDeliveryDate == NULL){
-                        $getFinalDeliveryDate = Carbon::parse($item['delivery_date']);
-                    }else{
-                        $getFinalDeliveryDate = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? $getFinalDeliveryDate : Carbon::parse($item['delivery_date']);
-                    }
+                    // if($getFinalDeliveryDate == NULL){
+                    //     $getFinalDeliveryDate = Carbon::parse($item['delivery_date']);
+                    // }else{
+                    //     $getFinalDeliveryDate = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? $getFinalDeliveryDate : Carbon::parse($item['delivery_date']);
+                    // }
 
                     #Create order history activity
                     OrderActivity::createOrderActivity($getOrderDetails->id,$getItemDetail->id,$this->apiMaskedServices->userId(),$request->customer_id);
 
                 }
                 #Update final delivery date
-                $getOrderDetails->update(['delivery_date'=>$getFinalDeliveryDate]);
+                #$getOrderDetails->update(['delivery_date'=>$getFinalDeliveryDate]);
 
             }
 
