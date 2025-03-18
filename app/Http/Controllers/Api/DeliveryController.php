@@ -317,7 +317,7 @@ class DeliveryController extends Controller
                         'customer_id_primarykey' => optional($orderStatus->customer)->id ?? 'N/A',
                         'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
-                        'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
+                        'customer_mob'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
                         'customer_profile' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
                         'order_count' => $orderCounts[$orderStatus->customer->customer_id] ?? 0,
 
@@ -615,7 +615,7 @@ class DeliveryController extends Controller
                         'customer_id_primarykey' => optional($orderStatus->customer)->id ?? 'N/A',
                         'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
-                        'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
+                        'customer_mob'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
                         'customer_profile' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
                         'order_count' => $orderCounts[$orderStatus->customer->customer_id] ?? 0,
 
