@@ -52,7 +52,7 @@ class CreateOrderRequest extends FormRequest
                     'item.*.fabric_amount'             => 'required|numeric',
                     'item.*.total_amount'              => 'required|numeric',
                     #'item.*.delivery_date'             => 'required|date_format:Y-m-d',
-                    'item.*.delivery_date'             => 'date_format:Y-m-d',
+                    'item.*.delivery_date'             => 'nullable|date_format:Y-m-d',
                   ];
         }else{
             return [
@@ -71,7 +71,7 @@ class CreateOrderRequest extends FormRequest
                     'item.*.embroidery_amount'         => 'required|numeric',
                     'item.*.extra_amount'              => 'required|numeric',
                     'item.*.total_amount'              => 'required|numeric',
-                    'item.*.delivery_date'             => 'date_format:Y-m-d',
+                    'item.*.delivery_date'             => 'nullable|date_format:Y-m-d',
                   ];
         }
         
