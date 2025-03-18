@@ -1,4 +1,5 @@
 <?php
+use Illuminate\Support\Facades\Storage;
 // A simple function to format dates
 
 
@@ -12,4 +13,13 @@
             'message' => $message,
             'data' => $data  
         ],$statusCode);
+    }
+     function getS3urls($file)
+    {
+        if (isset($file)) {
+            $url = Storage::disk('s3')->url($file);
+        } else {
+            $url = null;
+        }
+        return $url;
     }
