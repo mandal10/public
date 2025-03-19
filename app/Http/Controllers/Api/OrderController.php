@@ -23,6 +23,8 @@ use App\Http\Requests\Api\CreateOrderRequest;
 use App\Models\OrderItemStatus;
 use App\Models\Notification;
 use App\Services\OrderActivity;
+use App\Models\FabricSelling;
+use App\Models\FabricSellingItem;
 
 class OrderController extends Controller
 {
@@ -64,12 +66,18 @@ class OrderController extends Controller
     #Bind Model MeasurmentTime
     protected $measurmentTime;
     
+    #Bind the FabricSelling
+    protected $fabricSelling;
+    
+    #Bind Model FabricSellingItem
+    protected $fabricSellingItem;
+
     /**
      * @method
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order,OrderItemStatus $orderItemStatus, OrderDetail $orderDetail, OrderHistory $orderHistory, GarmentPreparationTime $garmentPreparationTime,MeasurmentTime $measurmentTime)
+    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order,OrderItemStatus $orderItemStatus, OrderDetail $orderDetail, OrderHistory $orderHistory, GarmentPreparationTime $garmentPreparationTime,MeasurmentTime $measurmentTime,FabricSelling $fabricSelling,FabricSellingItem $fabricSellingItem)
     {
         $this->user                   = $user;
         $this->role                   = $role;
@@ -80,6 +88,8 @@ class OrderController extends Controller
         $this->orderHistory           = $orderHistory;
         $this->logServices            = $logServices;
         $this->slugServices           = $slugServices;
+        $this->fabricSelling          = $fabricSelling;
+        $this->fabricSellingItem      = $fabricSellingItem;
         $this->orderItemStatus        = $orderItemStatus;
         $this->measurmentTime         = $measurmentTime;
         $this->apiMaskedServices      = $apiMaskedServices;
@@ -87,8 +97,8 @@ class OrderController extends Controller
     }
     
     /**
-     * @method
-     * @param
+     * @method Get Salesman List for Order 
+     * @param  pagination and search
      * @return
      */
     public function index(Request $request)
@@ -1149,4 +1159,72 @@ class OrderController extends Controller
                                     ],$this->error_code);
         }
     }
+
+    /**
+     * @method Get Salesman List for fabric selling
+     * @param  pagination and search
+     * @return list
+     */
+    public function salesmanListForFbSelling(Request $request)
+    {
+        try{
+            $getRole = $this->role->select('id')->where('name','Salesman')->first();
+            $usersQuery = $this->user->where('role_id',$getRole->id);
+
+            $searchKey = $request->search;
+            if($searchKey){
+                $usersQuery->where(function($usersQuery) use ($searchKey){
+                    $usersQuery->where('name','like',"%{$searchKey}%");
+                });
+            }
+            
+            $users = $usersQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+            $userData= [];
+            foreach($users as $user){
+                $fbSellingOrderCount = $this->fabricSelling->where([
+                                                                        'added_by'         =>$user->id,
+                                                                        'payment_status'   =>1,
+                                                                        'status'           =>0,
+                                                                    ])->count(); 
+                $latestFbSellingOrder = $this->fabricSelling->where([
+                                                                        'added_by'         =>$user->id,
+                                                                        'payment_status'   =>1,
+                                                                        'status'           =>0,
+                                                                    ])->latest()->first();
+                $newOrderCount = $this->fabricSelling->where([
+                                                                'added_by'         =>$user->id,
+                                                                'payment_status'   =>1,
+                                                                'status'           =>0,
+                                                              ])->count(); 
+                if(!empty($latestFbSellingOrder)){
+
+                    $userData[] = [
+                                    'id'            => $user->id ??'',
+                                    'name'          => $user->name ??'',
+                                    'avtar'         => $user->avtar ??'',
+                                    'orders'        => $fbSellingOrderCount ??'',
+                                    'newOrderCount' => $newOrderCount ??'',
+                                    'order_time'   => Carbon::parse($latestFbSellingOrder->getRawOriginal('created_at'))->diffForHumans(['options'=>Carbon::ONE_DAY_WORDS]),
+                                  ];
+                }
+            }  
+            
+            return response()->json([
+                                        'status_code'          => $this->success_code,
+                                        'status'               => $this->success,
+                                        'message'              => 'Get Salesman List', 
+                                        'data'                 => $userData,
+                                        'totalFbSellingOrder'  => $this->fabricSelling->count(),
+                                        'totalSalesman'        => $users->total(),
+                                    ],$this->success_code); 
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Salesman List For Fabric Selling Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
 }
