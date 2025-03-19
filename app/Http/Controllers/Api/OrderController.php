@@ -1278,4 +1278,66 @@ class OrderController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method Get Fabric selling Order details 
+     * @param fb selling order Id
+     * @return fb selling order details
+     */
+    public function getFbricSellingOrdersDetails($fbOrderId)
+    {
+        try{
+            $getOrderDetails = $this->fabricSellingItem->where('fabric_selling_id',$fbOrderId)->get();
+            if(!empty($getOrderDetails)){
+                $getOrders = $this->fabricSelling->whereId($fbOrderId)->first();
+                
+                $customerData =[
+                                'name'         => $getOrders->customer->name??'',
+                                'customer_id'  => $getOrders->customer->customer_id??'',
+                                'avtar'        => $getOrders->customer->avtar??'',
+                               ];
+                #get Fabric selling order item details
+                $orderDetails = [];
+                foreach($getOrderDetails as $getOrderDetail){
+                $orderDetails[] = [
+                                    'order_item_id'        => $getOrderDetail->id ??'',
+                                    'article_image'        => json_decode($getOrderDetail->getInventory->images ??'') ??'',
+                                    'article_no'           => $getOrderDetail->getInventory->article_no ??'',
+                                    'mfid'                 => $getOrderDetail->getInventory->mfid ??'',
+                                    'qty'                  => $getOrderDetail->getInventory->qty ??'',
+                                    'vendor_name'          => $getOrderDetail->getInventory->vendor->company_name ??'',
+                                    'selling_price'        => $getOrderDetail->getInventory->selling_price ??'',
+                                    'order_qty'            => $getOrderDetail->qty ??'',
+                                    'block_no'             => $getOrderDetail->getInventory->block_no ??'',
+                                    'item_qr'              => $getOrderDetail->item_qr ??'',
+                                    'item_receive_status'  => $getOrderDetail->receive_by_inventory ??'',
+                                    'customer_id'          => $getOrderDetail->getFabricSelling->customer->customer_id ??'',
+                                  ];
+                }
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Fabric selling Details.', 
+                                            'order_no'           => $getOrders->order_no ??"",
+                                            'data'               => $orderDetails,
+                                            'customerData'       => $customerData
+                                        ],$this->success_code); 
+
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Fabric selling Order Details Not Found', 
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Fabric Selling Order details Inverntory  App Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
 }

@@ -27,13 +27,24 @@ class FabricSellingItem extends Model
                             'deleted_by',
                          ];
                          
-            /**
-             * @method helps to define relation between inventory_id key with inventory
-             * @param
-             * @return relation
-             */
-            public function getInventory():BelongsTo
-            {
-                return $this->belongsTo(Inventory::class,'inventory_id','id');
-            }
+    /**
+     * @method helps to define relation between inventory_id key with inventory
+     * @param
+     * @return relation
+     */
+    public function getInventory():BelongsTo
+    {
+        return $this->belongsTo(Inventory::class,'inventory_id','id');
+    }
+
+    /**
+     * @method Get fabric selling details  
+     * @param
+     * @return relation
+     */
+    public function getFabricSelling():BelongsTo
+    {
+        return $this->belongsTo(FabricSelling::class,'fabric_selling_id','id');
+    }
+
 }
