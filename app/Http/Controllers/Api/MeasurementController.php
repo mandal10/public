@@ -111,6 +111,7 @@ class MeasurementController extends Controller
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
         try {
+            $custId = $request->custumer_id;
             if ($request->order_id) {
                 $orderId = $request->order_id;
                 $orderData =  Order::where('order_no', $orderId)->with('salesman')->first();
@@ -127,9 +128,23 @@ class MeasurementController extends Controller
                     $orData = [];
                 }
             } else {
-                $orData = [];
+                $orderId = $request->order_id;
+                $orderData =  Order::where('customer_id', $custId)->with('salesman')->get();
+                if ($orderData) {
+                    foreach($orderData as $orderDatas)
+                    $orData[] = [
+                        "date_time" => $orderDatas->created_at,
+                        "order_no" =>$orderDatas->order_no,
+                        "selsman_name" => $orderDatas->salesman->name,
+                        "delivery_date" => $orderDatas->delivery_date,
+                        "total_item" => $orderDatas->total_item,
+                        "order_id"   => $orderDatas->id
+                    ];
+                } else {
+                    $orData = [];
+                }
             }
-            $custId = $request->custumer_id;
+            
             $custPicture = Customer::where('id', $custId)
                 ->where('status', '1') // Ensure the customer is active
                 ->first();
