@@ -356,7 +356,7 @@ class OrderController extends Controller
             $getInventoryDetails = $this->inventory->where('qr_code',$inventoryQrCode)->first();
             if(!empty($getInventoryDetails)){
                 $getOrderItemDetails = $this->orderDetail->whereId($orderItemId)->first();
-                if(!empty($getInventoryDetails)){
+                if(!empty($getOrderItemDetails)){
                     if($getOrderItemDetails->article_no == $getInventoryDetails->artical_no){
                         $getOrderItemDetails->update(['item_receive_status'=>1]);
                          return response()->json([
@@ -1332,6 +1332,116 @@ class OrderController extends Controller
             }
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Fabric Selling Order details Inverntory  App Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method update Order Receive Status before ge  generating qr
+     * @param update Order item Receive Status to 1
+     * @return response
+     */
+    public function updateFbOrderReceiveStatus($fbOrderItemId,$inventoryQrCode)
+    {
+        try{
+            $getInventoryDetails = $this->inventory->where('qr_code',$inventoryQrCode)->first();
+            if(!empty($getInventoryDetails)){
+                $getFbOrderItemDetails = $this->fabricSellingItem->whereId($fbOrderItemId)->first();
+                if(!empty($getFbOrderItemDetails)){
+                    if($getFbOrderItemDetails->article_no == $getInventoryDetails->artical_no){
+                        $getFbOrderItemDetails->update(['receive_by_inventory'=>1]);
+                         return response()->json([
+                                                    'status_code'           => $this->success_code,
+                                                    'status'                => $this->success,
+                                                    'message'               => 'Fabric Details Processed Successfully !!', 
+                                                    'item_receive_status'   => 1 ??"",
+                                                 ],$this->success_code); 
+                    }else{
+                        return response()->json([
+                                                    'status_code'  => $this->error_code,
+                                                    'status'       => $this->error,
+                                                    'message'      => 'Fabric Details Not Valid for Processing !!', 
+                                                ],$this->error_code); 
+                    }
+                }else{
+                    return response()->json([
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
+                                                'message'      => 'Fabric Item Detail Not Found !!', 
+                                            ],$this->error_code); 
+                }
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Fabric Detail Not Found !!', 
+                                        ],$this->error_code); 
+            }
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Create Order Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Generate fabric selling item qr code
+     * @param fabric selling order item id
+     * @return qrcode
+     */
+    public function generateFbOrderItmeQr($orderItemId)
+    {
+        try{
+            $getOrderDetails = $this->fabricSellingItem->with(['getInventory'])->whereId($orderItemId)->first();
+            
+            if(!empty($getOrderDetails)){
+                if(empty($getOrderDetails->item_qr)){
+                    $getQrCode = $this->slugServices->smallSlug() ??'';
+                    $qrCodeDetails = [
+                                       'item_qr'    => $getQrCode ??'',
+                                       'updated_by' => $this->apiMaskedServices->userId() ??'',
+                                     ];
+                                     
+                    #Update order details
+                    $getOrderDetails->update($qrCodeDetails);
+                    
+                    return response()->json([
+                                                'status_code'        => $this->success_code,
+                                                'status'             => $this->success,
+                                                'message'            => 'QR Generated Successfully !!', 
+                                                'article_no'         => $getOrderDetails->getInventory->article_no ?? '',
+                                                'mfid'               => $getOrderDetails->getInventory->mfid ??'',
+                                                'customer_id'        => $getOrders->customer->customer_id ??'',
+                                                'item_qr'            => $qrCodeDetails['item_qr'] ??'',
+                                            ],$this->success_code);
+                }else{
+                    return response()->json([
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
+                                                'message'      => 'Qr Code Already Generated.',
+                                                'item_qr'      => $getOrderDetails->item_qr ??'',
+
+                                            ],$this->error_code); 
+                }
+                 
+            }else{
+                
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Fabric Selling Details Not Found', 
+                                        ],$this->error_code); 
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Generate Fabric Selling order item qr code Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
