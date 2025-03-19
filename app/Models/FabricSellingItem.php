@@ -19,12 +19,13 @@ class FabricSellingItem extends Model
                             'article_no',
                             'qty',
                             'fabric_amt',
+                            'approved_status',
+                            'item_qr',
                             'added_by',
                             'updated_by',
                             'deleted_by',
                          ];
 
-            
             /**
              * @method helps to define relation between inventory_id key with inventory
              * @param

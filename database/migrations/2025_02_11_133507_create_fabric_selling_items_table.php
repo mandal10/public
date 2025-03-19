@@ -20,6 +20,8 @@ return new class extends Migration
             $table->string('article_no')->nullable()->index();
             $table->string('qty')->default(0)->index();
             $table->string('fabric_amt')->default(0)->index();
+            $table->string('approved_status')->default(0)->comment('1 for approved by inventory, 0 for not approved')->index();
+            $table->string('item_qr')->nullable()->index();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
             $table->integer('deleted_by')->nullable()->index();
