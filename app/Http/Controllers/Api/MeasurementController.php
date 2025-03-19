@@ -44,7 +44,7 @@ class MeasurementController extends Controller
             $search = request()->input('search');
             $page = request()->input('page', 1);
             $pageLength = request()->input('page_length', 10);
-        
+
             // Build query
             $query = Customer::where('measurment_status', '0')
                 ->where('measurment_assign_to', $userId)
@@ -58,11 +58,11 @@ class MeasurementController extends Controller
                         ->orWhere('contact', 'LIKE', "%$search%");
                 });
             }
-        
+
             // Get paginated results
             $ordersPaginated = $query->paginate($pageLength, ['*'], 'page', $page);
             $orderCount = $ordersPaginated->total();
-        
+
             $customerOrders = $ordersPaginated->map(function ($order) {
                 return [
                     'customer_id_primarykey' => optional($order)->id,
@@ -75,7 +75,7 @@ class MeasurementController extends Controller
                     'salesman_name' => optional($order->getsalesManDetails)->name,
                 ];
             });
-        
+
             if ($customerOrders->isNotEmpty()) {
                 $responseData = [
                     'customerData' => $customerOrders->values()->toArray(),
@@ -85,7 +85,7 @@ class MeasurementController extends Controller
                     'total_pages' => $ordersPaginated->lastPage(),
                     'per_page' => $ordersPaginated->perPage(),
                 ];
-        
+
                 $response = apiResponse($this->success_code, $this->success, "Data retrieved successfully", $responseData);
             } else {
                 $response = apiResponse($this->success_code, $this->success, "No orders found", []);
@@ -94,7 +94,7 @@ class MeasurementController extends Controller
             Log::channel('Exception')->error("MeasurementCustomerList FUNCTION EXCEPTION: " . $e->getMessage());
             $response = apiResponse($this->error_code, $this->error, "Something went wrong", []);
         }
-        
+
         Log::channel('Measurement')->info("MeasurementCustomerList Response: " . json_encode($response));
         return $response;
     }
@@ -138,34 +138,34 @@ class MeasurementController extends Controller
             if ($custPicture) {
 
                 $physiqueImage = $custPicture->physique_image;
-                
+
                 if (!empty($physiqueImage)) {
                     // Decode JSON string into an array
                     $imageArray = json_decode($physiqueImage, true);
-                
+
                     // Ensure decoding was successful and $imageArray is an array
                     if (is_array($imageArray)) {
                         // Remove empty values
                         $imageArray = array_filter($imageArray, function ($imagePath) {
                             return !empty($imagePath);
                         });
-                
+
                         // Reindex array (optional)
                         $imageArray = array_values($imageArray);
-                
+
                         // Generate S3 URLs for each image
                         $imageUrls = array_map(function ($imagePath) {
                             return $this->getS3urls($imagePath);
                         }, $imageArray);
-                
-                         // Debugging output
+
+                        // Debugging output
                     } else {
                         $imageUrls = [];
                     }
                 } else {
                     $imageUrls = [];
                 }
-            
+
                 // Convert JSON string to an array
 
 
@@ -194,22 +194,22 @@ class MeasurementController extends Controller
     {
         Log::channel('Measurement')->info(" lengthMesurement REQUEST: " . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
-            'customer_id' => 'required|exists:customers,id', 
-            'user_id' => 'required|exists:users,id', 
-           // 'order_id' => 'required|exists:orders,id', 
+            'customer_id' => 'required|exists:customers,id',
+            'user_id' => 'required|exists:users,id',
+            // 'order_id' => 'required|exists:orders,id', 
             'item_lenght' => 'required|array',
-            'item_lenght.*' => 'required|numeric', 
+            'item_lenght.*' => 'required|numeric',
         ]);
 
         if ($validator->fails()) {
-            $firstError = $validator->errors()->first();  
+            $firstError = $validator->errors()->first();
             return apiResponse($this->error_code, $this->error, $firstError);
         }
         try {
             $data = [
                 "customer_id" => $request->customer_id,
                 "user_id" => $request->user_id,
-               // "order_id" => $request->order_id,
+                // "order_id" => $request->order_id,
                 "measurment_type" => "1",
             ];
 
@@ -233,7 +233,7 @@ class MeasurementController extends Controller
                     $itemDetailData = [
                         "customer_id" => $request->customer_id,
                         "measurement_type" => "1",
-                       // "order_id" => $request->order_id,
+                        // "order_id" => $request->order_id,
                         "customer_id" => $request->customer_id,
                         "measurment_id" => $id,
                         "key" => $key,
@@ -257,7 +257,7 @@ class MeasurementController extends Controller
                     $resData = [
                         "customer_id" => $request->customer_id,
                         "user_id" => $request->user_id,
-                       // "order_id" => $request->order_id,
+                        // "order_id" => $request->order_id,
                         "items_length" => $request->item_lenght
                     ];
                     $response = apiResponse($this->success_code, $this->success, "Data saved or updated successfully", $resData);
@@ -281,10 +281,10 @@ class MeasurementController extends Controller
     {
         Log::channel('Measurement')->info(" uperbodyMesurement REQUEST: " . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
-            'customer_id' => 'required|integer|exists:customers,id', 
-           // 'order_id' => 'required|integer|exists:orders,id', 
+            'customer_id' => 'required|integer|exists:customers,id',
+            // 'order_id' => 'required|integer|exists:orders,id', 
             'user_id' => 'required|integer|exists:users,id',
-            'body_details' => 'required|array', 
+            'body_details' => 'required|array',
             'body_details.*' => 'required|numeric',
         ]);
 
@@ -297,14 +297,14 @@ class MeasurementController extends Controller
             // Prepare measurement data
             $data = [
                 "customer_id" => $request->customer_id,
-               // "order_id" => $request->order_id,
+                // "order_id" => $request->order_id,
                 "user_id" => $request->user_id,
                 "measurment_type" => "2", // Adjusting the measurement type
             ];
 
             // Use updateOrCreate for the Measurment model to either create or update
             $measurement = Measurment::updateOrCreate(
-                ['customer_id' => $request->customer_id,  'measurment_type' => '2'], 
+                ['customer_id' => $request->customer_id,  'measurment_type' => '2'],
                 $data // data to update or insert
             );
 
@@ -365,7 +365,7 @@ class MeasurementController extends Controller
         Log::channel('Measurement')->info(" lowerBodyMesurement REQUEST: " . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
             'customer_id' => 'required|exists:customers,id',  // customer_id must be an integer and exist in the customers table
-           // 'order_id' => 'required|exists:orders,id',  // order_id must be an integer and exist in the orders table
+            // 'order_id' => 'required|exists:orders,id',  // order_id must be an integer and exist in the orders table
             'user_id' => 'required|exists:users,id',  // user_id must be an integer and exist in the users table
             'body_details' => 'required|array',  // body_details must be an array
             'body_details.*' => 'required|numeric',  // Each element in body_details must be numeric
@@ -380,7 +380,7 @@ class MeasurementController extends Controller
             // Prepare data to be saved or updated for Measurment
             $data = [
                 "customer_id" => $request->customer_id,
-               // "order_id" => $request->order_id,
+                // "order_id" => $request->order_id,
                 "user_id" => $request->user_id,
                 "measurement_type" => "3", // Adjusting the measurement type
             ];
@@ -412,7 +412,7 @@ class MeasurementController extends Controller
                         "key" => $key,
                         "value" => $value,
                         "measurment_type" => "3",
-                       // "order_id" => $request->order_id,
+                        // "order_id" => $request->order_id,
                     ];
 
                     // Use updateOrCreate for MeasurmentDetail to either create or update
@@ -450,7 +450,7 @@ class MeasurementController extends Controller
         $validator = Validator::make($request->all(), [
             'customer_id' => 'required|exists:customers,id',  // customer_id must exist in the customers table
             'user_id' => 'required|exists:users,id',  // user_id must exist in the users table
-          //  'order_id' => 'required|exists:orders,id',  // order_id must exist in the orders table
+            //  'order_id' => 'required|exists:orders,id',  // order_id must exist in the orders table
             'body_type' => 'required',  // body_type must be a valid URL
             'solder_type' => 'required',  // solder_type must be a valid URL
         ]);
@@ -467,14 +467,14 @@ class MeasurementController extends Controller
                     "customer_id" => $request->customer_id,
                     "user_id" => $request->user_id,
                     "value" => "1",
-                  //  "order_id" => $request->order_id,
+                    //  "order_id" => $request->order_id,
                     "file" => $request->body_type
                 ],
                 [
                     "customer_id" => $request->customer_id,
                     "user_id" => $request->user_id,
                     "value" => "2",
-                  //  "order_id" => $request->order_id,
+                    //  "order_id" => $request->order_id,
                     "file" => $request->solder_type
                 ]
             ];
@@ -539,7 +539,7 @@ class MeasurementController extends Controller
         $validator = Validator::make($request->all(), [
             'customer_id' => 'required|exists:customers,id',
             'user_id' => 'required|exists:users,id',
-           // 'order_id' => 'required|exists:orders,id',
+            // 'order_id' => 'required|exists:orders,id',
             'file' => 'required|string',
         ]);
 
@@ -584,7 +584,7 @@ class MeasurementController extends Controller
                     "customer_id" => $request->customer_id,
                     "user_id" => $request->user_id,
                     "added_by" => $request->user_id,
-                   // "order_id" => $request->order_id,
+                    // "order_id" => $request->order_id,
                     "value" => "3",
                     "file" => $path
                 ];
@@ -620,7 +620,7 @@ class MeasurementController extends Controller
             'customer_id' => 'required|integer|exists:customers,id',  // Validate customer_id exists in the 'customers' table
             'user_id' => 'required|integer|exists:users,id',           // Validate user_id exists in the 'users' table
             'image_id' => 'required|integer|exists:measurments,id',    // Validate image_id exists in the 'measurments' table
-           // 'order_id' => 'required|integer|exists:orders,id',         // Validate order_id exists in the 'orders' table
+            // 'order_id' => 'required|integer|exists:orders,id',         // Validate order_id exists in the 'orders' table
         ]);
 
         // Check if validation fails
@@ -675,7 +675,7 @@ class MeasurementController extends Controller
         $validator = Validator::make($request->all(), [
             'customer_id' => 'required|integer|exists:customers,id',  // Ensure customer exists in the database
             'user_id' => 'required|integer|exists:users,id', // Ensure user exists in the database
-           // 'order_id' => 'required|integer|exists:orders,id', // Ensure order exists in the database
+            // 'order_id' => 'required|integer|exists:orders,id', // Ensure order exists in the database
             'audio_file' => 'required',  // Validate base64 audio file is provided
         ]);
         if ($validator->fails()) {
@@ -705,7 +705,7 @@ class MeasurementController extends Controller
                     "customer_id" => $request->customer_id,
                     "user_id" => $request->user_id,
                     "added_by" => $request->user_id,
-                  //  "order_id" => $request->order_id,
+                    //  "order_id" => $request->order_id,
                     "value" => "4",  // Adjust the value based on your needs (e.g., for audio files)
                     "file" => $path  // Store the path to the uploaded audio file
                 ];
@@ -741,7 +741,7 @@ class MeasurementController extends Controller
             'customer_id' => 'required|integer|exists:customers,id',  // Ensure the customer exists in the database
             'user_id' => 'required|integer|exists:users,id',           // Ensure the user exists in the database
             'audio_id' => 'required|integer|exists:measurments,id',    // Ensure audio_id exists in the Measurment table
-           // 'order_id' => 'required|integer|exists:orders,id',         // Ensure order_id exists in the orders table
+            // 'order_id' => 'required|integer|exists:orders,id',         // Ensure order_id exists in the orders table
         ]);
 
         // Check if validation fails
@@ -753,7 +753,7 @@ class MeasurementController extends Controller
             $custId = $request->customer_id;
             $userId = $request->user_id;
             $audioId = $request->audio_id;
-          //  $orderId = $request->order_id;
+            //  $orderId = $request->order_id;
 
             // Retrieve the image data from the Measurment model
             $imageData = Measurment::where('customer_id', $custId)
@@ -799,8 +799,40 @@ class MeasurementController extends Controller
         try {
             // Extract customer_id and order_id from the request
             $custId = $request->customer_id;
-           // $order_id = $request->order_id;
+            $custPicture = Customer::where('id', $custId)
+                ->where('status', '1') // Ensure the customer is active
+                ->first();
+            if ($custPicture) {
 
+                $physiqueImage = $custPicture->physique_image;
+
+                if (!empty($physiqueImage)) {
+                    // Decode JSON string into an array
+                    $imageArray = json_decode($physiqueImage, true);
+
+                    // Ensure decoding was successful and $imageArray is an array
+                    if (is_array($imageArray)) {
+                        // Remove empty values
+                        $imageArray = array_filter($imageArray, function ($imagePath) {
+                            return !empty($imagePath);
+                        });
+
+                        // Reindex array (optional)
+                        $imageArray = array_values($imageArray);
+
+                        // Generate S3 URLs for each image
+                        $imageUrls = array_map(function ($imagePath) {
+                            return $this->getS3urls($imagePath);
+                        }, $imageArray);
+
+                        // Debugging output
+                    } else {
+                        $imageUrls = [];
+                    }
+                } else {
+                    $imageUrls = [];
+                }
+            }
             // Retrieve the measurements and their details from the database
             $measuremt = Measurment::where('customer_id', $custId)
                 // ->where('order_id', $order_id)
@@ -812,9 +844,16 @@ class MeasurementController extends Controller
                 $response =  apiResponse($this->error_code, $this->error, "No measurements found for the provided customer and order ID.");
             }
 
-            // Initialize categories for the formatted data
+            $customerData = [
+                'physique_image' => $imageUrls,
+                'customer_id_primarykey' => $custPicture->id,
+                'customer_id' => $custPicture->customer_id,
+                'customer_mob' => $custPicture->contact,
+                'customer_name' => $custPicture->name,
+                'profile_picture' => $this->getS3urls($custPicture->avtar)
+            ];
             $formattedData = [
-
+                'customerdata' => $customerData,
                 'body_type' => [],
                 'solder_type' => [],
                 'image' => [],
@@ -965,7 +1004,7 @@ class MeasurementController extends Controller
         }
         try {
             $userId = $this->apiMaskedServices->userId();
-            $update = Customer::where('id', $request->customer_id)->update(['measurment_assign_to' => $request->tailor_id,'measurment_assign_by' =>$userId]);
+            $update = Customer::where('id', $request->customer_id)->update(['measurment_assign_to' => $request->tailor_id, 'measurment_assign_by' => $userId]);
             if ($update) {
                 $response =  apiResponse($this->success_code, $this->success, "Measurement reassing successfully");
             } else {
@@ -1017,8 +1056,7 @@ class MeasurementController extends Controller
             $pageLength = request()->input('page_length', 10);
 
             // Build query with conditions
-            $query = Order::
-                where('measurment_assign_to', $userId)
+            $query = Order::where('measurment_assign_to', $userId)
                 ->where('order_add_from', '2')
                 ->with('customer')
                 ->orderBy('id', 'DESC');
