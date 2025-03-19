@@ -67,5 +67,15 @@ class FabricSelling extends Model
     {
         return $this->belongsTo(Customer::class, 'customer_id');
     }
+
+    /**
+     * @method helps to define relation between fabric selling order and fabric selling item  detail
+     * @param
+     * @return relation
+     */
+    public function fbOrderDetail():HasMany
+    {
+       return $this->hasMany(FabricSellingItem::class,'fabric_selling_id','id');
+    }
 }
 
