@@ -1227,4 +1227,55 @@ class OrderController extends Controller
         }
     }
 
+    /**
+     * @method Get Salesman fabric selling Order list
+     * @param  pagination and search
+     * @return list
+     */
+    public function getSalesmanFbSellingOrder(Request $request,$salesmanId)
+    {
+        try{
+            $orderQuery = $this->fabricSelling->select('fabric_sellings.id as orders_id','fabric_sellings.customer_id as customer_id','fabric_sellings.added_by as orders_added_by','fabric_sellings.created_at as created_at')
+                                                ->where([
+                                                            'fabric_sellings.added_by' => $salesmanId,
+                                                            'fabric_sellings.payment_status'   => 1,
+                                                        ])->whereIn('fabric_sellings.status',[0,1])->latest();
+
+                $searchKey = $request->search;
+                if($searchKey){
+                    $orderQuery->join('customers','fabric_sellings.customer_id','=','customers.id')->where(function($orderQuery) use ($searchKey){
+                            $orderQuery->where('customers.customer_id','like',"%{$searchKey}%")
+                            ->orWhere('customers.name','like',"%{$searchKey}%");
+                        });
+                }
+
+                $getOrders = $orderQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+
+                $customerOrderData = [];
+                foreach($getOrders as $getOrder){
+
+                $customerOrderData[] = [
+                                            'id'            => $getOrder->orders_id ??'',
+                                            'name'          => $getOrder->customer->name ??'',
+                                            'customer_id'   => $getOrder->customer->customer_id ??'',
+                                            'avtar'         => $getOrder->customer->avtar ??'',
+                                            'created_at'    => Carbon::parse($getOrder->getRawOriginal('created_at'))->diffForHumans(['options'=>Carbon::ONE_DAY_WORDS]),
+                                        ];
+                }
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Customer Fetched successfully.', 
+                                            'data'               => $customerOrderData,
+                                            'totalOrders'        => $getOrders->total(),
+                                        ],$this->success_code); 
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get customer order List For Fabric Selling Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }
