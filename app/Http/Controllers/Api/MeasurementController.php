@@ -637,7 +637,7 @@ class MeasurementController extends Controller
             // Retrieve the measurement record based on customer_id, image_id, and order_id
             $imageData = Measurment::where('customer_id', $custId)
                 ->where('id', $imgId)
-                ->where('order_id', $order_id)
+                // ->where('order_id', $order_id)
                 ->first();
 
             // Check if the imageData exists
