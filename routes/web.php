@@ -24,6 +24,8 @@ use App\Http\Controllers\Web\ItemController;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\MeasurementTimeController;
 use App\Http\Controllers\Web\OrderController;
+use App\Http\Controllers\Web\ReportsControllers\DelayedOrdersController;
+use App\Http\Controllers\Web\REportsControllers\FactoryHeadReportController;
 use App\Http\Controllers\Web\ReportsControllers\GarmentReportController;
 use App\Http\Controllers\Web\ReportsControllers\InhouseReportController;
 use App\Http\Controllers\Web\ReportsControllers\InventoryReportController;
@@ -184,15 +186,15 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('inhouse-partial-expiry',[InhouseReportController::class,'renderExpiry'])->name('inhouse-partial-expiry');
 
     #Report -- Delayed Orders
-    Route::get('/delayed-order', [AdminController::class, 'DelayedOrder'])->name('delayed-order');
-    Route::get('/delayed-order-view', [AdminController::class, 'DelayedOrderView'])->name('delayed-order-view');
+    Route::get('/delayed-order', [DelayedOrdersController::class, 'DelayedOrder'])->name('delayed-order');
+    Route::get('/delayed-order-view/{id}', [DelayedOrdersController::class, 'DelayedOrderView'])->name('delayed-order-view');
 
-
-
-
-    Route::get('/factory-head', [AdminController::class, 'FactoryHead'])->name('factory-head');
-    Route::get('/factory-head-tailor-report', [AdminController::class, 'FactoryHeadTailor'])->name('factory-head-tailor-report');
-    Route::get('/factory-head-alteration-report', [AdminController::class, 'FactoryHeadAlteration'])->name('factory-head-alteration-report');
+    #Report -- FactoryHead
+    Route::get('/factory-head', [FactoryHeadReportController::class, 'FactoryHead'])->name('factory-head');
+    Route::get('/factory-head-tailor-report/{id}', [FactoryHeadReportController::class, 'FactoryHeadTailor'])->name('factory-head-tailor-report');
+    Route::get('/factory-head-alteration-report', [FactoryHeadReportController::class, 'FactoryHeadAlteration'])->name('factory-head-alteration-report');
+    Route::get('render-factory-head-partial-view',[FactoryHeadReportController::class,'renderPartialView'])->name('render-factory-head-partial-view');
+    Route::get('factory-head-tailor-partial-view',[FactoryHeadReportController::class,'tailorReportData'])->name('factory-head-tailor-partial-view');
     
     Route::get('/item-track-report', [AdminController::class, 'ItemTrackReport'])->name('item-track-report');
     Route::get('/item-track-report-order-details', [AdminController::class, 'ItemTrackReportOrderDetails'])->name('item-track-report-order-details');

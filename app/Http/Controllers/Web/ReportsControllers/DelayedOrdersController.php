@@ -56,10 +56,43 @@ class DelayedOrdersController extends Controller
       *@param request
       *@return DataTable
       */
-     public function DelayedOrder()
+     public function DelayedOrder(Request $request)
      {
         try{
-            return view('Admin.Reports.delayed-order');
+           $delayedOrders =  $this->order->whereHas('getCustomer')->with('getCustomer','salesman')->where('delivery_date' ,'<=' ,now())->where('status',0)->orderBy('created_at','DESC');
+           if($request->ajax())
+           {
+               $delayedOrdersData =  DataTables::of($delayedOrders)
+               ->addColumn('customer_id',function($row){
+                return isset($row->getCustomer) ? $row->getCustomer->customer_id : 'NA';
+               })
+               ->addColumn('customer_name',function($row){
+                return isset($row->getCustomer) ? $row->getCustomer->name : 'NA';
+               })
+               ->addColumn('salesman_name',function($row){
+                return isset($row->salesman) ? $row->salesman->name : 'NA';
+               })
+               ->editColumn('status',function($row){
+                    if($row->status == 0)
+                    {
+                        return '<p class="panding_status">Pending</p>';
+                    }else{
+                        return '<p class="paid_status">Delivered</p>';
+                    }
+               })
+               ->addColumn('action',function($row){
+                return '<div class="table_view_icon">
+                                            <a class="view_icon_table"
+                                                href="'. route('delayed-order-view',['id'=> $row->slug]) .'">
+                                                <img src="'. url('/assets/images/view-icon.svg') .'"
+                                                    alt="view-icon"></a>
+                        </div>';
+               })
+               ->rawColumns(['customer_id','customer_name','salesman_name','status','action'])
+               ->make(true);
+               return $delayedOrdersData;
+           }
+            return view('Admin.Reports.delayedOrder.delayed-order');
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller . ' in DelayedOrder()','MFD_Web');
@@ -76,10 +109,20 @@ class DelayedOrdersController extends Controller
       *@param orderSlug
       *@return view
       */
-     public function DelayedOrderView()
+     public function DelayedOrderView(Request $request,$orderSlug)
      {
         try{
-            return view('Admin.Reports.delayed-order-view');
+            $backUrlReferer = $request->header('referer');
+            $data           = $this->orderClass->getCustomerOrderData($orderSlug);
+            if(!$data)
+            {
+                $notification = [
+                    'message' => "Data not found !!",
+                    'alert-type' => "error"
+                ];
+                return redirect()->back()->with($notification);
+            }
+            return view('Admin.Reports.delayedOrder.delayed-order-view')->with($data,['backUrlReferer' => $backUrlReferer]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller . ' in DelayedOrderView()','MFD_Web');
