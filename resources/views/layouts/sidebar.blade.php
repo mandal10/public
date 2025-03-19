@@ -85,22 +85,22 @@
                     <div class="car">
                         <li class="card_drop" id="ReportTab">
                             <a class="btn btn-header-link" data-toggle="collapse" data-target="#Reports"
-                                aria-expanded="true" aria-controls="Reports">
+                                aria-expanded="true" aria-controls="Reports" id="rep_a">
                                 <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/Orders.svg') }}"
                                     alt="Reports-icon" />
                                 Reports
                             </a>
                         </li>
-                        <div id="Reports" class="collapse" aria-labelledby="ReportTab" data-parent="#faq">
+                        <div id="Reports" class="collapse show" aria-labelledby="ReportTab"  data-parent="#faq">
                             <div class="card-body sidebar_drop_body">
-                                <li class="">
+                                <li class="" >
                                     <a href="{{ route('inventory-report') }}"
                                         class=" {{ route::is('inventory-report') || route::is('inventory-report-list') || route::is('inventory-report-fabric-list') ? ' active' : '' }}">
                                         Inventory
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('salesman-report') }}"
+                                    <a href="{{ route('salesman-report') }}" 
                                         class="{{ route::is('salesman-report') || route::is('salesman-report-list') ? 'active' : '' }}">
                                         Salesman
                                     </a>
@@ -318,3 +318,13 @@
         $('#Reports, .show').trigger('click');
     }
 </script>
+<script>
+    // $(document).ready(function(){
+    //     $("#Reports").removeClass("show");
+    // })
+    
+</script>
+
+
+
+

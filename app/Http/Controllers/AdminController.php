@@ -102,19 +102,7 @@ class AdminController extends Controller
     
    
     
-    public function FactoryHead()
-    {
-        return view('Admin.Reports.factory-head');
-    }
-    public function FactoryHeadTailor()
-    {
-        return view('Admin.Reports.factory-head-tailor-report');
-    }
-    public function FactoryHeadAlteration()
-    {
-        return view('Admin.Reports.factory-head-alteration-report');
-    }
-
+  
 
    
 
