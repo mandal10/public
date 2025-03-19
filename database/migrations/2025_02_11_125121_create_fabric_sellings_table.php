@@ -15,8 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('slug')->nullable()->index();
             $table->string('order_no')->nullable()->index();
-            $table->string('customer_name')->nullable()->index();
-            $table->string('contact')->nullable()->index();
+            $table->string('customer_id')->nullable()->index();
             $table->string('total_item')->nullable()->index();
             $table->string('sub_total_amount')->default(0)->index();
             $table->string('discount_voucher')->nullable()->index();
