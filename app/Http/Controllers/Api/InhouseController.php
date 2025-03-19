@@ -39,8 +39,6 @@ class InhouseController extends Controller
             $search = request()->input('search');
             $page = request()->input('page', 1);
             $pageLength = request()->input('page_length', 10);
-
-            // Build query with conditions
             $query = OrderItemStatus::whereIn('inhouse_status', [1, 2, 3, 4, 5, 7, 8])
                 ->with(['customer', 'ordersdetail', 'item.getOrder', 'item.getTrailer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->orderBy('updated_at', 'desc');
 

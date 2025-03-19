@@ -20,6 +20,9 @@ return new class extends Migration
             $table->string('article_no')->nullable()->index();
             $table->string('qty')->default(0)->index();
             $table->string('fabric_amt')->default(0)->index();
+            $table->string('receive_by_inventory')->default(0)->comment('1 for receive by inventory, 0 for not receive')->index();
+            $table->string('receive_by_delivery')->default(0)->comment('1 for receive by delivery, 0 for not receive')->index();
+            $table->string('item_qr')->nullable()->index();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
             $table->integer('deleted_by')->nullable()->index();

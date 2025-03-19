@@ -15,8 +15,7 @@ class FabricSelling extends Model
     protected $fillable= [
                            'slug',
                            'order_no',
-                           'customer_name',
-                           'contact',
+                           'customer_id',
                            'total_item',
                            'sub_total_amount',
                            'discount_voucher',
@@ -29,34 +28,54 @@ class FabricSelling extends Model
                            'deleted_by',
                          ];
 
-            /**
-             * @method helps to define relation between added_by key with users
-             * @param
-             * @return relation
-             */
-            public function getSalesman():BelongsTo
-            {
-              return $this->belongsTo(User::class,'added_by');
-            }
+    /**
+     * @method helps to define relation between added_by key with users
+     * @param
+     * @return relation
+     */
+    public function getSalesman():BelongsTo
+    {
+      return $this->belongsTo(User::class,'added_by');
+    }
 
-            /**
-             * @method helps to define relation between added_by key with users
-             * @param
-             * @return relation
-             */
-             public function getFabricSellingItems():HasMany
-             {
-               return $this->hasMany(FabricSellingItem::class,'fabric_selling_id','id');
-             }
+    /**
+     * @method helps to define relation between added_by key with users
+     * @param
+     * @return relation
+     */
+      public function getFabricSellingItems():HasMany
+      {
+        return $this->hasMany(FabricSellingItem::class,'fabric_selling_id','id');
+      }
 
-               /**
-               * @method helps to define relation between fabric Selling and payment
-               * @param nothing
-               * @return relation
-               */
-              public function getPayments():HasMany
-              {
-                  return $this->hasMany(Payment::class,'fabric_selling_order_id','id');
-              }
+        /**
+       * @method helps to define relation between fabric Selling and payment
+       * @param nothing
+       * @return relation
+       */
+      public function getPayments():HasMany
+      {
+          return $this->hasMany(Payment::class,'fabric_selling_order_id','id');
+      }
+
+    /**
+     * @method helps to define relation between customer and its order
+     * @param
+     * @return relation
+     */
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class, 'customer_id');
+    }
+
+    /**
+     * @method helps to define relation between fabric selling order and fabric selling item  detail
+     * @param
+     * @return relation
+     */
+    public function fbOrderDetail():HasMany
+    {
+       return $this->hasMany(FabricSellingItem::class,'fabric_selling_id','id');
+    }
 }
 

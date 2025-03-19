@@ -27,8 +27,8 @@ class CreateFabricSellingRequest extends FormRequest
     public function rules(): array
     {
         return  [
-                 'customer_name'                   => 'required|min:3|max:50',
-                 'contact'                         => 'required|digits:10',
+                 'customer_id'                     => 'required',
+                 #'contact'                        => 'required|digits:10',
                  'total_item'                      => 'required',
                  'sub_total_amount'                => 'required',
                  'total_amount'                    => 'required',
@@ -40,9 +40,7 @@ class CreateFabricSellingRequest extends FormRequest
     public function messages()
     {
         return [
-                    'name.required'                      => "Customer name field is required.",
-                    'name.min'                           => "Customer name can not be smaller then 3 characters.",
-                    'name.max'                           => "Customer name can not be larger then 50 characters.",
+                    'customer_id.required'               => "Customer field is required.",
                     'contact.required'                   => "Contact field is required",
                     'contact.digits'                     => "Contact must be 10 digits number",
                     'total_item.required'                => "Total item field is required",
