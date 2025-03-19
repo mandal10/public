@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('discount_voucher')->nullable()->index();
             $table->string('discount')->nullable()->index();
             $table->string('total_amount')->default(0)->index();
-            $table->boolean('status')->default(1)->comment('1 for delivered, 0 for pending')->index();
+            $table->string('status')->default(0)->comment('1 for delivered,2 send to delivery, 0 for pending')->index();
             $table->string('payment_status')->default(0)->comment('1 for Paid, 0 for Pending')->index();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
