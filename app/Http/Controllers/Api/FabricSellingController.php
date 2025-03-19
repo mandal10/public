@@ -54,8 +54,8 @@ class FabricSellingController extends Controller
     public function index(Request $request)
     {
         try{
-            $fborderQuery = $this->fabricSelling->select('fabric_sellings.id as fabric_sellings_id','fabric_sellings.customer_id as customer_id','fabric_sellings.added_by as fb_added_by','fabric_sellings.created_at as created_at')
-                                              ->where('added_by', $this->apiMaskedServices->userId())
+            $fborderQuery = $this->fabricSelling->select('fabric_sellings.id as fabric_sellings_id','fabric_sellings.customer_id as customer_id','fabric_sellings.added_by as fb_added_by','fabric_sellings.created_at as created_at','fabric_sellings.order_no')
+                                              ->where('fabric_sellings.added_by', $this->apiMaskedServices->userId())
                                               ->latest();
             $searchKey = $request->search;
             if($searchKey){
@@ -72,7 +72,7 @@ class FabricSellingController extends Controller
             foreach($getFbOrders as $getFbOrder){
 
                 $customerOrderData[] = [
-                                            'id'            =>$getFbOrder->orders_id ??'',
+                                            'id'            =>$getFbOrder->fabric_sellings_id ??'',
                                             'order_no'      =>$getFbOrder->order_no ??'',
                                             'name'          =>$getFbOrder->customer->name ??'',
                                             'customer_id'   =>$getFbOrder->customer->customer_id ??'',
