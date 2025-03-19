@@ -109,7 +109,9 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('get-customer-fb-selling-order-detail/{orderId}',[OrderController::class,'getFbricSellingOrdersDetails']);
     Route::get('generate-fb-order-item-qr/{fbOrderItemId}',[OrderController::class,'generateFbOrderItmeQr']);
     Route::get('update-fb-order-item-receive-status/{orderItemId}/{inventoryQrCode}',[OrderController::class,'updateFbOrderReceiveStatus']);
+    Route::get('send-fb-order-for-delivery/{fborderId}',[OrderController::class,'sendFabricSellingOrderForDelivery']);
     
+
     /*-----------------------------------Get Order Routes(Salesman App Api)-----------------------------------*/
     Route::get('get-orders',[OrderController::class,'getOrders']);
     Route::get('get-orders-list/{customerId}',[OrderController::class,'getOrdersList']);

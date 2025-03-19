@@ -1318,6 +1318,7 @@ class OrderController extends Controller
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
                                             'message'            => 'Fabric selling Details.', 
+                                            'order_id'           => $getOrders->id ??"",
                                             'order_no'           => $getOrders->order_no ??"",
                                             'data'               => $orderDetails,
                                             'customerData'       => $customerData
@@ -1449,5 +1450,39 @@ class OrderController extends Controller
                                     ],$this->error_code);
         }
     }
-
+    
+    /**
+     * @method Send Fabric selling Order to delivery App
+     * @param fabrix selling order id
+     * @return response
+     */
+    public function sendFabricSellingOrderForDelivery($fbOrderId)
+    {
+        try{
+            $getOrders = $this->fabricSelling->whereId($fbOrderId)->first();
+            if(!empty($getOrders)){
+                #Send to delivery app
+                $getOrders->update(['status'=>1]);
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Order Send For Delivery.', 
+                                            'order_no'           => $getOrders->order_no ?? '',
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Fabric Selling Details Not Found', 
+                                        ],$this->error_code); 
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Send Fabric selling Order to delivery App".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }
