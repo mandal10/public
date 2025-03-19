@@ -1181,8 +1181,16 @@ class OrderController extends Controller
             $users = $usersQuery->paginate($request->per_page,['*'],'page',$request->page_no);
             $userData= [];
             foreach($users as $user){
-                $fbSellingOrderCount = $this->fabricSelling->where('added_by',$user->id)->count(); 
-                $latestFbSellingOrder = $this->fabricSelling->where('added_by',$user->id)->latest()->first();
+                $fbSellingOrderCount = $this->fabricSelling->where([
+                                                                        'added_by'         =>$user->id,
+                                                                        'payment_status'   =>1,
+                                                                        'status'           =>0,
+                                                                    ])->count(); 
+                $latestFbSellingOrder = $this->fabricSelling->where([
+                                                                        'added_by'         =>$user->id,
+                                                                        'payment_status'   =>1,
+                                                                        'status'           =>0,
+                                                                    ])->latest()->first();
                 $newOrderCount = $this->fabricSelling->where([
                                                                 'added_by'         =>$user->id,
                                                                 'payment_status'   =>1,
