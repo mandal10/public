@@ -15,14 +15,13 @@ return new class extends Migration
             $table->id();
             $table->string('slug')->nullable()->index();
             $table->string('order_no')->nullable()->index();
-            $table->string('customer_name')->nullable()->index();
-            $table->string('contact')->nullable()->index();
+            $table->string('customer_id')->nullable()->index();
             $table->string('total_item')->nullable()->index();
             $table->string('sub_total_amount')->default(0)->index();
             $table->string('discount_voucher')->nullable()->index();
             $table->string('discount')->nullable()->index();
             $table->string('total_amount')->default(0)->index();
-            $table->boolean('status')->default(1)->comment('1 for delivered, 0 for pending')->index();
+            $table->string('status')->default(0)->comment('1 for delivered,2 send to delivery, 0 for pending')->index();
             $table->string('payment_status')->default(0)->comment('1 for Paid, 0 for Pending')->index();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
