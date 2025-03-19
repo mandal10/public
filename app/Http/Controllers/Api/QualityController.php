@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Log;
 class QualityController extends Controller
 {
 
+
     use StatusTrait;
     protected $logServices;
     protected $apiMaskedServices;
