@@ -68,7 +68,7 @@ class DeliveryController extends Controller
                         'customer_id' => $customer->customer_id,
                         'customer_name' => $customer->name,
                         'customer_mob' => $customer->contact,
-                        'profile_picture' => $this->getS3urls($customer->avtar),
+                        'profile_picture' =>getS3urls($customer->avtar),
                         'created_at' => $customer->created_at,
                         'order_count' => $orderCounts[$customer->id] ?? 0,
                     ];
