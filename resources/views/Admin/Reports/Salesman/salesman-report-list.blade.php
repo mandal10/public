@@ -36,51 +36,22 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
                                                     <th scope="col">Order Date</th>
                                                     <th scope="col">Order ID</th>
+                                                    <th scope="col">Total Amount</th>
+                                                    <th scope="col">Advance Amount</th>
                                                     <th scope="col">Customer ID</th>
                                                     <th scope="col">Customer Name</th>
-                                                    <th scope="col">Advance Amount</th>
-                                                    <th scope="col">Total Amount</th>
                                                     <th scope="col">Delivery Date</th>
                                                 </tr>
                                             </thead>
-                                            <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td>8-12-2024</td>
-                                                    <td>#0002</td>
-                                                    <td>MAN_0001</td>
-                                                    <td>Manish Sharma</td>
-                                                    <td>₹4000</td>
-                                                    <td>₹4000</td>
-                                                    <td>05-01-2025</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>8-12-2024</td>
-                                                    <td>#0003</td>
-                                                    <td>MAN_0001</td>
-                                                    <td>Manish Sharma</td>
-                                                    <td>₹4000</td>
-                                                    <td>₹4000</td>
-                                                    <td>05-01-2025</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>8-12-2024</td>
-                                                    <td>#0004</td>
-                                                    <td>MAN_0001</td>
-                                                    <td>Manish Sharma</td>
-                                                    <td>₹4000</td>
-                                                    <td>₹4000</td>
-                                                    <td>05-01-2025</td>
-                                                </tr>
-                                            </tbody>
+                                            <table class="table_tbody">
+
+                                            </table>
                                         </table>
                                     </div>
                                 </div>
@@ -91,4 +62,82 @@
             </div>
         </div>
     </section>
+    @include('Admin.Reports.partialScript')   
+    <script>
+        var table;
+        $(document).ready(function() {
+            let currentUrl = window.location.href;
+            let slug       = currentUrl.split("/").pop();
+            let url        = `{{ url('admin/salesman-report-list') }}/${slug}`;  
+            var fromDate;
+            var toDate;
+            $('#sendDate').on('click', function(e) {
+                e.preventDefault();
+                fromDate = $("#fromDate").val();
+                toDate   = $("#toDate").val();
+                table.draw();
+            });
+        table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "stateSave": true,
+               "bLengthChange": true,
+               "searching": false, 
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: url,
+                   data: function(d) {
+                        d.fromDate = fromDate;
+                        d.toDate   = toDate;
+                    },
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                      {
+                       return meta.settings._iDisplayStart + meta.row + 1;
+                      }
+                   },
+                   {
+                       "data"  : "created_at"
+                   },
+                   {
+                       "data"  : "order_no"
+                   },
+                   {
+                        "data" : "total_payment"
+                   },
+                   {
+                       "data"  : "advance_payment"
+                   },
+                   {
+                       "data"  : "customer_id"
+                   },
+                   {
+                       "data"  : "customer_name"
+                   },
+                   {
+                        "data" : "delivery_date"
+                   }
+               ],  
+                dom: 'lBfrtip',
+                buttons: [{
+                    extend: 'pdf',
+                    title: 'Order Report',
+                    filename: 'Inventory'
+                }, {
+                    extend: 'excel',
+                    title: 'Order Report',
+                    filename: 'Inventory'
+                }, {
+                    extend: 'csv',
+                    filename: 'Order'
+                }],
+           });
+        });
+   </script>
 @endsection

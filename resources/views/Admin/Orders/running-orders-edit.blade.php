@@ -56,7 +56,7 @@
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
-                            <h1>Order ID - <span>{{ isset($order) ? $order->order_no : '' }}</span> - Edit</h1>
+                            <h1>Order ID - <span>#{{ isset($order) ? $order->order_no : '' }}</span> - Edit</h1>
                         </div>
                         <form action="{{route('update-customer-order-items',['id' => $order->slug])}}" id="update_customer_order_items" enctype="multipart/form-data" method="POST">
                             @csrf

@@ -56,7 +56,7 @@
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
-                            <h1>Order ID - <span>{{ isset($order) ? $order->order_no : '' }}</span> - View</h1>
+                            <h1>Order ID - <span>#{{ isset($order) ? $order->order_no : '' }}</span> - View</h1>
                             <div class="scanner_qr">
                                 {{-- <img src="{{ url('/assets/images/scanner.png') }}" alt="Scanner"> --}}
                                 {{-- <img src="{{ $qrCode }}" alt="Scanner"> --}}
@@ -251,7 +251,7 @@
                                                             <img class=""
                                                                 src="{{ url('/assets/images/garment.png') }}"
                                                                 alt="Reports-icon" />
-                                                                {{ isset($item) ? $item->item_name : ('Item'.$loop->iteration) }}
+                                                                {{ isset($item->getGarments) ? $item->getGarments->name : ('Item'.$loop->iteration) }}
                                                         </a>
                                                     </div>
                                                     <div id="Garment{{$loop->iteration}}" class="collapse"
@@ -260,8 +260,7 @@
                                                             <div class="item_name_box">
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Item name</p>
-                                                                    <p class="item_Shirt">
-                                                                        {{ isset($item) ? $item->item_name : '' }}</p>
+                                                                    <p class="item_Shirt">{{ isset($item->getGarments) ? $item->getGarments->name : 'Item Name' }}</p>
                                                                 </div>
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Fabric ID</p>
@@ -356,7 +355,7 @@
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Item Length(In metre)</p>
                                                                     <p class="item_Shirt">
-                                                                         {{isset($item->lengthMeasurement) ? $item->lengthMeasurement->value : '0' }}</p>
+                                                                        {{ isset($item->getGarments->lengthMeasurement) ? $item->getGarments->lengthMeasurement->value : '' }}</p>
                                                                 </div>
                                                             </div>
                                                             <div class=" upload_Garment_image">

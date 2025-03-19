@@ -35,7 +35,8 @@ class TailorController extends Controller
              $tailorData = $this->tailor->orderBy('id','DESC');
              if(isset($request->fromDate) && isset($request->toDate))
              {   
-                 $tailorData = $tailorData->whereBetween('created_at', [$request->fromDate, $request->toDate]);
+                 $tailorData = $tailorData->whereDate('created_at', '>=',$request->fromDate)
+                                            ->whereDate('created_at','<=',$request->toDate);
              }
              if ($request->ajax()) {
                  $garments = DataTables::of($tailorData) 
@@ -58,14 +59,14 @@ class TailorController extends Controller
              }
              return view('Admin.Settings.Tailor.tailor-list');
          }catch(\Throwable $e)
-             {
-                 $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                 $notification = [
-                 'message'    => 'An error occurred. Please try again later.',
-                 'alert-type' => 'error'
-                 ];
-                 return redirect()->back()->with($notification);
-             }
+         {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' TailorList() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
      }
     /**
      * @method change tailor status (GET)
@@ -89,11 +90,12 @@ class TailorController extends Controller
             }
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-            return redirect()->back()->with([
-                'message' => 'An error occurred: ' . $e->getMessage(),
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' changeTailorStatus() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-            ], 400);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
      /**
@@ -125,11 +127,12 @@ class TailorController extends Controller
           
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-            return redirect()->back()->with([
-                'message' => 'An error occurred: ' . $e->getMessage(),
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' editExtraAmount() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-            ], 400);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
 

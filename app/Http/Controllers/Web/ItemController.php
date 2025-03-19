@@ -76,14 +76,14 @@ class ItemController extends Controller
             }
             return view('Admin.Settings.Item.item')->with(['garments' => $items]);
         }catch(\Throwable $e)
-            {
-                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-                $notification = [
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' item() function','MFD_Web');
+            $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-                ];
-                return redirect()->back()->with($notification);
-            }
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
      /**
      * @method helps to get  garment add page (GET)
@@ -113,11 +113,12 @@ class ItemController extends Controller
                     return redirect()->back()->with($notification);
             }
            return view('Admin.Settings.Item.editItem')->with(['item' => $item]);
-        }catch(\Throwable $e){
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' itemEdit() function','MFD_Web');
             $notification = [
-            'message'    => 'An error occurred. Please try again later.',
-            'alert-type' => 'error'
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
             ];
             return redirect()->back()->with($notification);
         }
@@ -145,10 +146,10 @@ class ItemController extends Controller
         }
         catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' changeItemStatus() function','MFD_Web');
             $notification = [
-            'message'    => 'An error occurred. Please try again later.',
-            'alert-type' => 'error'
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
             ];
             return redirect()->back()->with($notification);
         }
@@ -178,11 +179,12 @@ class ItemController extends Controller
             return redirect()->back()->with($notification, $itemCreated ? 200 : 400);
         }catch(\Exception $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-            return redirect()->back()->with([
-                'message' => 'An error occurred: ' . $e->getMessage(),
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' storeItem() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-            ], 400);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
      /**
@@ -220,11 +222,12 @@ class ItemController extends Controller
             return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
         }catch(\Exception $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web'); 
-            return redirect()->back()->with([
-                'message' => 'An error occurred: ' . $e->getMessage(),
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' reformItem() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
-            ], 400);
+            ];
+            return redirect()->back()->with($notification);
         }
     }
 }

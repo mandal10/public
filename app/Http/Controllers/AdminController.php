@@ -99,30 +99,9 @@ class AdminController extends Controller
  
   
   
-    public function SalesmanIncentiveReport()
-    {
-        return view('Admin.Reports.salesman-incentive-report');
-    }
-    public function SalesmanIncentiveReportList()
-    {
-        return view('Admin.Reports.salesman-incentive-report-list');
-    }
-    public function ReportGarment()
-    {
-        return view('Admin.Reports.report-garment');
-    }
-    public function PatternCutter()
-    {
-        return view('Admin.Reports.pattern-cutter');
-    }
-    public function PatternCutterPandingList()
-    {
-        return view('Admin.Reports.pattern-cutter-panding-list');
-    }
-    public function PatternCutterCompleteList()
-    {
-        return view('Admin.Reports.pattern-cutter-complete-list');
-    }
+    
+   
+    
     public function FactoryHead()
     {
         return view('Admin.Reports.factory-head');
@@ -135,26 +114,14 @@ class AdminController extends Controller
     {
         return view('Admin.Reports.factory-head-alteration-report');
     }
-    public function Inhouse()
-    {
-        return view('Admin.Reports.inhouse');
-    }
-    public function InhouseNonExpiryView()
-    {
-        return view('Admin.Reports.inhouse-non-expiry-view');
-    }
-    public function InhouseExpiryView()
-    {
-        return view('Admin.Reports.inhouse-expiry-view');
-    }
-    public function DelayedOrder()
-    {
-        return view('Admin.Reports.delayed-order');
-    }
-    public function DelayedOrderView()
-    {
-        return view('Admin.Reports.delayed-order-view');
-    }
+
+
+   
+
+
+   
+
+
     public function ItemTrackReport()
     {
         return view('Admin.Reports.item-track-report');
@@ -167,10 +134,14 @@ class AdminController extends Controller
     {
         return view('Admin.Reports.item-track-report-history');
     }
+
+
     public function AlterationDelayed()
     {
         return view('Admin.Reports.alteration-delayed');
     }
+
+    
     public function BillingReport()
     {
         return view('Admin.Reports.billing-report');

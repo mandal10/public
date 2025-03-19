@@ -85,6 +85,16 @@ class User extends Authenticatable
         return $this->hasMany(Order::class,'added_by');
     }
 
+     /**
+     * @method get user orderDetail assigned to patternCutter
+     * @param
+     * @return relation
+     */
+    public function getOrderDetail():HasMany
+    {
+        return $this->hasMany(OrderDetail::class,'pattern_cutter_assign_to','id');
+    }
+
     /**
      * @method get user specific role name
      * @param

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Api\PatternCutterController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\Web\Billing\AdvanceCustomerController;
 use App\Http\Controllers\Web\Billing\AllCustomersController;
@@ -23,7 +24,10 @@ use App\Http\Controllers\Web\ItemController;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\MeasurementTimeController;
 use App\Http\Controllers\Web\OrderController;
+use App\Http\Controllers\Web\ReportsControllers\GarmentReportController;
+use App\Http\Controllers\Web\ReportsControllers\InhouseReportController;
 use App\Http\Controllers\Web\ReportsControllers\InventoryReportController;
+use App\Http\Controllers\Web\ReportsControllers\PatterCutterReportController;
 use App\Http\Controllers\Web\ReportsControllers\SalesmanReportController;
 use App\Http\Controllers\Web\TailorController;
 use App\Http\Controllers\Web\UserProfileController;
@@ -155,23 +159,41 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     
     #Report -- Salesman
     Route::get('/salesman-report', [SalesmanReportController::class, 'SalesmanReport'])->name('salesman-report');
-    Route::get('/salesman-report-list', [SalesmanReportController::class, 'SalesmanReportList'])->name('salesman-report-list');
+    Route::get('/salesman-report-list/{id}', [SalesmanReportController::class, 'SalesmanReportList'])->name('salesman-report-list');
+    Route::get('/salesman-incentive', [SalesmanReportController::class, 'SalesmanIncentiveReport'])->name('salesman-incentive');
+    Route::get('/salesman-incentive-list/{id}', [SalesmanReportController::class, 'SalesmanIncentiveReportList'])->name('salesman-incentive-list');
+
+    #Report -- Garment
+    Route::get('/report-garment', [GarmentReportController::class, 'ReportGarment'])->name('report-garment');
+
+    #Report -- Pattern Cutter Report
+    Route::get('/pattern-cutter', [PatterCutterReportController::class, 'PatternCutter'])->name('pattern-cutter');
+    Route::get('/pattern-cutter-complete-list/{id}', [PatterCutterReportController::class, 'PatternCutterCompleteList'])->name('pattern-cutter-complete-list');
+    Route::get('/pattern-cutter-pending-list/{id}', [PatterCutterReportController::class, 'PatternCutterPandingList'])->name('pattern-cutter-panding-list');
+    Route::get('render-partial-view',[PatterCutterReportController::class,'renderPartialView'])->name('render-partial-view');
+    Route::get('render-complete-partial-view',[PatterCutterReportController::class,'partialCompleteView'])->name('render-complete-partial-view');
+    Route::get('pattern-cutter-pending-list-data',[PatterCutterReportController::class,'pendingViewTable'])->name('pattern-cutter-pending-list-data');
+    Route::get('pattern-cutter-complete-list-data',[PatterCutterReportController::class,'completeViewTable'])->name('pattern-cutter-complete-list-data');
+
+    #Report -- Inhouse Report
+    Route::get('/inhouse', [InhouseReportController::class, 'Inhouse'])->name('inhouse');
+    Route::get('/inhouse-non-expiry-view/{id}', [InhouseReportController::class, 'InhouseNonExpiryView'])->name('inhouse-non-expiry-view');
+    Route::get('/inhouse-expiry-view/{id}', [InhouseReportController::class, 'InhouseExpiryView'])->name('inhouse-expiry-view');
+    Route::get('render-inhouse-partial-view',[InhouseReportController::class,'renderPartialView'])->name('render-inhouse-partial-view');
+    Route::get('inhouse-partial-non-expiry',[InhouseReportController::class,'renderNonExpiry'])->name('inhouse-partial-non-expiry');
+    Route::get('inhouse-partial-expiry',[InhouseReportController::class,'renderExpiry'])->name('inhouse-partial-expiry');
+
+    #Report -- Delayed Orders
+    Route::get('/delayed-order', [AdminController::class, 'DelayedOrder'])->name('delayed-order');
+    Route::get('/delayed-order-view', [AdminController::class, 'DelayedOrderView'])->name('delayed-order-view');
 
 
-    Route::get('/report-garment', [AdminController::class, 'ReportGarment'])->name('report-garment');
-    Route::get('/salesman-incentive', [AdminController::class, 'SalesmanIncentiveReport'])->name('salesman-incentive');
-    Route::get('/salesman-incentive-list', [AdminController::class, 'SalesmanIncentiveReportList'])->name('salesman-incentive-list');
-    Route::get('/pattern-cutter', [AdminController::class, 'PatternCutter'])->name('pattern-cutter');
-    Route::get('/pattern-cutter-complete-list', [AdminController::class, 'PatternCutterCompleteList'])->name('pattern-cutter-complete-list');
-    Route::get('/pattern-cutter-panding-list', [AdminController::class, 'PatternCutterPandingList'])->name('pattern-cutter-panding-list');
+
+
     Route::get('/factory-head', [AdminController::class, 'FactoryHead'])->name('factory-head');
     Route::get('/factory-head-tailor-report', [AdminController::class, 'FactoryHeadTailor'])->name('factory-head-tailor-report');
     Route::get('/factory-head-alteration-report', [AdminController::class, 'FactoryHeadAlteration'])->name('factory-head-alteration-report');
-    Route::get('/inhouse', [AdminController::class, 'Inhouse'])->name('inhouse');
-    Route::get('/inhouse-non-expiry-view', [AdminController::class, 'InhouseNonExpiryView'])->name('inhouse-non-expiry-view');
-    Route::get('/inhouse-expiry-view', [AdminController::class, 'InhouseExpiryView'])->name('inhouse-expiry-view');
-    Route::get('/delayed-order', [AdminController::class, 'DelayedOrder'])->name('delayed-order');
-    Route::get('/delayed-order-view', [AdminController::class, 'DelayedOrderView'])->name('delayed-order-view');
+    
     Route::get('/item-track-report', [AdminController::class, 'ItemTrackReport'])->name('item-track-report');
     Route::get('/item-track-report-order-details', [AdminController::class, 'ItemTrackReportOrderDetails'])->name('item-track-report-order-details');
     Route::get('/item-track-report-history', [AdminController::class, 'ItemTrackReportHistory'])->name('item-track-report-history');
