@@ -54,33 +54,38 @@ class FabricSellingController extends Controller
     public function index(Request $request)
     {
         try{
-            $getFabricSellingQuery = $this->fabricSelling->select('id','customer_name','contact','order_no')->where('added_by', $this->apiMaskedServices->userId())->latest();
-
-            $serachKey = $request->search;
-            if($serachKey){
-                $getFabricSellingQuery->where(function($getFabricSellingQuery) use ($serachKey){
-                    $getFabricSellingQuery->where('customer_name','like',"%{$serachKey}%")
-                    ->orWhere('contact','like',"%{$serachKey}%")
-                    ->orWhere('order_no','like',"%{$serachKey}%");
+            $fborderQuery = $this->fabricSelling->select('fabric_sellings.id as fabric_sellings_id','fabric_sellings.customer_id as customer_id','fabric_sellings.added_by as fb_added_by','fabric_sellings.created_at as created_at')
+                                              ->where('added_by', $this->apiMaskedServices->userId())
+                                              ->latest();
+            $searchKey = $request->search;
+            if($searchKey){
+                $fborderQuery->join('customers','fabric_sellings.customer_id','=','customers.id')->where(function($fborderQuery) use ($searchKey){
+                    $fborderQuery->where('customers.customer_id','like',"%{$searchKey}%")
+                                 ->orWhere('customers.name','like',"%{$searchKey}%")
+                                 ->orWhere('customers.contact','like',"%{$searchKey}%");
                 });
             }
-            $fabricSellingDetails = $getFabricSellingQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+            
+            $getFbOrders = $fborderQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+           
+            $customerOrderData = [];
+            foreach($getFbOrders as $getFbOrder){
 
-            $fabricSellingItemDetail = [];
-            foreach($fabricSellingDetails as $fabricSellingDetail)
-            {
-              $fabricSellingItemDetail[] =  [
-                                                'id'               => $fabricSellingDetail->id ??'',
-                                                'customer_name'    => $fabricSellingDetail->customer_name ??'',
-                                                'contact'          => $fabricSellingDetail->contact ??'',
-                                                'order_no'         => $fabricSellingDetail->order_no ??'',
-                                            ];
+                $customerOrderData[] = [
+                                            'id'            =>$getFbOrder->orders_id ??'',
+                                            'order_no'      =>$getFbOrder->order_no ??'',
+                                            'name'          =>$getFbOrder->customer->name ??'',
+                                            'customer_id'   =>$getFbOrder->customer->customer_id ??'',
+                                            'customer_no'   =>$getFbOrder->customer->contact ??'',
+                                            'avtar'         =>$getFbOrder->customer->avtar ??'',
+                                        ];
             }
             return response()->json([
                                         'status_code'        => $this->success_code,
                                         'status'             => $this->success,
-                                        'message'            => 'Fabric Order Fetched Successfully !!', 
-                                        'data'               => $fabricSellingItemDetail,
+                                        'message'            => 'Fabric Selling Orders.', 
+                                        'data'               => $customerOrderData,
+                                        'totalOrders'        => $getFbOrders->total(),
                                     ],$this->success_code);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Fabric Order List Function".$e->getMessage()); 
@@ -166,8 +171,7 @@ class FabricSellingController extends Controller
             $fabricDetail = [
                                 'slug'             => $this->slugServices->smallSlug() ??'',
                                 'order_no'         => str_pad($this->fabricSelling->count()+1, 4, '0', STR_PAD_LEFT) ??"",
-                                'customer_name'    => $request->customer_name??'',
-                                'contact'          => $request->contact??'',
+                                'customer_id'      => $request->customer_id ??'',
                                 'total_item'       => $request->total_item??'',
                                 'sub_total_amount' => $request->sub_total_amount??'',
                                 'discount_voucher' => $request->discount_voucher??'',
