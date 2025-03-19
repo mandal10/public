@@ -113,8 +113,8 @@ class FabricSellingController extends Controller
                 $fabricSellingData = [
                                       'id'               => $getFabricDetails->id ??'',
                                       'order_no'         => $getFabricDetails->order_no ??'',
-                                      'customer_name'    => $getFabricDetails->customer_name??'',
-                                      'contact'          => $getFabricDetails->contact??'',
+                                      'customer_name'    => $getFabricDetails->customer->name ??'',
+                                      'contact'          => $getFabricDetails->customer->contact ??'',
                                       'total_item'       => $getFabricDetails->total_item??'',
                                       'sub_total_amount' => $getFabricDetails->sub_total_amount??'',
                                       'discount_voucher' => $getFabricDetails->discount_voucher??'',
@@ -221,14 +221,14 @@ class FabricSellingController extends Controller
     public function getFabricSellingDetail($fabricSellingId)
     {
         try{
-            $getFabricSellingDetails = $this->fabricSelling->select('id','order_no','customer_name','contact','total_amount','total_item','created_at')->whereId($fabricSellingId)->first();
+            $getFabricSellingDetails = $this->fabricSelling->select('id','order_no','customer_id','total_amount','total_item','created_at')->whereId($fabricSellingId)->first();
             $fabricOrderDetail = [];
             if(!empty($getFabricSellingDetails)){
                 $fabricOrderDetail = [
                                         'id'            => $getFabricSellingDetails->id ??'',
                                         'order_no'      => $getFabricSellingDetails->order_no ??'',
-                                        'customer_name' => $getFabricSellingDetails->customer_name ??'',
-                                        'contact'       => $getFabricSellingDetails->contact ??'',
+                                        'customer_name' => $getFabricSellingDetails->customer->name ??'',
+                                        'contact'       => $getFabricSellingDetails->customer->contact ??'',
                                         'total_amount'  => $getFabricSellingDetails->total_amount ??'',
                                         'total_item'    => $getFabricSellingDetails->total_item ??'',
                                         'booking_date'  => Carbon::parse($getFabricSellingDetails->created_at)->format('Y-m-d') ??'',
