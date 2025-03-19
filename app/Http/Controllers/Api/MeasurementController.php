@@ -995,7 +995,7 @@ class MeasurementController extends Controller
     {
         Log::channel('Measurement')->info(" postReassingMaster Request: " . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
-            'customer_id' => 'required|exists:orders,id',
+            'customer_id' => 'required|exists:customers,id',
             'tailor_id' => 'required|exists:users,id',
 
         ]);
