@@ -51,7 +51,7 @@ class Order extends Model
         return $this->hasOne(Customer::class,'id','customer_id');
     }  
    
-     /**
+    /**
      * @method helps to define relation between order and order detail
      * @param
      * @return relation
