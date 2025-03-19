@@ -81,28 +81,37 @@ class LoginController extends Controller
     {
         try{
             if(Auth::attempt(['username' => $request->username, 'password' => $request->password])){ 
-                if(Auth::user()->status == 1){
-                    $user = Auth::user(); 
-                    $token =  $user->createToken($this->appname)->accessToken; 
-                    $data['name']  =  $user->name;
-                    $data['role']  =  $user->getRole->name; 
-                    $data['id']    =  $user->id;
-                    $this->logServices->createInfoLog("Logged in successfully.-".$user->name); 
-                    return response()->json([
-                                                'status_code'  => $this->success_code,
-                                                'status'       => $this->success,
-                                                'message'      => 'Logged in successfully',
-                                                'token'        => $token,
-                                                'data'         => $data
-                                            ],$this->success_code);
-                }else{
+                if(Auth::user()->role_id == 1){
                     Auth::logout();
-                    #$this->logServices->createErrorLog("User is blocked"); 
                     return response()->json([
                                                 'status_code'  => $this->error_code,
                                                 'status'       => $this->error,
-                                                'message'      => 'Account is blocked.', 
+                                                'message'      => 'Enter valid credential.', 
                                             ],$this->error_code);
+                }else{
+                    if(Auth::user()->status == 1){
+                        $user = Auth::user(); 
+                        $token =  $user->createToken($this->appname)->accessToken; 
+                        $data['name']  =  $user->name;
+                        $data['role']  =  $user->getRole->name; 
+                        $data['id']    =  $user->id;
+                        $this->logServices->createInfoLog("Logged in successfully.-".$user->name); 
+                        return response()->json([
+                                                    'status_code'  => $this->success_code,
+                                                    'status'       => $this->success,
+                                                    'message'      => 'Logged in successfully',
+                                                    'token'        => $token,
+                                                    'data'         => $data
+                                                ],$this->success_code);
+                    }else{
+                        Auth::logout();
+                        #$this->logServices->createErrorLog("User is blocked"); 
+                        return response()->json([
+                                                    'status_code'  => $this->error_code,
+                                                    'status'       => $this->error,
+                                                    'message'      => 'Account is blocked.', 
+                                                ],$this->error_code);
+                    }
                 }
                 
     
