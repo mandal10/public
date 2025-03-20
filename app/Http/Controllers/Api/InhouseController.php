@@ -283,7 +283,12 @@ class InhouseController extends Controller
 
 
             if ($fabricCollecterRequestData->isNotEmpty()) {
-                $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) {
+                $orderCounts = Order::whereIn('customer_id',$fabricCollecterRequestData->pluck('id'))
+                    ->groupBy('customer_id')
+                    ->selectRaw('customer_id, COUNT(*) as order_count')
+                    ->pluck('order_count', 'customer_id');
+                $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) use ($orderCounts) {
+                    
                     return [
                         'customer_id'            => optional($orderStatus->customer)->customer_id ?? 'N/A',
                         'customer_id_primarykey' => optional($orderStatus->customer)->id ?? 'N/A',
@@ -291,6 +296,7 @@ class InhouseController extends Controller
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
                         'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
                         'customer_profile' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
+                        'order_count' => $orderCounts[$orderStatus->customer->id] ?? 0,
                             
                            
                     ];
@@ -536,7 +542,11 @@ class InhouseController extends Controller
 
 
             if ($fabricCollecterRequestData->isNotEmpty()) {
-                $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) {
+                $orderCounts = Order::whereIn('customer_id',$fabricCollecterRequestData->pluck('id'))
+                    ->groupBy('customer_id')
+                    ->selectRaw('customer_id, COUNT(*) as order_count')
+                    ->pluck('order_count', 'customer_id');
+                $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) use ($orderCounts) {
                     return [
                         'customer_id'            => optional($orderStatus->customer)->customer_id ?? 'N/A',
                         'customer_id_primarykey' => optional($orderStatus->customer)->id ?? 'N/A',
@@ -544,6 +554,7 @@ class InhouseController extends Controller
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
                         'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
                         'customer_profile' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
+                        'order_count' => $orderCounts[$orderStatus->customer->id] ?? 0,
                     ];
                 });
 
@@ -778,7 +789,11 @@ class InhouseController extends Controller
 
 
             if ($fabricCollecterRequestData->isNotEmpty()) {
-                $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) {
+                $orderCounts = Order::whereIn('customer_id',$fabricCollecterRequestData->pluck('id'))
+                    ->groupBy('customer_id')
+                    ->selectRaw('customer_id, COUNT(*) as order_count')
+                    ->pluck('order_count', 'customer_id');
+                $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) use ($orderCounts) {
                     return [
                         'customer_id'            => optional($orderStatus->customer)->customer_id ?? 'N/A',
                         'customer_id_primarykey' => optional($orderStatus->customer)->id ?? 'N/A',
@@ -786,6 +801,7 @@ class InhouseController extends Controller
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
                         'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
                         'customer_profile' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
+                        'order_count' => $orderCounts[$orderStatus->customer->id] ?? 0,
                     ];
                 });
 

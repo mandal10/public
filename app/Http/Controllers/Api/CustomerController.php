@@ -212,8 +212,8 @@ class CustomerController extends Controller
     public function getCustomers()
     {
         try{
-            $customerDetails = $this->customer->select('id','name','customer_id')->where('added_by',$this->apiMaskedServices->userId())->get();
-            
+            #$customerDetails = $this->customer->select('id','name','customer_id','is_measurment_done_once')->where('added_by',$this->apiMaskedServices->userId())->get();
+            $customerDetails = $this->customer->select('id','name','customer_id','is_measurment_done_once')->get();
             $customerDetailList = [];
             foreach($customerDetails as $customerDetail)
             {
@@ -222,6 +222,7 @@ class CustomerController extends Controller
                                         'name'                       => $customerDetail->name ??'',
                                         'customer_id'                => $customerDetail->customer_id ??'',
                                         'avtar'                      => $customerDetail->avtar ??'',
+                                        'measurment_status'          => $customerDetail->is_measurment_done_once ??'',
                                       ];
             }
             return response()->json([

@@ -115,7 +115,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*-----------------------------------Get Order Routes(Salesman App Api)-----------------------------------*/
     Route::get('get-orders',[OrderController::class,'getOrders']);
     Route::get('get-orders-list/{customerId}',[OrderController::class,'getOrdersList']);
-    Route::get('get-orders-details/{orderId}',[OrderController::class,'getOrdersDetails']);
+    Route::get('get-orders-details/{orderId}',[OrderController::class,'getOrdersDetails']); 
     
     Route::post('create-order',[OrderController::class,'createOrder']);
 
@@ -346,7 +346,7 @@ Route::post('item-request-for-delivery',[DeliveryController::class,'itemRequestF
 Route::get('all-request-for-delivery',[DeliveryController::class,'deliveryRequestOredr']);
 Route::post('request-for-delivery-order-details',[DeliveryController::class,'requestFordeliveryOrderDetails']);
 Route::post('request-for-delivery-order-items-details',[DeliveryController::class,'deliveryRequestOredrDetails']);
-Route::get('delivery-request-order-reciving/{qr}',[DeliveryController::class,'deliveryRequestOrderReciving']);
+Route::post('delivery-request-order-reciving/{qr}',[DeliveryController::class,'deliveryRequestOrderReciving']);
 Route::post('item-send-for-billing',[DeliveryController::class,'itemSendForBilling']);
 Route::get('all-billig-list',[DeliveryController::class,'allBillingList']);
 Route::post('all-billig-order-list',[DeliveryController::class,'allBillingOrderList']);
