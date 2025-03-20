@@ -811,45 +811,64 @@ class OrderController extends Controller
 
                     $getTailorMeasurmentDetails = $this->measurmentTime->select('time','body_type')->where(['tailor_id'=>$getAllTailorsTakingMeasurement->tailor_id])->get();
                     #Store tailor measurment time details
-                    $getBodyTypeTime = [];
-                    foreach($getTailorMeasurmentDetails as $getTailorMeasurmentDetail){
-                        $getBodyTypeTime[$getTailorMeasurmentDetail->body_type] = $getTailorMeasurmentDetail->time ?? 0;
-                    }
+                    // $getBodyTypeTime = [];
+                    // foreach($getTailorMeasurmentDetails as $getTailorMeasurmentDetail){
+                    //     $getBodyTypeTime[$getTailorMeasurmentDetail->body_type] = $getTailorMeasurmentDetail->time ?? 0;
+                    // }
 
-                    $getOrders = $this->order->select('id')->where(['measurment_assign_to'=>$getAllTailorsTakingMeasurement->tailor_id,'measurment_status'=>0])->get();
-                    if(count($getOrders)){
-                        $tailorOccupiedTime = 0; #Tailor occupied time
-                        foreach($getOrders as $getOrder){
-                            #Get order item details
-                            $getOrderItemDetails = $this->orderDetail->select('order_id','garment_type')->where(['order_id'=>$getOrder->id])->get();
-                            if(count($getOrderItemDetails)){
+                    // $getOrders = $this->order->select('id')->where(['measurment_assign_to'=>$getAllTailorsTakingMeasurement->tailor_id,'measurment_status'=>0])->get();
+                    // if(count($getOrders)){
+                    //     $tailorOccupiedTime = 0; #Tailor occupied time
+                    //     foreach($getOrders as $getOrder){
+                    //         #Get order item details
+                    //         $getOrderItemDetails = $this->orderDetail->select('order_id','garment_type')->where(['order_id'=>$getOrder->id])->get();
+                    //         if(count($getOrderItemDetails)){
                 
-                                foreach($getOrderItemDetails as $getOrderItemDetail){
-                                    if($getOrderItemDetail->getGarments->body_type == "UB"){
-                                        $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["UB"];
-                                    }elseif ($getOrderItemDetail->getGarments->body_type == "LB") {
-                                        $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["LB"];
-                                    }  
-                                }
-                                #Add lenth tiem 
-                                $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["L"];
-                            }  
+                    //             foreach($getOrderItemDetails as $getOrderItemDetail){
+                    //                 if($getOrderItemDetail->getGarments->body_type == "UB"){
+                    //                     $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["UB"];
+                    //                 }elseif ($getOrderItemDetail->getGarments->body_type == "LB") {
+                    //                     $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["LB"];
+                    //                 }  
+                    //             }
+                    //             #Add lenth tiem 
+                    //             $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["L"];
+                    //         }  
                            
-                        }
+                    //     }
+                    //     $tailorDetails[] = [
+                    //                             'tailor_id'      => $getAllTailorsTakingMeasurement->tailor_id ??'',
+                    //                             'tailor_name'    => $getAllTailorsTakingMeasurement->getUserDetail->name ??'',
+                    //                             'occupuied_time' =>  $tailorOccupiedTime ??'',
+                    //                         ];
+
+                    // }else{
+                    //     $tailorDetails[] = [
+                    //                             'tailor_id'      => $getAllTailorsTakingMeasurement->tailor_id ??'',
+                    //                             'tailor_name'    => $getAllTailorsTakingMeasurement->getUserDetail->name ??'',
+                    //                             'occupuied_time' => 0 ??'',
+                    //                         ];
+                    // }
+                    
+                    $tailorPerOrderMeasurmentTime = $getTailorMeasurmentDetails->sum('time');
+                    $getCustomerDetails = $this->customer->where([
+                                                                  'measurment_assign_to' =>$getAllTailorsTakingMeasurement->tailor_id,
+                                                                  'measurment_status'    =>0
+                                                                 ])->get();
+                    if(count($getCustomerDetails)){
                         $tailorDetails[] = [
                                                 'tailor_id'      => $getAllTailorsTakingMeasurement->tailor_id ??'',
                                                 'tailor_name'    => $getAllTailorsTakingMeasurement->getUserDetail->name ??'',
-                                                'occupuied_time' =>  $tailorOccupiedTime ??'',
+                                                'occupuied_time' => $tailorPerOrderMeasurmentTime * count($getCustomerDetails) ??'',
                                             ];
-
+                     
                     }else{
                         $tailorDetails[] = [
-                                                'tailor_id'      => $getAllTailorsTakingMeasurement->tailor_id ??'',
-                                                'tailor_name'    => $getAllTailorsTakingMeasurement->getUserDetail->name ??'',
-                                                'occupuied_time' => 0 ??'',
-                                            ];
-                    }
-                    
+                                                        'tailor_id'      => $getAllTailorsTakingMeasurement->tailor_id ??'',
+                                                        'tailor_name'    => $getAllTailorsTakingMeasurement->getUserDetail->name ??'',
+                                                        'occupuied_time' => 0 ??'',
+                                                    ];
+                    }                                             
                 }
 
                 return ['status'=>true,'data'=>$tailorDetails];
