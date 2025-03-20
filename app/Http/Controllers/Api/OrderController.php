@@ -166,12 +166,13 @@ class OrderController extends Controller
     public function getSalesmanCustomerOrder(Request $request,$salesmanId)
     {
         try{
-            $orderQuery = $this->order->select('orders.id as orders_id','orders.customer_id as customer_id','orders.added_by as orders_added_by','orders.created_at as created_at','orders.order_add_from','orders.measurment_status')->where([
-                                                 'orders.added_by'               => $salesmanId,
-                                                 'advance_payment_status'        => 1,
-                                                 'orders.measurment_status'      => 1,
-                                                 'order_add_from'                => 1
-                                                ])->latest();
+            $orderQuery = $this->order->select('orders.id as orders_id','orders.customer_id as customer_id','orders.added_by as orders_added_by','orders.created_at as created_at','orders.order_add_from','orders.measurment_status')
+                                      ->where([
+                                                'orders.added_by'               => $salesmanId,
+                                                'advance_payment_status'        => 1,
+                                                'orders.measurment_status'      => 1,
+                                                'order_add_from'                => 1
+                                              ])->latest();
             $searchKey = $request->search;
             if($searchKey){
                 $orderQuery->join('customers','orders.customer_id','=','customers.id')->where(function($orderQuery) use ($searchKey){
