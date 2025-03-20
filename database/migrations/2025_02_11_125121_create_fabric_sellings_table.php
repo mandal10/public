@@ -20,6 +20,8 @@ return new class extends Migration
             $table->string('sub_total_amount')->default(0)->index();
             $table->string('discount_voucher')->nullable()->index();
             $table->string('discount')->nullable()->index();
+            $table->string('credit_coupon')->nullable()->index();
+            $table->string('credit_coupon_amount')->nullable()->index();
             $table->string('total_amount')->default(0)->index();
             $table->string('status')->default(0)->comment('1 for send to delivery,2 for received by delivery,3 for delivered , 0 for pending')->index();
             $table->string('payment_status')->default(0)->comment('1 for Paid, 0 for Pending')->index();
