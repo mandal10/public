@@ -28,6 +28,7 @@ class Customer extends Model
                             'measurment_assign_to',
                             'measurment_assign_by',
                             'measurment_status',
+                            'is_measurment_done_once',
                             'added_by',
                             'updated_by',
                             'deleted_by'
