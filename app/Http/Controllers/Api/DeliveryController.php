@@ -327,6 +327,7 @@ class DeliveryController extends Controller
 
                 $responseData = [
                     'item_data'    => $data,
+                    'total_order_count' => $fabricCollecterRequestData->total(),
                     'current_page' => $fabricCollecterRequestData->currentPage(),
                     'total_pages'  => $fabricCollecterRequestData->lastPage(),
                     'per_page'     => $fabricCollecterRequestData->perPage(),
@@ -624,6 +625,7 @@ class DeliveryController extends Controller
 
                 $responseData = [
                     'item_data'    => $data,
+                    'total_order_count' => $fabricCollecterRequestData->total(),
                     'current_page' => $fabricCollecterRequestData->currentPage(),
                     'total_pages'  => $fabricCollecterRequestData->lastPage(),
                     'per_page'     => $fabricCollecterRequestData->perPage(),
