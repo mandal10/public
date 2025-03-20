@@ -14,17 +14,18 @@ class CreditCoupon extends Model
 
     protected $table = 'credit_coupons';
     protected $fillable = [
-        'slug',
-        'coupon_code',
-        'customer_id',
-        'order_id',
-        'credit_amount',
-        'status',
-        'remark',
-        'added_by',
-        'updated_by',
-        'deleted_by',
-    ];
+                            'slug',
+                            'coupon_code',
+                            'customer_id',
+                            'order_id',
+                            'fabric_selling_order_id',
+                            'credit_amount',
+                            'status',
+                            'remark',
+                            'added_by',
+                            'updated_by',
+                            'deleted_by',
+                        ];
     /**
      * @method helps to define relationship between coupon and orders
      * @param

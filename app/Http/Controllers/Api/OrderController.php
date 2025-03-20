@@ -1233,8 +1233,6 @@ class OrderController extends Controller
             foreach($users as $user){
                 $fbSellingOrderCount = $this->fabricSelling->where([
                                                                         'added_by'         =>$user->id,
-                                                                        'payment_status'   =>1,
-                                                                        'status'           =>0,
                                                                     ])->count(); 
                 $latestFbSellingOrder = $this->fabricSelling->where([
                                                                         'added_by'         =>$user->id,
@@ -1244,8 +1242,7 @@ class OrderController extends Controller
                 $newOrderCount = $this->fabricSelling->where([
                                                                 'added_by'         =>$user->id,
                                                                 'payment_status'   =>1,
-                                                                'status'           =>0,
-                                                              ])->count(); 
+                                                            ])->whereIn('status',[0,1])->count(); 
                 if(!empty($latestFbSellingOrder)){
 
                     $userData[] = [
