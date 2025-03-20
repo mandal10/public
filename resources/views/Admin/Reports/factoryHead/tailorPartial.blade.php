@@ -18,6 +18,19 @@
                 <tbody class="table_tbody">
 
                 </tbody>
+                <tfoot>
+                    <tr class="tr_bg_color">
+                        <th scope="col" style="color: white">Total</th>
+                        <th scope="col" id="name" style="color: white"></th>
+                        <th scope="col" id="quan" style="color: white"></th>
+                        <th scope="col" id="total_stich" style="color: white"></th>
+                        <th scope="col" id="total_extra" style="color: white"></th>
+                        <th scope="col" id="total_advance" style="color: white"></th>
+                        <th scope="col" id="total_amount" style="color: white"></th>
+                        <th scope="col" id="total_due" style="color: white"></th>
+                        <th scope="col" id="act" style="color: white"></th>
+                    </tr>
+                </tfoot>
                 {{-- <tbody class="table_tbody">
                     <tr>
                         <td>01</td>
@@ -152,10 +165,12 @@
            ], 
            drawCallback: function(settings) {
          
-                   var api = this.api();     
-                   console.log(settings);
-                   console.log(api);            
-                    $(api.column(0).footer()).html('Total');
+            $("#total_stich").html(" ₹" + settings.json.totalStichAmount);
+            $("#total_extra").html(" ₹" +settings.json.totalExtraAmount);
+            $("#total_advance").html(" ₹" +settings.json.totalAdvanceAmount);
+            $("#total_due").html(" ₹" +settings.json.totalBalanceAmount);
+            $("#total_amount").html(" ₹" +settings.json.t_amount);
+    
              },
             dom: 'lBfrtip',
             buttons: [{
