@@ -1370,6 +1370,7 @@ class OrderController extends Controller
                                             'message'            => 'Fabric selling Details.', 
                                             'order_id'           => $getOrders->id ??"",
                                             'order_no'           => $getOrders->order_no ??"",
+                                            'delivery_status'    => $getOrders->status ??"",
                                             'data'               => $orderDetails,
                                             'customerData'       => $customerData
                                         ],$this->success_code); 
