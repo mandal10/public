@@ -166,16 +166,17 @@ class OrderController extends Controller
     public function getSalesmanCustomerOrder(Request $request,$salesmanId)
     {
         try{
-            $orderQuery = $this->order->select('orders.id as orders_id','orders.customer_id as customer_id','orders.added_by as orders_added_by','orders.created_at as created_at','orders.order_add_from','orders.measurment_status')
+            $orderQuery = $this->order->join('customers','orders.customer_id','=','customers.id')
+                                      ->select('orders.id as orders_id','orders.customer_id as customer_id','orders.added_by as orders_added_by','orders.created_at as created_at','orders.order_add_from')
                                       ->where([
-                                                'orders.added_by'               => $salesmanId,
-                                                'advance_payment_status'        => 1,
-                                                'orders.measurment_status'      => 1,
-                                                'order_add_from'                => 1
+                                                'orders.added_by'                   => $salesmanId,
+                                                'orders.advance_payment_status'     => 1,
+                                                'customers.is_measurment_done_once' => 1,
+                                                'orders.order_add_from'             => 1
                                               ])->latest();
             $searchKey = $request->search;
             if($searchKey){
-                $orderQuery->join('customers','orders.customer_id','=','customers.id')->where(function($orderQuery) use ($searchKey){
+                $orderQuery->where(function($orderQuery) use ($searchKey){
                     $orderQuery->where('customers.customer_id','like',"%{$searchKey}%")
                     ->orWhere('customers.name','like',"%{$searchKey}%");
                 });
@@ -907,16 +908,30 @@ class OrderController extends Controller
         try{
             if($request->type == 1){
                 $getOrderDetail = $this->order->where(['id'=>$request->orderId])->first();
-                $getOrderDetail->update(['measurment_assign_to'=>$request->tailorId]);
+                
+                #$getOrderDetail->update(['measurment_assign_to'=>$request->tailorId]);
+                if($getOrderDetail->customer_id){
+                    $this->customer->whereId($getOrderDetail->customer_id)->update([
+                                                                                      'measurment_assign_by'=>$this->apiMaskedServices->userId(),
+                                                                                      'measurment_assign_to'=>$request->tailorId,
+                                                                                      'measurment_status'   =>0
+                                                                                   ]);
+                   #Create notification on assign for measurment
+                    Notification::create(['type' => 2 ??'','order_id' => $request->orderId ??'','description'  => $getOrderDetail->order_no."-Order assigned for measurment." ??'','assign_to'=>$request->tailorId]);
 
-                #Create notification on assign for measurment
-                Notification::create(['type' => 2 ??'','order_id' => $request->orderId ??'','description'  => $getOrderDetail->order_no."-Order assigned for measurment." ??'','assign_to'=>$request->tailorId]);
-
-                return response()->json([
-                                            'status_code'        => $this->success_code,
-                                            'status'             => $this->success,
-                                            'message'            => 'Tailor Assigned For Measurment.', 
-                                        ],$this->success_code);
+                    return response()->json([
+                                                'status_code'        => $this->success_code,
+                                                'status'             => $this->success,
+                                                'message'            => 'Tailor Assigned For Measurment.', 
+                                            ],$this->success_code);
+                }else{
+                    return response()->json([
+                                                'status_code'        => $this->error_code,
+                                                'status'             => $this->error,
+                                                'message'            => 'Customer Not Assign For This Order.', 
+                                            ],$this->error_code);
+                }
+                
             }else{  
                 #Get tailor availability
                 $getTailorData = $this->fetchTailorAvailabilityForMeasurment();
@@ -932,15 +947,30 @@ class OrderController extends Controller
                     foreach($getTailorData['data'] as $data){
                         if($data['occupuied_time'] == $smallestOccupiedTime){
                             $getOrderDetail = $this->order->where(['id'=>$request->orderId])->first();
-                            $getOrderDetail->update(['measurment_assign_to'=>$data['tailor_id']]);
 
-                            #Create notification on assign for measurment
-                            Notification::create(['type' => 2 ??'','order_id' => $request->orderId ??'','description'  => $getOrderDetail->order_no."-Order assigned for measurment." ??'','assign_to'=>$data['tailor_id']]);
-                            return response()->json([
-                                                        'status_code'        => $this->success_code,
-                                                        'status'             => $this->success,
-                                                        'message'            => 'Tailor Assigned For Measurment.', 
-                                                    ],$this->success_code);
+                            #$getOrderDetail->update(['measurment_assign_to'=>$data['tailor_id']]);
+
+                            if($getOrderDetail->customer_id){
+                                $this->customer->whereId($getOrderDetail->customer_id)->update([
+                                                                                                  'measurment_assign_by'=>$this->apiMaskedServices->userId(),
+                                                                                                  'measurment_assign_to'=>$request->tailorId,
+                                                                                                  'measurment_status'   =>0
+                                                                                               ]);
+                               #Create notification on assign for measurment
+                                Notification::create(['type' => 2 ??'','order_id' => $request->orderId ??'','description'  => $getOrderDetail->order_no."-Order assigned for measurment." ??'','assign_to'=>$request->tailorId]);
+            
+                                return response()->json([
+                                                            'status_code'        => $this->success_code,
+                                                            'status'             => $this->success,
+                                                            'message'            => 'Tailor Assigned For Measurment.', 
+                                                        ],$this->success_code);
+                            }else{
+                                return response()->json([
+                                                            'status_code'        => $this->error_code,
+                                                            'status'             => $this->error,
+                                                            'message'            => 'Customer Not Assign For This Order.', 
+                                                        ],$this->error_code);
+                            }
                         }
                     }
                     
