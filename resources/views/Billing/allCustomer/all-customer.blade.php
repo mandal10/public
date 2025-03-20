@@ -21,8 +21,8 @@
                                                     <th scope="col">S.No.</th>
                                                     <th scope="col">Customer Name</th>
                                                     <th scope="col">Customer ID</th>
-                                                    <th scope="col">Customer M. No.</th>
-                                                    <th scope="col">Salesman Name</th>
+                                                    <th scope="col">Customer Phone No.</th>
+                                                    {{-- <th scope="col">Salesman Name</th> --}}
                                                     {{-- <th scope="col">Delivery Date</th> --}}
                                                 </tr>
                                             </thead>
@@ -50,6 +50,8 @@
            "searching": true, 
            "info": true,
            "language": {
+           
+               "searchPlaceholder": "Search customer",
                "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
            },
            ajax: {
@@ -72,9 +74,7 @@
                    {
                        "data": "contact"
                    },
-                   {
-                       "data": "salesman_name"
-                   },
+                
 
            ]
        });

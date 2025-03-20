@@ -13,7 +13,11 @@
                         </a>
                         <div class="heading_box">
                             <div class="billing_customer_img">
+                                @if(isset($customer) && ($customer->avtar == null || $customer->avtar == ''))
                                 <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
+                                @else
+                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}"  alt="">
+                            @endif
                                 <div>
                                     <h3 id="c_name"></h3>
                                     <p id="c_id"></p>

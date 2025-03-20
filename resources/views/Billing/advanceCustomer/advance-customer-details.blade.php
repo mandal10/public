@@ -211,7 +211,7 @@
                                                     aria-controls="ItemDetail1{{$loop->iteration}}">
                                                     <img class="" src="{{ url('/assets/images/garment.png') }}"
                                                         alt="Reports-icon" />
-                                                    Item Details ({{$loop->iteration}})
+                                                        {{isset($item->getGarments) ? $item->getGarments->name: 'NA'}}
                                                 </a>
                                             </div>
                                             <div id="ItemDetail1{{$loop->iteration}}" class="collapse show" aria-labelledby="ItemDetails"
@@ -245,7 +245,7 @@
                                                             <div class="item_name_box1" style="border-right: none">
                                                                 <label for="">Fabric Images</label>
                                                                 <div class="upload_Garment_img">
-                                                                    @if (isset($item->getInventory->images) && !empty($item->getInventory->images) && (is_array($item->garment_photo) || is_object($item->garment_photo)))
+                                                                    @if (isset($item->getInventory->images) && !empty($item->getInventory->images) && (is_array($item->getInventory->images) || Str::isJson($item->getInventory->images)) && ($item->garment_photo != "null"))
                                                                     @foreach (json_decode($item->getInventory->images, true) as $image)
                                                                         <div class="edit_image">
                                                                             <img class="select_image"
@@ -253,6 +253,13 @@
                                                                                 alt="Images">
                                                                         </div>
                                                                     @endforeach
+                                                                    @elseif(isset($item->fabric_image))
+                                                                 
+                                                                    <div class="edit_image">
+                                                                        <img class="select_image"
+                                                                            src="{{ App\Services\UploadImage::getExistsSignedUrl($item->fabric_image) }}"
+                                                                            alt="Images">
+                                                                    </div>
                                                                 @else
                                                                     No Images
                                                                 @endif
@@ -263,7 +270,9 @@
                                                             <div class="item_name_box1" style="border-right: none">
                                                                 <label for="">Garment Photos</label>
                                                                 <div class="upload_Garment_img">
-                                                                    @if (isset($item->garment_photo) && !empty($item->garment_photo) && (is_array($item->garment_photo) || is_object($item->garment_photo)))
+                                                                  
+                                                                    @if (isset($item->garment_photo) && !empty($item->garment_photo) && (is_array($item->garment_photo) || Str::isJson($item->garment_photo)) && ($item->garment_photo != "null"))
+                                                               
                                                                     @foreach (json_decode($item->garment_photo, true) as $image)
                                                                         <div class="edit_image">
                                                                             <img class="select_image"
@@ -271,6 +280,12 @@
                                                                                 alt="Images">
                                                                         </div>
                                                                     @endforeach
+                                                                    @elseif(isset($item->fabric_image))
+                                                                    <div class="edit_image">
+                                                                        <img class="select_image"
+                                                                            src="{{ App\Services\UploadImage::getExistsSignedUrl($item->fabric_image) }}"
+                                                                            alt="Images">
+                                                                    </div>
                                                                 @else
                                                                     No Images
                                                                 @endif

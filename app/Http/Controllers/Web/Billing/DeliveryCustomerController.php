@@ -121,6 +121,10 @@ class DeliveryCustomerController extends Controller
                     ->addColumn('salesman_name',function($row){
                         return isset($row->order->salesman) ? $row->orders->salesman->name : 'NA';
                     })
+                    ->filterColumn('customer_name', function($query, $keyword) {
+                        $sql = "name like ?";
+                        $query->whereRaw($sql, ["%{$keyword}%"]);
+                    })
                     ->rawColumns(['customer_name','customer_id','salesman_name'])
                     ->make(true);
                     return $customersData;

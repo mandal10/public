@@ -11,16 +11,23 @@
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
+                         
+
                             <div class="billing_customer_img">
+                                @if(isset($fabricCustomer->customer) && ($fabricCustomer->customer->avtar == null || $fabricCustomer->customer->avtar == ''))
                                 <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
+                                @else
+                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($fabricCustomer->customer->avtar)}}"  alt="">
+                            @endif
                                 <div>
-                                    <h3>{{isset($fabricCustomer) ? $fabricCustomer->customer_name : 'NA'}}</h3>
-                                    {{-- <p>Shub_001</p> --}}
-                                    <p><i class='fas fa-phone'></i> {{isset($fabricCustomer) ? $fabricCustomer->contact : 'NA'}}</p>
+                                    <h3>{{isset($fabricCustomer->customer) ? $fabricCustomer->customer->name : 'Customer'}}</h3>
+                                    <p>{{isset($fabricCustomer->customer) ? $fabricCustomer->customer->customer_id : 'NA'}}</p>
+                                    <p>{{isset($fabricCustomer->customer) ? $fabricCustomer->customer->contact : 'NA'}}</p>
                                 </div>
                             </div>
                             <input type="hidden" name="total_payment_of_order" id="total_payment_of_order" value="{{isset($fabricCustomer) ? $fabricCustomer->total_amount : 0}}">
                             <input type="hidden" name="fabric_selling_slug" id="fabric_selling_slug" value="{{isset($fabricCustomer) ? $fabricCustomer->slug : ''}}">
+                            <input type="hidden" name="customer_id" id="customer_id" value="{{isset($fabricCustomer->customer) ? $fabricCustomer->customer->id : ''}}">
 
                             <div class="date_filter_box mobile_responsive">
                                 <a class="Outstanding_btn" id="Outstanding_btn">
@@ -30,7 +37,7 @@
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                     Bill History
                                 </a>
-{{-- 
+
                                 <div class="dropdown billing_history">
                                     <button class=" dropdown-toggle" type="button" data-toggle="dropdown">
                                         <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
@@ -43,9 +50,11 @@
                                             <img src="{{ url('assets/images/creadit.svg') }}" alt="creadit">
                                             Credit Bill</a>
                                     </div>
-                                </div> --}}
+                                </div>
                             </div>
                         </div>
+                        
+                       
 
 
                                           {{-- Advance received successfully ***************--}}
@@ -115,7 +124,7 @@
                                             <h4>₹{{isset($fabricCustomer) ? number_format($fabricCustomer->total_amount,2) : 0}}</h4>
                                         </div>
                                     </div>
-                                    @if(isset($fullPaymentDone) && !$fullPaymentDone)
+                                    @if($fabricCustomer->payment_status != "1")
                                     <a class="view_btn" data-toggle="modal" data-target="#PayAdvance" id="pay_button">Pay
                                         Amount</a>
                                         @else
@@ -130,6 +139,7 @@
                         <div id="main">
                             <div class="row">
                                 @if (sizeof($relatedItems) > 0 && isset($relatedItems))
+                             
                                 @foreach ($relatedItems as $index =>$item)
                                 <div class="col-md-6 col-sm-12">
                                     <div class="accordion" id="faqGarment">
@@ -178,7 +188,7 @@
                                                             <div class="item_name_box1" style="border-right: none">
                                                                 <label for="">Fabric Images</label>
                                                                 <div class="upload_Garment_img">
-                                                                    @if (isset($item->getInventory->images) && !empty($item->getInventory->images) && (is_array($item->getInventory->images) || is_object($item->getInventory->images)))
+                                                                    @if (isset($item->getInventory->images) && !empty($item->getInventory->images) && (is_array($item->getInventory->images) || Str::isJson($item->getInventory->images)))
                                                                     @foreach (json_decode($item->getInventory->images, true) as $image)
                                                                         <div class="edit_image">
                                                                             <img class="select_image"
@@ -232,13 +242,13 @@
                                     <div class="col-md-3 col-sm-4 col-6">
                                         <div class="item_name_box1 mb-3">
                                             <p class="item_name">Customer Name</p>
-                                            <p class="item_Shirt">{{isset($fabricCustomer) ? $fabricCustomer->customer_name : 'NA'}}</p>
+                                            <p class="item_Shirt">{{isset($fabricCustomer->customer) ? $fabricCustomer->customer->name : 'NA'}}</p>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 col-6">
                                         <div class="item_name_box1 mr_btn">
                                             <p class="item_name">Phone No.</p>
-                                            <p class="item_Shirt">{{isset($fabricCustomer) ? $fabricCustomer->contact : 'NA'}}</p>
+                                            <p class="item_Shirt">{{isset($fabricCustomer->customer) ? $fabricCustomer->customer->contact : 'NA'}}</p>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 col-6">
@@ -262,7 +272,7 @@
                                     <div class="col-md-3 col-sm-4 col-6">
                                         <div class="item_name_box1 mr_btn">
                                             <p class="item_name">Paid Amount</p>
-                                            <p class="item_Shirt">₹{{isset($fabricCustomer) ? $fabricCustomer->t_paid_amount : 0}}</p>
+                                            <p class="item_Shirt">₹{{isset($fabricCustomer->t_paid_amount) ? $fabricCustomer->t_paid_amount : 0}}</p>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 col-6">
@@ -279,23 +289,29 @@
                                 <h1 class="pay_heading">Payment Mode</h1>
                                 <div class="table_main_section mb-0" role="tabpanel">
                                     <div class="row">
-                                        <div class="col-md-4 col-sm-4 col-4">
+                                        <div class="col-md-3 col-sm-3 col-3">
                                             <div class="payment_box" id="cash_pay" onclick="makeActiveCash(this)">
                                                 <img src="{{ url('assets/images/rupee.png') }}" alt="Cash">
                                                 <p>Cash</p>
                                             </div>
                                         </div>
                                         {{-- onclick="makeActive(this,'1')" --}}
-                                        <div class="col-md-4 col-sm-4 col-4">
+                                        <div class="col-md-3 col-sm-3 col-3">
                                             <div class="payment_box" id="card_pay" onclick="makeActiveCard(this)">
                                                 <img src="{{ url('assets/images/atm-card.png') }}" alt="Card">
                                                 <p>Card</p>
                                             </div>
                                         </div>
-                                        <div class="col-md-4 col-sm-4 col-4">
+                                        <div class="col-md-3 col-sm-3 col-3">
                                             <div class="payment_box" id="upi_pay" onclick="makeActiveUpi(this)">
                                                 <img src="{{ url('assets/images/upi.png') }}" alt="UPI">
                                                 <p>UPI</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-sm-3 col-3">
+                                            <div class="payment_box" id="credit_pay" onclick="makeActiveCoupon(this)">
+                                                <img src="{{ url('assets/images/coupon.png') }}" alt="UPI">
+                                                <p>Credit Coupon</p>
                                             </div>
                                         </div>
                                         <div class="col-lg-12 col-md-12 col-sm-12 mt-4" id="advance_amount_cash" style="display: none;">
@@ -323,6 +339,27 @@
                                          
                                             </div>
                                         </div>
+                                          {{-- coupon --}}
+                                          <div class="col-lg-12 col-md-12 col-sm-12 mt-3" id="coupon_div_first"  style="display: none;">
+                                            <div class="input_box input_width">
+                                                <label for="">Credit Coupon Code</label>
+                                                <input type="text" name="coupon_code" id="coupon_code" value=""
+                                                    placeholder="Coupon Code" oninput="checkCouponCode(this)" >
+                                                    <span id="cr_coupon_error" class="arror_text"></span>
+                                                    <span id="cr_coupon" class="arror_text" style="color:green !important;"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-12 col-md-12 col-sm-12 mt-3" id="credit_coupon_amount_div_first" style="display: none;">
+                                            <div class="input_box input_width">
+                                                <label for="">Credit Coupon Amount</label>
+                                                <input type="number" min="0" readonly name="credit_coupon_amount" id="credit_coupon_amount" value="" id="customerName"
+                                                    placeholder="Credit Coupon Amount" class="disabled_input">
+                                                    <span id="pay_amount" class="arror_text"></span>
+                                            </div>
+                                        </div>
+                                        {{-- end --}}
+
+                                        
                                       <div class="col-md-12 my-3">
                                         <p id="payment_option" class="arror_text"></p>
                                       </div>
@@ -447,6 +484,48 @@
              }
          }
  </script>
+ <script>
+    function checkCouponCode(that)
+    {
+
+        let couponCode = that.value;
+        let customerId = $("#customer_id").val();
+        toastr.options = {
+                                        "timeOut": "1000" 
+                                    };
+                        $.ajax({
+                            url: "{{ route('check-credit-coupon') }}",
+                            method: "get",
+                            dataType: "json",
+                            data: {
+                                "_token":  "{{ csrf_token() }}",
+                                "coupon_code": couponCode,
+                                "customer_id" : customerId,
+                            },
+                            success: function(response) {
+                                if(response.status)
+                                {
+                                    $("#cr_coupon_error").text("");
+                                    $("#credit_coupon_amount").val(response.amount);
+                                    $("#cr_coupon").text("Valid Credit Coupon");
+                                    $("#pay_amount").text(""); 
+                                }
+                            },
+                            error: function(xhr, request, status, errorsponse) {
+                              
+                                const response = JSON.parse(xhr.responseText);
+                                if (response.error) {
+                                    errorMessage = response.error;
+                                    $("#credit_coupon_amount").val('');
+                                    $("#cr_coupon").text("");
+                                    $("#cr_coupon_error").text(errorMessage);
+                                }else{
+                                    toastr.error("Something went wrong");
+                                }
+                            }
+                        });
+    }   
+</script>
 <script>
     function submitAmount(that)
     {
@@ -455,10 +534,14 @@
             $("#payment_option").text("Please select one of the payment option");
             return false;
         }
+       
         const messageSelector  = "#pay_amount";
+        let customerId         = $("#customer_id").val();
         var cashAmount         = document.getElementById("cash_amount");
         var cardAmount         = document.getElementById("card_amount");
         var upiAmount          = document.getElementById("upi_amount");
+        var couponElement      = document.getElementById("coupon_code");
+        var creditCouponAmount = document.getElementById("credit_coupon_amount");
         let slug               = $("#fabric_selling_slug").val();
 
                  toastr.options = {
@@ -473,7 +556,10 @@
                                 "fabric_selling_slug": slug,
                                 "cashAmount"         : cashAmount.value,
                                 "cardAmount"         : cardAmount.value,
-                                "upiAmount"          : upiAmount.value
+                                "upiAmount"          : upiAmount.value,
+                                "customer_id"        : customerId,
+                                "couponCode"         : couponElement.value,
+                                "creditCouponAmount" : creditCouponAmount.value,
                             },
                             success: function(response) {
                                 if(response.status)
