@@ -520,10 +520,18 @@ class DeliveryController extends Controller
         return $response;
     }
 
-    public function deliveryRequestOrderReciving($qr)
+    public function deliveryRequestOrderReciving(Request $request ,$qr)
     {
         try {
-            $checkStatus = OrderItemStatus::where('item_qr', $qr)->first();
+            Log::channel('Delivery')->info(" deliveryRequestOrderReciving Request: " . json_encode($request->all()));
+        $validator = Validator::make($request->all(), [
+            'order_id' => 'required|exists:orders,id',
+        ]);
+
+        if ($validator->fails()) {
+            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+        }
+            $checkStatus = OrderItemStatus::where('item_qr', $qr)->where('order_id',$request->order_id)->first();
             if ($checkStatus) {
                 if ($checkStatus->delivery_status == '1' || $checkStatus->delivery_status == '2' || $checkStatus->delivery_status == '3' || $checkStatus->delivery_status == '4') {
                     $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11]);
@@ -544,7 +552,7 @@ class DeliveryController extends Controller
                     $response = apiResponse($this->error_code, $this->error, "This item is not in request list");
                 }
             } else {
-                $response = apiResponse($this->error_code, $this->error, "Invalid Qr code");
+                $response = apiResponse($this->error_code, $this->error, "Invalid Qr code for selcted order item");
             }
         } catch (\Exception $e) {
             Log::channel('Exception')->info("deliveryRequestOrderReciving FUNCTION EXCEPTION : " . $e->getMessage());
