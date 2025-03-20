@@ -377,7 +377,7 @@ class FabricSellingController extends Controller
     {
         try{
             $referer = $request->header('referer');
-            $fabricSellingData = $this->fabricSelling->with('getFabricSellingItems')
+            $fabricSellingData = $this->fabricSelling->with('getFabricSellingItems','customer')
                                                       ->withSum('getPayments as t_paid_amount','paid_amount')
                                                       ->firstWhere('slug',$fabricSellingSlug);
             if(!$fabricSellingData)
@@ -396,19 +396,19 @@ class FabricSellingController extends Controller
                     return isset($row->fabricSellingOrder->getFabricSellingItems) ? count($row->fabricSellingOrder->getFabricSellingItems) : 0;
                 })
                 ->editColumn('payment_type',function($row){
-                    if(isset($row->payment_type) && !empty($row->payment_type))
-                    {
-                        $paymentMode = json_decode($row->payment_type,true);
-                        foreach($paymentMode as $type)
+                        if(isset($row->payment_type) && !empty($row->payment_type))
                         {
-                            $paymentTypes = [];
-                            $paymentTypes[] = $type == '1' ? "Cash Payment" :
-                            ($type == '2' ? "Card Payment" : 
-                            ($type == '3' ? "Upi Payment" :
-                             "Credit Coupon payment"));
-                        }   
-                        return $paymentTypes;
-                    }
+                            $paymentType = json_decode($row->payment_type,true);
+                            $paymentMode = [];
+                            foreach($paymentType as $type)
+                            {
+                                $paymentMode[] = $type == '1' ? "Cash Payment" :
+                                 ($type == '2' ? "Card Payment" : 
+                                 ($type == '3' ? "Upi Payment" :
+                                  "Credit Coupon payment"));
+                            }
+                            return $paymentMode;
+                        }  
                 })
                 ->editColumn('created_at',function($row){
                     return date('d-m-Y',strtotime($row->created_at));
