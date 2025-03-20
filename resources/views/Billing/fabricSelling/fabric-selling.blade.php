@@ -32,67 +32,6 @@
                                             <table class="table_tbody">
 
                                             </table>
-                                            {{-- <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td>
-                                                        <a class="user_link" href="{{ route('fabric-selling-details') }}">
-                                                            <div class="Trial_Image">
-                                                                <img class="Design_Image_td"
-                                                                    src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                    alt="Design Image">
-                                                                Piyush Singh
-                                                            </div>
-                                                        </a>
-                                                    </td>
-                                                    <td>3</td>
-                                                    <td>2</td>
-                                                    <td>6000</td>
-                                                    <td>Praveen</td>
-                                                    <td>
-                                                        <p class="panding_status">Pending</p>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>
-                                                        <a class="user_link" href="{{ route('fabric-selling-details') }}">
-                                                            <div class="Trial_Image">
-                                                                <img class="Design_Image_td"
-                                                                    src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                    alt="Design Image">
-                                                                Ankul Prashad
-                                                            </div>
-                                                        </a>
-                                                    </td>
-                                                    <td>2</td>
-                                                    <td>6000</td>
-                                                    <td>Praveen</td>
-                                                    <td>
-                                                        <p class="panding_status">Pending</p>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>
-                                                        <a class="user_link" href="{{ route('fabric-selling-details') }}">
-                                                            <div class="Trial_Image">
-                                                                <img class="Design_Image_td"
-                                                                    src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                    alt="Design Image">
-                                                                Manish Sharma
-                                                            </div>
-                                                        </a>
-                                                    </td>
-                                                    <td>2</td>
-                                                    <td>6000</td>
-                                                    <td>Praveen</td>
-                                                    <td>
-                                                        <p class="paid_status">Paid</p>
-                                                    </td>
-
-                                                </tr>
-                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -114,7 +53,7 @@
                 'bLengthChange'   : true,
                 'searching'       : true,
                 'info'            : true,
-                'language'        : { "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',},
+                'language'        : {     "searchPlaceholder": "Search customer","processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',},
                  ajax             : {
                               url : "{{route('fabric-selling')}}"      
                  },
