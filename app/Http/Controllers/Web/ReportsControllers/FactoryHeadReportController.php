@@ -150,6 +150,12 @@ class FactoryHeadReportController extends Controller
                     $q1->where('comment','Incentive')->where('transaction_type',1);
                 }],'amount')
                 ->withCount('getItemDetail as article_count');
+
+                $totalAmount        = number_format($allTailors->get()->sum('t_amount'), 2);
+                $totalStichAmount   = number_format($allTailors->get()->sum('t_stich_amount'), 2);
+                $totalExtraAmount   = number_format($allTailors->get()->sum('extra_amount'), 2);
+                $totalAdvanceAmount = number_format($allTailors->get()->sum('t_advance_amount'), 2);
+                $totalBalanceAmount = number_format($allTailors->get()->sum('balance'), 2);
        
                 if($request->ajax())
                 {
@@ -179,6 +185,7 @@ class FactoryHeadReportController extends Controller
                                 </a>
                             </div>';
                    })
+                   ->with(['t_amount' => $totalAmount,'totalStichAmount' => $totalStichAmount,'totalExtraAmount' => $totalExtraAmount,'totalAdvanceAmount' => $totalAdvanceAmount,'totalBalanceAmount' => $totalBalanceAmount])
                    ->rawColumns(['action','t_stich_amount','t_advance_amount','t_amount','extra_amount'])
                        ->make(true);
                    return $tailorReports;
