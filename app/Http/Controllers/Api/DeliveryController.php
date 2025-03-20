@@ -68,7 +68,7 @@ class DeliveryController extends Controller
                         'customer_id' => $customer->customer_id,
                         'customer_name' => $customer->name,
                         'customer_mob' => $customer->contact,
-                        'profile_picture' =>getS3urls($customer->avtar),
+                        'profile_picture' => getS3urls($customer->avtar),
                         'created_at' => $customer->created_at,
                         'order_count' => $orderCounts[$customer->id] ?? 0,
                     ];
@@ -319,7 +319,7 @@ class DeliveryController extends Controller
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
                         'customer_mob'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
                         'profile_picture' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
-                        'order_count' => $orderCounts[$orderStatus->customer->customer_id] ?? 0,
+                        'order_count' => $orderCounts[$orderStatus->customer->id] ?? 0,
 
 
                     ];
@@ -520,18 +520,18 @@ class DeliveryController extends Controller
         return $response;
     }
 
-    public function deliveryRequestOrderReciving(Request $request ,$qr)
+    public function deliveryRequestOrderReciving(Request $request, $qr)
     {
         try {
             Log::channel('Delivery')->info(" deliveryRequestOrderReciving Request: " . json_encode($request->all()));
-        $validator = Validator::make($request->all(), [
-            'order_id' => 'required|exists:orders,id',
-        ]);
+            $validator = Validator::make($request->all(), [
+                'order_id' => 'required|exists:orders,id',
+            ]);
 
-        if ($validator->fails()) {
-            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
-        }
-            $checkStatus = OrderItemStatus::where('item_qr', $qr)->where('order_id',$request->order_id)->first();
+            if ($validator->fails()) {
+                return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+            }
+            $checkStatus = OrderItemStatus::where('item_qr', $qr)->where('order_id', $request->order_id)->first();
             if ($checkStatus) {
                 if ($checkStatus->delivery_status == '1' || $checkStatus->delivery_status == '2' || $checkStatus->delivery_status == '3' || $checkStatus->delivery_status == '4') {
                     $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11]);
@@ -626,7 +626,7 @@ class DeliveryController extends Controller
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
                         'customer_mob'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
                         'profile_picture' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
-                        'order_count' => $orderCounts[$orderStatus->customer->customer_id] ?? 0,
+                        'order_count' => $orderCounts[$orderStatus->customer->id] ?? 0,
 
                     ];
                 });
