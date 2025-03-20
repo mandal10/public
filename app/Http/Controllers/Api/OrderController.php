@@ -1353,7 +1353,7 @@ class OrderController extends Controller
             if(!empty($getInventoryDetails)){
                 $getFbOrderItemDetails = $this->fabricSellingItem->whereId($fbOrderItemId)->first();
                 if(!empty($getFbOrderItemDetails)){
-                    if($getFbOrderItemDetails->article_no == $getInventoryDetails->artical_no){
+                    if($getFbOrderItemDetails->article_no == $getInventoryDetails->article_no){
                         $getFbOrderItemDetails->update(['receive_by_inventory'=>1]);
                          return response()->json([
                                                     'status_code'           => $this->success_code,
