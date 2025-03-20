@@ -864,10 +864,10 @@ class OrderController extends Controller
                      
                     }else{
                         $tailorDetails[] = [
-                                                        'tailor_id'      => $getAllTailorsTakingMeasurement->tailor_id ??'',
-                                                        'tailor_name'    => $getAllTailorsTakingMeasurement->getUserDetail->name ??'',
-                                                        'occupuied_time' => 0 ??'',
-                                                    ];
+                                                'tailor_id'      => $getAllTailorsTakingMeasurement->tailor_id ??'',
+                                                'tailor_name'    => $getAllTailorsTakingMeasurement->getUserDetail->name ??'',
+                                                'occupuied_time' => 0 ??'',
+                                            ];
                     }                                             
                 }
 
