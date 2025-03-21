@@ -25,7 +25,8 @@
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
-                                <button type="button" id="sendDate" class="add_btn">Submit</button>
+                                <button type="button" class="add_btn" onclick="resetFilter(event)" style="background-color: #e11b1b !important">Reset</button>
+                                <button type="button" id="sendDate" class="add_btn ml-2">Submit</button>
                             </div>
                         </div>
                         <div class="row mb-3">
@@ -179,6 +180,7 @@
            "searching": true, 
            "info": true,
            "language": {
+            "searchPlaceholder": "Search..",
                "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
            },
            ajax: {
@@ -289,5 +291,15 @@
             });
         });
     });
+</script>
+<script>
+    function resetFilter(e)
+    {
+        e.preventDefault();
+        $("#toDate").val('');
+        $("#fromDate").val('');
+        $("#sendDate").click();
+        return true;
+    }
 </script>
 @endsection

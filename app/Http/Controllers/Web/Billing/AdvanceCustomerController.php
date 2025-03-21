@@ -113,6 +113,11 @@ class AdvanceCustomerController extends Controller
                             </div>
                         ';
                 })
+                ->filterColumn('customer_name', function($query, $keyword) {
+                    $query->whereHas('customer', function($query) use ($keyword) {
+                        $query->whereRaw("name like ?", ["%{$keyword}%"]);
+                    });
+                })
                 ->rawColumns(['action','customer_name','customer_contact','customer_id'])
                     ->make(true);
                 return $customersData;
@@ -258,7 +263,7 @@ class AdvanceCustomerController extends Controller
                     ->make(true);
                 return $bills;
             }
-            return view('Billing.advanceCustomer.billing-history')->with(['slug' => $customerSlug,'totalOutstandingBalance' => $totalOutstandingBalance,'referer' => $backUrlReferer]);
+            return view('Billing.advanceCustomer.billing-history')->with(['slug' => $customerSlug,'totalOutstandingBalance' => $totalOutstandingBalance,'referer' => $backUrlReferer,'customer' => $customer]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller . ' in BillingHistory()','MFD_Web');

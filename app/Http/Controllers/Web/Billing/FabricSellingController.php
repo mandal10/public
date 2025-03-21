@@ -23,6 +23,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 
+use function Laravel\Prompts\alert;
+
 class FabricSellingController extends Controller
 {
     use StatusTrait;
@@ -85,7 +87,7 @@ class FabricSellingController extends Controller
     public function FabricSelling(Request $request)
     {
         try{
-           $fabricCustomers = $this->fabricSelling->with('getFabricSellingItems','getSalesman');
+           $fabricCustomers = $this->fabricSelling->with('getFabricSellingItems','getSalesman','customer');
            if(!$fabricCustomers)
            {
                 $notification = [
@@ -99,7 +101,7 @@ class FabricSellingController extends Controller
                 $customersList = DataTables::of($fabricCustomers)
                 ->editColumn('customer_name',function($row){
                     return   '<a class="user_link" href="'. route('fabric-selling-details',['id' => $row->slug]) .'">
-                                '.$row->customer_name.'
+                                '. $row->customer->name ?? 'NA'.'
                             </a>';
                 })
                 ->editColumn('payment_status',function($row){
@@ -114,8 +116,9 @@ class FabricSellingController extends Controller
                     return isset($row->getSalesman) ? $row->getSalesman->name : 'NA';
                 })
                 ->filterColumn('customer_name', function($query, $keyword) {
-                    $sql = "customer_name like ?";
-                    $query->whereRaw($sql, ["%{$keyword}%"]);
+                    $query->whereHas('customer', function($query) use ($keyword) {
+                        $query->whereRaw("name like ?", ["%{$keyword}%"]);
+                    });
                 })
                 ->rawColumns(['added_by','payment_status','customer_name'])
                 ->make(true);
@@ -140,7 +143,7 @@ class FabricSellingController extends Controller
     public function FabricSellingDetails($fabricSellingSlug)
     {
         try{
-            $fabricCustmer  = $this->fabricSelling->with('getSalesman')->firstWhere('slug',$fabricSellingSlug);
+            $fabricCustmer  = $this->fabricSelling->with('getSalesman','customer')->firstWhere('slug',$fabricSellingSlug);
             if(!$fabricCustmer)
             {
                 $notification = [
@@ -187,6 +190,7 @@ class FabricSellingController extends Controller
     {
         DB::beginTransaction();
         try{
+            // dd($request->all());
             $paymentType        = [];
             $paidAmountArray    = [];
 
@@ -194,6 +198,8 @@ class FabricSellingController extends Controller
             $cardAmount         = $request->cardAmount;
             $cashAmount         = $request->cashAmount;
             $fabricSellingSlug  = $request->fabric_selling_slug;
+            $couponCode         = $request->couponCode;
+            $creditCouponAmount = $request->creditCouponAmount;
 
             $fabricSellingOrder = $this->fabricSelling->with('getFabricSellingItems')->firstWhere(['slug' => $fabricSellingSlug]);
             
@@ -203,12 +209,36 @@ class FabricSellingController extends Controller
             $orderTotalAmount      = $fabricSellingOrder->total_amount;
             $minAmountRequired     = $orderTotalAmount;
 
-            if(!isset($upiAmount) && !isset($cashAmount) && !isset($cardAmount))
+            if(!isset($upiAmount) && !isset($cashAmount) &&  !isset($creditCouponAmount) && !isset($cardAmount))
             {
                 return response()->json(['status' => false, 'error' => "Please choose one of the payment option and fill some amount"], 400);
             }
+                #if credit coupon is there
+                if(isset($couponCode))
+                {
+                    $crCoupon = $this->creditCoupon->firstWhere(['coupon_code' => $couponCode,'customer_id' => $request->customer_id]);
+                    if (!$crCoupon) {
+                        return response()->json(['status' => false,'error' => 'Coupon code not found'], 404);
+                    }
+                    $crCouponStatus = $crCoupon->status;
+                    if (!$crCouponStatus) {
+                        return response()->json(['status' => false,'error' => 'Coupon code is inactive or invalid'], 400); 
+                    }
+                    if($crCoupon->order_id)
+                    {
+                        return response()->json(['status' => false,'error' => 'This coupon code has been already used'],400);
+                    }
+                    $crCouponAmount = $crCoupon->credit_amount;
+                    if ($crCouponAmount <= 0) {
+                        return response()->json(['status' => false,'error' => 'Coupon amount is invalid or zero'], 400); 
+                    }
+                    if($creditCouponAmount > $orderTotalAmount)
+                    {
+                        return response()->json(['status' => false, 'error' => "Credit coupon amount is bigger than order total payment"], 400);
+                    }
+                }
 
-            $totalPaidAmount = (isset($upiAmount) ? (int)$upiAmount : 0) + (isset($cardAmount) ? (int)$cardAmount : 0) + (isset($cashAmount) ? (int)$cashAmount : 0);
+            $totalPaidAmount = (isset($upiAmount) ? (int)$upiAmount : 0) + (isset($cardAmount) ? (int)$cardAmount : 0) + (isset($cashAmount) ? (int)$cashAmount : 0)  + (isset($creditCouponAmount) ? (int)$creditCouponAmount : 0);
             if($totalPaidAmount < $minAmountRequired)
             {
                 return response()->json(['status' => false, 'error' => "The amount you're paying is lower than the item's total cost which is" ." ₹". number_format($minAmountRequired,2) ."."], 400);
@@ -231,7 +261,31 @@ class FabricSellingController extends Controller
                 $paidAmountArray = Arr::add($paidAmountArray, 'upi', $upiAmount);
                 $paymentType[] = 3;
             }
-            $actualPaymentWithoutCoupon = $totalPaidAmount;
+            if(isset($creditCouponAmount)){
+                $paymentType[] = 4;
+            }
+            $actualPaymentWithoutCoupon = $totalPaidAmount - (isset($request->creditCouponAmount) ? (int)$creditCouponAmount : 0);
+            $creditCouponAmount = isset($request->creditCouponAmount) ? $creditCouponAmount : '';
+
+            $data = [
+                'payment_status'         => 1, 
+                'updated_by'             => $this->authInfo->getUserId() ?? Auth::user()->id
+            ];
+            $creditCoupon = isset($couponCode) ? $couponCode : null;
+            if($creditCoupon)
+            {
+                $data['credit_coupon']         = $creditCoupon;
+                $data['credit_coupon_amount']  = $creditCouponAmount ?? 0;
+
+                 #2 make credit coupon inactive
+                    $creditCouponData = [
+                              'status'                   => 0,
+                              'fabric_selling_order_id'  => $fabricSellingOrder->id, 
+                    ];
+                   $firstCreditCoupon =  $this->creditCoupon->firstWhere(['coupon_code' => $creditCoupon,'customer_id' => $request->customer_id]);
+                                            $firstCreditCoupon->update($creditCouponData);
+            }
+            $this->fabricSelling->where('slug',$fabricSellingSlug)->update($data);
 
             #4 . in payment table add payment data
             $amountWithoutGst = $this->calculateActualAmount($orderTotalAmount);
@@ -240,6 +294,7 @@ class FabricSellingController extends Controller
             $paymentData = [
                 'slug'                      => str()->random(10),
                 'fabric_selling_order_id'   => $fabricSellingOrder->id,
+                'customer_id'               => $request->customer_id,
                 'amount_with_payment_type'  => json_encode($paidAmountArray),
                 'paid_amount'               => isset($actualPaymentWithoutCoupon) ? (int)($actualPaymentWithoutCoupon) : 0 ,
                 'payment_type'              => json_encode($paymentType),
@@ -247,7 +302,7 @@ class FabricSellingController extends Controller
                 'bill_no'                   => 'BILL'.rand(2,50),
                 'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
-                // 'credit_coupon_id'          =>  $creditCoupon ? $firstCreditCoupon->id : null,
+                'credit_coupon_id'          =>  $creditCoupon ? $firstCreditCoupon->id : null,
             ];
             $this->payment->create($paymentData);
              #reduce inventory qty after payment

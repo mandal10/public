@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('coupon_code')->nullable()->index();
             $table->integer('customer_id')->nullable()->index();
             $table->integer('order_id')->nullable()->index();
+            $table->integer('fabric_selling_order_id')->nullable()->index();
             $table->float('credit_amount')->nullable();
             $table->boolean('status')->default(1)->comment("1 active and 0 for inactive");
             $table->text('remark')->nullable();

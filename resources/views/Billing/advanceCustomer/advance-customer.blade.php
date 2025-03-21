@@ -21,8 +21,8 @@
                                                     <th scope="col">S.No.</th>
                                                     <th scope="col">Customer Name</th>
                                                     <th scope="col">Customer ID</th>
-                                                    <th scope="col">Customer M. No.</th>
-                                                    <th scope="col">Salesman Name</th>
+                                                    <th scope="col">Customer Phone no.</th>
+                                                    {{-- <th scope="col">Salesman Name</th> --}}
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
@@ -45,10 +45,11 @@
                "serverSide": true,
                "ordering": false,
                "bLengthChange": true,
-               "searching": false, 
+               "searching": true, 
                "stateSave": true,
                "info": true,
                "language": {
+                "searchPlaceholder": "Search customer",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
@@ -70,9 +71,7 @@
                    {
                        "data": "customer_contact"
                    },
-                   {
-                       "data": "salesman_name"
-                   },
+                
                ]
            });
        });

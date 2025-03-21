@@ -24,6 +24,7 @@ class Payment extends Model
                             'payment_status',
                             'payment_type',
                             'amount_with_payment_type',
+                            'payment_category_status',
                             'added_by',
                             'updated_by',
                             'deleted_by'

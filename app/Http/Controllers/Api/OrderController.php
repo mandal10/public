@@ -864,10 +864,10 @@ class OrderController extends Controller
                      
                     }else{
                         $tailorDetails[] = [
-                                                        'tailor_id'      => $getAllTailorsTakingMeasurement->tailor_id ??'',
-                                                        'tailor_name'    => $getAllTailorsTakingMeasurement->getUserDetail->name ??'',
-                                                        'occupuied_time' => 0 ??'',
-                                                    ];
+                                                'tailor_id'      => $getAllTailorsTakingMeasurement->tailor_id ??'',
+                                                'tailor_name'    => $getAllTailorsTakingMeasurement->getUserDetail->name ??'',
+                                                'occupuied_time' => 0 ??'',
+                                            ];
                     }                                             
                 }
 
@@ -1233,8 +1233,6 @@ class OrderController extends Controller
             foreach($users as $user){
                 $fbSellingOrderCount = $this->fabricSelling->where([
                                                                         'added_by'         =>$user->id,
-                                                                        'payment_status'   =>1,
-                                                                        'status'           =>0,
                                                                     ])->count(); 
                 $latestFbSellingOrder = $this->fabricSelling->where([
                                                                         'added_by'         =>$user->id,
@@ -1244,8 +1242,7 @@ class OrderController extends Controller
                 $newOrderCount = $this->fabricSelling->where([
                                                                 'added_by'         =>$user->id,
                                                                 'payment_status'   =>1,
-                                                                'status'           =>0,
-                                                              ])->count(); 
+                                                            ])->whereIn('status',[0,1])->count(); 
                 if(!empty($latestFbSellingOrder)){
 
                     $userData[] = [
@@ -1370,6 +1367,7 @@ class OrderController extends Controller
                                             'message'            => 'Fabric selling Details.', 
                                             'order_id'           => $getOrders->id ??"",
                                             'order_no'           => $getOrders->order_no ??"",
+                                            'delivery_status'    => $getOrders->status ??"",
                                             'data'               => $orderDetails,
                                             'customerData'       => $customerData
                                         ],$this->success_code); 

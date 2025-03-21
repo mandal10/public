@@ -115,7 +115,7 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     /*-----------------------------------Get Order Routes(Salesman App Api)-----------------------------------*/
     Route::get('get-orders',[OrderController::class,'getOrders']);
     Route::get('get-orders-list/{customerId}',[OrderController::class,'getOrdersList']);
-    Route::get('get-orders-details/{orderId}',[OrderController::class,'getOrdersDetails']);
+    Route::get('get-orders-details/{orderId}',[OrderController::class,'getOrdersDetails']); 
     
     Route::post('create-order',[OrderController::class,'createOrder']);
 

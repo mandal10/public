@@ -20,6 +20,8 @@ class FabricSelling extends Model
                            'sub_total_amount',
                            'discount_voucher',
                            'discount',
+                           'credit_coupon',
+                           'credit_coupon_amount',
                            'total_amount',
                            'status',
                            'payment_status',
