@@ -571,7 +571,7 @@ class OrderController extends Controller
                             return response()->json([
                                                         'status_code'  => $this->error_code,
                                                         'status'       => $this->error,
-                                                        'message'      => 'Item delivery date must be samller then final delivery date.', 
+                                                        'message'      => 'Order delivery date must be greater then item delivery date.', 
                                                     ],$this->error_code);
                         }
                     }
