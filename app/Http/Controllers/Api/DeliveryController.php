@@ -497,7 +497,7 @@ class DeliveryController extends Controller
                     'mf_id' => $itemdata->item->mfid,
                     'out_fabric'       => ($itemdata->item->inventory_id) ? "No" : "Yes" ?? '',
                     'embroidery'       => ($itemdata->item->embroidery_amount > 0) ? "Yes" : "No" ?? '',
-                    'approve_status' =>($itemdata->delivery_status == 3) ? true:false,
+                    'approve_status' => ($itemdata->delivery_status == 3) ? true : false,
                     'delivery_date' => $itemdata->item->delivery_date,
                     'garment_photo' => $garmentPhoto,
                     'current_status' => $statusLabels[$itemdata->item_current_status] ?? 'Unknown Status',
@@ -806,7 +806,7 @@ class DeliveryController extends Controller
                     'garment_photo' => $garmentPhoto,
                     'current_status' => $statusLabels[$itemdata->item_current_status] ?? 'Unknown Status',
                     'febric_photo' => $fabricImage,
-                   'embroidery_amount'       => optional($itemdata->item)->embroidery_amount,
+                    'embroidery_amount'       => optional($itemdata->item)->embroidery_amount,
                     'steaching_amount'       => optional($itemdata->item)->stitching_amount,
                     'fev_quantity'       => optional($itemdata->item)->qty,
                     'total_amount'       => optional($itemdata->item)->total_amount,
@@ -1071,10 +1071,23 @@ class DeliveryController extends Controller
         try {
             $orderItemData = [];
             $orderAllDetails = FabricSellingItem::where('fabric_selling_id', $request->order_id)->with('getInventory')->get();
+
             if (count($orderAllDetails) > 0) {
                 foreach ($orderAllDetails as $ordr) {
+                    // ************************** fabric photo ************************************//
+                    $images = optional($ordr->getInventory)->images ?? '[]';
+                    $imagesArray = is_string($images) ? json_decode($images, true) : $images;
+                    
+                    if (json_last_error() !== JSON_ERROR_NONE) {
+                        $imagesArray = [];
+                    }
+                    
+                    $firstImage = is_array($imagesArray) && !empty($imagesArray) ? reset($imagesArray) : null;
+                    
+                    $fabricImage = isset($firstImage) ? $this->getS3urls($firstImage) : null;
                     $orderItemData[] = [
                         'mf_id' => $ordr->mfid,
+                        'fabric_img'=>$fabricImage,
                         'article_id' => $ordr->article_no,
                         'qyt' => $ordr->qty,
                         'amount' => $ordr->fabric_amt,
