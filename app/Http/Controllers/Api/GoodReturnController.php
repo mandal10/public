@@ -317,18 +317,18 @@ class GoodReturnController extends Controller
                     if(count($getVendorBill->getBillDetails)){
                         foreach($getVendorBill->getBillDetails as $getBillDetails){
                             $articleList[] = [
-                                                'id'                => $getBillDetails->id ??'',
-                                                'bill_id'           => $getBillDetails->bill_id ??'',
-                                                'article'           => $getBillDetails->artical_no ??'',
-                                                'bill_no'           => $getVendorBill->bill_no ??'',
-                                                'tax_amount'        => $getVendorBill->tax_amount ??'',
-                                                'freight_amt'       => $getVendorBill->freight_amt ??'',
-                                                'freight_hsn'        => $getVendorBill->getFreightAmountDetails->hsn ??'',
-                                                'total_freight_amt' => $getVendorBill->total_freight_amt ??'',
-                                                'other_charges'     => $getVendorBill->other_charges ??'',
-                                                'net_amount'        => $getVendorBill->net_amount ??'',
-                                                'bill_discount'     => $getVendorBill->discount ??'',
-                                                'article_discount'  => $getBillDetails->discount ??'',
+                                                'id'                   => $getBillDetails->id ??'',
+                                                'bill_id'              => $getBillDetails->bill_id ??'',
+                                                'article'              => $getBillDetails->artical_no ??'',
+                                                'bill_no'              => $getVendorBill->bill_no ??'',
+                                                'tax_amount'           => $getVendorBill->tax_amount ??'',
+                                                'freight_amt'          => $getVendorBill->freight_amt ??'',
+                                                'freight_hsn'          => $getVendorBill->getFreightAmountDetails->hsn ??'',
+                                                'total_freight_amt'    => $getVendorBill->total_freight_amt ??'',
+                                                'other_charges'        => $getVendorBill->other_charges ??'',
+                                                'net_amount'           => $getVendorBill->net_amount ??'',
+                                                'bill_discount'        => $getVendorBill->discount ??'',
+                                                'article_discount'     => $getBillDetails->discount ??'',
                                                 'article_qty'          => $getBillDetails->qty ??'',
                                                 'article_hsn_code'     => $getBillDetails->hsn_code ??'',
                                                 'article_total_amount' => $getBillDetails->total_amount ??'',
@@ -348,7 +348,7 @@ class GoodReturnController extends Controller
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
-                                            'message'      => 'Good Return Not Found !!', 
+                                            'message'      => 'Good Return Not Found.', 
                                         ],$this->error_code);
             }
         }catch(\Throwable $e){
