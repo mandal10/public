@@ -303,6 +303,7 @@ class FabricSellingController extends Controller
                 'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
                 'credit_coupon_id'          =>  $creditCoupon ? $firstCreditCoupon->id : null,
+                'payment_category_status'   =>  2 //for delivery payment
             ];
             $this->payment->create($paymentData);
              #reduce inventory qty after payment
@@ -373,22 +374,29 @@ class FabricSellingController extends Controller
      * @param fabric selling slug
      * @return datatable
      */
-    public function getBillHistory($fabricSellingSlug,Request $request)
+    // public function getBillHistory($fabricSellingSlug,Request $request)
+    public function getBillHistory(Request $request,$customerSlug)
     {
         try{
             $referer = $request->header('referer');
-            $fabricSellingData = $this->fabricSelling->with('getFabricSellingItems','customer')
-                                                      ->withSum('getPayments as t_paid_amount','paid_amount')
-                                                      ->firstWhere('slug',$fabricSellingSlug);
-            if(!$fabricSellingData)
+                                                      
+             $customer = $this->customer->with('fabricOrders','fabricOrders.getFabricSellingItems')
+                                        ->withSum(['getPayments as t_paid_amount' => function($query){
+                                            $query->whereNotNull('fabric_selling_order_id');
+                                        }],'paid_amount')
+                                        ->firstWhere('slug',$customerSlug);
+
+            if(!$customer)
             {
                 $notification = [
-                    'message'    => "Fabric selling record not found!!",
+                    'message'    => "Customer no found!!",
                     'alert-type' => "error",
                 ];
                 return redirect()->back()->with($notification);
             }
-            $fabricSellingBillHistory = $this->payment->with('fabricSellingOrder','fabricSellingOrder.getFabricSellingItems')->where('fabric_selling_order_id',$fabricSellingData->id);
+           
+            $fabricSellingBillHistory = $this->payment->with('fabricSellingOrder','fabricSellingOrder.getFabricSellingItems')->where('customer_id',$customer->id)->whereNotNull('fabric_selling_order_id');
+
             if($request->ajax())
             {
                 $billData = DataTables::of($fabricSellingBillHistory)
@@ -434,7 +442,7 @@ class FabricSellingController extends Controller
                 ->make(true);
                 return $billData;
             }
-            return view('Billing.fabricSelling.billingHistory')->with(['referer' => $referer,'fabricSellingData' => $fabricSellingData]);
+            // return view('Billing.fabricSelling.billingHistory')->with(['referer' => $referer]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' getBillHistory() function','MFD_Web');

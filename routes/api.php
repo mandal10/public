@@ -147,8 +147,9 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     Route::get('edit-good-return/{goodReturnId}',[GoodReturnController::class,'edit']);
     Route::post('update-good-return',[GoodReturnController::class,'update']);
     
-    /*---------------------------------------Good Return Changes Routes --------------------------------------*/
-    Route::get('get-bill-article/{vendorId}',[GoodReturnController::class,'getVendorArticles']);
+    /*---------------------------------------Good Return Newc Changes Routes --------------------------------------*/
+    Route::get('get-vendor-article-list/{vendorId}',[GoodReturnController::class,'getVendorArticles']);
+    Route::get('get-article-bill-details/{articleNo}',[GoodReturnController::class,'getBillDetailsOfArticle']);
 
     /*-----------------------------------Extra Fabric Routes(Inventory App Api)-----------------------------------*/
     Route::get('get-extra-fabric-list',[ExtraFabricController::class,'index']);

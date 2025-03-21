@@ -29,7 +29,8 @@
                             </div>
                             <div class="date_filter_box mobile_responsive">
                                 <a class="Outstanding_btn" id="outstanding_bal">
-                                    Outstanding Bal. : ₹{{ isset($advanceAmount) && isset($order) ? ($order->advance_payment_status == 1 ? number_format(($order->total_payment - $advanceAmount),2) : number_format($order->total_payment, 2))  : '0' }}
+                                 Outstanding Bal. : ₹{{ isset($outstandingbalance) ? $outstandingbalance : 0 }}
+                                    {{-- Outstanding Bal. : ₹{{ isset($advanceAmount) && isset($order) ? ($order->advance_payment_status == 1 ? number_format(($order->total_payment - $advanceAmount),2) : number_format($order->total_payment, 2))  : '0' }} --}}
                                 </a>
 
                                 {{-- <a class="Outstanding_btn" id="outstanding_bal_after_pay"  @if(isset($order) && $order->advance_payment_status == 1) style="display:block;" @else style="display:none;" @endif>
@@ -228,7 +229,7 @@
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Item ID</p>
-                                                            <p class="item_Shirt">{{isset($item) ? Str::ucfirst($item->item_name . '_' . str()->random(2)): 'NA'}}</p>
+                                                            <p class="item_Shirt">{{isset($item->getGarments) ? mb_substr($item->getGarments->name, 0, 2) . '_' . $item->id: 'NA'}}</p>
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Fabric Amount X Quantity</p>
@@ -236,8 +237,8 @@
                                                         </div>
 
                                                         <div class="item_name_box1">
-                                                            <p class="item_name">Total Amount</p>
-                                                            <p class="item_Shirt" style="color:#34C201;">₹{{ isset($item) ?  number_format($item->total_amount , 2) : '0' }}</p>
+                                                            <p class="item_name">Fabric Total Amount</p>
+                                                            <p class="item_Shirt" style="color:#34C201;">₹{{ isset($item) ?  number_format(($item->fabric_amount * $item->qty) , 2) : '0' }}</p>
                                                         </div>
                                                     </div>
                                                     <div class=" upload_Garment_image">
@@ -316,13 +317,14 @@
                                                             <div class="col-md-6">
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Total Amount</p>
-                                                                    <p class="item_Shirt">₹{{ isset($item) ?  number_format($item->total_amount , 2) : '0' }}</p>
+                                                                    <p class="item_Shirt">₹{{ isset($item) ?  number_format(($item->embroidery_amount + $item->embroidery_amount + $item->stitching_amount ) , 2) : '0' }}</p>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </div>
                                                     <div class="grand_total_box">
                                                         <div class="row">
+                                                            
                                                             <div class="col-md-6 col-sm-6 col-6">
                                                                 <p>Grand Total</p>
                                                             </div>
@@ -621,7 +623,8 @@
                                         {   
                                             let totalAmount  = $("#total_payment_of_order").val();
                                             let dueAmount = parseInt(totalAmount) - parseInt(response.totalAmountPaid);
-                                            $("#outstanding_bal").html("Outstanding Bal.: ₹" + dueAmount);
+                                            // $("#outstanding_bal").html("Outstanding Bal.: ₹" + dueAmount);
+                                              $("#outstanding_bal").html("Outstanding Bal.: ₹" + response.outstandingbalance);
                                             $("#paid_advance_h4").html("₹" + response.totalAmountPaid);
                                             $("#pay_advance_modal").click();
                                             $("#paid_advance").text(response.totalAmountPaid);

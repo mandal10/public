@@ -33,19 +33,12 @@
                                 <a class="Outstanding_btn" id="Outstanding_btn">
                                     Outstanding Bal. : {{isset($fabricCustomer) && isset($totalPaidAmount) ? number_format(((int)$fabricCustomer->total_amount - $totalPaidAmount),2) : 0}}
                                 </a>
-                             {{-- 
-                                            <a href="{{ route('fabric-selling-bill-history',['id' => $fabricCustomer->slug]) }}" class="add_btn">
-                                                <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
-                                                Bill History
-                                            </a> --}}
+                         
                                             <a href="{{ route('billing-history',['id' => $fabricCustomer->customer->slug]) }}" class="add_btn">
                                                 <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
-                                               Order Bill History
+                                                Bill History
                                             </a>
-                                            <a href="{{ route('fabric-selling-bill-history',['id' => $fabricCustomer->slug]) }}" class="add_btn ml-2">
-                                                <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
-                                               Fabric Bill History
-                                            </a>
+                                        
 
                                 <div class="dropdown billing_history">
                                     <button class=" dropdown-toggle" type="button" data-toggle="dropdown">
@@ -55,7 +48,7 @@
                                         <a href="">
                                             <img src="{{ url('assets/images/history.svg') }}" alt="history">
                                             Order History</a>
-                                        <a href="">
+                                        <a href="{{route('credit-bill',['id' => $fabricCustomer->customer->slug])}}">
                                             <img src="{{ url('assets/images/creadit.svg') }}" alt="creadit">
                                             Credit Bill</a>
 
@@ -64,9 +57,6 @@
                             </div>
                         </div>
                         
-                       
-
-
                                           {{-- Advance received successfully ***************--}}
                                           <button id="open_success_modal" data-toggle="modal" data-target="#successfullyModal" class="d-none"></button>
                                           <div class="modal" id="successfullyModal">

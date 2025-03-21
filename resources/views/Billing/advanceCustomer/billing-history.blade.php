@@ -6,6 +6,8 @@
         <div class="container-fluid">
             <div class="row">
                 <div class="col-md-12">
+                  
+
                     <div class="content-area">
                     
                         <a href="{{$referer}}" id="back_route" class="back_arrow">
@@ -24,7 +26,7 @@
                                     <p id="c_contact"></p>
                                 </div>
                             </div>
-                            <div class="date_filter_box mobile_responsive">
+                            <div class="date_filter_box mobile_responsive"> 
                                 <a class="Outstanding_btn" id="outstanding_bal">
                                     Outstanding Bal. : ₹{{number_format(isset($totalOutstandingBalance) ? $totalOutstandingBalance : 0)}}
                                 </a>
@@ -32,7 +34,6 @@
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                     Bill History
                                 </a>
-
                                 <div class="dropdown billing_history">
                                     <button class=" dropdown-toggle" type="button" data-toggle="dropdown">
                                         <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
@@ -49,122 +50,79 @@
                             </div>
                         </div>
 
-                        <div class="table_main_section mt-5">
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <div class="table-responsive">
-                                        <table class="table data-table">
-                                            <thead class="table_thead table_th_space">
-                                                <tr>
-                                                    <th scope="col">#S.No.</th>
-                                                    <th scope="col">Order ID</th>
-                                                    <th scope="col">Total item</th>
-                                                    <th scope="col">Bill No.</th>
-                                                    <th scope="col">GST</th>
-                                                    <th scope="col">Total Amount</th>
-                                                    {{-- <th scope="col">Grand Total</th> --}}
-                                                    <th scope="col">Credit Coup. Amount</th>
-                                                    <th scope="col">Paid Amount</th>
-                                                    <th scope="col">Payment Modes</th>
-                                                    <th scope="col">Order delivered</th>
-                                                    <th scope="col">Created at</th>
-                                                    <th scope="col">Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody class="table_tbody">
-                                            </tbody>
-                                        </table>
-                                    </div>
+                        <div class="">
+                            <div class="heading_box" style="align-items: baseline;">
+                            
+                                <ul class="nav nav-tabs running_Order_tab_box mt-4" role="tablist">
+                                    <li class="nav-item mr-3">
+                                        {{-- <a class="nav-link active" data-toggle="tab" href="#CompleteTab" id="complete_tab" role="tab">
+                                            Complete</a> --}}
+                                            <a class="nav-link active" onclick="renderPartialView(this)" id="complete_tab" role="tab">
+                                                Order Bill History</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link"  onclick="renderPartialView(this)" id="pending_tab"  role="tab">Fabric Bill History</a>
+                                    </li>
+                                </ul>
+            
+                            </div>
+                            <div class="tab-content">
+                                <div class="tab-pane active table_main_section" id="CompleteTab" role="tabpanel">
                                 </div>
                             </div>
                         </div>
+
+                     
                     </div>
                 </div>
+
             </div>
+           
         </div>
-        <script>
-            var table;
-            let currentUrl        = window.location.href;
-            let slug              = currentUrl.split("/").pop();
-            let url               = `{{ url('billing/billing-history') }}/${slug}`;    
-       $(document).ready(function() {
-           table = new $('.data-table').DataTable({
-               "processing": true,
-               "serverSide": true,
-               "ordering": false,
-               "bLengthChange": true,
-               "stateSave": true,
-               "searching": false, 
-               "info": true,
-               "language": {
-                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
-               },
-               ajax: {
-                   url: url,
-               },
-               "columns": [{
-                       "data": "id",
-                       "render":function(data, type, row, meta)
-                       {
-                        return meta.settings._iDisplayStart + meta.row + 1;
-                       }
-                   },
-                   {
-                       "data": "order_id"
-                   },
-                   {
-                       "data": "total_item",
-                   },
-                   {
-                       "data": "bill_no"
-                   },
-                   {
-                       "data": "gst_amount"
-                   },
-                   {
-                       "data": "total_amount"
-                   },
-                   {
-                        "data" : "credit_coupon_id"
-                   },
-                   {
-                        "data" : "paid_amount"
-                   },
-                   {
-                       "data": "payment_type"
-                   },
-                   {
-                       "data" : "order_delivered"
-                   },
-                   {
-                       "data" : "created_at"
-                   },
-                   {
-                       "data" : "action"
-                   }
-               ],
-               drawCallback: function(settings) { 
-
-                   let orderHistoryRoute = document.getElementById("order_history_url");
-                   let route = "{{route('order-history',['id'=> '__slug__'])}}";
-
-                   route = route.replace('__slug__',settings.json.slug)
-                   orderHistoryRoute.setAttribute("href",route);
-
-                   let h4 = document.getElementById("c_name");
-                   h4.innerHTML  = settings.json.customer.name;
-
-                   let ptag = document.getElementById("c_id");
-                   ptag.innerHTML  = settings.json.customer.customer_id;
-                    
-                   let ptag2 = document.getElementById("c_contact");
-                   ptag2.innerHTML  = settings.json.customer.contact;
-
-
-                }
-           });
-       });
-   </script>
+  
     </section>
+
+    <script>
+        $(document).ready(function(){
+           let element =  document.getElementById("complete_tab");
+           renderPartialView(element);
+        })
+        function renderPartialView(that)
+           {
+                    toastr.options = {
+                                        "timeOut": "1000" 
+                                    };
+                        $.ajax({
+                            url: "{{ route('render-bill-partial-view') }}",
+                            method: "get",
+                            dataType: "json",
+                            data: {
+                                "_token":  "{{ csrf_token() }}",
+                                "id"    : that.id,
+                            },
+                            success: function(response) {
+                                if(response.status && response.id == "pending_tab")
+                                {
+                                    $('#CompleteTab').html('');
+                                    $('#complete_tab').removeClass('active');
+                                    $('#pending_tab').addClass('active');
+                                    $('#CompleteTab').html(response.table_view);
+                                }else if(response.status && response.id == "complete_tab")
+                                {
+                                    $('#CompleteTab').html('');
+                                    $('#complete_tab').addClass('active');
+                                    $('#pending_tab').removeClass('active');
+                                    $('#CompleteTab').html(response.table_view);
+                                }
+                                else{
+                                    toastr.error(response.error || "Something went wrong");
+                                }
+                            },
+                            error: function(xhr, request, status, errorsponse) {
+                                toastr.error(xhr.responseText);
+                            }
+                        });
+            }
+    </script>
 
 @endsection

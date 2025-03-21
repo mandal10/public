@@ -1147,11 +1147,14 @@ i.fas.fa-pencil-alt {
 }
 
 .upload_Garment_img img {
+ 
     width: 47px;
     padding: 0px;
     border-radius: 7px;
     object-fit: scale-down;
     height: 47px;
+    object-fit: cover;
+    border-radius: 50%;
 }
 
 .Upper_body_Measurement_box p {

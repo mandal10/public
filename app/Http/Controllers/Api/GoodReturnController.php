@@ -320,14 +320,6 @@ class GoodReturnController extends Controller
                                                 'id'                   => $getBillDetails->id ??'',
                                                 'bill_id'              => $getBillDetails->bill_id ??'',
                                                 'article'              => $getBillDetails->artical_no ??'',
-                                                'bill_no'              => $getVendorBill->bill_no ??'',
-                                                'tax_amount'           => $getVendorBill->tax_amount ??'',
-                                                'freight_amt'          => $getVendorBill->freight_amt ??'',
-                                                'freight_hsn'          => $getVendorBill->getFreightAmountDetails->hsn ??'',
-                                                'total_freight_amt'    => $getVendorBill->total_freight_amt ??'',
-                                                'other_charges'        => $getVendorBill->other_charges ??'',
-                                                'net_amount'           => $getVendorBill->net_amount ??'',
-                                                'bill_discount'        => $getVendorBill->discount ??'',
                                                 'article_discount'     => $getBillDetails->discount ??'',
                                                 'article_qty'          => $getBillDetails->qty ??'',
                                                 'article_hsn_code'     => $getBillDetails->hsn_code ??'',
@@ -348,11 +340,63 @@ class GoodReturnController extends Controller
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
-                                            'message'      => 'Good Return Not Found.', 
+                                            'message'      => 'Venor Bill Not Found.', 
                                         ],$this->error_code);
             }
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get articles of vendor Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Get Bill details from article 
+     * @param  article no
+     * @return bill details
+     */
+    public function getBillDetailsOfArticle($articleNo)
+    {
+        try{
+            $getBillDetails = $this->billDetail->where('artical_no',$articleNo)->with(['getBillDetail'])->latest()->first();
+            if(!empty($getBillDetails)){
+                $articleList =  [
+                                    'id'                   => $getBillDetails->id ??'',
+                                    'bill_id'              => $getBillDetails->bill_id ??'',
+                                    'article'              => $getBillDetails->artical_no ??'',
+                                    'bill_no'              => $getBillDetails->getBillDetail->bill_no ??'',
+                                    'tax_amount'           => $getBillDetails->getBillDetail->tax_amount ??'',
+                                    'freight_amt'          => $getBillDetails->getBillDetail->freight_amt ??'',
+                                    'freight_hsn'          => $getBillDetails->getBillDetail->getFreightAmountDetails->hsn ??'',
+                                    'total_freight_amt'    => $getBillDetails->getBillDetail->total_freight_amt ??'',
+                                    'other_charges'        => $getBillDetails->getBillDetail->other_charges ??'',
+                                    'net_amount'           => $getBillDetails->getBillDetail->net_amount ??'',
+                                    'bill_discount'        => $getBillDetails->getBillDetail->discount ??'',
+                                    'article_discount'     => $getBillDetails->discount ??'',
+                                    'article_qty'          => $getBillDetails->qty ??'',
+                                    'article_hsn_code'     => $getBillDetails->hsn_code ??'',
+                                    'article_total_amount' => $getBillDetails->total_amount ??'',
+                                    'article_buying_price' => $getBillDetails->buying_price ??'',
+                                ]; 
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Bill Details.', 
+                                            'data'               => $articleList
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Bill Detail Not Found.', 
+                                        ],$this->error_code);
+            }
+            
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Bill details of articles Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
