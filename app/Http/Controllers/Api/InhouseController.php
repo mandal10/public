@@ -64,7 +64,7 @@ class InhouseController extends Controller
                     }
 
                     $firstImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray[0] : null;
-                    $imageUrl = isset($firstImage) ? $this->getS3urls($firstImage) : null;
+                    $imageUrl = isset($firstImage) ? getS3urls($firstImage) : null;
 
                     return [
                         'order_id' => optional($orderStatus->item)->order_id ?? 'N/A',
@@ -131,7 +131,7 @@ class InhouseController extends Controller
                 $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
                 if (isset($allImage)) {
                     foreach ($allImage as $img) {
-                        $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $fabricImage[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 ///************* garment phot0 */
@@ -147,7 +147,7 @@ class InhouseController extends Controller
                 $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
                 if (isset($garmentAllImage)) {
                     foreach ($garmentAllImage as $img) {
-                        $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $garmentPhoto[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 $data = [
@@ -295,7 +295,7 @@ class InhouseController extends Controller
                         'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
                         'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
-                        'customer_profile' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
+                        'customer_profile' => optional($orderStatus->customer)->avtar ? getS3urls($orderStatus->customer->avtar) : 'N/A',
                         'order_count' => $orderCounts[$orderStatus->customer->id] ?? 0,
                             
                            
@@ -426,7 +426,7 @@ class InhouseController extends Controller
                 $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
                 if (isset($allImage)) {
                     foreach ($allImage as $img) {
-                        $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $fabricImage[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 // // ****************************** garment photo ***********************************///
@@ -440,7 +440,7 @@ class InhouseController extends Controller
                 $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
                 if (isset($garmentAllImage)) {
                     foreach ($garmentAllImage as $img) {
-                        $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $garmentPhoto[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 //// garment audio**************************
@@ -452,7 +452,7 @@ class InhouseController extends Controller
                 }
 
                 $firstAudio = is_array($audioArray) && !empty($audioArray) ? $audioArray[0] : null;
-                $audioUrl = isset($firstAudio) ? $this->getS3urls($firstAudio) : null;
+                $audioUrl = isset($firstAudio) ? getS3urls($firstAudio) : null;
                 $itemDetails[] = [
                     'item_name' => optional($itemdata->item->getGarments)->name,
                     'item_id' => $itemdata->item->id,
@@ -508,15 +508,15 @@ class InhouseController extends Controller
         return $response;
     }
 
-    public function getS3urls($file)
-    {
-        if (isset($file)) {
-            $url = Storage::disk('s3')->url($file);
-        } else {
-            $url = null;
-        }
-        return $url;
-    }
+    // public function getS3urls($file)
+    // {
+    //     if (isset($file)) {
+    //         $url = Storage::disk('s3')->url($file);
+    //     } else {
+    //         $url = null;
+    //     }
+    //     return $url;
+    // }
     public function deliveryOrderList()
     {
         try {
@@ -553,7 +553,7 @@ class InhouseController extends Controller
                         'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
                         'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
-                        'customer_profile' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
+                        'customer_profile' => optional($orderStatus->customer)->avtar ? getS3urls($orderStatus->customer->avtar) : 'N/A',
                         'order_count' => $orderCounts[$orderStatus->customer->id] ?? 0,
                     ];
                 });
@@ -682,7 +682,7 @@ class InhouseController extends Controller
                 $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
                 if (isset($allImage)) {
                     foreach ($allImage as $img) {
-                        $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $fabricImage[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 // // ****************************** garment photo ***********************************///
@@ -696,7 +696,7 @@ class InhouseController extends Controller
                 $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
                 if (isset($garmentAllImage)) {
                     foreach ($garmentAllImage as $img) {
-                        $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $garmentPhoto[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 //// garment audio**************************
@@ -708,7 +708,7 @@ class InhouseController extends Controller
                 }
 
                 $firstAudio = is_array($audioArray) && !empty($audioArray) ? $audioArray[0] : null;
-                $audioUrl = isset($firstAudio) ? $this->getS3urls($firstAudio) : null;
+                $audioUrl = isset($firstAudio) ? getS3urls($firstAudio) : null;
                 $itemDetails[] = [
                     'item_name' => optional($itemdata->item->getGarments)->name,
                     'item_id' => $itemdata->item->id,
@@ -800,7 +800,7 @@ class InhouseController extends Controller
                         'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
                         'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
-                        'customer_profile' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
+                        'customer_profile' => optional($orderStatus->customer)->avtar ? getS3urls($orderStatus->customer->avtar) : 'N/A',
                         'order_count' => $orderCounts[$orderStatus->customer->id] ?? 0,
                     ];
                 });
@@ -947,7 +947,7 @@ class InhouseController extends Controller
                 $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
                 if (isset($allImage)) {
                     foreach ($allImage as $img) {
-                        $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $fabricImage[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 // // ****************************** garment photo ***********************************///
@@ -961,7 +961,7 @@ class InhouseController extends Controller
                 $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
                 if (isset($garmentAllImage)) {
                     foreach ($garmentAllImage as $img) {
-                        $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $garmentPhoto[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 //// garment audio**************************
@@ -973,7 +973,7 @@ class InhouseController extends Controller
                 }
 
                 $firstAudio = is_array($audioArray) && !empty($audioArray) ? $audioArray[0] : null;
-                $audioUrl = isset($firstAudio) ? $this->getS3urls($firstAudio) : null;
+                $audioUrl = isset($firstAudio) ? getS3urls($firstAudio) : null;
                 $itemDetails[] = [
                     'item_name' => optional($itemdata->item->getGarments)->name,
                     'item_id' => $itemdata->item->id,
