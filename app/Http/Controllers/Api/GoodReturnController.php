@@ -11,6 +11,8 @@ use App\Services\ApiMaskedServices;
 use App\Models\GoodReturn;
 use App\Models\Inventory;
 use Carbon\Carbon;
+use App\Models\BillDetail;
+use App\Models\Bill;
 use App\Models\InventoryHistory;
 use App\Http\Requests\Api\CreateGoodReturnRequest;
 
@@ -35,16 +37,23 @@ class GoodReturnController extends Controller
     
     #Bind model InventoryHistory
     protected $inventoryHistory;
-
+    
+    #Bind the Model Bill
+    protected $bill;
+    
+    #Bind the Model BillDetail
+    protected $billDetail;
 
     /**
      * @method
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices,Inventory $inventory,SlugServices $slugServices,ApiMaskedServices $apiMaskedServices,GoodReturn $goodReturn,InventoryHistory $inventoryHistory)
+    public function __construct(LogServices $logServices,Inventory $inventory,SlugServices $slugServices,ApiMaskedServices $apiMaskedServices,GoodReturn $goodReturn,InventoryHistory $inventoryHistory,Bill $bill, BillDetail $billDetail)
     {
+        $this->bill               = $bill;
         $this->inventory          = $inventory;
+        $this->billDetail         = $billDetail;
         $this->goodReturn         = $goodReturn;
         $this->logServices        = $logServices;
         $this->slugServices       = $slugServices;
@@ -285,6 +294,65 @@ class GoodReturnController extends Controller
             
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Update Good Return Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Get Vendor Article from bill
+     * @param vendor id
+     * @return article list
+     */
+    public function getVendorArticles($vendorId)
+    {
+        try{
+            $getVendorBills = $this->bill->where('vendor_id',$vendorId)->with(['getBillDetails'])->get();
+            if(count($getVendorBills)){
+                $articleList = [];
+                foreach($getVendorBills as $getVendorBill){
+                    if(count($getVendorBill->getBillDetails)){
+                        foreach($getVendorBill->getBillDetails as $getBillDetails){
+                            $articleList[] = [
+                                                'id'                   => $getBillDetails->id ??'',
+                                                'bill_id'              => $getBillDetails->bill_id ??'',
+                                                'article'              => $getBillDetails->artical_no ??'',
+                                                'bill_no'              => $getVendorBill->bill_no ??'',
+                                                'tax_amount'           => $getVendorBill->tax_amount ??'',
+                                                'freight_amt'          => $getVendorBill->freight_amt ??'',
+                                                'freight_hsn'          => $getVendorBill->getFreightAmountDetails->hsn ??'',
+                                                'total_freight_amt'    => $getVendorBill->total_freight_amt ??'',
+                                                'other_charges'        => $getVendorBill->other_charges ??'',
+                                                'net_amount'           => $getVendorBill->net_amount ??'',
+                                                'bill_discount'        => $getVendorBill->discount ??'',
+                                                'article_discount'     => $getBillDetails->discount ??'',
+                                                'article_qty'          => $getBillDetails->qty ??'',
+                                                'article_hsn_code'     => $getBillDetails->hsn_code ??'',
+                                                'article_total_amount' => $getBillDetails->total_amount ??'',
+                                                'article_buying_price' => $getBillDetails->buying_price ??'',
+                                              ]; 
+                        }
+                    }
+                    
+                }
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Vendor article list.', 
+                                            'data'               => $articleList
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Good Return Not Found.', 
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get articles of vendor Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,

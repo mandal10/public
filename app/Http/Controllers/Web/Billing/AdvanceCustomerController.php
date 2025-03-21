@@ -194,8 +194,8 @@ class AdvanceCustomerController extends Controller
                     ];
                 return redirect()->back()->with($notification);
             }
-             $paymentList =  $this->payment->with(['getOrder','getCreditCoupon'])->where('customer_id',$customer->id);
-            //  dd($paymentList->get());
+             $paymentList =  $this->payment->with(['getOrder','getCreditCoupon'])->where('customer_id',$customer->id)->whereNotNull('order_id');
+   
              if ($request->ajax()) {
                 $bills = DataTables::of($paymentList)
                    ->editColumn('payment_type',function($row){

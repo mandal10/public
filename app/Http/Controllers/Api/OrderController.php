@@ -561,7 +561,23 @@ class OrderController extends Controller
         try{
             DB::beginTransaction();
             $getFinalDeliveryDate= Carbon::parse($request->final_delivery_date); #Final order delivery date
-
+            
+                #Validate item delivery date must be samller then final delivery date
+                foreach($request->item as $item){
+                    #Check final delivery date must be greater then item delivery date
+                    if($item['delivery_date']){
+                        $status = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? 1 : 0;
+                        if($status == 0){
+                            return response()->json([
+                                                        'status_code'  => $this->error_code,
+                                                        'status'       => $this->error,
+                                                        'message'      => 'Order delivery date must be greater then item delivery date.', 
+                                                    ],$this->error_code);
+                        }
+                    }
+                    
+                }
+            #Create order code below
             #1 For order from salesman and 2 for order from measurment
             if($request->order_type == 1){
                 $customerOrder = [
@@ -586,9 +602,9 @@ class OrderController extends Controller
                     
                     #Get final delivery date for order
                     if($item['delivery_date']){
-                        $item_delivery_date = $getFinalDeliveryDate;
+                        $item_delivery_date = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? Carbon::parse($item['delivery_date']) : $getFinalDeliveryDate ;
                     }else{
-                        $item_delivery_date = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? $getFinalDeliveryDate : Carbon::parse($item['delivery_date']);
+                        $item_delivery_date = $getFinalDeliveryDate;
                     }
 
                     $customerOrderItem = [
@@ -615,7 +631,7 @@ class OrderController extends Controller
                                             'garment_video'         => $item['garment_video'] ?? NULL,
                                             'garment_audio'         => $item['garment_audio'] ?? NULL,
                                             'added_by'              => $this->apiMaskedServices->userId() ??'',
-                                        ];
+                                         ];
                     #Create order item 
                     $getItemDetail = $this->orderDetail->create($customerOrderItem);
 
@@ -659,9 +675,9 @@ class OrderController extends Controller
 
                     #Get final delivery date for order
                     if($item['delivery_date']){
-                        $item_delivery_date = $getFinalDeliveryDate;
+                        $item_delivery_date = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? Carbon::parse($item['delivery_date']) : $getFinalDeliveryDate ;
                     }else{
-                        $item_delivery_date = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? $getFinalDeliveryDate : Carbon::parse($item['delivery_date']);
+                        $item_delivery_date = $getFinalDeliveryDate;
                     }
 
                     $customerOrderItem = [
