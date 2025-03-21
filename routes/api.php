@@ -43,7 +43,7 @@ use App\Http\Controllers\Api\DeliveryController;
 
 Route::post('login',[LoginController::class, 'login']);
 
-Route::group(['middleware'=>'authenticateApi'],function(){
+Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     
     /*-----------------------------------Dashboard Routes(Inventory App Api)-----------------------------------*/
     Route::get('dashboard',[LoginController::class,'dashboard']);
@@ -147,6 +147,10 @@ Route::group(['middleware'=>'authenticateApi'],function(){
     Route::get('edit-good-return/{goodReturnId}',[GoodReturnController::class,'edit']);
     Route::post('update-good-return',[GoodReturnController::class,'update']);
     
+    /*---------------------------------------Good Return Newc Changes Routes --------------------------------------*/
+    Route::get('get-vendor-article-list/{vendorId}',[GoodReturnController::class,'getVendorArticles']);
+    Route::get('get-article-bill-details/{articleNo}',[GoodReturnController::class,'getBillDetailsOfArticle']);
+
     /*-----------------------------------Extra Fabric Routes(Inventory App Api)-----------------------------------*/
     Route::get('get-extra-fabric-list',[ExtraFabricController::class,'index']);
     Route::post('create-extra-fabric',[ExtraFabricController::class,'Store']);
@@ -353,4 +357,8 @@ Route::post('all-billig-order-list',[DeliveryController::class,'allBillingOrderL
 Route::post('all-billig-order-item-details',[DeliveryController::class,'allBillingOrderItemDetails']);
 Route::get('pull-back-billing-item/{id}',[DeliveryController::class,'pullBackBillingItem']);
 Route::post('customer-history-item-details',[DeliveryController::class,'historyArticalDetails']);
+Route::get('all-fabric-selling-list',[DeliveryController::class,'fabricSellingCustomer']);
+Route::post('fabric-selling-order-list',[DeliveryController::class,'fabricSellingDetails']);
+Route::post('fabric-selling-order-details',[DeliveryController::class,'fcOrderItemDetails']);
+Route::post('recive-fc-item',[DeliveryController::class,'reciveFcItem']);
  });

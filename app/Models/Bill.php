@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Bill extends Model
 {
@@ -39,4 +41,24 @@ class Bill extends Model
     {
         return $this->hasOne(Vendor::class,'id','vendor_id');
     } 
+    
+    /**
+     * @method Get Bill Details 
+     * @param
+     * @return 
+     */
+    public function getBillDetails():HasMany
+    {
+       return $this->hasMany(BillDetail::class,'bill_id','id');
+    }
+
+    /**
+     * @method Get Freight Amount Details 
+     * @param
+     * @return 
+     */
+    public function getFreightAmountDetails():BelongsTo
+    {
+       return $this->belongsTo(FreightAmount::class,'freight_id','id');
+    }
 }

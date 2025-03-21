@@ -21,6 +21,8 @@ use App\Models\OrderDetail;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Models\FabricSelling;
+use App\Models\FabricSellingItem;
 
 class DeliveryController extends Controller
 {
@@ -419,13 +421,13 @@ class DeliveryController extends Controller
                 13 => 'Billing',
                 14 => 'Delivered to Customer'
             ];
-            $aproveStatus = [
-                1 => 'Request to Inhouse',
-                2 => 'Order conform by Inhouse',
-                3 => 'Recived',
-                4 => 'Request from trail'
+            // $aproveStatus = [
+            //     1 => 'Request to Inhouse',
+            //     2 => 'Order conform by Inhouse',
+            //     3 => 'Recived',
+            //     4 => 'Request from trail'
 
-            ];
+            // ];
 
             foreach ($orders as $order) {
                 $count = $order->orderDetail->where('status', '!=', 0)->count();
@@ -495,7 +497,7 @@ class DeliveryController extends Controller
                     'mf_id' => $itemdata->item->mfid,
                     'out_fabric'       => ($itemdata->item->inventory_id) ? "No" : "Yes" ?? '',
                     'embroidery'       => ($itemdata->item->embroidery_amount > 0) ? "Yes" : "No" ?? '',
-                    'approve_status' => $aproveStatus[$itemdata->inhouse_status] ?? 'Item not in order list',
+                    'approve_status' => ($itemdata->delivery_status == 3) ? true : false,
                     'delivery_date' => $itemdata->item->delivery_date,
                     'garment_photo' => $garmentPhoto,
                     'current_status' => $statusLabels[$itemdata->item_current_status] ?? 'Unknown Status',
@@ -804,6 +806,10 @@ class DeliveryController extends Controller
                     'garment_photo' => $garmentPhoto,
                     'current_status' => $statusLabels[$itemdata->item_current_status] ?? 'Unknown Status',
                     'febric_photo' => $fabricImage,
+                    'embroidery_amount'       => optional($itemdata->item)->embroidery_amount,
+                    'steaching_amount'       => optional($itemdata->item)->stitching_amount,
+                    'fev_quantity'       => optional($itemdata->item)->qty,
+                    'total_amount'       => optional($itemdata->item)->total_amount,
 
                 ];
             }
@@ -956,6 +962,190 @@ class DeliveryController extends Controller
             $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
         }
         Log::channel('Delivery')->info(" historyArticalDetails Response: " . json_encode($response));
+        return $response;
+    }
+    public function fabricSellingCustomer()
+    {
+        try {
+            $search = request()->input('search');
+            $page = request()->input('page', 1);
+            $pageLength = request()->input('page_length', 10);
+            $query = FabricSelling::whereIn('status', [1, 2, 3])
+                ->with('customer')
+                ->select('customer_id')
+                ->distinct();
+
+            if ($search) {
+                $query->whereHas('customer', function ($q) use ($search) {
+                    $q->where('id', 'LIKE', "%$search%")
+                        ->orWhere('customer_id', 'LIKE', "%$search%")
+                        ->orWhere('name', 'LIKE', "%$search%")
+                        ->orWhere('contact', 'LIKE', "%$search%");
+                });
+            }
+
+
+            $fabricCollecterRequestData = $query->paginate($pageLength, ['*'], 'page', $page);
+
+
+            if ($fabricCollecterRequestData->isNotEmpty()) {
+                $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) {
+                    return [
+                        'customer_id'            => optional($orderStatus->customer)->customer_id ?? 'N/A',
+                        'customer_id_primarykey' => optional($orderStatus->customer)->id ?? 'N/A',
+                        'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
+                        'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
+                        'customer_mob'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
+                        'profile_picture' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
+
+                    ];
+                });
+
+                $responseData = [
+                    'item_data'    => $data,
+                    'total_order_count' => $fabricCollecterRequestData->total(),
+                    'current_page' => $fabricCollecterRequestData->currentPage(),
+                    'total_pages'  => $fabricCollecterRequestData->lastPage(),
+                    'per_page'     => $fabricCollecterRequestData->perPage(),
+                ];
+
+                $message = $data->isNotEmpty() ? "Data retrieved successfully" : "No data found";
+            } else {
+                $responseData = [];
+                $message = "No unique customers found";
+            }
+
+
+            $response = apiResponse($this->success_code, $this->success, $message, $responseData);
+        } catch (\Exception $e) {
+            Log::channel('Exception')->info("fabricSellingCustomer FUNCTION EXCEPTION : " . $e->getMessage());
+            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+        }
+        Log::channel('Delivery')->info(" fabricSellingCustomer Response: " . json_encode($response));
+        return $response;
+    }
+    public function fabricSellingDetails(Request $request)
+    {
+        Log::channel('Delivery')->info(" fabricSellingDetails Request: " . json_encode($request->all()));
+        $validator = Validator::make($request->all(), [
+            'customer_id' => 'required',
+        ]);
+        if ($validator->fails()) {
+            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+        }
+        try {
+            $ordrdetails = [];
+            $customerId = $request->customer_id;
+
+            $orderAllDetails = FabricSelling::where('customer_id', $customerId)->whereIn('status', [1, 2, 3])
+                ->with('customer')->get();
+            if (!$orderAllDetails->isEmpty()) {
+                foreach ($orderAllDetails as $ordr) {
+                    $ordrdetails[] = [
+                        'order_id' => $ordr->id,
+                        'order_no' => $ordr->order_no,
+                        'total_item' => $ordr->total_item,
+                        'booking_date' => $ordr->created_at,
+                    ];
+                }
+                $response = apiResponse($this->success_code, $this->success, "Get order list successfully", $ordrdetails);
+            } else {
+                $response = apiResponse($this->success_code, $this->success, "No order list find for this customer");
+            }
+        } catch (\Exception $e) {
+            Log::channel('Exception')->info("fabricSellingDetails FUNCTION EXCEPTION : " . $e->getMessage());
+            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+        }
+        Log::channel('Delivery')->info(" fabricSellingDetails Response: " . json_encode($response));
+        return $response;
+    }
+    public function fcOrderItemDetails(Request $request)
+    {
+        Log::channel('Delivery')->info(" fabricSellingDetails Request: " . json_encode($request->all()));
+        $validator = Validator::make($request->all(), [
+            'order_id' => 'required'
+        ]);
+        if ($validator->fails()) {
+            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+        }
+        try {
+            $orderItemData = [];
+            $orderAllDetails = FabricSellingItem::where('fabric_selling_id', $request->order_id)->with('getInventory')->get();
+
+            if (count($orderAllDetails) > 0) {
+                foreach ($orderAllDetails as $ordr) {
+                    // ************************** fabric photo ************************************//
+                    $images = optional($ordr->getInventory)->images ?? '[]';
+                    $imagesArray = is_string($images) ? json_decode($images, true) : $images;
+                    
+                    if (json_last_error() !== JSON_ERROR_NONE) {
+                        $imagesArray = [];
+                    }
+                    
+                    $firstImage = is_array($imagesArray) && !empty($imagesArray) ? reset($imagesArray) : null;
+                    
+                    $fabricImage = isset($firstImage) ? $this->getS3urls($firstImage) : null;
+                    $orderItemData[] = [
+                        'mf_id' => $ordr->mfid,
+                        'fabric_img'=>$fabricImage,
+                        'article_id' => $ordr->article_no,
+                        'qyt' => $ordr->qty,
+                        'amount' => $ordr->fabric_amt,
+                    ];
+                }
+                $response = apiResponse($this->success_code, $this->success, "Get order details successfully", $orderItemData);
+            } else {
+                $response = apiResponse($this->success_code, $this->success, "No item find for this order", $orderItemData);
+            }
+        } catch (\Exception $e) {
+            Log::channel('Exception')->info("fcOrderItemDetails FUNCTION EXCEPTION : " . $e->getMessage());
+            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+        }
+        Log::channel('Delivery')->info(" fcOrderItemDetails Response: " . json_encode($response));
+        return $response;
+    }
+    public function reciveFcItem(Request $request){
+        try {
+            Log::channel('Delivery')->info(" reciveFcItem Request: " . json_encode($request->all()));
+            $validator = Validator::make($request->all(), [
+                'order_id' => 'required|exists:orders,id',
+                'qr'=>'required'
+            ]);
+
+            if ($validator->fails()) {
+                return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+            }
+            $qr = $request->qr;
+            $orderId = $request->order_id;
+            
+            $checkStatus = FabricSellingItem::where('item_qr', $qr)->where('fabric_selling_id', $request->order_id)->first();
+            if ($checkStatus) {
+              //  if ($checkStatus->delivery_status == '1' || $checkStatus->delivery_status == '2' || $checkStatus->delivery_status == '3' || $checkStatus->delivery_status == '4') {
+                    $updateRecive = FabricSellingItem::where('item_qr', $qr)->update(['receive_by_delivery' => 1]);
+                    if ($updateRecive) {
+                        $response = apiResponse(
+                            $this->success_code,
+                            $this->success,
+                            "Item received successfully",
+                        );
+                    } else {
+                        $response =  apiResponse(
+                            $this->success_code,
+                            $this->success,
+                            "Item  not received successfully please try again",
+                        );
+                    }
+                // } else {
+                //     $response = apiResponse($this->error_code, $this->error, "This item is not in request list");
+                // }
+            } else {
+                $response = apiResponse($this->error_code, $this->error, "Invalid Qr code for selcted order item");
+            }
+        } catch (\Exception $e) {
+            Log::channel('Exception')->info("reciveFcItem FUNCTION EXCEPTION : " . $e->getMessage());
+            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+        }
+        Log::channel('Delivery')->info(" reciveFcItem Response: " . json_encode($response));
         return $response;
     }
     public function getS3urls($file)
