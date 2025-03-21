@@ -68,7 +68,7 @@ class QualityController extends Controller
                     }
 
                     $firstImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray[0] : null;
-                    $imageUrl = isset($firstImage) ? $this->getS3urls($firstImage) : null;
+                    $imageUrl = isset($firstImage) ? getS3urls($firstImage) : null;
 
                     return [
                         'order_id' => optional($orderStatus->item)->order_id ?? 'N/A',
@@ -193,7 +193,7 @@ class QualityController extends Controller
                     $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
                     if (isset($garmentAllImage)) {
                         foreach ($garmentAllImage as $img) {
-                            $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                            $garmentPhoto[] =  isset($img) ? getS3urls($img) : null;
                         }
                     }
                     //garment vedio *******************************************
@@ -208,7 +208,7 @@ class QualityController extends Controller
                     $garmentAllVedio = is_array($GarmentvedioArray) && !empty($GarmentvedioArray) ? $GarmentvedioArray : null;
                     if (isset($garmentAllVedio)) {
                         foreach ($garmentAllVedio as $img) {
-                            $garmentVedio[] =  isset($img) ? $this->getS3urls($img) : null;
+                            $garmentVedio[] =  isset($img) ? getS3urls($img) : null;
                         }
                     }
     
@@ -221,7 +221,7 @@ class QualityController extends Controller
                     }
     
                     $firstAudio = is_array($audioArray) && !empty($audioArray) ? $audioArray[0] : null;
-                    $audioUrl = isset($firstAudio) ? $this->getS3urls($firstAudio) : null;
+                    $audioUrl = isset($firstAudio) ? getS3urls($firstAudio) : null;
                     $generalInformation = [
                         'salesman_name'  => optional($query->salesman)->name ?? 'N/A',
                         'salesman_number'  => optional($query->salesman)->contact ?? 'N/A',
@@ -263,13 +263,13 @@ class QualityController extends Controller
                     if (!$img->isEmpty()){
                     foreach ($img as $image) {
                         if (isset($image->file)) {
-                            $measurementImage[] =   $this->getS3urls($image->file);
+                            $measurementImage[] =   getS3urls($image->file);
                         }
                     }
                 }
                     $audio =  Measurment::where('customer_id', $checkStatus->customer_id)->where('value', '4')->select('file')->first();
                     if (isset($audio->file)) {
-                        $measurementaudio = $this->getS3urls($audio->file);
+                        $measurementaudio = getS3urls($audio->file);
                     } else {
                         $measurementaudio = null;
                     }
@@ -453,7 +453,7 @@ class QualityController extends Controller
                 }
 
                 $firstImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray[0] : null;
-                $imageUrl = isset($firstImage) ? $this->getS3urls($firstImage) : null;
+                $imageUrl = isset($firstImage) ? getS3urls($firstImage) : null;
 
                 return [
                     'order_id' => optional($orderStatus->item)->order_id ?? 'N/A',
@@ -580,7 +580,7 @@ class QualityController extends Controller
                 $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
                 if (isset($garmentAllImage)) {
                     foreach ($garmentAllImage as $img) {
-                        $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $garmentPhoto[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 //garment vedio *******************************************
@@ -595,7 +595,7 @@ class QualityController extends Controller
                 $garmentAllVedio = is_array($GarmentvedioArray) && !empty($GarmentvedioArray) ? $GarmentvedioArray : null;
                 if (isset($garmentAllVedio)) {
                     foreach ($garmentAllVedio as $img) {
-                        $garmentVedio[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $garmentVedio[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
     
@@ -608,7 +608,7 @@ class QualityController extends Controller
                 }
     
                 $firstAudio = is_array($audioArray) && !empty($audioArray) ? $audioArray[0] : null;
-                $audioUrl = isset($firstAudio) ? $this->getS3urls($firstAudio) : null;
+                $audioUrl = isset($firstAudio) ? getS3urls($firstAudio) : null;
                 $generalInformation = [
                     'salesman_name'  => optional($query->salesman)->name ?? 'N/A',
                     'salesman_number'  => optional($query->salesman)->contact ?? 'N/A',
@@ -668,13 +668,13 @@ class QualityController extends Controller
     Log::channel('Quality')->info(" reassingfromQcToFactoryHeadReciving Response: " . json_encode($response));
     return $response;
     }
-    public function getS3urls($file)
-    {
-        if (isset($file)) {
-            $url = Storage::disk('s3')->url($file);
-        } else {
-            $url = null;
-        }
-        return $url;
-    }
+    // public function getS3urls($file)
+    // {
+    //     if (isset($file)) {
+    //         $url = Storage::disk('s3')->url($file);
+    //     } else {
+    //         $url = null;
+    //     }
+    //     return $url;
+    // }
 }

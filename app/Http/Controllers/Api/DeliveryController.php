@@ -212,7 +212,7 @@ class DeliveryController extends Controller
                 $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
                 if (isset($allImage)) {
                     foreach ($allImage as $img) {
-                        $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $fabricImage[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 // // ****************************** garment photo ***********************************///
@@ -320,7 +320,7 @@ class DeliveryController extends Controller
                         'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
                         'customer_mob'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
-                        'profile_picture' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
+                        'profile_picture' => optional($orderStatus->customer)->avtar ? getS3urls($orderStatus->customer->avtar) : 'N/A',
                         'order_count' => $orderCounts[$orderStatus->customer->id] ?? 0,
 
 
@@ -474,7 +474,7 @@ class DeliveryController extends Controller
                 $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
                 if (isset($allImage)) {
                     foreach ($allImage as $img) {
-                        $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $fabricImage[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 // // ****************************** garment photo ***********************************///
@@ -488,7 +488,7 @@ class DeliveryController extends Controller
                 $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
                 if (isset($garmentAllImage)) {
                     foreach ($garmentAllImage as $img) {
-                        $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $garmentPhoto[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 $itemDetails[] = [
@@ -627,7 +627,7 @@ class DeliveryController extends Controller
                         'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
                         'customer_mob'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
-                        'profile_picture' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
+                        'profile_picture' => optional($orderStatus->customer)->avtar ? getS3urls($orderStatus->customer->avtar) : 'N/A',
                         'order_count' => $orderCounts[$orderStatus->customer->id] ?? 0,
 
                     ];
@@ -778,7 +778,7 @@ class DeliveryController extends Controller
                 $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
                 if (isset($allImage)) {
                     foreach ($allImage as $img) {
-                        $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $fabricImage[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 // // ****************************** garment photo ***********************************///
@@ -921,7 +921,7 @@ class DeliveryController extends Controller
                 $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
                 if (isset($allImage)) {
                     foreach ($allImage as $img) {
-                        $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $fabricImage[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 // // ****************************** garment photo ***********************************///
@@ -935,7 +935,7 @@ class DeliveryController extends Controller
                 $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
                 if (isset($garmentAllImage)) {
                     foreach ($garmentAllImage as $img) {
-                        $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $garmentPhoto[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 $itemDetails[] = [
@@ -996,7 +996,7 @@ class DeliveryController extends Controller
                         'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
                         'customer_mob'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
-                        'profile_picture' => optional($orderStatus->customer)->avtar ? $this->getS3urls($orderStatus->customer->avtar) : 'N/A',
+                        'profile_picture' => optional($orderStatus->customer)->avtar ? getS3urls($orderStatus->customer->avtar) : 'N/A',
 
                     ];
                 });
@@ -1084,7 +1084,7 @@ class DeliveryController extends Controller
                     
                     $firstImage = is_array($imagesArray) && !empty($imagesArray) ? reset($imagesArray) : null;
                     
-                    $fabricImage = isset($firstImage) ? $this->getS3urls($firstImage) : null;
+                    $fabricImage = isset($firstImage) ? getS3urls($firstImage) : null;
                     $orderItemData[] = [
                         'mf_id' => $ordr->mfid,
                         'fabric_img'=>$fabricImage,
@@ -1148,13 +1148,13 @@ class DeliveryController extends Controller
         Log::channel('Delivery')->info(" reciveFcItem Response: " . json_encode($response));
         return $response;
     }
-    public function getS3urls($file)
-    {
-        if (isset($file)) {
-            $url = Storage::disk('s3')->url($file);
-        } else {
-            $url = null;
-        }
-        return $url;
-    }
+    // public function getS3urls($file)
+    // {
+    //     if (isset($file)) {
+    //         $url = Storage::disk('s3')->url($file);
+    //     } else {
+    //         $url = null;
+    //     }
+    //     return $url;
+    // }
 }
