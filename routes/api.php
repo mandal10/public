@@ -356,4 +356,5 @@ Route::post('customer-history-item-details',[DeliveryController::class,'historyA
 Route::get('all-fabric-selling-list',[DeliveryController::class,'fabricSellingCustomer']);
 Route::post('fabric-selling-order-list',[DeliveryController::class,'fabricSellingDetails']);
 Route::post('fabric-selling-order-details',[DeliveryController::class,'fcOrderItemDetails']);
+Route::post('recive-fc-item',[DeliveryController::class,'reciveFcItem']);
  });

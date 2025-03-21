@@ -1104,6 +1104,50 @@ class DeliveryController extends Controller
         Log::channel('Delivery')->info(" fcOrderItemDetails Response: " . json_encode($response));
         return $response;
     }
+    public function reciveFcItem(Request $request){
+        try {
+            Log::channel('Delivery')->info(" reciveFcItem Request: " . json_encode($request->all()));
+            $validator = Validator::make($request->all(), [
+                'order_id' => 'required|exists:orders,id',
+                'qr'=>'required'
+            ]);
+
+            if ($validator->fails()) {
+                return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+            }
+            $qr = $request->qr;
+            $orderId = $request->order_id;
+            
+            $checkStatus = FabricSellingItem::where('item_qr', $qr)->where('fabric_selling_id', $request->order_id)->first();
+            if ($checkStatus) {
+              //  if ($checkStatus->delivery_status == '1' || $checkStatus->delivery_status == '2' || $checkStatus->delivery_status == '3' || $checkStatus->delivery_status == '4') {
+                    $updateRecive = FabricSellingItem::where('item_qr', $qr)->update(['receive_by_delivery' => 1]);
+                    if ($updateRecive) {
+                        $response = apiResponse(
+                            $this->success_code,
+                            $this->success,
+                            "Item received successfully",
+                        );
+                    } else {
+                        $response =  apiResponse(
+                            $this->success_code,
+                            $this->success,
+                            "Item  not received successfully please try again",
+                        );
+                    }
+                // } else {
+                //     $response = apiResponse($this->error_code, $this->error, "This item is not in request list");
+                // }
+            } else {
+                $response = apiResponse($this->error_code, $this->error, "Invalid Qr code for selcted order item");
+            }
+        } catch (\Exception $e) {
+            Log::channel('Exception')->info("reciveFcItem FUNCTION EXCEPTION : " . $e->getMessage());
+            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+        }
+        Log::channel('Delivery')->info(" reciveFcItem Response: " . json_encode($response));
+        return $response;
+    }
     public function getS3urls($file)
     {
         if (isset($file)) {
