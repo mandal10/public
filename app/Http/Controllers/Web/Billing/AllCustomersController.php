@@ -140,10 +140,6 @@ class AllCustomersController extends Controller
                                                                               }],'total_payment')
                                                                 ->withSum('getPayments as t_paid_amount' ,'paid_amount')
                                                                 ->whereSlug($customerSlug)->first();
-                                                                
-            $orderTotalPaymentRelatedToCustomer = $customer->all_orders_total_amount;
-            $actualPaymentDoneWithoutCoupon     = $customer->t_paid_amount;
-            $totalOutstandingBalance            = $orderTotalPaymentRelatedToCustomer - $actualPaymentDoneWithoutCoupon;
             if(!$customer)
             {
                 $notification = [
@@ -177,7 +173,8 @@ class AllCustomersController extends Controller
                     ->make(true);
                return $orderData;
             }
-            return view('Billing.allCustomer.customer-order-list')->with(['totalOutstandingBalance' => $totalOutstandingBalance,'customer' => $customer]);
+             $outStandingBalance =  $this->getOutStandingBalance($customerSlug);
+            return view('Billing.allCustomer.customer-order-list')->with(['totalOutstandingBalance' => $outStandingBalance ?? 0,'customer' => $customer]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CustomerOrderList() function','MFD_Web');
@@ -304,6 +301,7 @@ class AllCustomersController extends Controller
                 'bill_no'                   => 'BILL'.rand(2,50),
                 'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
+                'payment_category_status'   =>  1 //for advance payment
             ];
             $this->payment->create($paymentData);
             $initialPayment = $this->payment->where('order_id',$order1->id)->get();
@@ -334,5 +332,31 @@ class AllCustomersController extends Controller
     {
         $x = ($amountWithGst * 100)/105;
         return $x;
+    }
+
+    /**
+     * @method helps to get total outstanding of that customer
+     */
+    public function getOutStandingBalance($customerSlug)
+    {
+        try{
+            $customerWithAllOrderAndRelatedPayments = $this->customer->withSum('orders as total_order_pay_amount','total_payment')
+                                                                        ->withSum('getPayments as t_paid_amount' ,'paid_amount')
+                                                                        ->withSum('fabricOrders as t_fabric_amount','total_amount')
+                                                                        ->firstWhere('slug',$customerSlug);
+            if($customerWithAllOrderAndRelatedPayments)
+            {
+                $outstandingPayment = (((int)$customerWithAllOrderAndRelatedPayments->total_order_pay_amount + $customerWithAllOrderAndRelatedPayments->t_fabric_amount)  - $customerWithAllOrderAndRelatedPayments->t_paid_amount) ?? 0;
+                return $outstandingPayment;
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' OrderHistoryDetails() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
 }

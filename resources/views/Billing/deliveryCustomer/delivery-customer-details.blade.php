@@ -32,7 +32,8 @@
                             <input type="hidden" name="item_ids[]" id="item_ids" value="{{isset($orderSummary->orderDetail) ? json_encode($orderSummary->orderDetail->pluck('id')->toArray()) : '[]' }}" multiple>
                             <div class="date_filter_box mobile_responsive">
                                 <a id="Outstanding_btn" class="Outstanding_btn" data-toggle="modal" data-target="#Outstanding">
-                                    Outstanding Bal. : ₹{{isset($orderSummary) ? number_format(($orderSummary->total_payment - $orderSummary->t_paid_amount),2) : 0}}
+                                    {{-- Outstanding Bal. : ₹{{isset($orderSummary) ? number_format(($orderSummary->total_payment - $orderSummary->t_paid_amount),2) : 0}} --}}
+                                    Outstanding Bal. : ₹{{isset($outstandingbalance) ? number_format($outstandingbalance,2) : 0}}
                                 </a>
                                 <a href="{{ route('billing-history',['id' => $customer->slug]) }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">

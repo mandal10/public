@@ -196,7 +196,8 @@ class DeliveryCustomerController extends Controller
                 ->make(true);
                     return $orderData;
                     }
-            return view('billing.deliveryCustomer.customer-delivery-order-list')->with(['customer' => $customer]);
+                    $outstandingbalance =  isset($customer) ? $this->getOutStandingBalance($customerSlug) : 0;
+            return view('billing.deliveryCustomer.customer-delivery-order-list')->with(['customer' => $customer,'outstandingbalance' => $outstandingbalance]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' DeliveryCustomerOrderList() function','MFD_Web');
@@ -229,6 +230,9 @@ class DeliveryCustomerController extends Controller
                                                         'advance_payment_status' => 1
                                                     ]);
             $totalItemCount  = $this->orderDetail->where('order_id' , $orderSummary->id)->count();
+
+            $customer = $this->customer->firstWhere('slug',$orderSummary->customer->slug);
+            $outstandingbalance =  isset($customer) ? $this->getOutStandingBalance($customer->slug) : 0;
             if(!$orderSummary)
             {
                  $notification = [
@@ -237,7 +241,7 @@ class DeliveryCustomerController extends Controller
                     ];
                 return redirect()->back()->with($notification);
             }
-            return view('Billing.deliveryCustomer.delivery-customer-details')->with(['orderSummary' => $orderSummary,'customer' => $orderSummary->customer,'totalItemCount' => $totalItemCount]);
+            return view('Billing.deliveryCustomer.delivery-customer-details')->with(['orderSummary' => $orderSummary,'customer' => $orderSummary->customer,'totalItemCount' => $totalItemCount,'outstandingbalance' => $outstandingbalance ?? 0]);
         }
         catch(\Throwable $e)
         {
@@ -369,6 +373,7 @@ class DeliveryCustomerController extends Controller
                 'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
                 'credit_coupon_id'          =>  $creditCoupon ? $usedCreditCoupon->id : null,
+                'payment_category_status'   =>  2 //for delivery payment
             ];
             $this->payment->create($paymentData);
 
@@ -419,6 +424,32 @@ class DeliveryCustomerController extends Controller
     {
         $x = ($amountWithGst * 100)/105;
         return $x;
+    }
+
+     /**
+     * @method helps to get total outstanding of that customer
+     */
+    public function getOutStandingBalance($customerSlug)
+    {
+        try{
+            $customerWithAllOrderAndRelatedPayments = $this->customer->withSum('orders as total_order_pay_amount','total_payment')
+                                                                        ->withSum('getPayments as t_paid_amount' ,'paid_amount')
+                                                                        ->withSum('fabricOrders as t_fabric_amount','total_amount')
+                                                                        ->firstWhere('slug',$customerSlug);
+            if($customerWithAllOrderAndRelatedPayments)
+            {
+                $outstandingPayment = (((int)$customerWithAllOrderAndRelatedPayments->total_order_pay_amount + $customerWithAllOrderAndRelatedPayments->t_fabric_amount)  - $customerWithAllOrderAndRelatedPayments->t_paid_amount) ?? 0;
+                return $outstandingPayment;
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' OrderHistoryDetails() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
 
 }
