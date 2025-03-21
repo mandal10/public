@@ -353,4 +353,7 @@ Route::post('all-billig-order-list',[DeliveryController::class,'allBillingOrderL
 Route::post('all-billig-order-item-details',[DeliveryController::class,'allBillingOrderItemDetails']);
 Route::get('pull-back-billing-item/{id}',[DeliveryController::class,'pullBackBillingItem']);
 Route::post('customer-history-item-details',[DeliveryController::class,'historyArticalDetails']);
+Route::get('all-fabric-selling-list',[DeliveryController::class,'fabricSellingCustomer']);
+Route::post('fabric-selling-order-list',[DeliveryController::class,'fabricSellingDetails']);
+Route::post('fabric-selling-order-details',[DeliveryController::class,'fcOrderItemDetails']);
  });
