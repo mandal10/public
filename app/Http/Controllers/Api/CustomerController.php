@@ -75,7 +75,7 @@ class CustomerController extends Controller
                                         'status'        => $this->success,
                                         'message'       => 'Customer List Fetched Successfully !!', 
                                         'data'          => $customerDetailList,
-                                        'totalCustomer'=>$customerDetails->count(),
+                                        'totalCustomer'=>$customerQuery->count(),
                                     ],$this->success_code);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Customer List Function".$e->getMessage()); 

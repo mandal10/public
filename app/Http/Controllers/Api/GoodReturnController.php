@@ -348,7 +348,7 @@ class GoodReturnController extends Controller
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
-                                            'message'      => 'Good Return Not Found.', 
+                                            'message'      => 'Venor Bill Not Found.', 
                                         ],$this->error_code);
             }
         }catch(\Throwable $e){
