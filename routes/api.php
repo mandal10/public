@@ -43,7 +43,7 @@ use App\Http\Controllers\Api\DeliveryController;
 
 Route::post('login',[LoginController::class, 'login']);
 
-Route::group(['middleware'=>'authenticateApi'],function(){
+Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     
     /*-----------------------------------Dashboard Routes(Inventory App Api)-----------------------------------*/
     Route::get('dashboard',[LoginController::class,'dashboard']);
