@@ -12,20 +12,30 @@
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
+
                             <div class="billing_customer_img">
-                                <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
-                                <div>
-                                    <h3>{{isset($fabricSellingData) ? $fabricSellingData->customer_name : 'NA'}}</h3>
-                                    <p><i class='fas fa-phone'></i> {{isset($fabricSellingData) ? $fabricSellingData->contact : 'NA'}}</p>
-                                </div>
-                            </div>
+                                @if(isset($fabricSellingData->customer) && ($fabricSellingData->customer->avtar == null || $fabricSellingData->customer->avtar == ''))
+                                 <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
+                                 @else
+                                 <img src="{{App\Services\UploadImage::getExistsSignedUrl($fabricSellingData->customer->avtar)}}"  alt="">
+                                 @endif
+                                 <div>
+                                     <h3>{{isset($fabricSellingData->customer) ? $fabricSellingData->customer->name : 'Customer'}}</h3>
+                                     <p>{{isset($fabricSellingData->customer) ? $fabricSellingData->customer->customer_id : 'NA'}}</p>
+                                     <p>{{isset($fabricSellingData->customer) ? $fabricSellingData->customer->contact : 'NA'}}</p>
+                                 </div>
+                             </div>
                             <div class="date_filter_box mobile_responsive">
                                 <a class="Outstanding_btn" id="outstanding_bal">
                                     Outstanding Bal. : ₹{{number_format(isset($fabricSellingData) ? ($fabricSellingData->total_amount - $fabricSellingData->t_paid_amount) : 0)}}
                                 </a>
-                                <a href="{{ route('fabric-selling-bill-history',['id' => $fabricSellingData->slug]) }}" class="add_btn">
+                                <a href="{{ route('billing-history',['id' => $fabricSellingData->customer->slug]) }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
-                                    Bill History
+                                   Order Bill History
+                                </a>
+                                <a href="{{ route('fabric-selling-bill-history',['id' => $fabricSellingData->slug]) }}" class="add_btn ml-2">
+                                    <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
+                                   Fabric Bill History
                                 </a>
 {{-- 
                                 <div class="dropdown billing_history">
@@ -52,7 +62,7 @@
                                             <thead class="table_thead table_th_space">
                                                 <tr>
                                                     <th scope="col">#S.No.</th>
-                                                    <th scope="col">Order ID</th>
+                                                    <th scope="col">Fabric Sell. Order ID</th>
                                                     <th scope="col">Total item</th>
                                                     <th scope="col">Bill No.</th>
                                                     <th scope="col">GST</th>
