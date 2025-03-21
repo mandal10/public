@@ -355,8 +355,8 @@ class GoodReturnController extends Controller
     
     /**
      * @method Get Bill details from article 
-     * @param
-     * @return
+     * @param  article no
+     * @return bill details
      */
     public function getBillDetailsOfArticle($articleNo)
     {
