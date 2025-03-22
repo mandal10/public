@@ -242,6 +242,8 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/dashboard', [BillingDashboardController::class, 'Dashboard'])->name('dashboard');
     Route::get('get-petty-cash-list',[BillingDashboardController::class,'showPettyCashList'])->name('get-petty-cash-list');
     Route::post('add-petty-cash',[BillingDashboardController::class,'addPettyCash'])->name('add-petty-cash');
+    Route::get('/cash-listing', [BillingDashboardController::class, 'CashListing'])->name('cash-listing');
+    Route::get('render-cash-listing-partial-views',[BillingDashboardController::class,'renderCashPartialViews'])->name('render-cash-listing-partial-views');
 
     #Fabric selling
     Route::get('/fabric-selling', [BillingFabricSellingController::class, 'FabricSelling'])->name('fabric-selling');
@@ -249,7 +251,7 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('fabric-selling-payment',[BillingFabricSellingController::class,'fabricSellingPaymentRecieved'])->name('fabric-selling-payment');
     Route::get('fabric-selling-bill-history/{id}',[BillingFabricSellingController::class,'getBillHistory'])->name('fabric-selling-bill-history');
     
-    Route::get('/cash-listing', [BillingController::class, 'CashListing'])->name('cash-listing');
+
     Route::get('/customer-order-details', [BillingController::class, 'CustomerOrderDetails'])->name('customer-order-details');
 
     Route::get('submit-credit-bill-payment',[AdvanceCustomerController::class,'payCreditBill'])->name('submit-credit-bill-payment');

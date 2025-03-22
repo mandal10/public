@@ -1041,17 +1041,6 @@ class AdvanceCustomerController extends Controller
             $gstAmountIs      = $orderTotalAmount - (int)$amountWithoutGst;
     
             $paymentData = [
-
-        
-       
-  
-
-                'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
-                'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
-                'payment_category_status'   =>  3 //for credit bill payment
-            ];
-
-            $paymentData = [
                 'slug'                      => str()->random(15),
                 'fabric_selling_order_id'   => $fabricOrder->id,
                 'customer_id'               => $request->customer_id,
