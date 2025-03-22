@@ -404,4 +404,35 @@ class GoodReturnController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method Add Good return
+     * @param Good return details
+     * @return reponse
+     */
+    public function AddGoodReturn(Request $request)
+    {
+        try{
+
+            // $goodReturnData = [ 
+            //                    ''=> ??'',
+            //                    ''=> ??'',
+            //                    ''=> ??'',
+            //                    ''=> ??'',
+            //                    ''=> ??'',
+            //                    ''=> ??'',
+            //                    ''=> ??'',
+            //                    ''=> ??'',
+            //                    ''=> ??'',
+            //                   ];
+            // $this->goodReturn->create($goodReturnData);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Add good return Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }

@@ -178,7 +178,7 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     Route::get('freight-list',[BillingController::class,'getFreightList']);
     
     /*--------------------------------------Get State List--------------------------------- */
-    Route::get('state-list',[LoginController::class,'getStates']);
+    Route::get('state-list',[LoginController::class,'getStates']);    
 
     /*--------------------------------------Get City List---------------------------------*/
     Route::get('city-list/{stateId}',[LoginController::class,'getCity']);
