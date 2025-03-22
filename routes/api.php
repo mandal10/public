@@ -178,7 +178,7 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     Route::get('freight-list',[BillingController::class,'getFreightList']);
     
     /*--------------------------------------Get State List--------------------------------- */
-    Route::get('state-list',[LoginController::class,'getStates']);
+    Route::get('state-list',[LoginController::class,'getStates']);    
 
     /*--------------------------------------Get City List---------------------------------*/
     Route::get('city-list/{stateId}',[LoginController::class,'getCity']);
@@ -361,4 +361,5 @@ Route::get('all-fabric-selling-list',[DeliveryController::class,'fabricSellingCu
 Route::post('fabric-selling-order-list',[DeliveryController::class,'fabricSellingDetails']);
 Route::post('fabric-selling-order-details',[DeliveryController::class,'fcOrderItemDetails']);
 Route::post('recive-fc-item',[DeliveryController::class,'reciveFcItem']);
+Route::get('mark-delivery-compleat/{orderid}',[DeliveryController::class,'deliveryCompleat']);
  });

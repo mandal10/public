@@ -67,7 +67,7 @@ class TrimsController extends Controller
                     }
 
                     $firstImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray[0] : null;
-                    $imageUrl = isset($firstImage) ? $this->getS3urls($firstImage) : null;
+                    $imageUrl = isset($firstImage) ? getS3urls($firstImage) : null;
 
                     return [
                         'item_received'  => $orderStatus->trims_status == '1' ? false : true,
@@ -148,7 +148,7 @@ class TrimsController extends Controller
                     $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
                     if (isset($allImage)) {
                         foreach ($allImage as $img) {
-                            $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+                            $fabricImage[] =  isset($img) ? getS3urls($img) : null;
                         }
                     }
                     /// ******************************** customer photo **************************************///////
@@ -180,7 +180,7 @@ class TrimsController extends Controller
                     $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
                     if (isset($garmentAllImage)) {
                         foreach ($garmentAllImage as $img) {
-                            $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                            $garmentPhoto[] =  isset($img) ? getS3urls($img) : null;
                         }
                     }
                     //garment vedio *******************************************
@@ -198,7 +198,7 @@ class TrimsController extends Controller
     
                     if (isset($garmentAllVedio)) {
                         foreach ($garmentAllVedio as $img) {
-                            $garmentVedios[] =  isset($img) ? $this->getS3urls($img) : null;
+                            $garmentVedios[] =  isset($img) ? getS3urls($img) : null;
                         }
                     }
                     //// garment audio**************************
@@ -210,7 +210,7 @@ class TrimsController extends Controller
                     }
     
                     $firstAudio = is_array($audioArray) && !empty($audioArray) ? $audioArray[0] : null;
-                    $audioUrl = isset($firstAudio) ? $this->getS3urls($firstAudio) : null;
+                    $audioUrl = isset($firstAudio) ? getS3urls($firstAudio) : null;
                     $selsManInformation = [
                         'salesman_name'  => optional($query->salesman)->name ?? 'N/A',
                         'salesman_number'  => optional($query->salesman)->contact ?? 'N/A',
@@ -327,7 +327,7 @@ class TrimsController extends Controller
                 }
 
                 $firstImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray[0] : null;
-                $imageUrl = isset($firstImage) ? $this->getS3urls($firstImage) : null;
+                $imageUrl = isset($firstImage) ? getS3urls($firstImage) : null;
 
                 return [
                     'item_received'  => $orderStatus->fabric_collector_status == '1' ? false : true,
@@ -367,15 +367,15 @@ class TrimsController extends Controller
     Log::channel('Trims')->info(" getHistoryOrderTrims Response: " . json_encode($response));
     return $response;;
     }
-    public function getS3urls($file)
-    {
-        if (isset($file)) {
-            $url = Storage::disk('s3')->url($file);
-        } else {
-            $url = null;
-        }
-        return $url;
-    }
+    // public function getS3urls($file)
+    // {
+    //     if (isset($file)) {
+    //         $url = Storage::disk('s3')->url($file);
+    //     } else {
+    //         $url = null;
+    //     }
+    //     return $url;
+    // }
 
      /**
      * @method helps to upload audio of qc

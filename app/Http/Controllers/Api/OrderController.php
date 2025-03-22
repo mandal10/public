@@ -359,8 +359,9 @@ class OrderController extends Controller
             if(!empty($getInventoryDetails)){
                 $getOrderItemDetails = $this->orderDetail->whereId($orderItemId)->first();
                 if(!empty($getOrderItemDetails)){
-                    if($getOrderItemDetails->article_no == $getInventoryDetails->artical_no){
+                    if($getOrderItemDetails->artical_no == $getInventoryDetails->article_no){
                         $getOrderItemDetails->update(['item_receive_status'=>1]);
+                         
                          return response()->json([
                                                     'status_code'           => $this->success_code,
                                                     'status'                => $this->success,
@@ -1058,7 +1059,7 @@ class OrderController extends Controller
                                                                 DB::raw('count(CASE WHEN order_details.status != 0 THEN 1 END) as pending_items')  // Count the number of order details (items)
                                                            )->where([
                                                                         'orders.status'      => 0,
-                                                                        'orders.added_by'    => $this->apiMaskedServices->userId(),
+                                                                        #'orders.added_by'    => $this->apiMaskedServices->userId(),
                                                                         'orders.customer_id' => $customerId
                                                                     ])->groupBy('orders.id', 'order_no', 'orders.delivery_date', 'orders.created_at', 'orders.customer_id')
                                                                       ->latest()->get();
@@ -1108,7 +1109,7 @@ class OrderController extends Controller
             $getHistoryOrders = DB::table('orders')->join('order_details', 'orders.id', '=', 'order_details.order_id') 
                                                    ->select('orders.id','order_no','orders.delivery_date','orders.created_at','orders.customer_id',DB::raw('count(order_details.id) as items'))->where([
                                                             'orders.status' => 1,
-                                                            'orders.added_by' => $this->apiMaskedServices->userId(),
+                                                            #'orders.added_by' => $this->apiMaskedServices->userId(),
                                                             'orders.customer_id' => $customerId
                                                             ])->groupBy('orders.id', 'order_no', 'orders.delivery_date', 'orders.created_at', 'orders.customer_id')
                                                               ->latest()->get();

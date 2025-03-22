@@ -57,7 +57,7 @@ class AlterationController extends Controller
             $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
             if (isset($allImage)) {
                 foreach ($allImage as $img) {
-                    $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+                    $fabricImage[] =  isset($img) ? getS3urls($img) : null;
                 }
             }
             /// ******************************** customer photo **************************************///////
@@ -88,7 +88,7 @@ class AlterationController extends Controller
             $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
             if (isset($garmentAllImage)) {
                 foreach ($garmentAllImage as $img) {
-                    $trailPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                    $trailPhoto[] =  isset($img) ? getS3urls($img) : null;
                 }
             }
             //garment vedio *******************************************
@@ -110,7 +110,7 @@ class AlterationController extends Controller
             //// trail audio**************************
             $audio = optional($query->item)->trial_audio ?? null;
             if(isset($audio)){
-                $audioUrl = isset($audio) ? $this->getS3urls($audio) : null;
+                $audioUrl = isset($audio) ? getS3urls($audio) : null;
             }else{
                 $audioUrl = null;
             }
@@ -152,12 +152,12 @@ class AlterationController extends Controller
             $img =  Measurment::where('customer_id', $query->customer_id)->where('value', '3')->select('file')->get();
             foreach ($img as $image) {
                 if (isset($image->file)) {
-                    $measurementImage[] =   $this->getS3urls($image->file);
+                    $measurementImage[] =   getS3urls($image->file);
                 }
             }
             $audio =  Measurment::where('customer_id', $query->customer_id)->where('value', '4')->select('file')->first();
             if (isset($audio->file)) {
-                $measurementaudio = $this->getS3urls($audio->file);
+                $measurementaudio = getS3urls($audio->file);
             } else {
                 $measurementaudio = null;
             }
