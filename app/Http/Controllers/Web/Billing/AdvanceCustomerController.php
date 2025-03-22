@@ -253,7 +253,7 @@ class AdvanceCustomerController extends Controller
                     ->addColumn ('action',function($row){
                         return  '<div class="table_view_icon">
                                 <a class="view_icon_table"
-                                    href="#">
+                                    onclick="openBillModal(\''.$row->getOrder->slug.'\')">
                                     <img src="'. url('/assets/images/printer.svg') .'"
                                         alt="view-icon">
                                 </a>
@@ -557,7 +557,7 @@ class AdvanceCustomerController extends Controller
                 $orderSlug          = $request->order_slug;
                 $needToPay          = $request->pending_payment;
     
-                $order1 = $this->order->firstWhere(['slug' => $orderSlug, 'customer_id' => $request->customer_id]);
+                $order1 = $this->order->with('salesman')->firstWhere(['slug' => $orderSlug, 'customer_id' => $request->customer_id]);
                 if (!$order1) {
                     return response()->json(['status' => false, 'error' => "Order not found"], 404);
                 }
@@ -623,7 +623,7 @@ class AdvanceCustomerController extends Controller
                     $customer = $this->customer->firstWhere('id',$request->customer_id);
                     $outstandingbalance =  isset($customer) ? $this->getOutStandingBalance($customer->slug) : 0;
                     DB::commit();
-                return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($latestPaidAmount) ? (int)($latestPaidAmount) : 0,'currentPaymentMade' => $currentPaymentMade ?? 0,'outstandingbalance' => $outstandingbalance],200);
+                return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($latestPaidAmount) ? (int)($latestPaidAmount) : 0,'currentPaymentMade' => $currentPaymentMade ?? 0,'outstandingbalance' => $outstandingbalance ?? 0,'salesman' => isset($order1->salesman->name) ? $order1->salesman->name : 'NA'],200);
     }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' payCreditBill() function','MFD_Web');
@@ -736,6 +736,17 @@ class AdvanceCustomerController extends Controller
                 ->editColumn('created_at',function($row){
                     return date('d-m-Y',strtotime($row->created_at));
                 })
+                ->editColumn('payment_category_status',function($row){
+                    if($row->payment_category_status == 2)
+                    {
+                        return "At Delivery";
+                    }elseif($row->payment_category_status == 3)
+                    {
+                        return "At Credit Bill";
+                    }else{
+                        return "---";
+                    }
+                 })
                 ->editColumn('payment_type',function($row){
                     if(isset($row->payment_type) && !empty($row->payment_type))
                     {
@@ -756,12 +767,11 @@ class AdvanceCustomerController extends Controller
                 ->make(true);
                 return $paymentHistory;
             }
-            $customerWithAllOrderAndRelatedPayments = $this->customer->withSum('orders as total_order_pay_amount','total_payment')
-                                        ->withSum('getPayments as t_paid_amount' ,'paid_amount')
-                                        ->withSum('fabricOrders as t_fabric_amount','total_amount')
-                                        ->firstWhere('slug',$customer->slug);
-                                
-            $outstandingPayment = (((int)$customerWithAllOrderAndRelatedPayments->total_order_pay_amount + $customerWithAllOrderAndRelatedPayments->t_fabric_amount)  - $customerWithAllOrderAndRelatedPayments->t_paid_amount) ?? 0;
+            // $customerWithAllOrderAndRelatedPayments = $this->customer->withSum('orders as total_order_pay_amount','total_payment')
+            //                                                             ->withSum('getPayments as t_paid_amount' ,'paid_amount')
+            //                                                             ->withSum('fabricOrders as t_fabric_amount','total_amount')
+            //                                                             ->firstWhere('slug',$customer->slug);
+            $outstandingPayment = $this->getOutStandingBalance($customer->slug);
             return view('Billing.creditBill.credit-bill-history-list')->with(['customer' => $customer,'outstandingPayment' => $outstandingPayment]);
         }
         catch(\Throwable $e)
@@ -900,10 +910,69 @@ class AdvanceCustomerController extends Controller
         }
     }
 
-    public function fsCreditBillHistoryList($fsOrderSlug)
+    public function fsCreditBillHistoryList($fsOrderSlug,Request $request)
     {
         try{
-            dd($fsOrderSlug);
+            $fOrder =  $this->fabricSelling->with('customer')->firstWhere('slug',$fsOrderSlug);
+            if(!$fOrder)
+            {
+                 $notification = [
+                     'message'    => "Order not found",
+                     'alert-type' => "error",
+                 ];
+                 return redirect()->back()->with($notification);
+            }
+             $customer  = $fOrder->customer;
+             $paymentRelatedToOrder = $this->payment->with('fabricSellingOrder')
+                                                    ->where('fabric_selling_order_id',$fOrder->id);
+             if($request->ajax())
+             {
+                 $paymentHistory =  DataTables::of($paymentRelatedToOrder)
+                 ->editColumn('order_no',function($row){
+                     return isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no : 'NA';
+                 })
+                 ->editColumn('total_amount',function($row){
+                     return isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->total_amount : 0;
+                 })
+                 ->editColumn('pending',function($row){
+                     return isset($row->fabricSellingOrder) ? (($row->fabricSellingOrder->total_amount - $row->paid_amount) ?? 0) : 0;
+                 })
+                 ->editColumn('created_at',function($row){
+                     return date('d-m-Y',strtotime($row->created_at));
+                 })
+                 ->editColumn('payment_category_status',function($row){
+                    if($row->payment_category_status == 2)
+                    {
+                        return "At Delivery";
+                    }elseif($row->payment_category_status == 3)
+                    {
+                        return "At Credit Bill";
+                    }else{
+                        return "---";
+                    }
+                 })
+                 ->editColumn('payment_type',function($row){
+                     if(isset($row->payment_type) && !empty($row->payment_type))
+                     {
+                         $paymentType = json_decode($row->payment_type,true);
+                         $paymentMode = [];
+                         foreach($paymentType as $type)
+                         {
+                             $paymentMode[] = $type == '1' ? "Cash Payment" :
+                              ($type == '2' ? "Card Payment" : 
+                              ($type == '3' ? "Upi Payment" :
+                               "Credit Coupon payment"));
+                         }
+                         return $paymentMode;
+                     }
+                     return "NA";
+                })
+                 ->rawColumns(['order_no','total_amount','pending','created_at'])
+                 ->make(true);
+                 return $paymentHistory;
+             }
+             $outstandingPayment = $this->getOutStandingBalance($customer->slug);
+             return view('Billing.creditBill.fabricCreditBillHistory')->with(['customer' => $customer,'outstandingPayment' => $outstandingPayment]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' fsCreditBillHistoryList() function','MFD_Web');
@@ -913,6 +982,109 @@ class AdvanceCustomerController extends Controller
             ];
             return redirect()->back()->with($notification);
         }
+    }
+
+    /**
+     * @method helps to pay the fabric credit bill
+     * @param request
+     * @return json response
+     */
+    public function submitFabricCreditBill(Request $request)
+    {
+        DB::beginTransaction();
+        try{
+            $paymentType        = [];
+            $paidAmountArray    = [];
+
+            $upiAmount          = $request->upiAmount;
+            $cardAmount         = $request->cardAmount;
+            $cashAmount         = $request->cashAmount;
+            $fabricOrderSlug    = $request->order_slug;
+            $needToPay          = $request->pending_payment;
+
+            $fabricOrder = $this->fabricSelling->with('getSalesman')->firstWhere(['slug' => $fabricOrderSlug, 'customer_id' => $request->customer_id]);
+            if (!$fabricOrder) {
+                return response()->json(['status' => false, 'error' => "Fabric order not found"], 404);
+            }
+           
+            $orderTotalAmount   = $fabricOrder->total_amount;
+            $needToPay          = isset($needToPay) ? $needToPay : 0 ;
+
+            if(!isset($upiAmount) && !isset($cashAmount) && !isset($cardAmount))
+            {
+                return response()->json(['status' => false, 'error' => "Please choose one of the payment option and fill some amount"], 400);
+            }
+           
+            $totalPaidAmount = (isset($upiAmount) ? (int)$upiAmount : 0) + (isset($cardAmount) ? (int)$cardAmount : 0) + (isset($cashAmount) ? (int)$cashAmount : 0);
+
+            if( $totalPaidAmount > $needToPay)
+            {
+                return response()->json(['status' => false, 'error' => "The amount you're paying is greater than the item's total cost or the pending amount."], 400);
+            }
+            if(isset($cashAmount))
+            {
+                $paidAmountArray = Arr::add($paidAmountArray, 'cash', $cashAmount);
+                $paymentType[] = 1;
+            }
+            if(isset($cardAmount))
+            {
+                $paidAmountArray = Arr::add($paidAmountArray, 'card', $cardAmount);
+                 $paymentType[] = 2;
+            }
+            if(isset($upiAmount)){
+                $paidAmountArray = Arr::add($paidAmountArray, 'upi', $upiAmount);
+                $paymentType[] = 3;
+            }    
+            #now we will make status change or will add some data in related tables
+            #1 . in payment table add payment data
+            $amountWithoutGst = $this->calculateActualAmount($orderTotalAmount);
+            $gstAmountIs      = $orderTotalAmount - (int)$amountWithoutGst;
+    
+            $paymentData = [
+
+        
+       
+  
+
+                'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
+                'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
+                'payment_category_status'   =>  3 //for credit bill payment
+            ];
+
+            $paymentData = [
+                'slug'                      => str()->random(15),
+                'fabric_selling_order_id'   => $fabricOrder->id,
+                'customer_id'               => $request->customer_id,
+                'amount_with_payment_type'  => json_encode($paidAmountArray),
+                'paid_amount'               => isset($totalPaidAmount) ? (int)($totalPaidAmount) : 0 ,
+                'payment_type'              => json_encode($paymentType),
+                'payment_status'            =>  2,
+                'bill_no'                   => 'BILL'.rand(2,50),
+                'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
+                'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
+                'payment_category_status'   =>  3 //for credit payment
+            ];
+                $currentPaymentMade  = $totalPaidAmount;
+                $this->payment->create($paymentData);
+
+                $olderPayments = $this->payment->where('customer_id',$request->customer_id)->get();
+                if($olderPayments)
+                {
+                    $latestPaidAmount  = $olderPayments->sum('paid_amount');
+                }
+                $customer = $this->customer->firstWhere('id',$request->customer_id);
+                $outstandingbalance =  isset($customer) ? $this->getOutStandingBalance($customer->slug) : 0;
+                DB::commit();
+            return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($latestPaidAmount) ? (int)($latestPaidAmount) : 0,'currentPaymentMade' => $currentPaymentMade ?? 0,'outstandingbalance' => $outstandingbalance,'salesman' => isset($fabricOrder->getSalesman) ? $fabricOrder->getSalesman->name : 'NA'],200);
+        }catch(\Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' payCreditBill() function','MFD_Web');
+                $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
     }
     
 
@@ -935,6 +1107,36 @@ class AdvanceCustomerController extends Controller
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' OrderHistoryDetails() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+
+    // bill pdf view
+    public function billPdfView(Request $request)
+    {
+        try{
+           $orderSlug = $request->order_slug;
+           $order =  $this->order->with('customer')->firstWhere('slug',$orderSlug);
+
+           if(!$order)
+           {
+               $notification = [
+                'alert-type' => 'error',
+                'message'    => "Order not found !!",
+               ];
+               return redirect()->back()->with($notification);
+           }
+            $table_view = view('pdfBillView.index')->with(['order' => $order])->render();
+            return response()->json(['status' => true, 'table_view' => $table_view]);
+        }
+        catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' billPdfView() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'

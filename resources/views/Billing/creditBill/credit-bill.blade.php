@@ -48,19 +48,17 @@
                         </div>
                         <input type="hidden" name="total_payment_of_orders" id="total_payment_of_orders" value="{{isset($customer) ? (int)$customer->total_order_pay_amount : 0 }}">
                         <input type="hidden" name='pending_pay' id="pending_pay" value="">
+                        <input type="hidden" name='fabric_pending_pay' id="fabric_pending_pay" value="">
                         <input type="hidden" name="order_slug" id="order_slug" value="">
+                        <input type="hidden" name="fabric_order_slug" id="fabric_order_slug" value="">
                         <input type="hidden" name='customer_id' id="customer_id" value="{{isset($customer) ? $customer->id : ''}}">
-
-
-
-                        
+                        <input type="hidden" name="ajax_url" id="ajax_url" value="{{ route('submit-credit-bill-payment') }}">
+                        <input type="hidden" name="fabric_credit_pay_url" id="fabric_credit_pay_url" value="{{ route('submit-fabric-credit-bill-payment') }}">
                         <div class="">
                             <div class="heading_box" style="align-items: baseline;">
                             
                                 <ul class="nav nav-tabs running_Order_tab_box mt-4" role="tablist">
                                     <li class="nav-item mr-3">
-                                        {{-- <a class="nav-link active" data-toggle="tab" href="#CompleteTab" id="complete_tab" role="tab">
-                                            Complete</a> --}}
                                             <a class="nav-link active" onclick="renderPartialView(this)" id="complete_tab" role="tab">
                                                 Order Credit Bill</a>
                                     </li>
@@ -75,39 +73,10 @@
                                 </div>
                             </div>
                         </div>
-
-
-
-
-
-                        <div class="table_main_section mt-5">
-                            {{-- <div class="row">
-                                <div class="col-md-12">
-                                    <div class="table-responsive">
-                                        <table class="table data-table">
-                                            <thead class="table_thead">
-                                                <tr>
-                                                    <th scope="col">#S.NO.</th>
-                                                    <th scope="col">Order ID</th>
-                                                    <th scope="col">Total Amount</th>
-                                                    <th scope="col">Paid Amount</th>
-                                                    <th scope="col">Pending Amount</th>
-                                                    <th scope="col">Order Date</th>
-                                                    <th scope="col">Delivery Date</th>
-                                                    <th scope="col">Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody class="table_tbody">
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div> --}}
-                        </div>
                     </div>
                 </div>
             </div>
-                                                     {{-- Advance received successfully ***************--}}
+         {{-- Advance received successfully ***************--}}
        <button id="open_success_modal" data-toggle="modal" data-target="#successfullyModal" class="d-none"></button>
        <div class="modal" id="successfullyModal">
          <div class="modal-dialog modal-dialog-centered">
@@ -144,7 +113,7 @@
                              <div class="col-md-4 col-sm-4 col-6">
                                  <div class="item_name_box1 mr_btn">
                                      <p class="item_name">Salesman Name</p>
-                                     <p class="item_Shirt">{{isset($salesman) ? $salesman->name : 'NA'}}</p>
+                                     <p class="item_Shirt" id="salesman_name">{{isset($salesman) ? $salesman->name : 'NA'}}</p>
                                  </div>
                              </div>
                              <div class="col-md-4 col-sm-4 col-6">
@@ -307,7 +276,7 @@
         <div class="modal-content">
             <div class="modal-header deleteModalHeader">
                 <h4 class="modal-title">Pay Fabric Credit Bill</h4>
-                <button type="button" id="close_pay_modal" class="close" data-dismiss="modal">&times;</button>
+                <button type="button" id="fabric_pay_close_modal" class="close" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body pb-0">
                 <div class="item_name_box">
@@ -392,7 +361,7 @@
                                 
                                 <div class="input_box input_width">
                                     <label for="">Cash Amount</label>
-                                    <input type="number" min="0" oninput="validity.valid||(value='');" name="fabric_cash_amount" id="cash_amount"  
+                                    <input type="number" min="0" oninput="validity.valid||(value='');" name="fabric_cash_amount" id="fabric_cash_amount"  
                                         placeholder="Advance Amount">
                                     
                                 </div>
@@ -400,7 +369,7 @@
                             <div class="col-lg-12 col-md-12 col-sm-12 mt-3" id="fabric_advance_amount_card" style="display: none;">
                                 <div class="input_box input_width">
                                     <label for="">Credit Card Amount</label>
-                                    <input type="number" min="0" oninput="validity.valid||(value='');"  name="fabric_card_amount" id="card_amount"  
+                                    <input type="number" min="0" oninput="validity.valid||(value='');"  name="fabric_card_amount" id="fabric_card_amount"  
                                         placeholder="Advance Amount" >
                                 
                                 </div>
@@ -414,13 +383,13 @@
                                 </div>
                             </div>
                         <div class="col-md-12 my-3">
-                            <p id="payment_option" class="arror_text"></p>
+                            <p id="fabric_payment_option" class="arror_text"></p>
                         </div>
                         </div>
                     </div>
                     <div class="add_partial_btn" >
                         <div class="delete_modal_footer pr-0" id="recieved_payment">
-                            <button type="button" id="1" onclick="submitAmount()" class="Confirm_btn mr-0">Received</button>
+                            <button type="button" id="2" onclick="fabricCreditBillSubmitAmount()" class="Confirm_btn mr-0">Received</button>
                         </div>
                     </div>
                     {{-- start of partial --}}
@@ -435,67 +404,8 @@
     </section>
 <script src="{{asset('assets/js/fabricCredit.js')}}"></script>
 <script src="{{asset('assets/js/orderCredit.js')}}"></script>
-<script>
-    function submitAmount()
-    {
-        if(!$("#cash_pay").hasClass('activePayment') && !$("#card_pay").hasClass('activePayment') && !$("#upi_pay").hasClass('activePayment'))
-        {
-            $("#payment_option").text("Please select one of the payment option");
-            return false;
-        }
-        const messageSelector  = "#pay_amount";
-        let customerId         = $("#customer_id").val();
-        var cashAmount         = document.getElementById("cash_amount");
-        var cardAmount         = document.getElementById("card_amount");
-        var upiAmount          = document.getElementById("upi_amount");
-        let slug               = $("#order_slug").val();
-        var pending_pay        = $("#pending_pay").val();
 
-                 toastr.options = {
-                                        "timeOut": "1000" 
-                                  };
-                        $.ajax({
-                            url      : "{{ route('submit-credit-bill-payment') }}",
-                            method   : "get",
-                            dataType : "json",
-                            data     : {
-                                "_token"             :  "{{ csrf_token() }}",
-                                "order_slug"         : slug,
-                                "customer_id"        : customerId,
-                                "cashAmount"         : cashAmount.value,
-                                "cardAmount"         : cardAmount.value,
-                                "upiAmount"          : upiAmount.value,
-                                "pending_payment"    : pending_pay
-                            },
-                            success: function(response) {
-                                if(response.status)
-                                {
-                                    toastr.success(response.success);
-                                    if(response.data_saved)
-                                        {   
-                                        
-                                          $("#paid_credit_bill").text(" ₹" + response.currentPaymentMade);
-                                          let tPay = $("#total_payment_of_orders").val();
-                                        //   $("#Outstanding_btn").html("Outstanding Bal.: ₹" + (Number(tPay) - response.totalAmountPaid));
-                                         $("#Outstanding_btn").html("Outstanding Bal.: ₹" + response.outstandingbalance);
-                                          $("#close_pay_modal").click();
-                                          $("#open_success_modal").click();
-                                          table.draw();
-                                        }
-                                }
-                            },
-                            error: function(xhr, request, status, errorsponse) {
-                                const response = JSON.parse(xhr.responseText);
-                                  errorMessage = response.error;
-                                if (response.error) {
-                                    $("#payment_option").text(errorMessage);
-                                }else{
-                                    toastr.error("Something went wrong");
-                                }
-                            }
-                        });
-    }
-</script>
+
 <script>
     $(document).ready(function(){
        let element =  document.getElementById("complete_tab");

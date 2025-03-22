@@ -258,6 +258,10 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('render-credit-bill-partial-view',[AdvanceCustomerController::class,'renderCreditBillPartialView'])->name('render-credit-bill-partial-view');
     Route::get('fabric/credit-bill/{id}',[AdvanceCustomerController::class,'fabricCreditBill'])->name('billing/fabric/credit-bill');
     Route::get('fabric-selling-credit-bill-history-list/{id}',[AdvanceCustomerController::class,'fsCreditBillHistoryList'])->name('fabric-selling-credit-bill-history-list');
+    Route::get('submit-fabric-credit-bill-payment',[AdvanceCustomerController::class,'submitFabricCreditBill'])->name('submit-fabric-credit-bill-payment');
+    Route::get('render-bill-pdf-view',[AdvanceCustomerController::class,'billPdfView'])->name('render-bill-pdf-view');
+
+    
 
 });
 
