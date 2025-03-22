@@ -1089,6 +1089,7 @@ class DeliveryController extends Controller
                         'mf_id' => $ordr->mfid,
                         'fabric_img'=>$fabricImage,
                         'article_id' => $ordr->article_no,
+                        'recived_status'=>$ordr->receive_by_delivery == 1 ? 'true':'false',
                         'qyt' => $ordr->qty,
                         'amount' => $ordr->fabric_amt,
                     ];
@@ -1108,7 +1109,7 @@ class DeliveryController extends Controller
         try {
             Log::channel('Delivery')->info(" reciveFcItem Request: " . json_encode($request->all()));
             $validator = Validator::make($request->all(), [
-                'order_id' => 'required|exists:orders,id',
+                'order_id' => 'required|exists:fabric_sellings,id',
                 'qr'=>'required'
             ]);
 
