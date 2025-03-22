@@ -14,14 +14,7 @@ class GoodReturn extends Model
 
     protected $fillable = [
                             'slug',
-                            'inventory_id',
                             'vendor_id',
-                            'hsn_code',
-                            'article_no',
-                            'qty',
-                            'rate',
-                            'total_amount',
-                            'discount',
                             'gst',
                             'sub_total_after_gst',
                             'freight_amt',
