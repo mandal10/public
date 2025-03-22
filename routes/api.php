@@ -357,4 +357,5 @@ Route::get('all-fabric-selling-list',[DeliveryController::class,'fabricSellingCu
 Route::post('fabric-selling-order-list',[DeliveryController::class,'fabricSellingDetails']);
 Route::post('fabric-selling-order-details',[DeliveryController::class,'fcOrderItemDetails']);
 Route::post('recive-fc-item',[DeliveryController::class,'reciveFcItem']);
+Route::get('mark-delivery-compleat/{orderid}',[DeliveryController::class,'deliveryCompleat']);
  });

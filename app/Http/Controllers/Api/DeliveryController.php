@@ -1149,6 +1149,15 @@ class DeliveryController extends Controller
         Log::channel('Delivery')->info(" reciveFcItem Response: " . json_encode($response));
         return $response;
     }
+    public function deliveryCompleat($orderId){
+        $update = FabricSelling::where('id',$orderId)->update(['status'=>3]);
+        if($update){
+            $response = apiResponse($this->success_code, $this->success, "Order deliverd successfully");  
+        }else{
+            $response = apiResponse($this->error_code, $this->error, "Order not deliverd please try again");
+        } 
+        return $response;
+    }
     // public function getS3urls($file)
     // {
     //     if (isset($file)) {
