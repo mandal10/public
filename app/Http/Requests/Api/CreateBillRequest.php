@@ -39,7 +39,7 @@ class CreateBillRequest extends FormRequest
                 'freight_amt'                     => 'required|numeric|min:0',
                 'freight_id'                      => 'required',
                 'total_freight_amt'               => 'required|numeric|min:0',
-                'other_charges'                   => 'required|numeric|min:1',
+                'other_charges'                   => 'required|numeric|min:0',
                 'net_amount'                      => 'required|numeric|min:0',
                 'article.*.artical_no'            => 'required',
                 'article.*.qty'                   => 'required|numeric|min:0',
