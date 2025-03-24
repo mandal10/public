@@ -862,8 +862,10 @@ class InventoryController extends Controller
     public function getHsnForArtical()
     {
         $hsnCode =  $this->hsnCode->pluck('hsn')->toArray();
+
         if (count($hsnCode) > 0) {
-            $response =  apiResponse($this->success_code, $this->success, "Fetch hsn code successfully", $hsnCode);
+            $hsn =['hsn'=>$hsnCode];
+            $response =  apiResponse($this->success_code, $this->success, "Fetch hsn code successfully",);
         } else {
             $response =  apiResponse($this->success_code, $this->success, "No hsn code found");
         }
