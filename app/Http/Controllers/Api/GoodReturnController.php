@@ -415,55 +415,51 @@ class GoodReturnController extends Controller
      * @param Good return details
      * @return reponse
      */
-    public function AddGoodReturn(Request $request)
+    public function AddGoodReturn(CreateGoodReturnRequest $request)
     {
         try{
+            
+
             $billDetail = [
-                            'slug'           => $this->slugServices->smallSlug() ??'',
-                            'vendor_id'      => $request->vendor_id ??'',
-                            'bill_no'        => $request->bill_no ??'',
-                            'bill_date'      => $request->bill_date ??'',
-                            'receiving_date' => $request->receiving_date ??'',
-                            'gst'            => $request->gst ??'',
-                            'sub_total'      => $request->sub_total ??'',
-                            'discount'       => $request->discount ??'',
-                            'tax_amount'     => $request->tax_amount ??'',
-                            'freight_amt'    => $request->freight_amt ??'',
-                            'freight_id'     => $request->freight_id ??'',
-                            'total_freight_amt' => $request->total_freight_amt ??'',
-                            'other_charges'  => $request->other_charges ??'',
-                            'net_amount'     => $request->net_amount ??'',
-                            'added_by'       => $this->apiMaskedServices->userId() ??'',
+                            'slug'                  => $this->slugServices->smallSlug() ??'',
+                            'vendor_id'             => $request->vendor_id ??'',
+                            'sub_total_before_gst'  => $request->sub_total_before_gst ??'',
+                            'gst'                   => $request->gst ??'',
+                            'sub_total_after_gst'   => $request->sub_total_after_gst ??'',
+                            'tax_amount'            => $request->tax_amount ??'',
+                            'freight_amt'           => $request->freight_amt ??'',
+                            'freight_id'            => $request->freight_id ??'',
+                            'total_freight_amt'     => $request->total_freight_amt ??'',
+                            'other_charges'         => $request->other_charges ??'',
+                            'net_amount'            => $request->net_amount ??'',
+                            'added_by'              => $this->apiMaskedServices->userId() ??'',
                           ];
-            $billData = $this->goodReturn->create($billDetail);
+            $goodReturnDetails = $this->goodReturn->create($billDetail);
+
             if(count($request->article)){
                 foreach($request->article as $getArticle){
-                    
-                        $articleDetail = [
-                                            'bill_id'               => $billData->id ??'',
-                                            'artical_no'            => $getArticle['artical_no'] ??'',
-                                            'no_of_thaan'           => $getArticle['no_of_thaan'] ??'',
-                                            'thaan_per_qty'         => $getArticle['thaan_per_qty'] ??'',
-                                            'total_qty'             => $getArticle['total_qty'] ??'',
-                                            'buying_price'          => $getArticle['buying_price'] ??'',
-                                            'sub_total_amount'      => $getArticle['sub_total_amount'] ??'',
-                                            'discount'              => $getArticle['discount'] ??'',
-                                            'amount_after_discount' => $getArticle['amount_after_discount'] ??'',
-                                            'sgst'                  => $getArticle['sgst'] ??'',
-                                            'cgst'                  => $getArticle['cgst'] ??'',
-                                            'total_amount'          => $getArticle['total_amount'] ??'',
-                                            'hsn_code'              => $getArticle['hsn_code'] ??'',
-                                            'added_by'              => $this->apiMaskedServices->userId() ??'',
-                                         ];
-                        $this->goodReturnDetails->create($articleDetail);
+                    $articleDetail = [
+                                        'good_return_id'    => $goodReturnDetails->id ??'',
+                                        'inventory_id'      => $getArticle['inventory_id'] ??'',
+                                        'bill_id'           => $getArticle['bill_id'] ??'',
+                                        'bill_no'           => $getArticle['bill_no'] ??'',
+                                        'hsn_code'          => $getArticle['hsn_code'] ??'',
+                                        'article_no'        => $getArticle['article_no'] ??'',
+                                        'qty'               => $getArticle['qty'] ??'',
+                                        'rate'              => $getArticle['rate'] ??'',
+                                        'total_amount'      => $getArticle['total_amount'] ??'',
+                                        'discount'          => $getArticle['discount'] ??'',
+                                        'added_by'          => $this->apiMaskedServices->userId() ??'',
+                                     ];
+                    $this->goodReturnDetails->create($articleDetail);
                 }
             }
 
             return response()->json([
                                         'status_code'        => $this->success_code,
                                         'status'             => $this->success,
-                                        'message'            => 'Bill Created Successfully !!', 
-                        ],$this->success_code);
+                                        'message'            => 'Godd return added successfully !!', 
+                                    ],$this->success_code);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Add good return Function".$e->getMessage()); 
             return response()->json([
