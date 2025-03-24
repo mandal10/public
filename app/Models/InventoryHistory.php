@@ -39,5 +39,15 @@ class InventoryHistory extends Model
     {
         return $this->belongsTo(Inventory::class,'inventory_id');
     } 
+    
+    /**                    
+     * @method Get Cutomer details
+     * @param
+     * @return detail
+     */
+    public function getCutomer():BelongsTo
+    {
+        return $this->belongsTo(Customer::class,'customer_id','id');
+    } 
 
 }
