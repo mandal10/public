@@ -16,6 +16,9 @@ return new class extends Migration
             $table->string('slug')->nullable()->index();
             $table->integer('inventory_id')->nullable()->index();
             $table->integer('type')->comment('1 For Add Inventory, 2 For Restock Inventory, 3 for out Inventory, 4 for Good Return, 5 Extra Fabric')->nullable()->index();
+            $table->integer('order_type')->comment('1 For Normal order, 2 For Fabric selling if type = 3 for out Inventory')->nullable()->index();
+            $table->integer('item_id')->comment('order item id or fabric selling item id on behalf of order type')->nullable()->index();
+            $table->integer('customer_id')->comment('customer id if type = 3 for out Inventory')->nullable()->index();
             $table->integer('good_return_id')->comment('if type is 4 then pass good return id')->nullable()->index();
             $table->integer('extra_fabric_id')->comment('if type is 5 then pass extra fabric id')->nullable()->index();
             $table->date('in_date')->comment('inventory added/restock date')->nullable()->index();

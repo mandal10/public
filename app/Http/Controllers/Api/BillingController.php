@@ -133,7 +133,9 @@ class BillingController extends Controller
                     $articleDetail = [
                                         'bill_id'               => $billData->id ??'',
                                         'artical_no'            => $getArticle['artical_no'] ??'',
-                                        'qty'                   => $getArticle['qty'] ??'',
+                                        'no_of_thaan'           => $getArticle['no_of_thaan'] ??'',
+                                        'thaan_per_qty'         => $getArticle['thaan_per_qty'] ??'',
+                                        'total_qty'             => $getArticle['total_qty'] ??'',
                                         'buying_price'          => $getArticle['buying_price'] ??'',
                                         'sub_total_amount'      => $getArticle['sub_total_amount'] ??'',
                                         'discount'              => $getArticle['discount'] ??'',
@@ -187,7 +189,9 @@ class BillingController extends Controller
                 $billItemData[] = [
                                     'id'                     => $billItemDetail->id ??'',
                                     'artical_no'             => $billItemDetail->artical_no ??'',
-                                    'qty'                    => $billItemDetail->qty ??'',
+                                    'no_of_thaan'            => $billItemDetail->no_of_thaan ??'',
+                                    'thaan_per_qty'          => $billItemDetail->thaan_per_qty ??'',
+                                    'total_qty'              => $billItemDetail->total_qty ??'',
                                     'buying_price'           => $billItemDetail->buying_price ??'',
                                     'sub_total_amount'       => $billItemDetail->sub_total_amount ??'',
                                     'discount'               => $billItemDetail->discount ??'',
@@ -393,7 +397,10 @@ class BillingController extends Controller
                     $billArticleList[] =[
                                           'id'                    => $getBillDetail->id ??"",
                                           'artical_no'            => $getBillDetail->artical_no ??"",
-                                          'qty'                   => $getBillDetail->qty ??"",
+                                          'no_of_thaan'           => $getBillDetail->no_of_thaan ??'',
+                                          'thaan_per_qty'         => $getBillDetail->thaan_per_qty ??'',
+                                          'total_qty'             => $getBillDetail->total_qty ??'',
+                                          #'qty'                   => $getBillDetail->qty ??"",
                                           'buying_price'          => $getBillDetail->buying_price ??"",
                                           'sub_total_amount'      => $getBillDetail->sub_total_amount ??"",
                                           'discount'              => $getBillDetail->discount ??"",
@@ -487,7 +494,7 @@ class BillingController extends Controller
                     
                     foreach($request->article as $getArticle){
 
-                        $article_amt = $getArticle['qty'] * $getArticle['buying_price'] ?? 0; #Article total amount
+                        $article_amt = $getArticle['total_qty'] * $getArticle['buying_price'] ?? 0; #Article total amount
 
                         $discount_amt = round(($article_amt * $request->discount/100),2) ?? 0; #Discount amount
 
@@ -503,7 +510,10 @@ class BillingController extends Controller
                         $articleDetail = [
                                             'bill_id'               => $request->id ??'',
                                             'artical_no'            => $getArticle['artical_no'] ??'',
-                                            'qty'                   => $getArticle['qty'] ??'',
+                                            #'qty'                   => $getArticle['qty'] ??'',
+                                            'no_of_thaan'           => $getArticle['no_of_thaan'] ??'',
+                                            'thaan_per_qty'         => $getArticle['thaan_per_qty'] ??'',
+                                            'total_qty'             => $getArticle['total_qty'] ??'',
                                             'buying_price'          => $getArticle['buying_price'] ??'',
                                             'sub_total_amount'      => $article_amt ??'',
                                             'discount'              => $request->discount ??'',
@@ -544,7 +554,7 @@ class BillingController extends Controller
                     
                     foreach($request->article as $getArticle){
 
-                        $article_amt = $getArticle['qty'] * $getArticle['buying_price'] ?? 0; #Article total amount
+                        $article_amt = $getArticle['total_qty'] * $getArticle['buying_price'] ?? 0; #Article total amount
 
                         $discount_amt = round(($article_amt * $getArticle['discount']/100),2) ?? 0; #Discount amount
 
@@ -560,7 +570,10 @@ class BillingController extends Controller
                         $articleDetail = [
                                             'bill_id'               => $request->id ??'',
                                             'artical_no'            => $getArticle['artical_no'] ??'',
-                                            'qty'                   => $getArticle['qty'] ??'',
+                                            #'qty'                   => $getArticle['qty'] ??'',
+                                            'no_of_thaan'           => $getArticle['no_of_thaan'] ??'',
+                                            'thaan_per_qty'         => $getArticle['thaan_per_qty'] ??'',
+                                            'total_qty'             => $getArticle['total_qty'] ??'',
                                             'buying_price'          => $getArticle['buying_price'] ??'',
                                             'sub_total_amount'      => $article_amt ??'',
                                             'discount'              => $getArticle['discount'] ??'',

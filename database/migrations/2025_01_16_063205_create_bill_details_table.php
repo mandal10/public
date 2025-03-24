@@ -15,7 +15,9 @@ return new class extends Migration
             $table->id();
             $table->integer('bill_id')->nullable()->index();
             $table->string('artical_no')->nullable()->index();
-            $table->string('qty')->default(0)->index();
+            $table->string('no_of_thaan')->comment('no of thaan in article')->default(0)->index();
+            $table->string('thaan_per_qty')->comment('no of qty in thaan')->default(0)->index();
+            $table->string('total_qty')->default(0)->index();
             $table->string('buying_price')->default(0)->index();
             $table->string('sub_total_amount')->default(0)->index();
             $table->string('discount')->default(0)->index();

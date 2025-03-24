@@ -148,7 +148,17 @@ class AllCustomersController extends Controller
                 ];
                 return redirect()->back()->with($notification);
             }
-            $orderSummary = $this->order->with('salesman')->withSum('getPayments as t_paid_amount' ,'paid_amount')->where(['customer_id' => $customer->id,'advance_payment_status' => 1]);
+            $orderSummary = $this->order->with('salesman')
+                                        ->withSum(['getPayments as t_delivery_paid_amount' => function($query){
+                                            $query->where('payment_category_status',2);
+                                        }],'paid_amount')
+                                        ->withSum(['getPayments as t_credit_paid_amount' => function($query){
+                                            $query->where('payment_category_status',3);
+                                        }],'paid_amount')
+                                        ->withSum(['getPayments as t_advance_paid_amount' => function($query){
+                                            $query->where('payment_category_status',1);
+                                        }],'paid_amount')
+                                        ->where(['customer_id' => $customer->id,'advance_payment_status' => 1]);
             if ($request->ajax()) {
             $orderData = DataTables::of($orderSummary)
                             ->editColumn('order_no',function($row){
@@ -158,13 +168,19 @@ class AllCustomersController extends Controller
                                 return date('d-m-Y',strtotime($row->created_at));
                             })
                             ->editColumn('advance_payment',function($row){
-                                return $row->t_paid_amount ?? 0;
+                                    return $row->t_advance_paid_amount ?? 0;
+                            })
+                            ->editColumn('delivery_payment',function($row){
+                                return $row->t_delivery_paid_amount ?? 0;
+                            })
+                            ->editColumn('credit_payment',function($row){
+                                return $row->t_credit_paid_amount ?? 0;
                             })
                             ->editColumn('added_by',function($row){
                                 return isset($row->salesman) ? $row->salesman->name : 'NA';
                             })
                             ->editColumn('pending_amount',function($row){
-                                return (($row->total_payment - $row->t_paid_amount) ?? 0);
+                                return (($row->total_payment - ($row->t_advance_paid_amount + $row->t_delivery_paid_amount + $row->t_credit_paid_amount)) ?? 0);
                             })
                             ->editColumn('status', function($row){
                                 return $row->status == 1 ? "Delivered" : "Pending";

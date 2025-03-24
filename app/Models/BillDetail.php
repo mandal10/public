@@ -10,11 +10,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class BillDetail extends Model
 {
     use HasFactory, SoftDeletes;
-
+    
     protected $fillable= [
                             'bill_id',
                             'artical_no',
-                            'qty',
+                            'no_of_thaan',
+                            'thaan_per_qty',
+                            'total_qty',
                             'buying_price',
                             'sub_total_amount',
                             'discount',
