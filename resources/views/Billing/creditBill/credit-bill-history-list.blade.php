@@ -61,6 +61,7 @@
                                                     <th scope="col">Total Amount</th>
                                                     <th scope="col">Paid Amount</th>
                                                     <th scope="col">Pending Amount</th>
+                                                    <th scope="col">Payment From</th>
                                                     <th scope="col">Payment Type</th>
                                                     <th scope="col">Created at</th>
                                                 </tr>
@@ -118,6 +119,9 @@
                },
                {
                    "data"  : "pending"
+               },
+               {
+                   "data"  : "payment_category_status",
                },
                {
                     "data" : "payment_type"

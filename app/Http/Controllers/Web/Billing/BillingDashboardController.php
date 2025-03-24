@@ -188,4 +188,42 @@ class BillingDashboardController extends Controller
             return redirect()->back()->with($notification);
         }
     }
+
+    /**
+     * @method helps to get all cash data (GET)
+     * @param key
+     * @return DataTable of advance , delivery ,credit
+     */
+    public function CashListing()
+    {
+        try{
+            return view('Billing.dashboard.cash-listing');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' Dashboard() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    public function renderCashPartialViews()
+    {
+        try{
+            $advance_table_view   = view('Billing.dashboard.advance_cash_partial')->render();
+            $delivery_table_view  = view('Billing.dashboard.delivery_cash_partial')->render();
+            $credit_table_view    = view('Billing.dashboard.credit_cash_partial')->render();
+            return response()->json(['status' => true, 'advance_table_view' => $advance_table_view,'delivery_table_view' => $delivery_table_view,'credit_table_view' => $credit_table_view]);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' Dashboard() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
 }

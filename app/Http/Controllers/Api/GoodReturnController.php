@@ -413,19 +413,24 @@ class GoodReturnController extends Controller
     public function AddGoodReturn(Request $request)
     {
         try{
-
-            // $goodReturnData = [ 
-            //                    ''=> ??'',
-            //                    ''=> ??'',
-            //                    ''=> ??'',
-            //                    ''=> ??'',
-            //                    ''=> ??'',
-            //                    ''=> ??'',
-            //                    ''=> ??'',
-            //                    ''=> ??'',
-            //                    ''=> ??'',
-            //                   ];
-            // $this->goodReturn->create($goodReturnData);
+              //goodReturnData = [ 
+                //                    ''=> ??'',
+                //                    ''=> ??'',
+                //                    ''=> ??'',
+                //                    ''=> ??'',
+                //                    ''=> ??'',
+                //                    ''=> ??'',
+                //                    ''=> ??'',
+                //                    ''=> ??'',
+                //                    ''=> ??'',
+                //                   ];
+                // $this->goodReturn->create($goodReturnData);
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Good Return Added Successfully.', 
+                                        'data'               => $articleList
+                                    ],$this->success_code);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Add good return Function".$e->getMessage()); 
             return response()->json([
