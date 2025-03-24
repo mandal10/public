@@ -1061,13 +1061,14 @@ class OrderController extends Controller
                                 'avtar'      =>$getCustomerDetails->avtar ??'',
                                 'customer_id'=>$getCustomerDetails->customer_id ??'',
                               ];
-            $getHistoryOrders = DB::table('orders')->join('order_details', 'orders.id', '=', 'order_details.order_id') 
+            $getCurrentOrders = DB::table('orders')->join('order_details', 'orders.id', '=', 'order_details.order_id') 
                                                    ->select(
                                                                 'orders.id',
                                                                 'order_no',
                                                                 'orders.delivery_date',
                                                                 'orders.created_at',
                                                                 'orders.customer_id',
+                                                                'orders.total_payment',
                                                                 DB::raw('count(order_details.id) as total_items'),  // Count the number of order details (items)
                                                                 DB::raw('count(CASE WHEN order_details.status != 0 THEN 1 END) as pending_items')  // Count the number of order details (items)
                                                            )->where([
@@ -1076,22 +1077,26 @@ class OrderController extends Controller
                                                                         'orders.customer_id' => $customerId
                                                                     ])->groupBy('orders.id', 'order_no', 'orders.delivery_date', 'orders.created_at', 'orders.customer_id')
                                                                       ->latest()->get();
-            $orderHistory = [];                                            
-            foreach($getHistoryOrders as $getHistoryOrder){
-                $orderHistory[] = [
-                                    'id'                 =>  $getHistoryOrder->id ??'',
-                                    'order_no'           =>  $getHistoryOrder->order_no ??'',
-                                    'delivery_date'      =>  $getHistoryOrder->delivery_date ??'',
-                                    'order_date'         => carbon::parse($getHistoryOrder->created_at)->format('Y-m-d') ??'',
-                                    'total_items'        =>  $getHistoryOrder->total_items ??'',
-                                    'pending_items'      =>  $getHistoryOrder->pending_items ??'',
+            $currentOrder = [];                                            
+            foreach($getCurrentOrders as $getCurrentOrder){
+                #Get Payment details
+                $getTotalPayment = $this->payment->select('id','order_id','paid_amount')->where('order_id',$getCurrentOrder->id)->get();
+                $currentOrder[] = [
+                                    'id'                 =>  $getCurrentOrder->id ??'',
+                                    'order_no'           =>  $getCurrentOrder->order_no ??'',
+                                    'delivery_date'      =>  $getCurrentOrder->delivery_date ??'',
+                                    'order_date'         => carbon::parse($getCurrentOrder->created_at)->format('Y-m-d') ??'',
+                                    'total_items'        =>  $getCurrentOrder->total_items ??'',
+                                    'pending_items'      =>  $getCurrentOrder->pending_items ??'',
+                                    'total_amount'       =>  $getCurrentOrder->total_payment ?? '',
+                                    'paid_amount'        => $getTotalPayment->sum('paid_amount') ?? '',
                                   ];
             }
             return response()->json([
                                         'status_code'        => $this->success_code,
                                         'status'             => $this->success,
                                         'message'            => 'Current Order Fetched Successfully !!', 
-                                        'data'               => $orderHistory,
+                                        'data'               => $currentOrder,
                                         'customerDetail'     => $customerDetail
                                     ],$this->success_code); 
         }catch(\Throwable $e){
@@ -1120,7 +1125,7 @@ class OrderController extends Controller
                                 'customer_id'=>$getCustomerDetails->customer_id ??'',
                               ];
             $getHistoryOrders = DB::table('orders')->join('order_details', 'orders.id', '=', 'order_details.order_id') 
-                                                   ->select('orders.id','order_no','orders.delivery_date','orders.created_at','orders.customer_id',DB::raw('count(order_details.id) as items'))->where([
+                                                   ->select('orders.id','order_no','orders.delivery_date','orders.created_at','orders.customer_id','orders.total_payment',DB::raw('count(order_details.id) as items'))->where([
                                                             'orders.status' => 1,
                                                             #'orders.added_by' => $this->apiMaskedServices->userId(),
                                                             'orders.customer_id' => $customerId
@@ -1128,12 +1133,18 @@ class OrderController extends Controller
                                                               ->latest()->get();
             $orderHistory = [];                                            
             foreach($getHistoryOrders as $getHistoryOrder){
+                
+                #Get Payment details
+                $getTotalPayment = $this->payment->select('id','order_id','paid_amount')->where('order_id',$getCurrentOrder->id)->get();
+
                 $orderHistory[] = [
                                     'id'           =>  $getHistoryOrder->id ??'',
                                     'order_no'     =>  $getHistoryOrder->order_no ??'',
                                     'delivery_date'=>  $getHistoryOrder->delivery_date ??'',
                                     'order_date'   => carbon::parse($getHistoryOrder->created_at)->format('Y-m-d') ??'',
                                     'items'        =>  $getHistoryOrder->items ??'',
+                                    'total_amount' =>  $getHistoryOrder->total_payment ?? '',
+                                    'paid_amount'  => $getTotalPayment->sum('paid_amount') ?? '',
                                   ];
             }
             return response()->json([
