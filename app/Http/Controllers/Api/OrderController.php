@@ -12,6 +12,7 @@ use App\Services\ApiMaskedServices;
 use App\Models\User;
 use App\Models\Role;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Customer;
 use App\Models\OrderDetail;
 use App\Models\OrderHistory;
@@ -41,6 +42,9 @@ class OrderController extends Controller
     
     #Bind Model Customer
     protected $customer;
+    
+    #Bind Model Payment
+    protected $payment;
 
     #Bind Model Order
     protected $order;
@@ -77,13 +81,14 @@ class OrderController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order,OrderItemStatus $orderItemStatus, OrderDetail $orderDetail, OrderHistory $orderHistory, GarmentPreparationTime $garmentPreparationTime,MeasurmentTime $measurmentTime,FabricSelling $fabricSelling,FabricSellingItem $fabricSellingItem)
+    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order,OrderItemStatus $orderItemStatus, OrderDetail $orderDetail, OrderHistory $orderHistory, GarmentPreparationTime $garmentPreparationTime,MeasurmentTime $measurmentTime,FabricSelling $fabricSelling,FabricSellingItem $fabricSellingItem,Payment $payment)
     {
         $this->user                   = $user;
         $this->role                   = $role;
         $this->order                  = $order;
         $this->inventory              = $inventory;
         $this->customer               = $customer;
+        $this->payment                = $payment;
         $this->orderDetail            = $orderDetail;
         $this->orderHistory           = $orderHistory;
         $this->logServices            = $logServices;
@@ -473,6 +478,8 @@ class OrderController extends Controller
             foreach($getOrderLists as $getOrderList){
                 $totalItems  = $this->orderDetail->where('order_id',$getOrderList->id)->count();
                 $leftItem    = $this->orderDetail->where('order_id',$getOrderList->id)->where('status','!=',0)->count();
+                #Get Payment details
+                $getTotalPayment = $this->payment->select('id','order_id','paid_amount')->where('order_id',$getOrderList->id)->get();
                 $orderList[] = [
                                   'id'            => $getOrderList->id ??"",
                                   'order_no'      => $getOrderList->order_no ??"",
@@ -480,6 +487,8 @@ class OrderController extends Controller
                                   'leftItem'      => $leftItem ?? 0,
                                   'deliveryDate'  => $getOrderList->delivery_date ??"",
                                   'bookingDate'   => $getOrderList->created_at ?? '',
+                                  'total_amount'  => $getOrderList->total_payment ?? '',
+                                  'paid_amount'   => $getTotalPayment->sum('paid_amount') ?? '',
                                ];
             }
 
@@ -528,6 +537,7 @@ class OrderController extends Controller
                                         'total_amount'     => $orderItem->total_amount ??'',
                                         'images'           => json_decode($orderItem->getInventory->images ??'') ??'',
                                         'fabric_image'     => json_decode($orderItem->fabric_image) ??'', #in case of order created from measurement
+                                        'garment_image'    => json_decode($orderItem->garment_photo) ??'',
                                    ];
             }
             return response()->json([
@@ -991,16 +1001,19 @@ class OrderController extends Controller
                             if($getCustomer){
                                 $this->customer->whereId($request->customer_id)->update([
                                                                                             'measurment_assign_by'=>$this->apiMaskedServices->userId(),
-                                                                                            'measurment_assign_to'=>$request->tailorId,
+                                                                                            'measurment_assign_to'=>$data['tailor_id'],
                                                                                             'measurment_status'   =>0
                                                                                         ]);
+
+
                                 #Create notification on assign for measurment
                                 # Notification::create(['type' => 2 ??'','order_id' => $request->orderId ??'','description'  => $getOrderDetail->order_no."-Order assigned for measurment." ??'','assign_to'=>$request->tailorId]);
             
                                 return response()->json([
                                                             'status_code'        => $this->success_code,
                                                             'status'             => $this->success,
-                                                            'message'            => 'Tailor Assigned For Measurment.', 
+                                                            'message'            => 'Tailor Assigned For Measurment.',
+                                                            'tailor_name'        => $data['tailor_name'] ??'',
                                                         ],$this->success_code);
                             }else{
                                 return response()->json([
@@ -1048,13 +1061,14 @@ class OrderController extends Controller
                                 'avtar'      =>$getCustomerDetails->avtar ??'',
                                 'customer_id'=>$getCustomerDetails->customer_id ??'',
                               ];
-            $getHistoryOrders = DB::table('orders')->join('order_details', 'orders.id', '=', 'order_details.order_id') 
+            $getCurrentOrders = DB::table('orders')->join('order_details', 'orders.id', '=', 'order_details.order_id') 
                                                    ->select(
                                                                 'orders.id',
                                                                 'order_no',
                                                                 'orders.delivery_date',
                                                                 'orders.created_at',
                                                                 'orders.customer_id',
+                                                                'orders.total_payment',
                                                                 DB::raw('count(order_details.id) as total_items'),  // Count the number of order details (items)
                                                                 DB::raw('count(CASE WHEN order_details.status != 0 THEN 1 END) as pending_items')  // Count the number of order details (items)
                                                            )->where([
@@ -1063,22 +1077,26 @@ class OrderController extends Controller
                                                                         'orders.customer_id' => $customerId
                                                                     ])->groupBy('orders.id', 'order_no', 'orders.delivery_date', 'orders.created_at', 'orders.customer_id')
                                                                       ->latest()->get();
-            $orderHistory = [];                                            
-            foreach($getHistoryOrders as $getHistoryOrder){
-                $orderHistory[] = [
-                                    'id'                 =>  $getHistoryOrder->id ??'',
-                                    'order_no'           =>  $getHistoryOrder->order_no ??'',
-                                    'delivery_date'      =>  $getHistoryOrder->delivery_date ??'',
-                                    'order_date'         => carbon::parse($getHistoryOrder->created_at)->format('Y-m-d') ??'',
-                                    'total_items'        =>  $getHistoryOrder->total_items ??'',
-                                    'pending_items'      =>  $getHistoryOrder->pending_items ??'',
+            $currentOrder = [];                                            
+            foreach($getCurrentOrders as $getCurrentOrder){
+                #Get Payment details
+                $getTotalPayment = $this->payment->select('id','order_id','paid_amount')->where('order_id',$getCurrentOrder->id)->get();
+                $currentOrder[] = [
+                                    'id'                 =>  $getCurrentOrder->id ??'',
+                                    'order_no'           =>  $getCurrentOrder->order_no ??'',
+                                    'delivery_date'      =>  $getCurrentOrder->delivery_date ??'',
+                                    'order_date'         => carbon::parse($getCurrentOrder->created_at)->format('Y-m-d') ??'',
+                                    'total_items'        =>  $getCurrentOrder->total_items ??'',
+                                    'pending_items'      =>  $getCurrentOrder->pending_items ??'',
+                                    'total_amount'       =>  $getCurrentOrder->total_payment ?? '',
+                                    'paid_amount'        => $getTotalPayment->sum('paid_amount') ?? '',
                                   ];
             }
             return response()->json([
                                         'status_code'        => $this->success_code,
                                         'status'             => $this->success,
                                         'message'            => 'Current Order Fetched Successfully !!', 
-                                        'data'               => $orderHistory,
+                                        'data'               => $currentOrder,
                                         'customerDetail'     => $customerDetail
                                     ],$this->success_code); 
         }catch(\Throwable $e){
@@ -1107,7 +1125,7 @@ class OrderController extends Controller
                                 'customer_id'=>$getCustomerDetails->customer_id ??'',
                               ];
             $getHistoryOrders = DB::table('orders')->join('order_details', 'orders.id', '=', 'order_details.order_id') 
-                                                   ->select('orders.id','order_no','orders.delivery_date','orders.created_at','orders.customer_id',DB::raw('count(order_details.id) as items'))->where([
+                                                   ->select('orders.id','order_no','orders.delivery_date','orders.created_at','orders.customer_id','orders.total_payment',DB::raw('count(order_details.id) as items'))->where([
                                                             'orders.status' => 1,
                                                             #'orders.added_by' => $this->apiMaskedServices->userId(),
                                                             'orders.customer_id' => $customerId
@@ -1115,12 +1133,18 @@ class OrderController extends Controller
                                                               ->latest()->get();
             $orderHistory = [];                                            
             foreach($getHistoryOrders as $getHistoryOrder){
+                
+                #Get Payment details
+                $getTotalPayment = $this->payment->select('id','order_id','paid_amount')->where('order_id',$getCurrentOrder->id)->get();
+
                 $orderHistory[] = [
                                     'id'           =>  $getHistoryOrder->id ??'',
                                     'order_no'     =>  $getHistoryOrder->order_no ??'',
                                     'delivery_date'=>  $getHistoryOrder->delivery_date ??'',
                                     'order_date'   => carbon::parse($getHistoryOrder->created_at)->format('Y-m-d') ??'',
                                     'items'        =>  $getHistoryOrder->items ??'',
+                                    'total_amount' =>  $getHistoryOrder->total_payment ?? '',
+                                    'paid_amount'  => $getTotalPayment->sum('paid_amount') ?? '',
                                   ];
             }
             return response()->json([

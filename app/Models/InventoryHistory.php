@@ -15,6 +15,9 @@ class InventoryHistory extends Model
                            'slug',
                            'inventory_id',
                            'type',
+                           'order_type',
+                           'item_id',
+                           'customer_id',
                            'good_return_id',
                            'extra_fabric_id',
                            'in_date',
@@ -35,6 +38,16 @@ class InventoryHistory extends Model
     public function getInventory():BelongsTo
     {
         return $this->belongsTo(Inventory::class,'inventory_id');
+    } 
+    
+    /**                    
+     * @method Get Cutomer details
+     * @param
+     * @return detail
+     */
+    public function getCutomer():BelongsTo
+    {
+        return $this->belongsTo(Customer::class,'customer_id','id');
     } 
 
 }
