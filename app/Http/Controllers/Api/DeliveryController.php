@@ -1070,9 +1070,16 @@ class DeliveryController extends Controller
         }
         try {
             $orderItemData = [];
+            $data = []
             $orderAllDetails = FabricSellingItem::where('fabric_selling_id', $request->order_id)->with('getInventory')->get();
 
             if (count($orderAllDetails) > 0) {
+                $orderDetails = FabricSelling::where('id', $request->order_id)->first();
+                $orderData = [
+                    'total_item' => $orderDetails->total_item ? $orderDetails->total_item : "N/A",
+                    'total_amount'=>$orderDetails->total_amount ? $orderDetails->total_amount:"N/A",
+                    'discount'=>  $orderDetails->discount ? $orderDetails->discount:"N/A",
+                ];
                 foreach ($orderAllDetails as $ordr) {
                     // ************************** fabric photo ************************************//
                     $images = optional($ordr->getInventory)->images ?? '[]';
@@ -1094,9 +1101,13 @@ class DeliveryController extends Controller
                         'amount' => $ordr->fabric_amt,
                     ];
                 }
-                $response = apiResponse($this->success_code, $this->success, "Get order details successfully", $orderItemData);
+                $data = [
+                    'item_details'=>$orderItemData,
+                    'order_detail'=>$orderData
+                ];
+                $response = apiResponse($this->success_code, $this->success, "Get order details successfully", $data);
             } else {
-                $response = apiResponse($this->success_code, $this->success, "No item find for this order", $orderItemData);
+                $response = apiResponse($this->success_code, $this->success, "No item find for this order", $data);
             }
         } catch (\Exception $e) {
             Log::channel('Exception')->info("fcOrderItemDetails FUNCTION EXCEPTION : " . $e->getMessage());
