@@ -2,6 +2,62 @@
 @section('title', 'Billing History')
 
 @section('main-content')
+<style>
+    .card {
+        margin-top: 21px;
+    }
+
+    .qrModal {
+        padding: 5px;
+        height: 400px;
+    }
+
+    .qrAssetIdd {
+        color: black;
+        font-size: 24px;
+        margin-top: 20px;
+        font-weight: normal;
+    }
+
+    .QR_img{
+        width: 100%;
+        height: auto;
+    }
+
+    .modal-content {
+    width:auto !important;
+  
+}
+.modal-body.delete_modal_body {
+    padding: 0px 4px !important;
+}
+.center_modal{
+    justify-content: center;
+}
+
+    @media screen {
+        #printSection {
+            display: none;
+        }
+    }
+
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+
+        #printSection,
+        #printSection * {
+            visibility: visible;
+        }
+
+        #printSection {
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+    }
+</style>
     <section class="main_container_section">
         <div class="container-fluid">
             <div class="row">
@@ -79,6 +135,47 @@
             </div>
            
         </div>
+
+  
+
+          {{-- <button type="button" class="btn btn-primary d-none" data-toggle="modal" id="callModal" data-target=".bd-example-modal-lg">Large modal</button>
+
+            <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content" id="printThis">
+            
+                  
+                </div>
+                <div class="modal-footer delete_modal_footer">
+                    <button type="button" id="btnPrint" class="Confirm_btn">Print</button>
+                    <button type="button" class="Cancel_btn" data-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+            </div> --}}
+            <button data-toggle="modal" data-target="#orderDeleteModal" id="callModal" style="display:none;"></button>
+            <div class="modal" id="orderDeleteModal">
+                <div class="modal-dialog modal-dialog-centered center_modal">
+                    <div class="modal-content">
+                        <div class="modal-header deleteModalHeader">
+                            <h4 class="modal-title">Bill Detail</h4>
+                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        </div>
+                        <div class="modal-body delete_modal_body">
+                            <div class="input_box mb-0">
+                                <div id="printThis" class="text-center">
+    
+                                
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer delete_modal_footer">
+                            <button type="button" id="btnPrint" class="Confirm_btn">Print</button>
+                            <button type="button" class="Cancel_btn" data-dismiss="modal">Cancel</button>
+                        </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
   
     </section>
 
@@ -124,5 +221,57 @@
                         });
             }
     </script>
+
+    <script>
+        function openBillModal(orderSlug)
+        {
+            toastr.options = {
+                                        "timeOut": "1000" 
+                                    };
+                        $.ajax({
+                            url: "{{ route('render-bill-pdf-view') }}",
+                            method: "get",
+                            dataType: "json",
+                            data: {
+                                "_token"     :  "{{ csrf_token() }}",
+                                'order_slug' : orderSlug,
+                            },
+                            success: function(response) {
+                                if(response.status)
+                                {
+                                    $('#printThis').html(response.table_view);
+                                    $("#callModal").click();
+                                }
+                                else{
+                                    toastr.error(response.error || "Something went wrong");
+                                }
+                            },
+                            error: function(xhr, request, status, errorsponse) {
+                                toastr.error(xhr.responseText);
+                            }
+                        });
+       
+        }
+    </script>
+
+<script>
+   
+    document.getElementById("btnPrint").onclick = function() {
+        printElement(document.getElementById("printThis"));
+    }
+
+    function printElement(elem) {
+        var domClone = elem.cloneNode(true);
+        var $printSection = document.getElementById("printSection");
+        if (!$printSection) {
+            var $printSection = document.createElement("div");
+            $printSection.id = "printSection";
+            document.body.appendChild($printSection);
+        }
+        $printSection.innerHTML = "";
+        $printSection.appendChild(domClone);
+        window.print();
+    }
+</script>
 
 @endsection
