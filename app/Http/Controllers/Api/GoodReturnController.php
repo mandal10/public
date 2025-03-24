@@ -435,29 +435,29 @@ class GoodReturnController extends Controller
                             'other_charges'  => $request->other_charges ??'',
                             'net_amount'     => $request->net_amount ??'',
                             'added_by'       => $this->apiMaskedServices->userId() ??'',
-                        ];
+                         ];
             $billData = $this->goodReturn->create($billDetail);
             if(count($request->article)){
-            foreach($request->article as $getArticle){
-                
-                    $articleDetail = [
-                                        'bill_id'               => $billData->id ??'',
-                                        'artical_no'            => $getArticle['artical_no'] ??'',
-                                        'no_of_thaan'           => $getArticle['no_of_thaan'] ??'',
-                                        'thaan_per_qty'         => $getArticle['thaan_per_qty'] ??'',
-                                        'total_qty'             => $getArticle['total_qty'] ??'',
-                                        'buying_price'          => $getArticle['buying_price'] ??'',
-                                        'sub_total_amount'      => $getArticle['sub_total_amount'] ??'',
-                                        'discount'              => $getArticle['discount'] ??'',
-                                        'amount_after_discount' => $getArticle['amount_after_discount'] ??'',
-                                        'sgst'                  => $getArticle['sgst'] ??'',
-                                        'cgst'                  => $getArticle['cgst'] ??'',
-                                        'total_amount'          => $getArticle['total_amount'] ??'',
-                                        'hsn_code'              => $getArticle['hsn_code'] ??'',
-                                        'added_by'              => $this->apiMaskedServices->userId() ??'',
-                                    ];
-                    $this->goodReturnDetails->create($articleDetail);
-            }
+                foreach($request->article as $getArticle){
+                    
+                        $articleDetail = [
+                                            'bill_id'               => $billData->id ??'',
+                                            'artical_no'            => $getArticle['artical_no'] ??'',
+                                            'no_of_thaan'           => $getArticle['no_of_thaan'] ??'',
+                                            'thaan_per_qty'         => $getArticle['thaan_per_qty'] ??'',
+                                            'total_qty'             => $getArticle['total_qty'] ??'',
+                                            'buying_price'          => $getArticle['buying_price'] ??'',
+                                            'sub_total_amount'      => $getArticle['sub_total_amount'] ??'',
+                                            'discount'              => $getArticle['discount'] ??'',
+                                            'amount_after_discount' => $getArticle['amount_after_discount'] ??'',
+                                            'sgst'                  => $getArticle['sgst'] ??'',
+                                            'cgst'                  => $getArticle['cgst'] ??'',
+                                            'total_amount'          => $getArticle['total_amount'] ??'',
+                                            'hsn_code'              => $getArticle['hsn_code'] ??'',
+                                            'added_by'              => $this->apiMaskedServices->userId() ??'',
+                                         ];
+                        $this->goodReturnDetails->create($articleDetail);
+                }
             }
 
             return response()->json([
