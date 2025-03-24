@@ -866,7 +866,7 @@ class InventoryController extends Controller
 
         if (count($hsnCode) > 0) {
             foreach($hsnCode as $hsn){
-                $hsn =['hsn'=>$hsnCode];
+                $hsn =['hsn'=>$hsn->hsn];
             }
            
             $response =  apiResponse($this->success_code, $this->success, "Fetch hsn code successfully",$hsn);
