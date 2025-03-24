@@ -413,16 +413,16 @@ class GoodReturnController extends Controller
     public function AddGoodReturn(Request $request)
     {
         try{
-              //goodReturnData = [ 
-                //                    ''=> ??'',
-                //                    ''=> ??'',
-                //                    ''=> ??'',
-                //                    ''=> ??'',
-                //                    ''=> ??'',
-                //                    ''=> ??'',
-                //                    ''=> ??'',
-                //                    ''=> ??'',
-                //                    ''=> ??'',
+                //  goodReturnData = [ 
+                    //                    ''=> ??'',
+                    //                    ''=> ??'',
+                    //                    ''=> ??'',
+                    //                    ''=> ??'',
+                    //                    ''=> ??'',
+                    //                    ''=> ??'',
+                    //                    ''=> ??'',
+                    //                    ''=> ??'',
+                    //                    ''=> ??'',
                 //                   ];
                 // $this->goodReturn->create($goodReturnData);
             return response()->json([

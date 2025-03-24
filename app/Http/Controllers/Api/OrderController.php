@@ -1003,7 +1003,7 @@ class OrderController extends Controller
                                                             'status_code'        => $this->success_code,
                                                             'status'             => $this->success,
                                                             'message'            => 'Tailor Assigned For Measurment.',
-                                                            #'tailor_name'        => $data['tailor_name'] ??'',
+                                                            'tailor_name'        => $data['tailor_name'] ??'',
                                                         ],$this->success_code);
                             }else{
                                 return response()->json([
