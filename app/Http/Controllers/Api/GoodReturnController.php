@@ -418,7 +418,6 @@ class GoodReturnController extends Controller
     public function AddGoodReturn(Request $request)
     {
         try{
-
             $billDetail = [
                             'slug'           => $this->slugServices->smallSlug() ??'',
                             'vendor_id'      => $request->vendor_id ??'',
@@ -435,7 +434,7 @@ class GoodReturnController extends Controller
                             'other_charges'  => $request->other_charges ??'',
                             'net_amount'     => $request->net_amount ??'',
                             'added_by'       => $this->apiMaskedServices->userId() ??'',
-                         ];
+                          ];
             $billData = $this->goodReturn->create($billDetail);
             if(count($request->article)){
                 foreach($request->article as $getArticle){
