@@ -1079,6 +1079,7 @@ class DeliveryController extends Controller
                     'total_item' => $orderDetails->total_item ? $orderDetails->total_item : "N/A",
                     'total_amount'=>$orderDetails->total_amount ? $orderDetails->total_amount:"N/A",
                     'discount'=>  $orderDetails->discount ? $orderDetails->discount:"N/A",
+                    'coupon'=>$orderDetails->discount_voucher  ? $orderDetails->discount_voucher :"N/A",
                 ];
                 foreach ($orderAllDetails as $ordr) {
                     // ************************** fabric photo ************************************//
