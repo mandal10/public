@@ -673,6 +673,7 @@ class InventoryController extends Controller
                                           'qty'        => $getInventoryHistoryDetail->qty ??'',
                                           'total_qty'  => $getInventoryHistoryDetail->total_qty ??'',
                                           'amount'     => $getInventoryHistoryDetail->amount ??'',
+                                          'customer_id'=> ($getInventoryHistoryDetail->type == 3) ? $getInventoryHistoryDetail->getCutomer->customer_id :"-"??'',
                                         ];
                 }
     
