@@ -1070,7 +1070,7 @@ class DeliveryController extends Controller
         }
         try {
             $orderItemData = [];
-            $data = []
+            $data = [];
             $orderAllDetails = FabricSellingItem::where('fabric_selling_id', $request->order_id)->with('getInventory')->get();
 
             if (count($orderAllDetails) > 0) {
