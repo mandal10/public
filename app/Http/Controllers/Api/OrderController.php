@@ -991,16 +991,19 @@ class OrderController extends Controller
                             if($getCustomer){
                                 $this->customer->whereId($request->customer_id)->update([
                                                                                             'measurment_assign_by'=>$this->apiMaskedServices->userId(),
-                                                                                            'measurment_assign_to'=>$request->tailorId,
+                                                                                            'measurment_assign_to'=>$data['tailor_id'],
                                                                                             'measurment_status'   =>0
                                                                                         ]);
+
+
                                 #Create notification on assign for measurment
                                 # Notification::create(['type' => 2 ??'','order_id' => $request->orderId ??'','description'  => $getOrderDetail->order_no."-Order assigned for measurment." ??'','assign_to'=>$request->tailorId]);
             
                                 return response()->json([
                                                             'status_code'        => $this->success_code,
                                                             'status'             => $this->success,
-                                                            'message'            => 'Tailor Assigned For Measurment.', 
+                                                            'message'            => 'Tailor Assigned For Measurment.',
+                                                            #'tailor_name'        => $data['tailor_name'] ??'',
                                                         ],$this->success_code);
                             }else{
                                 return response()->json([
