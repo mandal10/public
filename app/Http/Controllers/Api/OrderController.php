@@ -12,6 +12,7 @@ use App\Services\ApiMaskedServices;
 use App\Models\User;
 use App\Models\Role;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Customer;
 use App\Models\OrderDetail;
 use App\Models\OrderHistory;
@@ -41,6 +42,9 @@ class OrderController extends Controller
     
     #Bind Model Customer
     protected $customer;
+    
+    #Bind Model Payment
+    protected $payment;
 
     #Bind Model Order
     protected $order;
@@ -77,13 +81,14 @@ class OrderController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order,OrderItemStatus $orderItemStatus, OrderDetail $orderDetail, OrderHistory $orderHistory, GarmentPreparationTime $garmentPreparationTime,MeasurmentTime $measurmentTime,FabricSelling $fabricSelling,FabricSellingItem $fabricSellingItem)
+    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order,OrderItemStatus $orderItemStatus, OrderDetail $orderDetail, OrderHistory $orderHistory, GarmentPreparationTime $garmentPreparationTime,MeasurmentTime $measurmentTime,FabricSelling $fabricSelling,FabricSellingItem $fabricSellingItem,Payment $payment)
     {
         $this->user                   = $user;
         $this->role                   = $role;
         $this->order                  = $order;
         $this->inventory              = $inventory;
         $this->customer               = $customer;
+        $this->payment                = $payment;
         $this->orderDetail            = $orderDetail;
         $this->orderHistory           = $orderHistory;
         $this->logServices            = $logServices;
@@ -473,6 +478,8 @@ class OrderController extends Controller
             foreach($getOrderLists as $getOrderList){
                 $totalItems  = $this->orderDetail->where('order_id',$getOrderList->id)->count();
                 $leftItem    = $this->orderDetail->where('order_id',$getOrderList->id)->where('status','!=',0)->count();
+                #Get Payment details
+                $getTotalPayment = $this->payment->select('id','order_id','paid_amount')->where('order_id',$getOrderList->id)->get();
                 $orderList[] = [
                                   'id'            => $getOrderList->id ??"",
                                   'order_no'      => $getOrderList->order_no ??"",
@@ -480,6 +487,8 @@ class OrderController extends Controller
                                   'leftItem'      => $leftItem ?? 0,
                                   'deliveryDate'  => $getOrderList->delivery_date ??"",
                                   'bookingDate'   => $getOrderList->created_at ?? '',
+                                  'total_amount'  => $getOrderList->total_payment ?? '',
+                                  'paid_amount'   => $getTotalPayment->sum('paid_amount') ?? '',
                                ];
             }
 
@@ -528,6 +537,7 @@ class OrderController extends Controller
                                         'total_amount'     => $orderItem->total_amount ??'',
                                         'images'           => json_decode($orderItem->getInventory->images ??'') ??'',
                                         'fabric_image'     => json_decode($orderItem->fabric_image) ??'', #in case of order created from measurement
+                                        'garment_image'    => json_decode($orderItem->garment_photo) ??'',
                                    ];
             }
             return response()->json([
