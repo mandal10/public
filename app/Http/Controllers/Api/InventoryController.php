@@ -861,11 +861,14 @@ class InventoryController extends Controller
     }
     public function getHsnForArtical()
     {
-        $hsnCode =  $this->hsnCode->pluck('hsn')->toArray();
+        $hsnCode =  $this->hsnCode->select('hsn')->get();
+        $hsns =[];
 
         if (count($hsnCode) > 0) {
-            $hsn =['hsn'=>$hsnCode];
-            $response =  apiResponse($this->success_code, $this->success, "Fetch hsn code successfully",$hsn);
+            foreach($hsnCode as $hsn){
+                $hsns[] =['hsn'=>$hsn->hsn];
+            } 
+            $response =  apiResponse($this->success_code, $this->success, "Fetch hsn code successfully",$hsns);
         } else {
             $response =  apiResponse($this->success_code, $this->success, "No hsn code found");
         }
