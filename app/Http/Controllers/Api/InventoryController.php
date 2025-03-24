@@ -865,7 +865,7 @@ class InventoryController extends Controller
 
         if (count($hsnCode) > 0) {
             $hsn =['hsn'=>$hsnCode];
-            $response =  apiResponse($this->success_code, $this->success, "Fetch hsn code successfully",);
+            $response =  apiResponse($this->success_code, $this->success, "Fetch hsn code successfully",$hsn);
         } else {
             $response =  apiResponse($this->success_code, $this->success, "No hsn code found");
         }
