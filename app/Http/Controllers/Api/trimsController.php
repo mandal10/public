@@ -245,8 +245,18 @@ class TrimsController extends Controller
                         "Data retrieved successfully",
                         $data
                     );
+                }elseif($checkStatus->trims_status == '4'){
+                    $response =  apiResponse(
+                        $this->success_code,
+                        $this->success,
+                        "This item is collected by factory head",
+                    );
                 }else{
-                    $response = apiResponse($this->error_code, $this->error, "Invalid Qr Code");
+                    $response =  apiResponse(
+                        $this->success_code,
+                        $this->success,
+                        "This item has not been assigned to the trims yet",
+                    );
                 }
             }else{
                 $response = apiResponse($this->error_code, $this->error, "Invalid Qr Code");

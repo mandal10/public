@@ -326,12 +326,17 @@ class Fabriccollectorcontroller extends Controller
                     $data
                 );
                 
+            }elseif($checkStatus->fabric_collector_status == '4'){
+                $response =  apiResponse(
+                $this->success_code,
+                $this->success,
+                "This item is collected by pattern cutter",
+            );
             }else{
                 $response =  apiResponse(
-                    $this->error_code,
-                 $this->error,
-                "Invalid Qr Code",
-
+                    $this->success_code,
+                    $this->success,
+                    "This item has not been assigned to the fabric collector yet.",
                 ); 
             }
         }else{
