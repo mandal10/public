@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class GoodReturn extends Model
 {
@@ -15,6 +16,7 @@ class GoodReturn extends Model
     protected $fillable = [
                             'slug',
                             'vendor_id',
+                            'sub_total_before_gst',
                             'gst',
                             'sub_total_after_gst',
                             'freight_amt',
@@ -22,7 +24,7 @@ class GoodReturn extends Model
                             'total_freight_amt',
                             'other_charges',
                             'packing',
-                            'sub_total_before_gst',
+                            'net_amount',
                             'added_by',
                             'updated_by',
                             'deleted_by'
@@ -47,6 +49,16 @@ class GoodReturn extends Model
     {
         return $this->belongsTo(Vendor::class, 'vendor_id');
     }
+
+    /**
+     * @method helps to define relation between Good return and Good return details
+     * @param
+     * @return relation
+     */
+    public function goodReturnDetail():HasMany
+    {
+       return $this->hasMany(GoodReturnDetails::class,'good_return_id','id');
+    } 
 }
 
 
