@@ -388,7 +388,7 @@ class GoodReturnController extends Controller
                                             'article_hsn_code'     => $getBillDetails->hsn_code ??'',
                                             'article_total_amount' => $getBillDetails->total_amount ??'',
                                             'article_buying_price' => $getBillDetails->buying_price ??'',
-                                        ]; 
+                                          ]; 
                         
                     }
                 }
@@ -422,16 +422,16 @@ class GoodReturnController extends Controller
      * @param Good return details
      * @return reponse
      */
-    public function addGoodReturn(Request $request)
+    public function addGoodReturn(CreateGoodReturnRequest $request)
     {
         try{
             $billDetail = [
                             'slug'                  => $this->slugServices->smallSlug() ??'',
-                            'vendor_id'             => $request->vendor_id ??'',
+                            'vendor_id'             => $request->vendor_id ?? Null,
                             'sub_total_before_gst'  => $request->sub_total_before_gst ??'',
                             'gst'                   => $request->gst ??'',
                             'sub_total_after_gst'   => $request->sub_total_after_gst ??'',
-                            'tax_amount'            => $request->tax_amount ??'',
+                            #'tax_amount'            => $request->tax_amount ??'',
                             'freight_amt'           => $request->freight_amt ??'',
                             'freight_id'            => $request->freight_id ??'',
                             'total_freight_amt'     => $request->total_freight_amt ??'',
@@ -445,8 +445,8 @@ class GoodReturnController extends Controller
                 foreach($request->article as $getArticle){
                     $articleDetail = [
                                         'good_return_id'    => $goodReturnDetails->id ??'',
-                                        'inventory_id'      => $getArticle['inventory_id'] ??'',
-                                        'bill_id'           => $getArticle['bill_id'] ??'',
+                                        'inventory_id'      => $getArticle['inventory_id'] ?? Null,
+                                        'bill_id'           => $getArticle['bill_id'] ?? Null,
                                         'bill_no'           => $getArticle['bill_no'] ??'',
                                         'hsn_code'          => $getArticle['hsn_code'] ??'',
                                         'article_no'        => $getArticle['article_no'] ??'',
@@ -466,7 +466,7 @@ class GoodReturnController extends Controller
                                         'message'            => 'Good return added successfully !!', 
                                     ],$this->success_code);
         }catch(\Throwable $e){
-            $this->logServices->createErrorLog("Add good return Function".$e->getMessage()); 
+            $this->logServices->createErrorLog("Add Good Return Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
