@@ -1097,7 +1097,7 @@ class DeliveryController extends Controller
                         'mf_id' => $ordr->mfid,
                         'fabric_img'=>$fabricImage,
                         'article_id' => $ordr->article_no,
-                        'recived_status'=>$ordr->receive_by_delivery == 1 ? 'true':'false',
+                        'recived_status'=>$ordr->receive_by_delivery == 1 ? true:false,
                         'qyt' => $ordr->qty,
                         'amount' => $ordr->fabric_amt,
                     ];
