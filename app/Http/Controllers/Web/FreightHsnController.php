@@ -256,6 +256,7 @@ class FreightHsnController extends Controller
     public function addOrUpdate(Request $request,$hsnSlug = null)
     {
         try{
+            #for add
             if($request->isMethod('POST') && $hsnSlug)
             {
                 $hsnCodeIs =  $this->hsnCode->firstWhere('slug',$hsnSlug); 
@@ -291,7 +292,9 @@ class FreightHsnController extends Controller
                 ];
                 return redirect()->back()->with($notification, $hsnCodeUpdated ? 200 : 400);
 
-            }else if($request->isMethod('POST') && !isset($hsnSlug))
+            }
+               #for update
+            else if($request->isMethod('POST') && !isset($hsnSlug))
             {
                 $validator = Validator::make($request->all(), [
                     'hsn'  => 'required|unique:hsn_codes,hsn|regex:/^[A-Za-z0-9 ]+$/',
@@ -310,7 +313,9 @@ class FreightHsnController extends Controller
                     'alert-type' => $hsnCodeCreated ? 'success' : 'error'
                 ];
                 return redirect()->back()->with($notification, $hsnCodeCreated ? 200 : 400);
-            }else{
+            }
+            #for view
+            else{
                 $hsnCodes = $this->hsnCode::query();
                 if($request->ajax())
                 {
