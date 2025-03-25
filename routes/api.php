@@ -362,4 +362,5 @@ Route::post('fabric-selling-order-list',[DeliveryController::class,'fabricSellin
 Route::post('fabric-selling-order-details',[DeliveryController::class,'fcOrderItemDetails']);
 Route::post('recive-fc-item',[DeliveryController::class,'reciveFcItem']);
 Route::get('mark-delivery-compleat/{orderid}',[DeliveryController::class,'deliveryCompleat']);
+Route::get('get-hsn',[InventoryController::class,'getHsnForArtical']);
  });
