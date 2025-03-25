@@ -6,12 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\FreightHsnAddRequest;
 use App\Http\Requests\UpdateFreightHsnRequest;
 use App\Http\Requests\Web\AddFreightHsnRequest;
+use App\Http\Requests\Web\AddHsnRequest;
 use App\Http\Requests\Web\UpdateFreightHsnRequests;
 use App\Models\FreightAmount;
+use App\Models\HsnCode;
 use App\Services\AuthInfo;
 use App\Services\LogServices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
 class FreightHsnController extends Controller
@@ -28,11 +31,15 @@ class FreightHsnController extends Controller
     #Bind AuthInfo Service
     protected $authInfo;
 
-    public function __construct(FreightAmount $freightAmount,LogServices $logServices,AuthInfo $authInfo)
+    #Bind hsn code model
+    protected $hsnCode;
+
+    public function __construct(FreightAmount $freightAmount,LogServices $logServices,AuthInfo $authInfo,HsnCode $hsnCode)
     {
         $this->freightAmount = $freightAmount;
         $this->logServices   = $logServices;
         $this->authInfo      = $authInfo;
+        $this->hsnCode       = $hsnCode;
     }
      /**
      * @method helps to get index page of freight hsn (GET)
@@ -197,6 +204,140 @@ class FreightHsnController extends Controller
         }catch(\Exception $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateHsn() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    /**
+     * @method helps to get index of hsn (GET)
+     * @param
+     * @return 
+     */
+    public function hsnIndex(Request $request)
+    {
+        try{
+            $hsnCodes = $this->hsnCode::query();
+            if($request->ajax())
+            {
+                $hsnCodeData = DataTables::of($hsnCodes)
+                                           ->addColumn('action',function($row){
+                                            return  '<div class="table_view_icon">
+                                                        <a href="' . route('add-update', ['id' => $row->slug]) . '">
+                                                            <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                                        </a>
+                                                    </div>';
+                                           })
+                                           ->rawColumns(['action'])
+                                           ->make(true);
+                return $hsnCodeData;
+            }
+            return view('Admin.Settings.hsn.index');
+         }
+      catch(\Exception $e)
+      {
+          $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' addOrUpdate() function','MFD_Web');
+          $notification = [
+              'message'    => 'An error occurred. Please try again later.',
+              'alert-type' => 'error'
+          ];
+          return redirect()->back()->with($notification);
+      }
+    }
+
+    /**
+     * @method helps to add or update the hsn data(GET,POST)
+     * @param request
+     * @return 
+     */
+    public function addOrUpdate(Request $request,$hsnSlug = null)
+    {
+        try{
+            if($request->isMethod('POST') && $hsnSlug)
+            {
+                $hsnCodeIs =  $this->hsnCode->firstWhere('slug',$hsnSlug); 
+                if ($hsnCodeIs && $hsnCodeIs->hsn != $request->hsn) {
+                    $rules = [
+                        'hsn'  => 'required|unique:hsn_codes,hsn|regex:/^[A-Za-z0-9 ]+$/',
+                    ];
+                }else{
+                    $rules = [
+                        'hsn'  => 'required|regex:/^[A-Za-z0-9 ]+$/',
+                    ];
+                }
+                $validator = Validator::make($request->all(),$rules);
+                if ($validator->fails()) {
+                    return redirect()->back()->withErrors($validator)->withInput();
+                }
+                if(!$hsnCodeIs)
+                {
+                    $notification = [
+                        'alert-type' => "error",
+                        'message'    => "Hsn code not found!!"
+                    ];
+                    return redirect()->back()->with($notification);
+                }
+                $data = [
+                    'hsn'          => $request->hsn ?? $hsnCodeIs->hsn,
+                    'updated_by'   => $this->authInfo->getUserId() ?? Auth::user()->id,
+                ];
+                $hsnCodeUpdated = $hsnCodeIs->update($data);
+                $notification = [
+                    'message'    => $hsnCodeUpdated ? 'Hsn code updated successfully' : 'Something went wrong',
+                    'alert-type' => $hsnCodeUpdated ? 'success' : 'error'
+                ];
+                return redirect()->back()->with($notification, $hsnCodeUpdated ? 200 : 400);
+
+            }else if($request->isMethod('POST') && !isset($hsnSlug))
+            {
+                $validator = Validator::make($request->all(), [
+                    'hsn'  => 'required|unique:hsn_codes,hsn|regex:/^[A-Za-z0-9 ]+$/',
+                ]);
+                if ($validator->fails()) {
+                    return redirect()->back()->withErrors($validator)->withInput();
+                }
+                $data = [
+                    'slug'       => str()->random(15),
+                    'hsn'        => $request->hsn ?? '',
+                    'added_by'   => $this->authInfo->getUserId() ?? Auth::user()->id,
+                ];
+                $hsnCodeCreated =  $this->hsnCode->create($data);
+                $notification = [
+                    'message'    => $hsnCodeCreated ? 'Hsn code created successfully' : 'Something went wrong',
+                    'alert-type' => $hsnCodeCreated ? 'success' : 'error'
+                ];
+                return redirect()->back()->with($notification, $hsnCodeCreated ? 200 : 400);
+            }else{
+                $hsnCodes = $this->hsnCode::query();
+                if($request->ajax())
+                {
+                    $hsnCodeData = DataTables::of($hsnCodes)
+                                               ->addColumn('action',function($row){
+                                                return  '<div class="table_view_icon">
+                                                            <a href="' . route('add-update', ['id' => $row->slug]) . '">
+                                                                <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                                            </a>
+                                                        </div>';
+                                               })
+                                               ->rawColumns(['action'])
+                                               ->make(true);
+                    return $hsnCodeData;
+                }
+                if($request->isMethod('GET') && $hsnSlug)
+                {
+                    $hsnCodeIs =  $this->hsnCode->firstWhere('slug',$hsnSlug); 
+                    return view('Admin.Settings.hsn.add')->with(['hsnCodeIs' => $hsnCodeIs]);
+                }else{
+                    return view('Admin.Settings.hsn.add');
+                }
+            }
+        }
+        catch(\Exception $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' addOrUpdate() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
