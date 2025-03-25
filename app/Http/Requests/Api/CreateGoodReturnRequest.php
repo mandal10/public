@@ -43,7 +43,7 @@ class CreateGoodReturnRequest extends FormRequest
                     'total_freight_amt'         =>'nullable|numeric|min:0',
                     'other_charges'             =>'required|numeric|min:0',
                     'packing'                   =>'required|numeric|min:0',
-                    'article.*.inventory_id'    =>'required',
+                    #'article.*.inventory_id'    =>'required',
                     'article.*.bill_id'         =>'required',
                     'article.*.bill_no'         =>'required',
                     'article.*.hsn_code'        =>'required|numeric|min:0',
