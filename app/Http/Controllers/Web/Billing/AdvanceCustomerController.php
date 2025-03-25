@@ -492,6 +492,9 @@ class AdvanceCustomerController extends Controller
                             'slug'          => str()->random(10),
                             'inventory_id'  => $item->inventory_id,
                             'type'          => 3,
+                            'order_type'    => 1,
+                            'customer_id'   => $request->customer_id ?? '',
+                            'item_id'       => $item->id ?? '',
                             'out_date'      => now(),
                             'qty'           => $item->qty ?? 0,
                             'total_qty'     => $relevantInventory->qty ?? 0,
@@ -785,16 +788,11 @@ class AdvanceCustomerController extends Controller
         }
     
     }
-
-
-
-
-
-
-
-
-
-
+    /**
+     * @method helps to render partial views (GET)
+     * @param request
+     * @return table html
+     */
     public function renderBillPartialView(Request $request)
     {
         try{
@@ -817,7 +815,11 @@ class AdvanceCustomerController extends Controller
          return redirect()->back()->with($notification);
         }
     }
-
+    /**
+     * @method helps to render CreditBillPartialView  (GET)
+     * @param request
+     * @return table html
+     */
     public function renderCreditBillPartialView(Request $request)
     {
         try{
@@ -841,7 +843,12 @@ class AdvanceCustomerController extends Controller
         }
     }
 
-    /** fabric credit bill */
+    /************ fabric credit bill **************/
+    /**
+     * @method helps to show fabric credit bill page  (GET)
+     * @param request with customer slug
+     * @return DataTable
+     */
     public function fabricCreditBill(Request $request,$customerSlug)
     {
         try{
@@ -909,7 +916,11 @@ class AdvanceCustomerController extends Controller
             return redirect()->back()->with($notification);
         }
     }
-
+    /**
+     * @method helps to show fabric selling credit bill history list page (GET)
+     * @param request with fabric selling order slug
+     * @return DataTable
+     */
     public function fsCreditBillHistoryList($fsOrderSlug,Request $request)
     {
         try{
@@ -1075,11 +1086,10 @@ class AdvanceCustomerController extends Controller
                 return redirect()->back()->with($notification);
             }
     }
-    
-
-
-      /**
+    /**
      * @method helps to get total outstanding of that customer
+     * @param customer slug
+     * @return TotalOutstandingBalance
      */
     public function getOutStandingBalance($customerSlug)
     {
@@ -1133,6 +1143,4 @@ class AdvanceCustomerController extends Controller
             return redirect()->back()->with($notification);
         }
     }
-
-
 }

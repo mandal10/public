@@ -197,12 +197,19 @@ class BillingDashboardController extends Controller
     public function CashListing(Request $request)
     {
         try{
-            $paymentData    = $this->payment->whereDate('created_at',now());
-            $cashAtAdvance  = $paymentData->where('payment_category_status',1)->whereJsonContains('payment_type',1)->pluck('amount_with_payment_type')->toArray();
-            $data           = collect($cashAtAdvance);
-            $totalAdvanceCash = $data->sum(fn($item) => json_decode($item, true)['cash'] ?? 0);
-            // dd($totalCash,$cashAtAdvance);
-            return view('Billing.dashboard.cash-listing');
+           $paymentData        =  $this->payment->whereDate('created_at',now());
+           $paymentData2       =  clone $paymentData;
+           $paymentData3       =  clone $paymentData2;   
+
+           #for advance
+           $totalAdvanceCash  =  $this->getTotalCashInfo($paymentData,1);
+           #for Delivery
+           $totalDeliveryCash =  $this->getTotalCashInfo($paymentData2,2);
+           #for Credit
+           $totalCreditCash   =  $this->getTotalCashInfo($paymentData3,3);
+           #Total 
+           $totalCashAmountIs = ($totalAdvanceCash ?? 0) + ($totalDeliveryCash ?? 0) + ($totalCreditCash ?? 0);
+            return view('Billing.dashboard.cash-listing')->with(['totalAdvanceCash' => $totalAdvanceCash,'totalDeliveryCash' => $totalDeliveryCash,'totalCreditCash' => $totalCreditCash,'totalCashAmountIs' => $totalCashAmountIs]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' Dashboard() function','MFD_Web');
@@ -387,6 +394,30 @@ class BillingDashboardController extends Controller
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' partialDeliveryCashListing() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    /**
+     * @method gives the total cash amount detail of advance,delivery ,credit moment
+     * @param takes paymentData as parameter
+     * @return amount
+     */
+    public function getTotalCashInfo($paymentData,$paymentcategory)
+    {
+        try{
+            $cashAtAdvance    = $paymentData->where('payment_category_status',$paymentcategory)->whereJsonContains('payment_type',1)->pluck('amount_with_payment_type')->toArray();
+            $data             = collect($cashAtAdvance);
+            $totalCashAmount = $data->sum(fn($item) => json_decode($item, true)['cash'] ?? 0);
+            return $totalCashAmount ?? 0;
+        }
+        catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' getTotalCashInfo() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
