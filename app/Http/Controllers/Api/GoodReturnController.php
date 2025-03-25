@@ -384,7 +384,7 @@ class GoodReturnController extends Controller
                                             'net_amount'           => $getBillDetails->getBillDetail->net_amount ??'',
                                             'bill_discount'        => $getBillDetails->getBillDetail->discount ??'',
                                             'article_discount'     => $getBillDetails->discount ??'',
-                                            'article_qty'          => $getBillDetails->qty ??'',
+                                            'article_qty'          => $getBillDetails->total_qty ??'',
                                             'article_hsn_code'     => $getBillDetails->hsn_code ??'',
                                             'article_total_amount' => $getBillDetails->total_amount ??'',
                                             'article_buying_price' => $getBillDetails->buying_price ??'',
