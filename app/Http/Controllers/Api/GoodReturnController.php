@@ -425,38 +425,65 @@ class GoodReturnController extends Controller
     public function addGoodReturn(CreateGoodReturnRequest $request)
     {
         try{
-            $billDetail = [
-                            'slug'                  => $this->slugServices->smallSlug() ??'',
-                            'vendor_id'             => $request->vendor_id ?? Null,
-                            'sub_total_before_gst'  => $request->sub_total_before_gst ??'',
-                            'gst'                   => $request->gst ??'',
-                            'sub_total_after_gst'   => $request->sub_total_after_gst ??'',
-                            #'tax_amount'            => $request->tax_amount ??'',
-                            'freight_amt'           => $request->freight_amt ??'',
-                            'freight_id'            => $request->freight_id ??'',
-                            'total_freight_amt'     => $request->total_freight_amt ??'',
-                            'other_charges'         => $request->other_charges ??'',
-                            'net_amount'            => $request->net_amount ??'',
-                            'added_by'              => $this->apiMaskedServices->userId() ??'',
+            $billDetail =   [
+                                'slug'                  => $this->slugServices->smallSlug() ??'',
+                                'vendor_id'             => $request->vendor_id ?? Null,
+                                'sub_total_before_gst'  => $request->sub_total_before_gst ??'',
+                                'gst'                   => $request->gst ??'',
+                                'sub_total_after_gst'   => $request->sub_total_after_gst ??'',
+                                #'tax_amount'            => $request->tax_amount ??'',
+                                'freight_amt'           => $request->freight_amt ??'',
+                                'freight_id'            => $request->freight_id ??'',
+                                'total_freight_amt'     => $request->total_freight_amt ??'',
+                                'other_charges'         => $request->other_charges ??'',
+                                'net_amount'            => $request->net_amount ??'',
+                                'added_by'              => $this->apiMaskedServices->userId() ??'',
                           ];
             $goodReturnDetails = $this->goodReturn->create($billDetail);
 
             if(count($request->article)){
                 foreach($request->article as $getArticle){
-                    $articleDetail = [
-                                        'good_return_id'    => $goodReturnDetails->id ??'',
-                                        'inventory_id'      => $getArticle['inventory_id'] ?? Null,
-                                        'bill_id'           => $getArticle['bill_id'] ?? Null,
-                                        'bill_no'           => $getArticle['bill_no'] ??'',
-                                        'hsn_code'          => $getArticle['hsn_code'] ??'',
-                                        'article_no'        => $getArticle['article_no'] ??'',
-                                        'qty'               => $getArticle['qty'] ??'',
-                                        'rate'              => $getArticle['rate'] ??'',
-                                        'total_amount'      => $getArticle['total_amount'] ??'',
-                                        'discount'          => $getArticle['discount'] ??'',
-                                        'added_by'          => $this->apiMaskedServices->userId() ??'',
-                                     ];
-                    $this->goodReturnDetails->create($articleDetail);
+
+                    $getInventory = $this->inventory->where([
+                                                                'article_no'=>$getArticle['article_no'],
+                                                                'vendor_id' =>$request->vendor_id
+                                                            ])->first();
+                    if(!empty($getInventory)){
+                        $articleDetail = [
+                                            'good_return_id'    => $goodReturnDetails->id ??'',
+                                            'inventory_id'      => $getInventory->id ?? Null,
+                                            'bill_id'           => $getArticle['bill_id'] ?? Null,
+                                            'bill_no'           => $getArticle['bill_no'] ??'',
+                                            'hsn_code'          => $getArticle['hsn_code'] ??'',
+                                            'article_no'        => $getArticle['article_no'] ??'',
+                                            'qty'               => $getArticle['qty'] ??'',
+                                            'rate'              => $getArticle['rate'] ??'',
+                                            'total_amount'      => $getArticle['total_amount'] ??'',
+                                            'discount'          => $getArticle['discount'] ??'',
+                                            'added_by'          => $this->apiMaskedServices->userId() ??'',
+                                        ];
+                        $this->goodReturnDetails->create($articleDetail);
+
+                        #Update inventory qty
+                        $totalQty = $getInventory->qty - $getArticle['qty'] ??'';
+                        $getInventory->update([
+                                                'qty' => $totalQty ??'',
+                                              ]);
+
+                        #Create Inventory History
+                        $inventoryDataHistory = [
+                                                    'slug'            => $this->slugServices->smallSlug() ??'',
+                                                    'inventory_id'    => $getArticle['inventory_id'] ??'',
+                                                    'good_return_id'  => $goodReturnDetails->id ??'',
+                                                    'type'            => 4 ??'',
+                                                    'out_date'        => $this->slugServices->getCurrentDate()??'',
+                                                    'qty'             => $getArticle['qty'] ??'',
+                                                    'total_qty'       => $totalQty ??'',
+                                                    'amount'          => round($totalQty * $getInventory->selling_price,2) ??'',
+                                                    'added_by'        => $this->apiMaskedServices->userId() ??'',
+                                                ];
+                        $this->inventoryHistory->create($inventoryDataHistory);
+                    }
                 }
             }
 
