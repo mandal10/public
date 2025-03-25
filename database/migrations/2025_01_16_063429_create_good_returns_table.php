@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('slug')->nullable()->index();
             $table->integer('vendor_id')->nullable()->index();
+            $table->string('sub_total_before_gst')->default(0)->index();
             $table->string('gst')->default(0)->index();
             $table->string('sub_total_after_gst')->default(0)->index();
             $table->string('freight_id')->nullable()->index();
@@ -22,7 +23,7 @@ return new class extends Migration
             $table->string('total_freight_amt')->nullable()->index();
             $table->string('other_charges')->default(0)->index();
             $table->string('packing')->default(0)->index();
-            $table->string('sub_total_before_gst')->default(0)->index();
+            $table->string('net_amount')->default(0)->index();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
             $table->integer('deleted_by')->nullable()->index();

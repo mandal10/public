@@ -80,8 +80,8 @@ class GoodReturnController extends Controller
             foreach($getGoodReturns as $getGoodReturn){
                 $getGoodReturnsList[] = [
                                          'id'              => $getGoodReturn->id ??"",
-                                         'images'          => $getGoodReturn->getInventory->images ??"",
-                                         'article_no'      => $getGoodReturn->article_no ??"",
+                                         'name'            => $getGoodReturn->getVendor->company_name ??"",
+                                         'gstin'           => $getGoodReturn->getVendor->gstin ??"",
                                          'qty'             => $getGoodReturn->qty ??"",
                                          'total_amount'    => $getGoodReturn->total_amount ??"",
                                          'created_at'      => Carbon::parse($getGoodReturn->created_at ??"")->format('d-m-y') ??"",
@@ -187,7 +187,7 @@ class GoodReturnController extends Controller
      * @param Good return id
      * @return Good return details
      */
-    public function edit($goodReturnId)
+    public function edit_Old($goodReturnId)
     {
         try{
             $getGoodReturns = $this->goodReturn->whereId($goodReturnId)->first();
@@ -501,4 +501,71 @@ class GoodReturnController extends Controller
                                     ],$this->error_code);
         }
     }
+
+    /**
+     * @method Edit good return
+     * @param Good return id
+     * @return Good return details
+     */
+    public function edit($goodReturnId)
+    {
+        try{
+            $getGoodReturns = $this->goodReturn->whereId($goodReturnId)->first();
+            
+            if(!empty($getGoodReturns)){
+                $getGoodReturnDetails = $getGoodReturns->goodReturnDetail()->get();
+
+                $goodReturnData = [
+                                    'id'                     => $getGoodReturns->id ??'',
+                                    'vendor_id'              => $getGoodReturns->vendor_id ??'',
+                                    'sub_total_before_gst'   => $getGoodReturns->sub_total_before_gst ??'',
+                                    'gst'                    => $getGoodReturns->gst ??'',
+                                    'sub_total_after_gst'    => $getGoodReturns->sub_total_after_gst ??'',
+                                    'freight_amt'            => $getGoodReturns->freight_amt ??'',
+                                    'freight_id'             => $getGoodReturns->freight_id ??'',
+                                    'total_freight_amt'      => $getGoodReturns->total_freight_amt ??'',
+                                    'other_charges'          => $getGoodReturns->other_charges ??'',
+                                    'net_amount'             => $getGoodReturns->net_amount ??'',
+                                  ];
+                $goodReturnDetails = [];
+                foreach($getGoodReturnDetails as $getGoodReturnDetail){
+                    $goodReturnDetails[] =  [
+                                              'id'                => $getGoodReturnDetail->id ??'',
+                                              'good_return_id'    => $getGoodReturnDetail->good_return_id ??'',
+                                              'inventory_id'      => $getGoodReturnDetail->inventory_id ?? '',
+                                              'bill_id'           => $getGoodReturnDetail->bill_id ?? '',
+                                              'bill_no'           => $getGoodReturnDetail->bill_no ??'',
+                                              'hsn_code'          => $getGoodReturnDetail->hsn_code ??'',
+                                              'article_no'        => $getGoodReturnDetail->article_no ??'',
+                                              'qty'               => $getGoodReturnDetail->qty ??'',
+                                              'rate'              => $getGoodReturnDetail->rate ??'',
+                                              'total_amount'      => $getGoodReturnDetail->total_amount ??'',
+                                              'discount'          => $getGoodReturnDetail->discount ??'',
+                                            ];
+
+                }
+
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Good Return Created Successfully !!', 
+                                            'data'               => $goodReturnData,
+                                            'article_details'    => $goodReturnDetails
+                                        ],$this->success_code);   
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Good Return Not Found !!', 
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Edit Good Return Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    } 
 }
