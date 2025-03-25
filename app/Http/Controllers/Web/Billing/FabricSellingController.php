@@ -196,7 +196,6 @@ class FabricSellingController extends Controller
     {
         DB::beginTransaction();
         try{
-            // dd($request->all());
             $paymentType        = [];
             $paidAmountArray    = [];
 
@@ -330,6 +329,9 @@ class FabricSellingController extends Controller
                             'slug'          => str()->random(10),
                             'inventory_id'  => $item->inventory_id,
                             'type'          => 3,
+                            'order_type'    => 2,
+                            'customer_id'   => $request->customer_id ?? '',
+                            'item_id'       => $item->id ?? '',
                             'out_date'      => now(),
                             'qty'           => $item->qty ?? 0,
                             'total_qty'     => $relevantInventory->qty ?? 0,

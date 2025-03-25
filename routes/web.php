@@ -125,8 +125,8 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
 
     #Settings->hsn 
     Route::get('hsn',[FreightHsnController::class,'hsnIndex'])->name('hsn');
-    Route::match(['GET','POST'], 'add-update-hsn/{id?}',[FreightHsnController::class,'addOrUpdate'])->name('add-update');
-    // Route::post('update-hsn/{id}',[FreightHsnController::class,'addOrUpdate'])->name('update-hsn');
+    Route::match(['GET','POST'], 'hsn-modify/{id?}',[FreightHsnController::class,'addOrUpdate'])->name('add-update');
+
 
     #Reports Inventory
     Route::get('/inventory-report', [InventoryReportController::class, 'ReportInventory'])->name('inventory-report');
