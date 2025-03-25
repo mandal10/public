@@ -100,15 +100,21 @@ class FabricSellingController extends Controller
             {
                 $customersList = DataTables::of($fabricCustomers)
                 ->editColumn('customer_name',function($row){
-                    return   '<a class="user_link" href="'. route('fabric-selling-details',['id' => $row->slug]) .'">
+                    return  '<div class="Trial_Image">
+                    <img class="Design_Image_td"
+                        src="'. (isset($row->customer->avtar) ?  $this->imageBaseurl.$row->customer->avtar : url('/assets/images/profile2.jpg')) .'"
+                        alt="Customer Image">
+                        <a class="user_link" href="'. route('fabric-selling-details',['id' => $row->slug]) .'">
                                 '. $row->customer->name ?? 'NA'.'
-                            </a>';
+                           </a>;
+                  
+                </div>';
                 })
                 ->editColumn('payment_status',function($row){
                     if($row->payment_status == 0)
                     {
                         return '<p class="panding_status">Pending</p>';
-                    }else{
+                    }else{          
                         return  '<p class="paid_status">Paid</p>';
                     }
                 })
@@ -190,7 +196,6 @@ class FabricSellingController extends Controller
     {
         DB::beginTransaction();
         try{
-            // dd($request->all());
             $paymentType        = [];
             $paidAmountArray    = [];
 
@@ -324,6 +329,9 @@ class FabricSellingController extends Controller
                             'slug'          => str()->random(10),
                             'inventory_id'  => $item->inventory_id,
                             'type'          => 3,
+                            'order_type'    => 2,
+                            'customer_id'   => $request->customer_id ?? '',
+                            'item_id'       => $item->id ?? '',
                             'out_date'      => now(),
                             'qty'           => $item->qty ?? 0,
                             'total_qty'     => $relevantInventory->qty ?? 0,

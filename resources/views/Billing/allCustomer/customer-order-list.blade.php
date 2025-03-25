@@ -60,7 +60,9 @@
                                                     <th scope="col">Order Date</th>
                                                     <th scope="col">Delivery Date</th>
                                                     <th scope="col">Total Amount</th>
-                                                    <th scope="col">Advance</th>
+                                                    <th scope="col">At Advance</th>
+                                                    <th scope="col">At Delivery</th>
+                                                    <th scope="col">At Credit Bill</th>
                                                     <th scope="col">Pending Amount</th>
                                                     <th scope="col">Status</th>
                                                     <th scope="col">Salesman Name</th>
@@ -119,6 +121,12 @@
                },
                {
                    "data": "advance_payment"
+               },
+               {
+                   "data" : "delivery_payment"
+               },
+               {
+                   "data" : "credit_payment"
                },
                {
                     "data" : "pending_amount"
