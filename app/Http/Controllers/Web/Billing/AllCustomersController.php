@@ -97,12 +97,20 @@ class AllCustomersController extends Controller
                     return '<a class="user_link" href="'. route('customer-order-list',['id' => $row->slug]) .'"> '.$row->customer_id.'</a>';
                 })
                 ->addColumn('customer_name',function($row){
-                    return  '<div class="Trial_Image">
-                                <img class="Design_Image_td"
-                                    src="'. (isset($row->avtar) ?  $this->imageBaseurl.$row->avtar : url('/assets/images/profile2.jpg')) .'"
-                                    alt="Customer Image">
-                                '.$row->name.'
-                            </div>';
+                    // return  '<div class="Trial_Image">
+                    //             <img class="Design_Image_td"
+                    //                 src="'. (isset($row->avtar) ?  $this->imageBaseurl.$row->avtar : url('/assets/images/profile2.jpg')) .'"
+                    //                 alt="Customer Image">
+                    //             '.$row->name.'
+                    //         </div>';
+                    $imageUrl = isset($row->avtar) ? $this->imageBaseurl.$row->avtar : url('/assets/images/profile2.jpg');
+                    return '
+                    <div class="Trial_Image">
+                        <a href="#" data-bs-toggle="modal" data-bs-target="#imageModal" onclick="imageEnlarge(\''.$imageUrl.'\')">
+                            <img class="Design_Image_td" src="'.$imageUrl.'" alt="Customer Image">
+                        </a>
+                        '.$row->name.'
+                    </div>';
                 })
                 ->addColumn('salesman_name',function($row){
                     return isset($row->order->salesman) ? $row->orders->salesman->name : 'NA';
