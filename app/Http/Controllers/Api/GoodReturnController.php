@@ -389,21 +389,15 @@ class GoodReturnController extends Controller
                                             'article_total_amount' => $getBillDetails->total_amount ??'',
                                             'article_buying_price' => $getBillDetails->buying_price ??'',
                                         ]; 
-                        return response()->json([
-                                                    'status_code'        => $this->success_code,
-                                                    'status'             => $this->success,
-                                                    'message'            => 'Bill Details.', 
-                                                    'data'               => $articleList
-                                                ],$this->success_code);
-                    }else{
-                        return response()->json([
-                                                    'status_code'  => $this->error_code,
-                                                    'status'       => $this->error,
-                                                    'message'      => 'Bill Detail Not Found.', 
-                                                ],$this->error_code);
+                        
                     }
                 }
-                
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Bill Details.', 
+                                            'data'               => $articleList
+                                        ],$this->success_code);
             }else{
                 return response()->json([
                                             'status_code'  => $this->error_code,
