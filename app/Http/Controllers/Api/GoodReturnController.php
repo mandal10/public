@@ -363,29 +363,35 @@ class GoodReturnController extends Controller
      * @param  article no
      * @return bill details
      */
-    public function getBillDetailsOfArticle($articleNo)
+    public function getBillDetailsOfArticle(Request $request)
     {
         try{
-            $getBillDetails = $this->billDetail->where('artical_no',$articleNo)->with(['getBillDetail'])->latest()->first();
-            if(!empty($getBillDetails)){
-                $articleList =  [
-                                    'id'                   => $getBillDetails->id ??'',
-                                    'bill_id'              => $getBillDetails->bill_id ??'',
-                                    'article'              => $getBillDetails->artical_no ??'',
-                                    'bill_no'              => $getBillDetails->getBillDetail->bill_no ??'',
-                                    'tax_amount'           => $getBillDetails->getBillDetail->tax_amount ??'',
-                                    'freight_amt'          => $getBillDetails->getBillDetail->freight_amt ??'',
-                                    'freight_hsn'          => $getBillDetails->getBillDetail->getFreightAmountDetails->hsn ??'',
-                                    'total_freight_amt'    => $getBillDetails->getBillDetail->total_freight_amt ??'',
-                                    'other_charges'        => $getBillDetails->getBillDetail->other_charges ??'',
-                                    'net_amount'           => $getBillDetails->getBillDetail->net_amount ??'',
-                                    'bill_discount'        => $getBillDetails->getBillDetail->discount ??'',
-                                    'article_discount'     => $getBillDetails->discount ??'',
-                                    'article_qty'          => $getBillDetails->qty ??'',
-                                    'article_hsn_code'     => $getBillDetails->hsn_code ??'',
-                                    'article_total_amount' => $getBillDetails->total_amount ??'',
-                                    'article_buying_price' => $getBillDetails->buying_price ??'',
-                                ]; 
+            if(count($request->articleNo)){
+                $articleList = [];
+                foreach($request->articleNo as $aticle_no){
+                    $getBillDetails = $this->billDetail->where('artical_no',$aticle_no)->with(['getBillDetail'])->latest()->first();
+                    if(!empty($getBillDetails)){
+                        $articleList[] =  [
+                                            'id'                   => $getBillDetails->id ??'',
+                                            'bill_id'              => $getBillDetails->bill_id ??'',
+                                            'article'              => $getBillDetails->artical_no ??'',
+                                            'bill_no'              => $getBillDetails->getBillDetail->bill_no ??'',
+                                            'tax_amount'           => $getBillDetails->getBillDetail->tax_amount ??'',
+                                            'freight_amt'          => $getBillDetails->getBillDetail->freight_amt ??'',
+                                            'freight_hsn'          => $getBillDetails->getBillDetail->getFreightAmountDetails->hsn ??'',
+                                            'total_freight_amt'    => $getBillDetails->getBillDetail->total_freight_amt ??'',
+                                            'other_charges'        => $getBillDetails->getBillDetail->other_charges ??'',
+                                            'net_amount'           => $getBillDetails->getBillDetail->net_amount ??'',
+                                            'bill_discount'        => $getBillDetails->getBillDetail->discount ??'',
+                                            'article_discount'     => $getBillDetails->discount ??'',
+                                            'article_qty'          => $getBillDetails->qty ??'',
+                                            'article_hsn_code'     => $getBillDetails->hsn_code ??'',
+                                            'article_total_amount' => $getBillDetails->total_amount ??'',
+                                            'article_buying_price' => $getBillDetails->buying_price ??'',
+                                          ]; 
+                        
+                    }
+                }
                 return response()->json([
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
@@ -396,9 +402,10 @@ class GoodReturnController extends Controller
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
-                                            'message'      => 'Bill Detail Not Found.', 
+                                            'message'      => 'Please Select Valid Article.', 
                                         ],$this->error_code);
             }
+            
             
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Bill details of articles Function".$e->getMessage()); 
@@ -415,18 +422,16 @@ class GoodReturnController extends Controller
      * @param Good return details
      * @return reponse
      */
-    public function AddGoodReturn(CreateGoodReturnRequest $request)
+    public function addGoodReturn(CreateGoodReturnRequest $request)
     {
         try{
-            
-
             $billDetail = [
                             'slug'                  => $this->slugServices->smallSlug() ??'',
-                            'vendor_id'             => $request->vendor_id ??'',
+                            'vendor_id'             => $request->vendor_id ?? Null,
                             'sub_total_before_gst'  => $request->sub_total_before_gst ??'',
                             'gst'                   => $request->gst ??'',
                             'sub_total_after_gst'   => $request->sub_total_after_gst ??'',
-                            'tax_amount'            => $request->tax_amount ??'',
+                            #'tax_amount'            => $request->tax_amount ??'',
                             'freight_amt'           => $request->freight_amt ??'',
                             'freight_id'            => $request->freight_id ??'',
                             'total_freight_amt'     => $request->total_freight_amt ??'',
@@ -440,8 +445,8 @@ class GoodReturnController extends Controller
                 foreach($request->article as $getArticle){
                     $articleDetail = [
                                         'good_return_id'    => $goodReturnDetails->id ??'',
-                                        'inventory_id'      => $getArticle['inventory_id'] ??'',
-                                        'bill_id'           => $getArticle['bill_id'] ??'',
+                                        'inventory_id'      => $getArticle['inventory_id'] ?? Null,
+                                        'bill_id'           => $getArticle['bill_id'] ?? Null,
                                         'bill_no'           => $getArticle['bill_no'] ??'',
                                         'hsn_code'          => $getArticle['hsn_code'] ??'',
                                         'article_no'        => $getArticle['article_no'] ??'',
@@ -458,10 +463,10 @@ class GoodReturnController extends Controller
             return response()->json([
                                         'status_code'        => $this->success_code,
                                         'status'             => $this->success,
-                                        'message'            => 'Godd return added successfully !!', 
+                                        'message'            => 'Good return added successfully !!', 
                                     ],$this->success_code);
         }catch(\Throwable $e){
-            $this->logServices->createErrorLog("Add good return Function".$e->getMessage()); 
+            $this->logServices->createErrorLog("Add Good Return Function".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
