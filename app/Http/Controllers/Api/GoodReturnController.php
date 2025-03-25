@@ -82,8 +82,7 @@ class GoodReturnController extends Controller
                                          'id'              => $getGoodReturn->id ??"",
                                          'name'            => $getGoodReturn->getVendor->company_name ??"",
                                          'gstin'           => $getGoodReturn->getVendor->gstin ??"",
-                                         'qty'             => $getGoodReturn->qty ??"",
-                                         'total_amount'    => $getGoodReturn->total_amount ??"",
+                                         'net_amount'      => $getGoodReturn->net_amount ??"",
                                          'created_at'      => Carbon::parse($getGoodReturn->created_at ??"")->format('d-m-y') ??"",
                                         ];
             }
