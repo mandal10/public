@@ -9,6 +9,7 @@ use App\Services\LogServices;
 use App\Services\SlugServices;
 use App\Services\ApiMaskedServices;
 use Carbon\Carbon;
+use App\Models\Payment;
 use App\Models\FabricSelling;
 use App\Models\FabricSellingItem;
 use App\Http\Requests\Api\CreateFabricSellingRequest;
@@ -17,6 +18,9 @@ class FabricSellingController extends Controller
 {
     use StatusTrait;
     
+    #Bind Model Payment
+    protected $payment;
+
     #Bind the log services
     protected $logServices;
     
@@ -37,8 +41,9 @@ class FabricSellingController extends Controller
      * @param initialize object
      * @return 
      */
-    public function __construct(LogServices $logServices,SlugServices $slugServices,ApiMaskedServices $apiMaskedServices,FabricSelling $fabricSelling,FabricSellingItem $fabricSellingItem)
+    public function __construct(LogServices $logServices,SlugServices $slugServices,ApiMaskedServices $apiMaskedServices,FabricSelling $fabricSelling,FabricSellingItem $fabricSellingItem,Payment $payment)
     {
+        $this->payment            = $payment;
         $this->logServices        = $logServices;
         $this->slugServices       = $slugServices;
         $this->fabricSelling      = $fabricSelling;
@@ -224,12 +229,16 @@ class FabricSellingController extends Controller
             $getFabricSellingDetails = $this->fabricSelling->select('id','order_no','customer_id','total_amount','total_item','created_at')->whereId($fabricSellingId)->first();
             $fabricOrderDetail = [];
             if(!empty($getFabricSellingDetails)){
+
+                #Get Payment details
+                $getTotalPayment = $this->payment->select('id','fabric_selling_order_id ','paid_amount')->where('fabric_selling_order_id ',$fabricSellingId)->get();
                 $fabricOrderDetail = [
                                         'id'            => $getFabricSellingDetails->id ??'',
                                         'order_no'      => $getFabricSellingDetails->order_no ??'',
                                         'customer_name' => $getFabricSellingDetails->customer->name ??'',
                                         'contact'       => $getFabricSellingDetails->customer->contact ??'',
                                         'total_amount'  => $getFabricSellingDetails->total_amount ??'',
+                                        'paid_amount'   => $getTotalPayment->sum('paid_amount') ?? '',
                                         'total_item'    => $getFabricSellingDetails->total_item ??'',
                                         'booking_date'  => Carbon::parse($getFabricSellingDetails->created_at)->format('Y-m-d') ??'',
                                        ];
