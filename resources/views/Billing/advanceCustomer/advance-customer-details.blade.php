@@ -511,20 +511,20 @@
                                     </div>
                                     <div class="col-md-4 col-sm-4 col-6">
                                         <div class="item_name_box1 mr_btn">
-                                            <p class="item_name">Order Creted Date</p>
-                                            <p class="item_Shirt">{{isset($order->salesman) ? $order->salesman->name : 'NA'}}</p>
+                                            <p class="item_name">Order Created At</p>
+                                            <p class="item_Shirt">{{isset($order->created_at) ? date('d-m-Y',strtotime($order->created_at)) : 'NA'}}</p>
                                         </div>
                                     </div>
                                     <div class="col-md-4 col-sm-4 col-6">
                                         <div class="item_name_box1 mr_btn">
                                             <p class="item_name">Order From</p>
-                                            <p class="item_Shirt">#{{isset($order) ? $order->order_no : 'NA'}}</p>
+                                            <p class="item_Shirt">{{isset($order->salesman) && isset($order->order_add_from) && $order->order_add_from == 1 ? $order->salesman->name .'|Desig.Salesman' : $order->salesman->name.'|Desig.Measurement'}}</p>
                                         </div>
                                     </div>
                                     <div class="col-md-4 col-sm-4 col-6">
                                         <div class="item_name_box1 mr_btn">
                                             <p class="item_name">Order Delivery Date</p>
-                                            <span class="item_Shirt" id="paid_advance">26-03-25</span>
+                                            <span class="item_Shirt" id="paid_advance">{{isset($order) ? $order->delivery_date : ''}}</span>
                                         </div>
                                     </div>
                                    
@@ -551,7 +551,7 @@
                                         </div>
                                         <div class="col-md-4 col-sm-4 col-6">
                                             <div class="item_name_box1 mr_btn">
-                                                <p class="item_name">Fabric Amt</p>
+                                                <p class="item_name">Fabric Amount</p>
                                                 <p class="item_Shirt">₹{{ isset($item) ?  number_format(($item->fabric_amount) , 2) : '0' }}</p>
                                             </div>
                                         </div>
@@ -563,13 +563,13 @@
                                         </div>
                                         <div class="col-md-4 col-sm-4 col-6">
                                             <div class="item_name_box1 mr_btn">
-                                                <p class="item_name">Total fabric Amt</p>
+                                                <p class="item_name">Total fabric Amount</p>
                                                 <p class="item_Shirt">₹{{ isset($item) ?  number_format(($item->fabric_amount * $item->qty) , 2) : '0' }}</p>
                                             </div>
                                         </div>
                                         <div class="col-md-4 col-sm-4 col-6">
                                             <div class="item_name_box1 mr_btn">
-                                                <p class="item_name">Total Amt</p>
+                                                <p class="item_name">Total Amount</p>
                                                 <span class="item_Shirt" id="paid_advance">₹{{ isset($item) ?  number_format($item->total_amount , 2) : '0' }}</span>
                                             </div>
                                         </div>
