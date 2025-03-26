@@ -76,7 +76,7 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     /*-----------------------------------Items Routes(Inventory App Api)-----------------------------------*/
     Route::get('get-items',[ItemController::class,'index']);
     
-    /*--------------------------------------Get Garment List--------------------------------- */
+    /*--------------------------------------Get Garment List---------------------------------*/
     Route::get('get-garment',[GarmentController::class,'index']);
     
     /*--------------------------------------Get Customer List--------------------------------- */
@@ -144,13 +144,14 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     /*-----------------------------------Good Return Routes(Inventory App Api)-----------------------------------*/
     Route::get('good-return-list',[GoodReturnController::class,'index']);
     #Route::post('create-good-return',[GoodReturnController::class,'Store']);
-    Route::get('edit-good-return/{goodReturnId}',[GoodReturnController::class,'edit']);
+    #Route::get('edit-good-return/{goodReturnId}',[GoodReturnController::class,'edit']);
     #Route::post('update-good-return',[GoodReturnController::class,'update']);
     
-    /*---------------------------------------Good Return Newc Changes Routes --------------------------------------*/
+    /*---------------------------------------Good Return New Changes Routes --------------------------------------*/
     Route::get('get-vendor-article-list/{vendorId}',[GoodReturnController::class,'getVendorArticles']);
     Route::post('get-article-bill-details',[GoodReturnController::class,'getBillDetailsOfArticle']);
     Route::post('create-good-return',[GoodReturnController::class,'Store']);
+    Route::get('edit-good-return/{goodReturnId}',[GoodReturnController::class,'edit']);
     Route::post('update-good-return',[GoodReturnController::class,'update']);
 
     /*-----------------------------------Extra Fabric Routes(Inventory App Api)-----------------------------------*/
@@ -210,8 +211,10 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     Route::get('received-item-from-tailor-factory-head/{orderItemStatusQrCode}/{type}',[FactoryHeadController::class,'receivedItemFromTailor']);
     Route::post('reassign-tailor-factory-head',[FactoryHeadController::class,'reassignToTailor']);
     #Route::get('get-alteration-detail-in-factory-head/{itemDetailId}',[FactoryHeadController::class,'getAlterationDetails']);
+    #Route::get('view-alteration-detail-in-factory-head/{itemDetailId}',[FactoryHeadController::class,'viewAlterationDetails']);
+    #Route::post('set-alteration-price-in-factory-head',[FactoryHeadController::class,'setAlterationPrice']);
 
-    /*----------------------------------Qualityin Check api in Factory Head App Routes------------*/
+    /*--------------------------------Qualityin Check api in Factory Head App Routes-----------------------*/
     Route::get('assign-item-to-quality-check/{type}',[FactoryHeadController::class,'assignItemToQualityCheck']);
     Route::get('get-assign-item-to-quality-check',[FactoryHeadController::class,'getAssignItemToQualityCheck']);
     Route::get('get-item-return-from-quality-check',[FactoryHeadController::class,'getItemReturnFromQualityCheck']);

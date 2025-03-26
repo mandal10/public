@@ -607,7 +607,8 @@ class TrailController extends Controller
         try{
             $altrationItemsQuery = $this->orderDetail->with(['getOrder', 'getGarments', 'getInventory', 'getAltrationAssignTo'])
                                                      ->whereNotNull('altration_assign_to')
-                                                     ->latest();
+                                                     ->orderBy('alteration_assign_date', 'asc');
+                                                     #->latest();
 
                     $serachKey = $request->search;
                     if ($serachKey) {

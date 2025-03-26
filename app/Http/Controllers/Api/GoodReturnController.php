@@ -168,7 +168,7 @@ class GoodReturnController extends Controller
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
-                                            'message'      => 'Inavlid Article No.', 
+                                            'message'      => 'Invalid Article No.', 
                                         ],$this->error_code);
             }
         }catch(\Throwable $e){
@@ -344,7 +344,7 @@ class GoodReturnController extends Controller
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
-                                            'message'      => 'Venor Bill Not Found.', 
+                                            'message'      => 'Vendor Bill Not Found.', 
                                         ],$this->error_code);
             }
         }catch(\Throwable $e){
@@ -524,6 +524,7 @@ class GoodReturnController extends Controller
                                     'freight_id'             => $getGoodReturns->freight_id ??'',
                                     'total_freight_amt'      => $getGoodReturns->total_freight_amt ??'',
                                     'other_charges'          => $getGoodReturns->other_charges ??'',
+                                    'packing'                => $getGoodReturns->packing ??'',
                                     'net_amount'             => $getGoodReturns->net_amount ??'',
                                   ];
                 $goodReturnDetails = [];

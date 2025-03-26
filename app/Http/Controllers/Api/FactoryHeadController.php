@@ -15,6 +15,8 @@ use App\Services\ApiMaskedServices;
 use Carbon\Carbon;
 use App\Http\Requests\Api\AssignTailorRequest;
 use App\Models\Incentive;
+use App\Models\Measurment;
+use App\Models\MeasurmentDetail;
 
 class FactoryHeadController extends Controller
 {
@@ -43,21 +45,29 @@ class FactoryHeadController extends Controller
     
     #Bind model SlugServices 
     protected $slugServices;
+    
+    #Bind Model measurment
+    protected $measurment;
+    
+    #Bind Model MeasurmentDetail
+    protected $measurmentDetail;
 
     /**
      * @method
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, Order $order,Tailor $tailor, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,Incentive $incentive,SlugServices $slugServices)
+    public function __construct(LogServices $logServices, Order $order,Tailor $tailor, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,Incentive $incentive,SlugServices $slugServices,Measurment $measurment,MeasurmentDetail $measurmentDetail)
     {
         $this->order                = $order;
         $this->tailor               = $tailor;
         $this->logServices          = $logServices;
         $this->incentive            = $incentive;
         $this->orderDetail          = $orderDetail;
+        $this->measurment           = $measurment;
         $this->slugServices         = $slugServices;
         $this->orderItemStatus      = $orderItemStatus;
+        $this->measurmentDetail     = $measurmentDetail;
         $this->apiMaskedServices    = $apiMaskedServices;
     }
     
@@ -833,23 +843,25 @@ class FactoryHeadController extends Controller
                                         ->whereId($itemDetailId)
                                         ->first();
             if(!empty($getItemDetails)){
-                $orderDetails =  [
-                                    'id'                 =>  $getItemDetails->id ??'',
-                                    'item_id'            =>  $getItemDetails->id ??'',
-                                    'customer_no'        =>  $getItemDetails->getOrder->getCustomer->customer_id ??'',
+                $alterationDetails =  [
+                                    'id'                 => $getItemDetails->id ??'',
+                                    'order_no'           => $getItemDetails->getOrder->order_no ??'',
+                                    'customer_no'        => $getItemDetails->getOrder->getCustomer->customer_id ??'',
                                     'item_name'          => ($getItemDetails->inventory_id) ? $getItemDetails->getGarments->name.' | '. $getItemDetails->getInventory->article_no : $getItemDetails->getGarments->name ??'',
                                     'garment_photo'      => json_decode($getItemDetails->garment_photo) ?? "",
                                     'garment_video'      => json_decode($getItemDetails->garment_video) ?? "",
                                     'fabric_image'       => json_decode($getItemDetails->fabric_image) ?? "",
                                     'alteration_image'   => json_decode($getItemDetails->alteration_images) ?? "",
                                     'alteration_audio'   => json_decode($getItemDetails->alteration_audio) ?? "",
+                                    'trial_audio'        => json_decode($getItemDetails->trial_audio) ?? "",
+                                    'trail_image'        => json_decode($getItemDetails->trial_images) ?? "",
                                 ];
 
                 return response()->json([
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
                                             'message'            => 'Item Detail Fetched.', 
-                                            'data'               => $orderDetails,
+                                            'data'               => $alterationDetails,
                                         ],$this->success_code); 
             }else{
                 return response()->json([
@@ -868,4 +880,115 @@ class FactoryHeadController extends Controller
         } 
     }
     
+    /**
+     * @method  View alterationh details
+     * @param  order details id
+     * @return alration details
+     */
+    public function viewAlterationDetails($orderItemId)
+    {
+        try{
+            $getItemDetails = $this->orderDetail->with(['getOrder', 'getGarments', 'getInventory', 'getAltrationAssignTo'])
+                                                ->whereId($itemDetailId)
+                                                ->first();
+            if(!empty($getItemDetails)){
+                $alterationDetails =  [
+                                        'id'                 => $getItemDetails->id ??'',
+                                        'order_no'           => $getItemDetails->getOrder->order_no ??'',
+                                        'customer_no'        => $getItemDetails->getOrder->getCustomer->customer_id ??'',
+                                        'item_name'          => ($getItemDetails->inventory_id) ? $getItemDetails->getGarments->name.' | '. $getItemDetails->getInventory->article_no : $getItemDetails->getGarments->name ??'',
+                                        'garment_photo'      => json_decode($getItemDetails->garment_photo) ?? "",
+                                        'garment_video'      => json_decode($getItemDetails->garment_video) ?? "",
+                                        'garment_audio'      => json_decode($getItemDetails->garment_audio) ?? "",
+                                        'fabric_image'       => json_decode($getItemDetails->fabric_image) ?? "",
+                                        'alteration_image'   => json_decode($getItemDetails->alteration_images) ?? "",
+                                        'alteration_audio'   => json_decode($getItemDetails->alteration_audio) ?? "",
+                                        'trial_audio'        => json_decode($getItemDetails->trial_audio) ?? "",
+                                        'trail_image'        => json_decode($getItemDetails->trial_images) ?? "",
+                                      ];
+                $measurmentInformation;
+                if(!empty($getItemDetails->getOrder->customer_id)){
+                    $measurmentBodyType = $this->measurment->select('file')->where([
+                         'customer_id'=>$getItemDetails->getOrder->customer_id,'value'=>1])->first();
+                    $measurmentShoulder = $this->measurment->select('file')->where(['customer_id'=>$getItemDetails->getOrder->customer_id,'value'=>2])->first();
+                    $measurmentLengthDetails = $this->measurmentDetail->select('key','value')->where([
+                                                                                                        'customer_id'      =>$getItemDetails->getOrder->customer_id,
+                                                                                                        'measurement_type' =>1,
+                                                                                                        'key'              =>$getOrderItemStatus->item->getGarments->name ??''
+                                                                                                    ])->get();
+                    $measurmentUpperBody = $this->measurmentDetail->select('key','value')->where([
+                                                                                                    'customer_id'=>$getItemDetails->getOrder->customer_id,
+                                                                                                    'measurement_type'=>2
+                                                                                                  ])->get();
+                    $measurmentLowerBody = $this->measurmentDetail->select('key','value')->where([
+                                                                                                    'customer_id'=>$getItemDetails->getOrder->customer_id,
+                                                                                                    'measurement_type'=>3
+                                                                                                  ])->get();
+
+                    $measurmentInformation = [
+                                                'length'       => $measurmentLengthDetails ??"",
+                                                'upper_body'   => $measurmentUpperBody ?? "",
+                                                'lower_body'   => $measurmentLowerBody ?? "",
+                                                'body_type'    => $measurmentBodyType ??"",
+                                                'shoulder'     => $measurmentShoulder ??"",
+                                             ];
+                }
+                
+                return response()->json([
+                                            'status_code'           => $this->success_code,
+                                            'status'                => $this->success,
+                                            'message'               => 'Item Detail Fetched.', 
+                                            'data'                  => $alterationDetails,
+                                            'measurmentInformation' =>$measurmentInformation
+                                        ],$this->success_code); 
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Alteration Detail Not Found.', 
+                                        ],$this->error_code);
+            }     
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("View alteration details in Factory Head App -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Set alteration price
+     * @param price and itemDetailId
+     * @return response
+     */
+    public function setAlterationPrice(Request $request)
+    {
+        try{
+            $getItemDetails = $this->orderDetail->whereId($request->itemDetailId)->first();
+            if(!empty($getItemDetails)){
+                $getItemDetails->update(['altration_amount'=>$request->amount]);
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Amount added successfully.', 
+                                        ],$this->error_code); 
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Order Detail Not Found.', 
+                                        ],$this->error_code);
+            }
+            
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Set alteration price in Factory Head App -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 } 
