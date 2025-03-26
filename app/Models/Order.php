@@ -78,7 +78,7 @@ class Order extends Model
      */
     public function salesman():BelongsTo
     {
-        return $this->belongsTo(User::class,'added_by','id');
+        return $this->belongsTo(User::class,'added_by');
     }
 
     /**
