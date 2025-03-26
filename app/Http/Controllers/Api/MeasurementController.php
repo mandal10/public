@@ -21,6 +21,7 @@ use App\Models\OrderItemStatus;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Log;
 use App\Models\Garments;
+use App\Models\Payment;
 
 
 class MeasurementController extends Controller
@@ -127,19 +128,31 @@ class MeasurementController extends Controller
                 } else {
                     $orData = [];
                 }
-            } else {
+            } 
+            else {
                 $orderId = $request->order_id;
-                $orderData =  Order::where('customer_id', $custId)->with('salesman')->get();
-                if ($orderData) {
-                    foreach($orderData as $orderDatas)
-                    $orData[] = [
-                        "date_time" => $orderDatas->created_at,
-                        "order_no" =>$orderDatas->order_no,
-                        "selsman_name" => $orderDatas->salesman->name,
-                        "delivery_date" => $orderDatas->delivery_date,
-                        "total_item" => $orderDatas->total_item,
-                        "order_id"   => $orderDatas->id
-                    ];
+                $orderData = Order::where('customer_id', $custId)
+                                  ->with('salesman')
+                                  ->orderByDesc('id')
+                                  ->get();
+            
+                $orData = []; // Ensure array is initialized
+            
+                if ($orderData->isNotEmpty()) { // Check if the result is not empty
+                    foreach ($orderData as $orderDatas) { // Add curly braces here
+                        $totalPaid = Payment::where('order_id', $orderDatas->id)->sum('paid_amount');
+            
+                        $orData[] = [
+                            "date_time"     => $orderDatas->created_at,
+                            "order_no"      => $orderDatas->order_no,
+                            "selsman_name"  => $orderDatas->salesman->name ?? 'N/A', // Prevent error if no salesman
+                            "delivery_date" => $orderDatas->delivery_date,
+                            "total_item"    => $orderDatas->total_item,
+                            "order_id"      => $orderDatas->id,
+                            "total_amount"  => $orderDatas->total_payment, // Fixed incorrect value (was $orderDatas->id)
+                            "paid_amount"   => $totalPaid
+                        ];
+                    }
                 } else {
                     $orData = [];
                 }

@@ -107,7 +107,7 @@ class GoodReturnController extends Controller
      * @param
      * @return 
      */
-    public function Store(CreateGoodReturnRequest $request)
+    public function Store_old(CreateGoodReturnRequest $request)
     {
         try{
             $getInventory = $this->inventory->where([
@@ -168,7 +168,7 @@ class GoodReturnController extends Controller
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
-                                            'message'      => 'Inavlid Article No.', 
+                                            'message'      => 'Invalid Article No.', 
                                         ],$this->error_code);
             }
         }catch(\Throwable $e){
@@ -238,7 +238,7 @@ class GoodReturnController extends Controller
      * @param Good return data
      * @return response
      */
-    public function update(CreateGoodReturnRequest $request)
+    public function update_old(CreateGoodReturnRequest $request)
     {
         try{
             $getGoodReturn = $this->goodReturn->whereId($request->id)->first();
@@ -344,7 +344,7 @@ class GoodReturnController extends Controller
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
-                                            'message'      => 'Venor Bill Not Found.', 
+                                            'message'      => 'Vendor Bill Not Found.', 
                                         ],$this->error_code);
             }
         }catch(\Throwable $e){
@@ -421,7 +421,7 @@ class GoodReturnController extends Controller
      * @param Good return details
      * @return reponse
      */
-    public function addGoodReturn(CreateGoodReturnRequest $request)
+    public function Store(CreateGoodReturnRequest $request)
     {
         try{
             $billDetail =   [
@@ -438,7 +438,7 @@ class GoodReturnController extends Controller
                                 'net_amount'            => $request->net_amount ??'',
                                 'added_by'              => $this->apiMaskedServices->userId() ??'',
                           ];
-            $goodReturnDetails = $this->goodReturn->create($billDetail);
+            $goodReturnData = $this->goodReturn->create($billDetail);
 
             if(count($request->article)){
                 foreach($request->article as $getArticle){
@@ -449,7 +449,7 @@ class GoodReturnController extends Controller
                                                             ])->first();
                     if(!empty($getInventory)){
                         $articleDetail = [
-                                            'good_return_id'    => $goodReturnDetails->id ??'',
+                                            'good_return_id'    => $goodReturnData->id ??'',
                                             'inventory_id'      => $getInventory->id ?? Null,
                                             'bill_id'           => $getArticle['bill_id'] ?? Null,
                                             'bill_no'           => $getArticle['bill_no'] ??'',
@@ -473,7 +473,7 @@ class GoodReturnController extends Controller
                         $inventoryDataHistory = [
                                                     'slug'            => $this->slugServices->smallSlug() ??'',
                                                     'inventory_id'    => $getArticle['inventory_id'] ??'',
-                                                    'good_return_id'  => $goodReturnDetails->id ??'',
+                                                    'good_return_id'  => $goodReturnData->id ??'',
                                                     'type'            => 4 ??'',
                                                     'out_date'        => $this->slugServices->getCurrentDate()??'',
                                                     'qty'             => $getArticle['qty'] ??'',
@@ -524,13 +524,13 @@ class GoodReturnController extends Controller
                                     'freight_id'             => $getGoodReturns->freight_id ??'',
                                     'total_freight_amt'      => $getGoodReturns->total_freight_amt ??'',
                                     'other_charges'          => $getGoodReturns->other_charges ??'',
+                                    'packing'                => $getGoodReturns->packing ??'',
                                     'net_amount'             => $getGoodReturns->net_amount ??'',
                                   ];
                 $goodReturnDetails = [];
                 foreach($getGoodReturnDetails as $getGoodReturnDetail){
                     $goodReturnDetails[] =  [
                                               'id'                => $getGoodReturnDetail->id ??'',
-                                              'good_return_id'    => $getGoodReturnDetail->good_return_id ??'',
                                               'inventory_id'      => $getGoodReturnDetail->inventory_id ?? '',
                                               'bill_id'           => $getGoodReturnDetail->bill_id ?? '',
                                               'bill_no'           => $getGoodReturnDetail->bill_no ??'',
@@ -567,4 +567,100 @@ class GoodReturnController extends Controller
                                     ],$this->error_code);
         }
     } 
+
+    /**
+     * @method Update good return
+     * @param Good return data
+     * @return response
+     */
+    public function update(CreateGoodReturnRequest $request)
+    {
+        try{
+            $getGoodReturn = $this->goodReturn->whereId($request->id)->first();
+            if(!empty($getGoodReturn)){
+                
+                $billDetail =   [
+                                    'vendor_id'             => $request->vendor_id ?? Null,
+                                    'sub_total_before_gst'  => $request->sub_total_before_gst ??'',
+                                    'gst'                   => $request->gst ??'',
+                                    'sub_total_after_gst'   => $request->sub_total_after_gst ??'',
+                                    'freight_amt'           => $request->freight_amt ??'',
+                                    'freight_id'            => $request->freight_id ??'',
+                                    'total_freight_amt'     => $request->total_freight_amt ??'',
+                                    'other_charges'         => $request->other_charges ??'',
+                                    'net_amount'            => $request->net_amount ??'',
+                                    'updated_by'            => $this->apiMaskedServices->userId() ??'',
+                                ];
+                $getGoodReturn->update($billDetail);
+                
+                if(count($request->article)){
+
+                    foreach($request->article as $getArticle){
+                        #Get inventory details
+                        $getInventory = $this->inventory->where(['article_no'=>$getArticle['article_no'],'vendor_id' =>$request->vendor_id])->first();
+                     
+                        if(!empty($getInventory)){
+                            #Get Good return detail
+                            $getGodReturnVDetails = $this->goodReturnDetails->where('id',$getArticle['id'])->first();
+
+                            if(!empty($getGodReturnVDetails)){
+                                $articleDetail = [
+                                                    'good_return_id'    => $request->id ??'',
+                                                    'inventory_id'      => $getInventory->id ?? Null,
+                                                    'bill_id'           => $getArticle['bill_id'] ?? Null,
+                                                    'bill_no'           => $getArticle['bill_no'] ??'',
+                                                    'hsn_code'          => $getArticle['hsn_code'] ??'',
+                                                    'article_no'        => $getArticle['article_no'] ??'',
+                                                    'qty'               => $getArticle['qty'] ??'',
+                                                    'rate'              => $getArticle['rate'] ??'',
+                                                    'total_amount'      => $getArticle['total_amount'] ??'',
+                                                    'discount'          => $getArticle['discount'] ??'',
+                                                    'updated_by'        => $this->apiMaskedServices->userId() ??'',
+                                                ];
+                                $getGodReturnVDetails->update($articleDetail);
+                            }
+                            
+                            $totalInventory = $getInventory->qty + $getGodReturnVDetails->qty - $getArticle['qty'] ??'';
+
+                            #Update inventory qty
+                            $getInventory->update([
+                                                    'qty' => $totalInventory  ??'',
+                                                  ]);
+                            
+                            #Update Inventory History
+                            $inventoryDataHistory = [
+                                                        'qty'             => $getArticle['qty'] ??'',
+                                                        'total_qty'       => $totalInventory ??'',
+                                                        'amount'          => round($totalInventory * $getInventory->selling_price, 2) ??'',
+                                                        'updated_by'      => $this->apiMaskedServices->userId() ??'',
+                                                    ];
+                            $this->inventoryHistory->where('good_return_id',$request->id)->update($inventoryDataHistory);
+                        }
+                    }
+                }
+                
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Good Return Updated Successfully !!', 
+                                        ],$this->success_code);
+                                        
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Good Return Not Found !!', 
+                                        ],$this->error_code);
+            }      
+            
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Update Good Return Function".$e->getMessage().'--'.$e->getLine()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
 }
