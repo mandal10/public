@@ -100,7 +100,7 @@
                                             <h4>₹{{isset($order) ? number_format($order->total_payment , 2) : 'NA'}} </h4>
                                         </div>
                                     </div>
-                                    <a class="view_btn" href="#">View Breakup</a>
+                                    <a class="view_btn" data-toggle="modal" data-target="#viewBreakup">View Breakup</a>
                                 </div>
                             </div>
                             <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4" id="pay_advance_div" 
@@ -474,6 +474,196 @@
                                 </div>
                                 {{-- start of partial --}}
                                 {{-- end of partial --}}
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <div class="modal" id="viewBreakup">
+                <div class="modal-dialog modal-dialog-centered view_breakup">
+                    <div class="modal-content">
+                        <div class="modal-header deleteModalHeader">
+                            <h4 class="modal-title">View Breakup</h4>
+                            <button type="button" id="pay_advance_modal" class="close" data-dismiss="modal">&times;</button>
+                        </div>
+                        <div class="modal-body view_breakup_body pb-0">
+                            <h1 class="pay_heading">Order Details</h1>
+                            <div class="item_name_box">
+                                <div class="row">
+                                    <div class="col-md-4 col-sm-4 col-6">
+                                        <div class="item_name_box1 mb-3">
+                                            <p class="item_name">Customer Name</p>
+                                            <p class="item_Shirt">{{isset($order->customer) ? $order->customer->name : 'Customer'}}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 col-sm-4 col-6">
+                                        <div class="item_name_box1 mb-3">
+                                            <p class="item_name">Customer ID</p>
+                                            <p class="item_Shirt">{{isset($order->customer) ? $order->customer->customer_id : 'NA'}}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 col-sm-4 col-6">
+                                        <div class="item_name_box1 mr_btn">
+                                            <p class="item_name">Phone No.</p>
+                                            <p class="item_Shirt">{{isset($order->customer) ? $order->customer->contact : 'NA'}}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 col-sm-4 col-6">
+                                        <div class="item_name_box1 mr_btn">
+                                            <p class="item_name">Order Creted Date</p>
+                                            <p class="item_Shirt">{{isset($order->salesman) ? $order->salesman->name : 'NA'}}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 col-sm-4 col-6">
+                                        <div class="item_name_box1 mr_btn">
+                                            <p class="item_name">Order From</p>
+                                            <p class="item_Shirt">#{{isset($order) ? $order->order_no : 'NA'}}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 col-sm-4 col-6">
+                                        <div class="item_name_box1 mr_btn">
+                                            <p class="item_name">Order Delivery Date</p>
+                                            <span class="item_Shirt" id="paid_advance">26-03-25</span>
+                                        </div>
+                                    </div>
+                                   
+                                </div>
+                            </div>
+                            
+                            <div class="view_article_content">
+                                <div class="view_breakup_item_name">
+                                <h1 class="pay_heading">Item Name</h1>
+                                <div class="table_main_section">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="table-responsive">
+                                                <table class="table">
+                                                    <thead class="table_thead">
+                                                        <tr>
+                                                            <th scope="col">Stitching Price</th>
+                                                            <th scope="col">Embroidery Amonut</th>
+                                                            <th scope="col">Fabric Amt</th>
+                                                            <th scope="col">Quantity</th>
+                                                            <th scope="col">Total fabric Amt</th>
+                                                            <th scope="col">Total Amt</th>
+                                                            <th scope="col">Delivery Date </th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody class="table_tbody">
+                                                        <tr>
+                                                            <td>100</td>
+                                                            <td>100</td>
+                                                            <td>100</td>
+                                                            <td>10</td>
+                                                            <td>10000</td>
+                                                            <td>20000</td>
+                                                            <td>26-03-25</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                </div>
+                                <div class="view_breakup_item_name">
+                                <h1 class="pay_heading">Item Name</h1>
+                                <div class="table_main_section">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="table-responsive">
+                                                <table class="table">
+                                                    <thead class="table_thead">
+                                                        <tr>
+                                                            <th scope="col">Stitching Price</th>
+                                                            <th scope="col">Embroidery Amonut</th>
+                                                            <th scope="col">Fabric Amt</th>
+                                                            <th scope="col">Quantity</th>
+                                                            <th scope="col">Total fabric Amt</th>
+                                                            <th scope="col">Total Amt</th>
+                                                            <th scope="col">Delivery Date </th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody class="table_tbody">
+                                                        <tr>
+                                                            <td>100</td>
+                                                            <td>100</td>
+                                                            <td>100</td>
+                                                            <td>10</td>
+                                                            <td>10000</td>
+                                                            <td>20000</td>
+                                                            <td>26-03-25</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                </div>
+                                <div class="view_breakup_item_name">
+                                <h1 class="pay_heading">Item Name</h1>
+                                <div class="table_main_section">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="table-responsive">
+                                                <table class="table">
+                                                    <thead class="table_thead">
+                                                        <tr>
+                                                            <th scope="col">Stitching Price</th>
+                                                            <th scope="col">Embroidery Amonut</th>
+                                                            <th scope="col">Fabric Amt</th>
+                                                            <th scope="col">Quantity</th>
+                                                            <th scope="col">Total fabric Amt</th>
+                                                            <th scope="col">Total Amt</th>
+                                                            <th scope="col">Delivery Date </th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody class="table_tbody">
+                                                        <tr>
+                                                            <td>100</td>
+                                                            <td>100</td>
+                                                            <td>100</td>
+                                                            <td>10</td>
+                                                            <td>10000</td>
+                                                            <td>20000</td>
+                                                            <td>26-03-25</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="view-breakup-total">
+                                <div class="view-breakup-content">
+                                    <div class="view-breakup-text">
+                                        <p>Total Item</p>
+                                        <p>2/-</p>
+                                    </div>
+                                    <div class="view-breakup-text">
+                                        <p>Total Fabric Amt</p>
+                                        <p>10000/-</p>
+                                    </div>
+                                    <div class="view-breakup-text">
+                                        <p> Total Stitching Amt</p>
+                                        <p>2000/-</p>
+                                    </div>
+                                    <div class="view-breakup-text">
+                                        <p>Total Discount Amt</p>
+                                        <p>1000/-</p>
+                                    </div>
+                                    <div class="view-breakup-text">
+                                       <strong>
+                                        <p>Total Order Amt</p>
+                                       </strong>
+                                       <strong>
+                                        <p>20000/-</p>
+                                       </strong>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
