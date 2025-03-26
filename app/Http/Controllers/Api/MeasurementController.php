@@ -21,6 +21,7 @@ use App\Models\OrderItemStatus;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Log;
 use App\Models\Garments;
+use App\Models\Payment;
 
 
 class MeasurementController extends Controller
@@ -129,16 +130,19 @@ class MeasurementController extends Controller
                 }
             } else {
                 $orderId = $request->order_id;
-                $orderData =  Order::where('customer_id', $custId)->with('salesman')->get();
+                $orderData =  Order::where('customer_id', $custId)->with('salesman')->orderByDesc('id')->get();
                 if ($orderData) {
                     foreach($orderData as $orderDatas)
+                    $totalPaid =  Payment::where('order_id',$orderDatas->id)->sum('paid_amount');
                     $orData[] = [
                         "date_time" => $orderDatas->created_at,
                         "order_no" =>$orderDatas->order_no,
                         "selsman_name" => $orderDatas->salesman->name,
                         "delivery_date" => $orderDatas->delivery_date,
                         "total_item" => $orderDatas->total_item,
-                        "order_id"   => $orderDatas->id
+                        "order_id"   => $orderDatas->id,
+                        "total_amount"   => $orderDatas->id,
+                        "paid_amount"=> $totalPaid
                     ];
                 } else {
                     $orData = [];
