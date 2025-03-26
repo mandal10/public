@@ -588,6 +588,7 @@ class GoodReturnController extends Controller
                                     'freight_id'            => $request->freight_id ??'',
                                     'total_freight_amt'     => $request->total_freight_amt ??'',
                                     'other_charges'         => $request->other_charges ??'',
+                                    'packing'               => $request->packing ??'',
                                     'net_amount'            => $request->net_amount ??'',
                                     'updated_by'            => $this->apiMaskedServices->userId() ??'',
                                 ];
