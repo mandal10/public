@@ -189,7 +189,7 @@ class Fabriccollectorcontroller extends Controller
                 } elseif ($query->item->getGarments->body_type == 'UB') {
                     $details =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '3')->select('key', 'value')->get();
                 }
-                $length =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
+                $length =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
                 foreach ($details as $da) {
                     $upper_body[$da->key] = $da->value;
                 }
