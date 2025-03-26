@@ -149,7 +149,7 @@ class MeasurementController extends Controller
                             "delivery_date" => $orderDatas->delivery_date,
                             "total_item"    => $orderDatas->total_item,
                             "order_id"      => $orderDatas->id,
-                            "total_amount"  => $orderDatas->total_amount, // Fixed incorrect value (was $orderDatas->id)
+                            "total_amount"  => $orderDatas->total_payment, // Fixed incorrect value (was $orderDatas->id)
                             "paid_amount"   => $totalPaid
                         ];
                     }
