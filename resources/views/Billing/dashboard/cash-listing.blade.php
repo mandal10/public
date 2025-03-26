@@ -17,25 +17,6 @@
                         </a>
                         <div class="heading_box">
                             <h1>Cash Listing</h1>
-                            {{-- <div class="date_filter_box">
-                                <h3>Filter</h3>
-                                <div class="filter_date">
-                                    <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="fromDate"
-                                        id="fromDate" placeholder="Form Date">
-                                    </div>
-                                    <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
-                                </div>
-                                <div class="filter_date">
-                                    <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="toDate"
-                                          id="toDate" placeholder="To Date">
-                                    </div>
-                                    <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
-                                </div>
-                                <button type="button" class="add_btn" onclick="resetFilter(event)" style="background-color: #e11b1b !important">Reset</button>
-                                <button type="button" id="sendDate" class="add_btn ml-2">Submit</button>
-                            </div> --}}
                         </div>
                         <div class="row mb-3">
                             <div class="col-md-6 col-lg-4 col-sm-6 col-12 col-xl-3">

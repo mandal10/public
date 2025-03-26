@@ -40,7 +40,7 @@
                                 </a>
                             </div>
                             <div class="col-md-6 col-lg-4 col-sm-6 col-12">
-                                <a href="#" class="billing_cash_box billing_card_box">
+                                <a href="{{ route('card-listing') }}" class="billing_cash_box billing_card_box">
                                     <img src="{{ url('/assets/images/card.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Card</p>
@@ -49,7 +49,7 @@
                                 </a>
                             </div>
                             <div class="col-md-6 col-lg-4 col-sm-6 col-12">
-                                <a href="#" class="billing_cash_box billing_upi_box">
+                                <a href="{{route('upi-listing')}}" class="billing_cash_box billing_upi_box">
                                     <img src="{{ url('/assets/images/upi.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>UPI</p>

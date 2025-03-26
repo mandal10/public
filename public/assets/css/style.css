@@ -1433,6 +1433,8 @@ a.dt-button span {
     opacity: 1 !important;
 }
 
+
+
 #orderDeleteModal .modal-content {
     border: none !important;
     border-radius: 10px !important;
@@ -2888,4 +2890,10 @@ table.dataTable thead td {
         text-align: center;
         margin-bottom: 30px;
     }
+}
+
+.popup_img{
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
 }
