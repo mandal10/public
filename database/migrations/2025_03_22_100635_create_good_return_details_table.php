@@ -23,6 +23,8 @@ return new class extends Migration
             $table->string('rate')->default(0)->index();
             $table->string('total_amount')->default(0)->index();
             $table->string('discount')->default(0)->index();
+            $table->string('sgst')->nullable()->index();
+            $table->string('cgst')->nullable()->index();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
             $table->integer('deleted_by')->nullable()->index();

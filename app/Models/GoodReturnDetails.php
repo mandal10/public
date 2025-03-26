@@ -21,6 +21,8 @@ class GoodReturnDetails extends Model
                             'rate',
                             'total_amount',
                             'discount',
+                            'cgst',
+                            'sgst',
                             'added_by',
                             'updated_by',
                             'deleted_by'
