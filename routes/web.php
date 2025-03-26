@@ -209,7 +209,6 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/billing-report-cash-listing', [AdminController::class, 'BillingReportCashListing'])->name('billing-report-cash-listing');
     Route::get('/credit-outstanding', [AdminController::class, 'CreditOutstanding'])->name('credit-outstanding');
     Route::get('/credit-outstanding-details', [AdminController::class, 'CreditOutstandingDetails'])->name('credit-outstanding-details');
-    
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(function () {
@@ -247,11 +246,31 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/dashboard', [BillingDashboardController::class, 'Dashboard'])->name('dashboard');
     Route::get('get-petty-cash-list',[BillingDashboardController::class,'showPettyCashList'])->name('get-petty-cash-list');
     Route::post('add-petty-cash',[BillingDashboardController::class,'addPettyCash'])->name('add-petty-cash');
+
+    #Cash Listing
     Route::get('/cash-listing', [BillingDashboardController::class, 'CashListing'])->name('cash-listing');
     Route::get('/cash-listing-advance-partial',[BillingDashboardController::class,'partialAdvanceCashListing'])->name('cash-listing-advance-partial');
     Route::get('cash-listing-delivery-partial',[BillingDashboardController::class,'partialDeliveryCashListing'])->name('cash-listing-delivery-partial');
     Route::get('cash-listing-credit-partial',[BillingDashboardController::class,'partialCreditCashListing'])->name('cash-listing-credit-partial');
     Route::get('render-cash-listing-partial-views',[BillingDashboardController::class,'renderCashPartialViews'])->name('render-cash-listing-partial-views');
+    
+    #Card Listing 
+    Route::get('card-listing',[BillingDashboardController::class,'cardListing'])->name('card-listing');
+    Route::get('render-card-listing-partial-views',[BillingDashboardController::class,'renderCardPartialViews'])->name('render-card-listing-partial-views');
+    Route::get('/card-listing-advance-partial',[BillingDashboardController::class,'partialAdvanceCardListing'])->name('card-listing-advance-partial');
+    Route::get('card-listing-delivery-partial',[BillingDashboardController::class,'partialDeliveryCardListing'])->name('card-listing-delivery-partial');
+    Route::get('card-listing-credit-partial',[BillingDashboardController::class,'partialCreditCardListing'])->name('card-listing-credit-partial');
+
+    #Upi Listing
+    Route::get('upi-listing',[BillingDashboardController::class,'upiListing'])->name('upi-listing');
+    Route::get('render-upi-listing-partial-views',[BillingDashboardController::class,'renderUpiPartialViews'])->name('render-upi-listing-partial-views');
+    Route::get('/upi-listing-advance-partial',[BillingDashboardController::class,'partialAdvanceUpiListing'])->name('upi-listing-advance-partial');
+    Route::get('upi-listing-delivery-partial',[BillingDashboardController::class,'partialDeliveryUpiListing'])->name('upi-listing-delivery-partial');
+    Route::get('upi-listing-credit-partial',[BillingDashboardController::class,'partialCreditUpiListing'])->name('upi-listing-credit-partial');
+
+
+
+
 
     #Fabric selling
     Route::get('/fabric-selling', [BillingFabricSellingController::class, 'FabricSelling'])->name('fabric-selling');
@@ -259,7 +278,6 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('fabric-selling-payment',[BillingFabricSellingController::class,'fabricSellingPaymentRecieved'])->name('fabric-selling-payment');
     Route::get('fabric-selling-bill-history/{id}',[BillingFabricSellingController::class,'getBillHistory'])->name('fabric-selling-bill-history');
     
-
     Route::get('/customer-order-details', [BillingController::class, 'CustomerOrderDetails'])->name('customer-order-details');
 
     Route::get('submit-credit-bill-payment',[AdvanceCustomerController::class,'payCreditBill'])->name('submit-credit-bill-payment');
@@ -270,9 +288,6 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('fabric-selling-credit-bill-history-list/{id}',[AdvanceCustomerController::class,'fsCreditBillHistoryList'])->name('fabric-selling-credit-bill-history-list');
     Route::get('submit-fabric-credit-bill-payment',[AdvanceCustomerController::class,'submitFabricCreditBill'])->name('submit-fabric-credit-bill-payment');
     Route::get('render-bill-pdf-view',[AdvanceCustomerController::class,'billPdfView'])->name('render-bill-pdf-view');
-    
-    
-
 });
 
 

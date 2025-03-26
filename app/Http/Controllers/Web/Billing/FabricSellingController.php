@@ -100,15 +100,24 @@ class FabricSellingController extends Controller
             {
                 $customersList = DataTables::of($fabricCustomers)
                 ->editColumn('customer_name',function($row){
-                    return  '<div class="Trial_Image">
-                    <img class="Design_Image_td"
-                        src="'. (isset($row->customer->avtar) ?  $this->imageBaseurl.$row->customer->avtar : url('/assets/images/profile2.jpg')) .'"
-                        alt="Customer Image">
-                        <a class="user_link" href="'. route('fabric-selling-details',['id' => $row->slug]) .'">
-                                '. $row->customer->name ?? 'NA'.'
-                           </a>;
-                  
-                </div>';
+                    // return  '<div class="Trial_Image">
+                    //                 <img class="Design_Image_td"
+                    //                     src="'. (isset($row->customer->avtar) ?  $this->imageBaseurl.$row->customer->avtar : url('/assets/images/profile2.jpg')) .'"
+                    //                     alt="Customer Image">
+                    //                     <a class="user_link" href="'. route('fabric-selling-details',['id' => $row->slug]) .'">
+                    //                             '. $row->customer->name ?? 'NA'.'
+                    //                     </a>
+                    //         </div>';
+                    $imageUrl = isset($row->customer->avtar) ? $this->imageBaseurl.$row->customer->avtar : url('/assets/images/profile2.jpg');
+                    return '
+                    <div class="Trial_Image">
+                        <a href="#" data-bs-toggle="modal" data-bs-target="#imageModal" onclick="imageEnlarge(\''.$imageUrl.'\')">
+                            <img class="Design_Image_td" src="'.$imageUrl.'" alt="Customer Image">
+                        </a>
+                         <a class="user_link" href="'. route('fabric-selling-details',['id' => $row->slug]) .'">
+                                             '. $row->customer->name ?? 'NA'.'
+                                     </a>
+                    </div>';
                 })
                 ->editColumn('payment_status',function($row){
                     if($row->payment_status == 0)

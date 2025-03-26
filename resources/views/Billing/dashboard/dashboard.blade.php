@@ -14,14 +14,14 @@
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
                                         <input onfocus="(type='date')" class="btnCal-click" type="text" name="fromDate"
-                                        id="fromDate" placeholder="Form Date">
+                                        id="fromDate" placeholder="Form Date" value="{{date('d-m-Y',strtotime(now()))}}">
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
                                         <input onfocus="(type='date')" class="btnCal-click" type="text" name="toDate"
-                                          id="toDate" placeholder="To Date">
+                                          id="toDate" placeholder="To Date" value="{{date('d-m-Y',strtotime(now()))}}">
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
@@ -40,7 +40,7 @@
                                 </a>
                             </div>
                             <div class="col-md-6 col-lg-4 col-sm-6 col-12">
-                                <a href="#" class="billing_cash_box billing_card_box">
+                                <a href="{{ route('card-listing') }}" class="billing_cash_box billing_card_box">
                                     <img src="{{ url('/assets/images/card.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Card</p>
@@ -49,7 +49,7 @@
                                 </a>
                             </div>
                             <div class="col-md-6 col-lg-4 col-sm-6 col-12">
-                                <a href="#" class="billing_cash_box billing_upi_box">
+                                <a href="{{route('upi-listing')}}" class="billing_cash_box billing_upi_box">
                                     <img src="{{ url('/assets/images/upi.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>UPI</p>
