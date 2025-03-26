@@ -480,7 +480,7 @@
                     </div>
                 </div>
             </div>
-            <div class="modal" id="viewBreakup">
+            <div class="modal" id="viewBreakup" >
                 <div class="modal-dialog modal-dialog-centered view_breakup">
                     <div class="modal-content">
                         <div class="modal-header deleteModalHeader">
@@ -530,137 +530,85 @@
                                    
                                 </div>
                             </div>
-                            
+                            @if (sizeof($order->orderDetail) > 0 && isset($order->orderDetail))
+                            @foreach ($order->orderDetail as $index =>$item)
                             <div class="view_article_content">
                                 <div class="view_breakup_item_name">
-                                <h1 class="pay_heading">Item Name</h1>
-                                <div class="table_main_section">
+                                <h1 class="pay_heading">{{isset($item->getGarments) ? $item->getGarments->name: 'NA'}}</h1>
+                                <div class="item_name_box">
                                     <div class="row">
-                                        <div class="col-md-12">
-                                            <div class="table-responsive">
-                                                <table class="table">
-                                                    <thead class="table_thead">
-                                                        <tr>
-                                                            <th scope="col">Stitching Price</th>
-                                                            <th scope="col">Embroidery Amonut</th>
-                                                            <th scope="col">Fabric Amt</th>
-                                                            <th scope="col">Quantity</th>
-                                                            <th scope="col">Total fabric Amt</th>
-                                                            <th scope="col">Total Amt</th>
-                                                            <th scope="col">Delivery Date </th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody class="table_tbody">
-                                                        <tr>
-                                                            <td>100</td>
-                                                            <td>100</td>
-                                                            <td>100</td>
-                                                            <td>10</td>
-                                                            <td>10000</td>
-                                                            <td>20000</td>
-                                                            <td>26-03-25</td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
+                                        <div class="col-md-4 col-sm-4 col-6">
+                                            <div class="item_name_box1 mb-3">
+                                                <p class="item_name">Stitching Price</p>
+                                                <p class="item_Shirt">₹{{ isset($item) ?  number_format($item->stitching_amount , 2) : '0' }}</p>
                                             </div>
                                         </div>
-                                    </div>
-                                </div>
-                                </div>
-                                <div class="view_breakup_item_name">
-                                <h1 class="pay_heading">Item Name</h1>
-                                <div class="table_main_section">
-                                    <div class="row">
-                                        <div class="col-md-12">
-                                            <div class="table-responsive">
-                                                <table class="table">
-                                                    <thead class="table_thead">
-                                                        <tr>
-                                                            <th scope="col">Stitching Price</th>
-                                                            <th scope="col">Embroidery Amonut</th>
-                                                            <th scope="col">Fabric Amt</th>
-                                                            <th scope="col">Quantity</th>
-                                                            <th scope="col">Total fabric Amt</th>
-                                                            <th scope="col">Total Amt</th>
-                                                            <th scope="col">Delivery Date </th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody class="table_tbody">
-                                                        <tr>
-                                                            <td>100</td>
-                                                            <td>100</td>
-                                                            <td>100</td>
-                                                            <td>10</td>
-                                                            <td>10000</td>
-                                                            <td>20000</td>
-                                                            <td>26-03-25</td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
+                                        <div class="col-md-4 col-sm-4 col-6">
+                                            <div class="item_name_box1 mb-3">
+                                                <p class="item_name">Embroidery Amonut</p>
+                                                <p class="item_Shirt">₹{{ isset($item) ?  number_format($item->embroidery_amount  , 2) : '0' }}</p>
                                             </div>
                                         </div>
-                                    </div>
-                                </div>
-                                </div>
-                                <div class="view_breakup_item_name">
-                                <h1 class="pay_heading">Item Name</h1>
-                                <div class="table_main_section">
-                                    <div class="row">
-                                        <div class="col-md-12">
-                                            <div class="table-responsive">
-                                                <table class="table">
-                                                    <thead class="table_thead">
-                                                        <tr>
-                                                            <th scope="col">Stitching Price</th>
-                                                            <th scope="col">Embroidery Amonut</th>
-                                                            <th scope="col">Fabric Amt</th>
-                                                            <th scope="col">Quantity</th>
-                                                            <th scope="col">Total fabric Amt</th>
-                                                            <th scope="col">Total Amt</th>
-                                                            <th scope="col">Delivery Date </th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody class="table_tbody">
-                                                        <tr>
-                                                            <td>100</td>
-                                                            <td>100</td>
-                                                            <td>100</td>
-                                                            <td>10</td>
-                                                            <td>10000</td>
-                                                            <td>20000</td>
-                                                            <td>26-03-25</td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
+                                        <div class="col-md-4 col-sm-4 col-6">
+                                            <div class="item_name_box1 mr_btn">
+                                                <p class="item_name">Fabric Amt</p>
+                                                <p class="item_Shirt">₹{{ isset($item) ?  number_format(($item->fabric_amount) , 2) : '0' }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-4 col-6">
+                                            <div class="item_name_box1 mr_btn">
+                                                <p class="item_name">Quantity</p>
+                                                <p class="item_Shirt">₹{{ isset($item) ?   $item->qty : '0' }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-4 col-6">
+                                            <div class="item_name_box1 mr_btn">
+                                                <p class="item_name">Total fabric Amt</p>
+                                                <p class="item_Shirt">₹{{ isset($item) ?  number_format(($item->fabric_amount * $item->qty) , 2) : '0' }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-4 col-6">
+                                            <div class="item_name_box1 mr_btn">
+                                                <p class="item_name">Total Amt</p>
+                                                <span class="item_Shirt" id="paid_advance">₹{{ isset($item) ?  number_format($item->total_amount , 2) : '0' }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-4 col-6 mt-2">
+                                            <div class="item_name_box1 mr_btn">
+                                                <p class="item_name">Delivery Date</p>
+                                                <span class="item_Shirt" id="paid_advance">{{ isset($item) ?  $item->delivery_date : '' }}</span>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                            @endforeach
+                            @endif
+
                             <div class="view-breakup-total">
                                 <div class="view-breakup-content">
                                     <div class="view-breakup-text">
                                         <p>Total Item</p>
-                                        <p>2/-</p>
+                                        <p>{{isset($order->orderDetail) ? sizeof($order->orderDetail) : 0}}</p>
                                     </div>
                                     <div class="view-breakup-text">
                                         <p>Total Fabric Amt</p>
-                                        <p>10000/-</p>
+                                        <p>₹{{isset($order) ? $order->fabric_amount : 0}}</p>
                                     </div>
                                     <div class="view-breakup-text">
-                                        <p> Total Stitching Amt</p>
-                                        <p>2000/-</p>
+                                        <p>Total Stitching Amt</p>
+                                        <p>₹{{isset($order) ? $order->stitching_amount : 0}}</p>
                                     </div>
                                     <div class="view-breakup-text">
                                         <p>Total Discount Amt</p>
-                                        <p>1000/-</p>
+                                        <p>₹{{isset($order) ? $order->discount_amount : 0}}</p>
                                     </div>
                                     <div class="view-breakup-text">
                                        <strong>
                                         <p>Total Order Amt</p>
                                        </strong>
                                        <strong>
-                                        <p>20000/-</p>
+                                        <p>₹{{isset($order) ? $order->total_payment : 0}}</p>
                                        </strong>
                                     </div>
                                 </div>

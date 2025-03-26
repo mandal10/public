@@ -14,14 +14,14 @@
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
                                         <input onfocus="(type='date')" class="btnCal-click" type="text" name="fromDate"
-                                        id="fromDate" placeholder="Form Date">
+                                        id="fromDate" placeholder="Form Date" value="{{date('d-m-Y',strtotime(now()))}}">
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
                                         <input onfocus="(type='date')" class="btnCal-click" type="text" name="toDate"
-                                          id="toDate" placeholder="To Date">
+                                          id="toDate" placeholder="To Date" value="{{date('d-m-Y',strtotime(now()))}}">
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
