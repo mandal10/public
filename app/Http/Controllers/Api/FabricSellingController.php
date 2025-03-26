@@ -231,7 +231,7 @@ class FabricSellingController extends Controller
             if(!empty($getFabricSellingDetails)){
 
                 #Get Payment details
-                $getTotalPayment = $this->payment->select('id','fabric_selling_order_id ','paid_amount')->where('fabric_selling_order_id',$fabricSellingId)->get();
+                $getTotalPayment = $this->payment->select('id','fabric_selling_order_id','paid_amount')->where('fabric_selling_order_id',$fabricSellingId)->get();
                 $fabricOrderDetail = [
                                         'id'            => $getFabricSellingDetails->id ??'',
                                         'order_no'      => $getFabricSellingDetails->order_no ??'',
