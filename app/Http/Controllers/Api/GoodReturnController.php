@@ -647,17 +647,19 @@ class GoodReturnController extends Controller
                             $getGodReturnVDetails = $this->goodReturnDetails->where('id',$getArticle['id'])->first();
 
                             if(!empty($getGodReturnVDetails)){
-
-                                $article_amt = $getArticle['qty'] * $getArticle['buying_price'] ?? 0; #Article total amount
-
-                                $discount_amt = round(($article_amt * $getArticle['discount']/100),2) ?? 0; #Discount amount
-
-                                $amt_after_dis = round(($article_amt - $discount_amt),2) ?? 0;  #Amount after discount
                                 
-                                $total_amt = $total_amt + $amt_after_dis; #Calculate total amt after discount
-
-                                $tax_amt = $amt_after_dis * ($getArticle['sgst'] + $getArticle['cgst'])/100 ?? 0; # tax amount
-                                $total_tax_amt = $total_tax_amt  + $tax_amt; #Calculate total tax amount
+                                #Article total amount
+                                $article_amt = $getArticle['qty'] * $getArticle['buying_price'] ?? 0; 
+                                #Discount amount
+                                $discount_amt = round(($article_amt * $getArticle['discount']/100),2) ?? 0; 
+                                #Amount after discount
+                                $amt_after_dis = round(($article_amt - $discount_amt),2) ?? 0;  
+                                #Calculate total amt after discount
+                                $total_amt = $total_amt + $amt_after_dis; 
+                                #Tax amount
+                                $tax_amt = $amt_after_dis * ($getArticle['sgst'] + $getArticle['cgst'])/100 ?? 0; 
+                                #Calculate total tax amount
+                                $total_tax_amt = $total_tax_amt  + $tax_amt; 
                                 
                                 $total_amt_after_gst = $amt_after_dis + $tax_amt;
 
