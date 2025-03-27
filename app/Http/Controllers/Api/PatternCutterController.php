@@ -85,7 +85,7 @@ class PatternCutterController extends Controller
                                         'order_id'           => $orderlItemsDetail->order_id ??'',
                                         'item_id'            => $orderlItemsDetail->item_id ??'',
                                         'images'             => ($orderlItemsDetail->item->inventory_id) ? json_decode($orderlItemsDetail->item->getInventory->images) : json_decode($orderlItemsDetail->item->fabric_image) ??'',
-                                        'item_name'          => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getGarments->name.' | '. $orderlItemsDetail->item->getInventory->article_no : $orderlItemsDetail->item->getGarments->name ??'',
+                                        'item_name'          => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getGarments->name: $orderlItemsDetail->item->getGarments->name ??'',
                                         'customer_no'        => $orderlItemsDetail->customer->customer_id ??'',
                                         'embroidery'         => ($orderlItemsDetail->item->embroidery_amount == 0) ? "No" : "Yes" ??'',
                                         'mfid'               => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getInventory->mfid : '-' ??'',
@@ -123,8 +123,14 @@ class PatternCutterController extends Controller
         try{
             $getOrderItemStatus = $this->orderItemStatus->where('item_qr',$orderItemStatusQrCode)->first();
             if($getOrderItemStatus){
-            
-                if($getOrderItemStatus->pattern_cutter_status == 1){
+                if($getOrderItemStatus->pattern_cutter_status == 4){
+                    return response()->json([
+                                                'status_code'   => $this->error_code,
+                                                'status'        => $this->error,
+                                                'type'          => 1,
+                                                'message'       => 'Item Already Received By Trims.', 
+                                            ],$this->error_code);
+                }else if($getOrderItemStatus->pattern_cutter_status == 1){
                     $updateDetails = [
                                         'fabric_collector_status' =>4 ??'',
                                         'pattern_cutter_status'   =>2 ??'',
@@ -141,7 +147,6 @@ class PatternCutterController extends Controller
                                             ],$this->success_code);
 
                 }else{
-
 
                     $generalInformation = [
                                                 'id'                => $getOrderItemStatus->id ??"",
