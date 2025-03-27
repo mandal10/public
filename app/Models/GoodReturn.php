@@ -17,7 +17,7 @@ class GoodReturn extends Model
                             'slug',
                             'vendor_id',
                             'sub_total_before_gst',
-                            'gst',
+                            'tax_amount',
                             'sub_total_after_gst',
                             'freight_amt',
                             'freight_id',

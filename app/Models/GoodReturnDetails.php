@@ -18,15 +18,15 @@ class GoodReturnDetails extends Model
                             'hsn_code',
                             'article_no',
                             'qty',
-                            'rate',
-                            'total_amount',
+                            'buying_price',
+                            'sub_total_amount',
                             'discount',
+                            'amount_after_discount',
                             'cgst',
                             'sgst',
+                            'total_amount',
                             'added_by',
                             'updated_by',
                             'deleted_by'
                           ];
 }
-
-
