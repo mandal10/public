@@ -53,6 +53,7 @@ class CreateOrderRequest extends FormRequest
                     'item.*.total_amount'              => 'required|numeric',
                     #'item.*.delivery_date'             => 'required|date_format:Y-m-d',
                     'item.*.delivery_date'             => 'nullable|date_format:Y-m-d',
+                    'item.*.garment_photo'             => 'required',
                   ];
         }else{
             return [
@@ -72,6 +73,8 @@ class CreateOrderRequest extends FormRequest
                     'item.*.extra_amount'              => 'required|numeric',
                     'item.*.total_amount'              => 'required|numeric',
                     'item.*.delivery_date'             => 'nullable|date_format:Y-m-d',
+                    'item.*.garment_photo'             => 'required',
+                    'item.*.fabric_image'              => 'required',
                   ];
         }
         
@@ -114,6 +117,8 @@ class CreateOrderRequest extends FormRequest
                     'item.*.total_amount.numeric'       => "Total amount must be numeric.",
                     'item.*.delivery_date.required'     => "Delivery date field is required.",
                     'item.*.delivery_date.date_format'  => "Delivery date format must be Y-m-d",
+                    'item.*.garment_photo.required'     => "Garment photo field is required.",
+                    'item.*.fabric_image.required'      => "Fabric image field is required.",
                 ];
     }
 
