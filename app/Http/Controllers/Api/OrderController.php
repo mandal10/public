@@ -430,7 +430,7 @@ class OrderController extends Controller
                     $getOrders =$this->order->where('customer_id',$orderData->customer_id)->latest()->first();
                     $customerData[] = [
                                             'id'                =>$getCustomerDetails->id ??'',
-                                            'name'              =>$getCustomerDetails->name ??'',
+                                            'name'              =>$getCustomerDetails->name ??'',  
                                             'contact'           =>$getCustomerDetails->contact ??'',
                                             'avtar'             =>$getCustomerDetails->avtar ??'',
                                             'customer_id'       =>$getCustomerDetails->customer_id ??'',
