@@ -115,7 +115,7 @@ class TrimsController extends Controller
             if($checkStatus){
                 if ($checkStatus->trims_status == '1') {
                     $data = ['next_step' => 1];
-                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['trims_status' => 2, "item_current_status" => 5]);
+                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['trims_status' => 2,'pattern_cutter_status' => 4, "item_current_status" => 5]);
                     if ($updateRecive) {
                         return apiResponse(
                             $this->success_code,
