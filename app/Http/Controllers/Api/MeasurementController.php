@@ -1063,15 +1063,16 @@ class MeasurementController extends Controller
     {
         try {
             $userId = $this->apiMaskedServices->userId();
-
+    
             $search = request()->input('search');
             $page = request()->input('page', 1);
             $pageLength = request()->input('page_length', 10);
-
+    
             // Build query with conditions
             $query = Order::where('order_add_from', '2')
                 ->with('customer')
                 ->orderBy('id', 'DESC');
+    
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
                     $q->where('id', 'LIKE', "%$search%")
@@ -1080,21 +1081,26 @@ class MeasurementController extends Controller
                         ->orWhere('contact', 'LIKE', "%$search%");
                 });
             }
-
+    
             // Get paginated results
             $ordersPaginated = $query->paginate($pageLength, ['*'], 'page', $page);
             $orderCount = $ordersPaginated->total();
-
+    
             if ($ordersPaginated->isNotEmpty()) {
                 $responseData = $ordersPaginated->groupBy(function ($order) {
                     return $order->customer->id;
                 })->map(function ($ordersGroup) {
+                    $allOrdersAdvancePaid = $ordersGroup->every(function ($order) {
+                        return $order->advance_payment_status == 1;
+                    });
+    
                     return [
                         'customer_id_primarykey' => $ordersGroup->first()->customer->id,
                         'customer_id' => $ordersGroup->first()->customer->customer_id,
                         'customer_name' => $ordersGroup->first()->customer->name,
                         'customer_mob' => $ordersGroup->first()->customer->contact,
                         'profile_picture' => $this->getS3urls($ordersGroup->first()->customer->avtar),
+                        'orders_advance_paid' => $allOrdersAdvancePaid, // true if all orders have advance_payment_status = 1
                         'orders' => $ordersGroup->map(function ($order) {
                             return [
                                 'date_time' => $order->created_at,
@@ -1107,7 +1113,7 @@ class MeasurementController extends Controller
                         }),
                     ];
                 });
-
+    
                 $responseData = [
                     'customerData' => $responseData->values()->toArray(),
                     'total_order_count' => $orderCount,
@@ -1116,16 +1122,17 @@ class MeasurementController extends Controller
                     'total_pages' => $ordersPaginated->lastPage(),
                     'per_page' => $ordersPaginated->perPage(),
                 ];
-
+    
                 $response = apiResponse($this->success_code, $this->success, "Data retrieved successfully", $responseData);
             } else {
                 $response = apiResponse($this->success_code, $this->success, "No orders found", []);
             }
         } catch (\Exception $e) {
             Log::channel('Exception')->info("mesurementCustomerListMeasurementOrder FUNCTION EXCEPTION : " . $e->getMessage());
-            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+            $response = apiResponse($this->error_code, $this->error, "Something went wrong", []);
         }
-        Log::channel('Measurement')->info(" mesurementCustomerListMeasurementOrder Response: " . json_encode($response));
+        Log::channel('Measurement')->info("mesurementCustomerListMeasurementOrder Response: " . json_encode($response));
         return $response;
     }
+    
 }
