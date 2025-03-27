@@ -163,7 +163,7 @@ class TrimsController extends Controller
                     $customerAllImage = is_array($customerImagesArray) && !empty($customerImagesArray) ? $customerImagesArray : null;
                     if (isset($customerAllImage)) {
                         foreach ($customerAllImage as $img) {
-                            $customerPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                            $customerPhoto[] =  isset($img) ? getS3urls($img) : null;
                         }
                     }
     
