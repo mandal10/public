@@ -29,32 +29,28 @@ class CreateGoodReturnRequest extends FormRequest
     {
         return [
                     'vendor_id'                 =>'required',
-                    #'hsn_code'                  =>'required|numeric',
-                    #'article_no'                =>'required',
-                    #'qty'                       =>'required|numeric|min:0',
-                    #'rate'                      =>'required|numeric|min:1',
-                    #'total_amount'              =>'required|numeric|min:0',
-                    #'discount'                  =>'required|numeric|min:0',
                     'sub_total_before_gst'      =>'required|numeric|min:0',
-                    'gst'                       =>'required|numeric|min:0',
+                    'tax_amount'                =>'required|numeric|min:0',
                     'sub_total_after_gst'       =>'required|numeric|min:0',
                     'freight_amt'               =>'nullable|numeric|min:0',
                     'freight_id'                =>'nullable',
                     'total_freight_amt'         =>'nullable|numeric|min:0',
                     'other_charges'             =>'required|numeric|min:0',
                     'packing'                   =>'required|numeric|min:0',
-                    #'article.*.inventory_id'    =>'required',
+                    'net_amount'                =>'required|numeric|min:0',
                     'article.*.bill_id'         =>'required',
                     'article.*.bill_no'         =>'required',
+                    'article.*.cgst'            =>'required|numeric|min:0',
+                    'article.*.sgst'            =>'required|numeric|min:0',
                     'article.*.hsn_code'        =>'required|numeric|min:0',
                     'article.*.article_no'      =>'required',
                     'article.*.qty'             =>'required|numeric|min:0',
-                    'article.*.rate'            =>'required|numeric|min:0',
-                    'article.*.total_amount'    =>'required|numeric|min:0',
+                    'article.*.buying_price'    =>'required|numeric|min:0',
                     'article.*.discount'        =>'required|numeric|min:0',
+                    'article.*.total_amount'    =>'required|numeric|min:0',
               ];
     }
-    
+  
     
     public function messages()
     {
@@ -79,12 +75,16 @@ class CreateGoodReturnRequest extends FormRequest
                     'article.*.bill_no.required'                 => "Please provide Bill No.",
                     'article.*.hsn_code.required'                => "Hsn code field is required.",
                     'article.*.hsn_code.numeric'                 => "Hsn code must be number.",
+                    'article.*.cgst.required'                    => "Cgst field is required.",
+                    'article.*.cgst.numeric'                     => "Cgst must be number.",
+                    'article.*.sgst.required'                    => "Sgst field is required.",
+                    'article.*.sgst.numeric'                     => "Sgst must be number.",
                     'article.*.article_no.required'              => "Article no field is required.",
                     'article.*.qty.required'                     => "Quantity field is required. ",
                     'article.*.qty.numeric'                      => "Quantity must be number.",
                     'article.*.qty.min'                          => "Quantity must be number.",
-                    'article.*.rate.required'                    => "Rate field is required. ",
-                    'article.*.rate.numeric'                     => "Rate must be number.",
+                    'article.*.buying_price.required'            => "Buying price field is required. ",
+                    'article.*.buying_price.numeric'             => "Buying price must be number.",
                     'article.*.total_amount.required'            => "Total amount field is required.",
                     'article.*.total_amount.numeric'             => "Total amount must be number.",
                     'article.*.discount.required'                => "Discount field is required.",
