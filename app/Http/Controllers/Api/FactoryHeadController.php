@@ -885,11 +885,11 @@ class FactoryHeadController extends Controller
      * @param  order details id
      * @return alration details
      */
-    public function viewAlterationDetails($orderItemId)
+    public function viewAlterationDetails($itemDetailId)
     {
         try{
             $getItemDetails = $this->orderDetail->with(['getOrder', 'getGarments', 'getInventory', 'getAltrationAssignTo'])
-                                                ->whereId($itemDetailId)
+                                                ->whereId($itemDetailId1)
                                                 ->first();
             if(!empty($getItemDetails)){
                 $alterationDetails =  [
@@ -966,14 +966,14 @@ class FactoryHeadController extends Controller
     public function setAlterationPrice(Request $request)
     {
         try{
-            $getItemDetails = $this->orderDetail->whereId($request->itemDetailId)->first();
+            $getItemDetails = $this->orderDetail->whereId($request->itemDetailId1)->first();
             if(!empty($getItemDetails)){
                 $getItemDetails->update(['altration_amount'=>$request->amount]);
                 return response()->json([
-                                            'status_code'  => $this->error_code,
-                                            'status'       => $this->error,
+                                            'status_code'  => $this->success_code,
+                                            'status'       => $this->success,
                                             'message'      => 'Amount added successfully.', 
-                                        ],$this->error_code); 
+                                        ],$this->success_code); 
             }else{
                 return response()->json([
                                             'status_code'  => $this->error_code,
