@@ -214,10 +214,10 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/alteration-delayed', [AlterationDelayedController::class, 'AlterationDelayed'])->name('alteration-delayed');
 
     #Report -- Billing Report
+    Route::get('/billing-report', [BillingReportController::class, 'BillingReport'])->name('billing-report');
     Route::get('/credit-outstanding', [BillingReportController::class, 'CreditOutstanding'])->name('credit-outstanding');
-    Route::get('/credit-outstanding-details', [BillingReportController::class, 'CreditOutstandingDetails'])->name('credit-outstanding-details');
+    Route::get('/credit-outstanding-details/{id}', [BillingReportController::class, 'CreditOutstandingDetails'])->name('credit-outstanding-details');
 
-    Route::get('/billing-report', [AdminController::class, 'BillingReport'])->name('billing-report');
     Route::get('/billing-report-cash-listing', [AdminController::class, 'BillingReportCashListing'])->name('billing-report-cash-listing');
 });
 

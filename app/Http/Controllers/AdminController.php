@@ -115,11 +115,7 @@ class AdminController extends Controller
 
    
 
-    
-    public function BillingReport()
-    {
-        return view('Admin.Reports.billing-report');
-    }
+   
     public function BillingReportCashListing()
     {
         return view('Admin.Reports.billing-report-cash-listing');

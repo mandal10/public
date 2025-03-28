@@ -50,53 +50,6 @@
                                             <tbody class="table_tbody">
 
                                             </tbody>
-                                            {{-- <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>Piyush Singh</td>
-                                                    <td>piyu_0001</td>
-                                                    <td>₹7000</td>
-                                                    <td>9501736242</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table"
-                                                                href="{{ route('credit-outstanding-details') }}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>Piyush Singh</td>
-                                                    <td>piyu_0001</td>
-                                                    <td>₹7000</td>
-                                                    <td>9501736242</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table"
-                                                                href="{{ route('credit-outstanding-details') }}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>Piyush Singh</td>
-                                                    <td>piyu_0001</td>
-                                                    <td>₹7000</td>
-                                                    <td>9501736242</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table"
-                                                                href="{{ route('credit-outstanding-details') }}">
-                                                                <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon">
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
