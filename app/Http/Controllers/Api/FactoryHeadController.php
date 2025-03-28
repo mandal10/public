@@ -659,7 +659,7 @@ class FactoryHeadController extends Controller
                                     ],$this->success_code);
             
         }catch(\Throwable $e){
-            $this->logServices->createErrorLog("Get All Assign item to Qc in Factory Head App -".$e->getMessage()); 
+            $this->logServices->createErrorLog("Get All Assign item to Qc in Factory Head App -".$e->getMessage().'--line'.$e->getLine()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
