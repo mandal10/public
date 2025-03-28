@@ -71,7 +71,7 @@ class MeasurementController extends Controller
                     'customer_name' => optional($order)->name,
                     'customer_mob' => optional($order)->contact,
                     'profile_picture' => $this->getS3urls(optional($order)->avtar),
-                    'date_time' => $order->created_at,
+                    'date_time' => $order->updated_at,
                     // 'order_id' => $order->id,
                     'salesman_name' => optional($order->getsalesManDetails)->name,
                 ];
