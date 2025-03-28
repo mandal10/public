@@ -50,7 +50,7 @@ class MeasurementController extends Controller
             $query = Customer::where('measurment_status', '0')
                 ->where('measurment_assign_to', $userId)
                 ->with('getsalesManDetails')
-                ->orderByDesc('id');
+                ->orderByDesc('updated_at');
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
                     $q->where('id', 'LIKE', "%$search%")
@@ -71,7 +71,7 @@ class MeasurementController extends Controller
                     'customer_name' => optional($order)->name,
                     'customer_mob' => optional($order)->contact,
                     'profile_picture' => $this->getS3urls(optional($order)->avtar),
-                    'date_time' => $order->created_at,
+                    'date_time' => $order->updated_at,
                     // 'order_id' => $order->id,
                     'salesman_name' => optional($order->getsalesManDetails)->name,
                 ];
@@ -115,7 +115,7 @@ class MeasurementController extends Controller
             $custId = $request->custumer_id;
             if ($request->order_id) {
                 $orderId = $request->order_id;
-                $orderData =  Order::where('order_no', $orderId)->with('salesman')->first();
+                $orderData =  Order::where('order_no', $orderId)->where('order_add_from', '2')->with('salesman')->first();
                 if ($orderData) {
                     $orData = [
                         "date_time" => $orderData->created_at,
@@ -131,7 +131,7 @@ class MeasurementController extends Controller
             } 
             else {
                 $orderId = $request->order_id;
-                $orderData = Order::where('customer_id', $custId)
+                $orderData = Order::where('customer_id', $custId)->where('order_add_from', '2')
                                   ->with('salesman')
                                   ->orderByDesc('id')
                                   ->get();

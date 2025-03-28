@@ -74,7 +74,7 @@ class Customer extends Model
 
     public function getsalesManDetails():BelongsTo
     {
-        return $this->belongsTo(User::class,'added_by','id');
+        return $this->belongsTo(User::class,'measurment_assign_by','id');
     }
 
     /**
