@@ -639,7 +639,7 @@ class FactoryHeadController extends Controller
                                         'order_id'              => $getOrderSendToTailor->order_id ??'',
                                         'customer_no'           => $getOrderSendToTailor->customer->customer_id ??'',
                                         'salesman_contact'      => $getOrderSendToTailor->item->getUserDetails->contact ??'',
-                                        'order_by'              => ($getOrderSendToTailor->item->getOrder->order_add_from == 1)  ? $getOrderSendToTailor->item->getUserDetails->name." | Salesman" : $getOrderSendToTailor->item->getUserDetails->name." | Measurment" ??'',
+                                        'order_by'              => ($getOrderSendToTailor->ordersdetail->order_add_from == 1)  ? $getOrderSendToTailor->item->getUserDetails->name." | Salesman" : $getOrderSendToTailor->item->getUserDetails->name." | Measurment" ??'',
                                         'item_name'             => ($getOrderSendToTailor->item->inventory_id) ? $getOrderSendToTailor->item->getGarments->name.' | '. $getOrderSendToTailor->item->getInventory->article_no : $getOrderSendToTailor->item->getGarments->name ??'',
                                         'order_no'              => $getOrderSendToTailor->ordersdetail->order_no ??'',
                                         'delivery_date'         => $getOrderSendToTailor->item->delivery_date ??'',
