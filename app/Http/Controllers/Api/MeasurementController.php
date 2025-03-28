@@ -50,7 +50,7 @@ class MeasurementController extends Controller
             $query = Customer::where('measurment_status', '0')
                 ->where('measurment_assign_to', $userId)
                 ->with('getsalesManDetails')
-                ->orderByDesc('id');
+                ->orderByDesc('updated_at');
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
                     $q->where('id', 'LIKE', "%$search%")
