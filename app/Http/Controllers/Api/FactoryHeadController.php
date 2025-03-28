@@ -659,7 +659,7 @@ class FactoryHeadController extends Controller
                                     ],$this->success_code);
             
         }catch(\Throwable $e){
-            $this->logServices->createErrorLog("Get All Assign item to Qc in Factory Head App -".$e->getMessage().'--line'.$e->getLine()); 
+            $this->logServices->createErrorLog("Get All Assign item to Qc in Factory Head App -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
@@ -897,6 +897,9 @@ class FactoryHeadController extends Controller
                                         'id'                 => $getItemDetails->id ??'',
                                         'order_no'           => $getItemDetails->getOrder->order_no ??'',
                                         'customer_no'        => $getItemDetails->getOrder->getCustomer->customer_id ??'',
+                                        'customer_name'      => $getItemDetails->getOrder->getCustomer->name ??'',
+                                        'salesman_no'        => $getItemDetails->getOrder->getUserDetails->contact ??'',
+                                        'salesman_name'      => $getItemDetails->getOrder->getUserDetails->name ??'',
                                         'item_name'          => ($getItemDetails->inventory_id) ? $getItemDetails->getGarments->name.' | '. $getItemDetails->getInventory->article_no : $getItemDetails->getGarments->name ??'',
                                         'garment_photo'      => json_decode($getItemDetails->garment_photo) ?? "",
                                         'garment_video'      => json_decode($getItemDetails->garment_video) ?? "",
@@ -904,8 +907,11 @@ class FactoryHeadController extends Controller
                                         'fabric_image'       => json_decode($getItemDetails->fabric_image) ?? "",
                                         'alteration_image'   => json_decode($getItemDetails->alteration_images) ?? "",
                                         'alteration_audio'   => json_decode($getItemDetails->alteration_audio) ?? "",
-                                        'trial_audio'        => json_decode($getItemDetails->trial_audio) ?? "",
-                                        'trail_image'        => json_decode($getItemDetails->trial_images) ?? "",
+                                        #'trial_audio'        => json_decode($getItemDetails->trial_audio) ?? "",
+                                        #'trail_image'        => json_decode($getItemDetails->trial_images) ?? "",
+                                        'tailor_name'        => $getItemDetails->getTrailor->name ?? "",
+                                        'out_fabric'         => ($getItemDetails->inventory_id) ? "Yes" : "No" ?? "",
+                                        'delivery_date'      => $getItemDetails->delivery_date ?? "",
                                       ];
                 $measurmentInformation;
                 if(!empty($getItemDetails->getOrder->customer_id)){
