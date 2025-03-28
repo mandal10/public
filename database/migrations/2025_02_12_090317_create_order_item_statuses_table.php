@@ -29,7 +29,8 @@ return new class extends Migration
             $table->integer('trail_status')->default(0)->comment("1 = order request to inhouse, 2 = Order conform from inhouse, 3= order receive from inhouse, 4 = Order sent to alteration, 5 = order receive from alteration, 6 = Order send request to delivery , 7 = order send to delivery ,")->index();
             $table->integer('delivery_status')->default(0)->comment("1 = order request to inhouse, 2 = order conform from inhouse, 3 = order received from inhouse, 4 = order request from trail, 5 = order received from trail, 6 = Order send request to billing, 7 = order delivered to customer after billing")->index();
             $table->integer('billing_status')->default(0)->comment("1 = order request from delivery , 2 = billing completed")->index();
-            $table->integer('item_current_status')->default(0)->comment("1 = advance bill completed, 2 = inventory, 3 = fabric collector, 4 = pattern cutter, 5 = trims, 6 = factory head, 7 = trailer 7 = QC, 8 = inhouse, 9 = trail, 10 = alteration 11 = delivery, 12 = billing, 0 = deliverd to customer")->index();
+            $table->integer('item_current_status')->default(15)->comment("1 = advance bill completed, 2 = inventory, 3 = fabric collector, 4 = pattern cutter, 5 = trims, 6 = factory head, 7 = trailer 7 = QC, 8 = inhouse, 9 = trail, 10 = alteration 11 = delivery, 12 = billing, 0 = deliverd to customer,15 order initiated salesman created the order ")->index();
+            $table->date('inhouse_receiving_date')->nullable()->index();
             $table->softDeletes();
             $table->timestamps();
         });
