@@ -11,7 +11,7 @@
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
-                            <h1>Mansukh Report</h1>
+                            <h1>{{isset($tailor) ? Str::ucfirst($tailor->name) : 'NA'}}</h1>
                             <div class="date_filter_box">
                                 <h3>Filter</h3>
                                 <div class="filter_date">
@@ -36,10 +36,11 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="table-responsive">
-                                        <table class="table">
+                                        <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
-                                                    <th class="SN_no" scope="col">Order ID</th>
+                                                    <th class="SN_no" scope="col">#S.NO.</th>
+                                                    <th scope="col">Order ID</th>
                                                     <th scope="col">Item Name</th>
                                                     <th scope="col">Customer ID</th>
                                                     <th scope="col">Customer Name</th>
@@ -51,7 +52,7 @@
                                                     <th scope="col">Delivery Date</th>
                                                 </tr>
                                             </thead>
-                                            <tbody class="table_tbody">
+                                            {{-- <tbody class="table_tbody">
                                                 <tr>
                                                     <td>#0002</td>
                                                     <td>Shirt</td>
@@ -94,7 +95,7 @@
                                                     <td>01/10/2024</td>
                                                     <td>15/10/2024</td>
                                                 </tr>
-                                            </tbody>
+                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -105,4 +106,80 @@
             </div>
         </div>
     </section>
+    @include('Admin.Reports.partialScript')   
+    <script>
+        var table;
+       $(document).ready(function() {
+            let currentUrl = window.location.href;
+            let slug       = currentUrl.split("/").pop();
+            let url        = `{{ url('admin/factory-head-tailor-report') }}/${slug}`;    
+           table = new $('.data-table').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "ordering": false,
+               "bLengthChange": true,
+               "searching": false, 
+               "stateSave": true,
+               "info": true,
+               "language": {
+                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+               },
+               ajax: {
+                   url: url,
+               },
+               "columns": [{
+                       "data": "id",
+                       "render":function(data, type, row, meta)
+                      {
+                       return meta.settings._iDisplayStart + meta.row + 1;
+                      }
+                   },
+                   {
+                       "data": "order_no"
+               
+                   },
+                   {
+                       "data": "item_name"
+                   },
+                   {
+                       "data": "customer_id"
+                   },
+                   {
+                       "data": "customer_name"
+                   },
+                   {
+                       "data": "salesman"
+                   },
+                   {
+                       "data": "design_image"
+                   },
+                   {
+                       "data": "stitching_amount"
+                   },
+                   {
+                       "data": "extra_amount"
+                   },
+                   {
+                       "data": "assign_to_tailor_date"
+                   },
+                   {
+                      "data" : "delivery_date"
+                   }
+               ],  
+                dom: 'lBfrtip',
+                buttons: [{
+                    extend: 'pdf',
+                    title: 'Tailor Report',
+                    filename: 'Tailor'
+                }, {
+                    extend: 'excel',
+                    title: 'Tailor Report',
+                    filename: 'Tailor'
+                }, {
+                    extend: 'csv',
+                    filename: 'Tailor'
+                }],
+           });
+       });
+   </script>
 @endsection

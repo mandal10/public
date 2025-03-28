@@ -81,7 +81,7 @@ class TrimsController extends Controller
                         'mf_id'          => optional($orderStatus->item)->mfid ?? 'N/A',
                         'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                         'fabric_image'   => $imageUrl ?? 'N/A',
-                        'order_by'       => ($orderStatus->item->getOrder->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
+                       'order_by'       => ($orderStatus->ordersdetail->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
                     ];
                 });
                 $responseData = [
@@ -115,7 +115,7 @@ class TrimsController extends Controller
             if($checkStatus){
                 if ($checkStatus->trims_status == '1') {
                     $data = ['next_step' => 1];
-                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['trims_status' => 2, "item_current_status" => 5]);
+                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['trims_status' => 2,'pattern_cutter_status' => 4, "item_current_status" => 5]);
                     if ($updateRecive) {
                         return apiResponse(
                             $this->success_code,
@@ -163,7 +163,7 @@ class TrimsController extends Controller
                     $customerAllImage = is_array($customerImagesArray) && !empty($customerImagesArray) ? $customerImagesArray : null;
                     if (isset($customerAllImage)) {
                         foreach ($customerAllImage as $img) {
-                            $customerPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                            $customerPhoto[] =  isset($img) ? getS3urls($img) : null;
                         }
                     }
     

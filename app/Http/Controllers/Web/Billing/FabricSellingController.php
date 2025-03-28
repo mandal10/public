@@ -100,14 +100,6 @@ class FabricSellingController extends Controller
             {
                 $customersList = DataTables::of($fabricCustomers)
                 ->editColumn('customer_name',function($row){
-                    // return  '<div class="Trial_Image">
-                    //                 <img class="Design_Image_td"
-                    //                     src="'. (isset($row->customer->avtar) ?  $this->imageBaseurl.$row->customer->avtar : url('/assets/images/profile2.jpg')) .'"
-                    //                     alt="Customer Image">
-                    //                     <a class="user_link" href="'. route('fabric-selling-details',['id' => $row->slug]) .'">
-                    //                             '. $row->customer->name ?? 'NA'.'
-                    //                     </a>
-                    //         </div>';
                     $imageUrl = isset($row->customer->avtar) ? $this->imageBaseurl.$row->customer->avtar : url('/assets/images/profile2.jpg');
                     return '
                     <div class="Trial_Image">
@@ -395,8 +387,7 @@ class FabricSellingController extends Controller
     public function getBillHistory(Request $request,$customerSlug)
     {
         try{
-            $referer = $request->header('referer');
-                                                      
+            $referer = $request->header('referer');                                  
              $customer = $this->customer->with('fabricOrders','fabricOrders.getFabricSellingItems')
                                         ->withSum(['getPayments as t_paid_amount' => function($query){
                                             $query->whereNotNull('fabric_selling_order_id');
@@ -435,6 +426,9 @@ class FabricSellingController extends Controller
                             return $paymentMode;
                         }  
                 })
+                ->editColumn('fabric_selling_order_id',function($row){
+                    return isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no : '--';
+               })
                 ->editColumn('created_at',function($row){
                     return date('d-m-Y',strtotime($row->created_at));
                 })
@@ -455,7 +449,7 @@ class FabricSellingController extends Controller
                             </a>
                       </div>';
                 })
-                ->rawColumns(['total_item','total_amount','payment_type','created_at','action'])
+                ->rawColumns(['total_item','total_amount','payment_type','created_at','action','fabric_selling_order_id'])
                 ->make(true);
                 return $billData;
             }
