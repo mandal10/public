@@ -732,5 +732,50 @@ class GoodReturnController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method  Delete Good return 
+     * @param Good Return id
+     * @return response
+     */
+    public function deleteGoodReturn($goodReturnId)
+    {
+        try{
+            $getGoodReturns = $this->goodReturn->whereId($goodReturnId)->first();
+            
+            if(!empty($getGoodReturns)){
+                $getGoodReturnDetails = $getGoodReturns->goodReturnDetail()->get();
 
+                foreach($getGoodReturnDetails as $getGoodReturnDetail){
+                    $getInventoryDetails = $this->inventory->whereId($getGoodReturnDetail->inventory_id)->first();
+                    if(!empty($getInventoryDetails)){
+                        $inevtoryQty = $getInventoryDetails->qty + $getGoodReturnDetail->qty;
+                        $getInventoryDetails->update(['qty' => $inevtoryQty ??0 ]);
+                    }
+                    #Delete good return details
+                    $this->goodReturnDetails->whereId($getGoodReturnDetail->id)->delete();
+                }
+                $getGoodReturns->delete();
+                
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Good Return Deleted Successfully !!', 
+                                        ],$this->success_code);   
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Good Return Not Found !!', 
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Delete Good Return Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }
