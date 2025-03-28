@@ -131,7 +131,7 @@ class MeasurementController extends Controller
             } 
             else {
                 $orderId = $request->order_id;
-                $orderData = Order::where('customer_id', $custId)
+                $orderData = Order::where('customer_id', $custId)->where('order_add_from', '2')
                                   ->with('salesman')
                                   ->orderByDesc('id')
                                   ->get();
