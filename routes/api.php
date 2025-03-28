@@ -215,7 +215,7 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     Route::get('view-alteration-detail-in-factory-head/{itemDetailId}',[FactoryHeadController::class,'viewAlterationDetails']);
     Route::post('set-alteration-price-in-factory-head',[FactoryHeadController::class,'setAlterationPrice']);
 
-    /*--------------------------------Qualityin Check api in Factory Head App Routes-----------------------*/
+    /*--------------------------------Quality in Check api in Factory Head App Routes-----------------------*/
     Route::get('assign-item-to-quality-check/{type}',[FactoryHeadController::class,'assignItemToQualityCheck']);
     Route::get('get-assign-item-to-quality-check',[FactoryHeadController::class,'getAssignItemToQualityCheck']);
     Route::get('get-item-return-from-quality-check',[FactoryHeadController::class,'getItemReturnFromQualityCheck']);
