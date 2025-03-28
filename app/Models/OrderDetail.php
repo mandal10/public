@@ -163,22 +163,34 @@ class OrderDetail extends Model
     }
 
     //helps to check non expiry items 
-        public function scopeNonExpiryItems($query)
-        {
-            return $query->whereHas('getOrderDetailStatus', function($subQuery) {
-                   $subQuery->whereBetween('item_current_status',[8,12])
-                         ->whereRaw('inhouse_receiving_date = DATE_SUB(order_details.delivery_date, INTERVAL 2 DAY)');
-            })->where('status', '!=', 0);
-        }
+    public function scopeNonExpiryItems($query)
+    {
+        return $query->whereHas('getOrderDetailStatus', function($subQuery) {
+                $subQuery->whereBetween('item_current_status',[8,12])
+                        ->whereRaw('inhouse_receiving_date = DATE_SUB(order_details.delivery_date, INTERVAL 2 DAY)');
+        })->where('status', '!=', 0);
+    }
 
-         //helps to check  expiry items 
-         public function scopeExpiryItems($query)
-         {
-             return $query->whereHas('getOrderDetailStatus', function($subQuery) {
-                    $subQuery->whereBetween('item_current_status',[8,12])
-                          ->whereRaw('inhouse_receiving_date != DATE_SUB(order_details.delivery_date, INTERVAL 2 DAY)');
-             })->where('status', '!=', 0);
-         }
+    //helps to check  expiry items 
+    public function scopeExpiryItems($query)
+    {
+        return $query->whereHas('getOrderDetailStatus', function($subQuery) {
+            $subQuery->whereBetween('item_current_status',[8,12])
+                    ->whereRaw('inhouse_receiving_date != DATE_SUB(order_details.delivery_date, INTERVAL 2 DAY)');
+        })->where('status', '!=', 0);
+    }
+    
+    /**
+     * @method helps to define relation between item and its status
+     * @param 
+     * @return relationsip
+     */
+    public function itemHistory():HasMany
+    {
+        return $this->hasMany(OrderHistory::class,'item_id','id');
+    }
+
+
 
    
     

@@ -24,11 +24,14 @@ use App\Http\Controllers\Web\ItemController;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\MeasurementTimeController;
 use App\Http\Controllers\Web\OrderController;
+use App\Http\Controllers\Web\ReportsControllers\AlterationDelayedController;
+use App\Http\Controllers\Web\ReportsControllers\BillingReportController;
 use App\Http\Controllers\Web\ReportsControllers\DelayedOrdersController;
 use App\Http\Controllers\Web\REportsControllers\FactoryHeadReportController;
 use App\Http\Controllers\Web\ReportsControllers\GarmentReportController;
 use App\Http\Controllers\Web\ReportsControllers\InhouseReportController;
 use App\Http\Controllers\Web\ReportsControllers\InventoryReportController;
+use App\Http\Controllers\Web\ReportsControllers\ItemTrackReportController;
 use App\Http\Controllers\Web\ReportsControllers\PatterCutterReportController;
 use App\Http\Controllers\Web\ReportsControllers\SalesmanReportController;
 use App\Http\Controllers\Web\TailorController;
@@ -162,7 +165,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     #Fabric Selling
     Route::get('/fabric-selling', [FabricSellingController::class, 'FabricSelling'])->name('fabric-selling');
     Route::get('/fabric-selling-view/{id}', [FabricSellingController::class, 'FabricSellingView'])->name('fabric-selling-view');
-    Route::get('/fabric-selling-billing-history', [FabricSellingController::class, 'FabricSellingBillHistory'])->name('fabric-selling-billing-history');
+    Route::get('/fabric-selling-billing-history/{id}', [FabricSellingController::class, 'FabricSellingBillHistory'])->name('fabric-selling-billing-history');
     
     #Report -- Salesman
     Route::get('/salesman-report', [SalesmanReportController::class, 'SalesmanReport'])->name('salesman-report');
@@ -200,15 +203,22 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/factory-head-alteration-report', [FactoryHeadReportController::class, 'FactoryHeadAlteration'])->name('factory-head-alteration-report');
     Route::get('render-factory-head-partial-view',[FactoryHeadReportController::class,'renderPartialView'])->name('render-factory-head-partial-view');
     Route::get('factory-head-tailor-partial-view',[FactoryHeadReportController::class,'tailorReportData'])->name('factory-head-tailor-partial-view');
-    
-    Route::get('/item-track-report', [AdminController::class, 'ItemTrackReport'])->name('item-track-report');
-    Route::get('/item-track-report-order-details', [AdminController::class, 'ItemTrackReportOrderDetails'])->name('item-track-report-order-details');
-    Route::get('/item-track-report-history', [AdminController::class, 'ItemTrackReportHistory'])->name('item-track-report-history');
-    Route::get('/alteration-delayed', [AdminController::class, 'AlterationDelayed'])->name('alteration-delayed');
+    Route::get('factory-head-alteration-partial-view',[FactoryHeadReportController::class,'alterationReportData'])->name('factory-head-alteration-partial-view');
+
+    #Report -- ItemTrack Report
+    Route::get('/item-track-report', [ItemTrackReportController::class, 'ItemTrackReport'])->name('item-track-report');
+    Route::get('/item-track-report-order-details/{id}', [ItemTrackReportController::class, 'ItemTrackReportOrderDetails'])->name('item-track-report-order-details');
+    Route::get('/item-track-report-history/{id}', [ItemTrackReportController::class, 'ItemTrackReportHistory'])->name('item-track-report-history');
+
+   #Report -- Alteration Delayed
+    Route::get('/alteration-delayed', [AlterationDelayedController::class, 'AlterationDelayed'])->name('alteration-delayed');
+
+    #Report -- Billing Report
+    Route::get('/credit-outstanding', [BillingReportController::class, 'CreditOutstanding'])->name('credit-outstanding');
+    Route::get('/credit-outstanding-details', [BillingReportController::class, 'CreditOutstandingDetails'])->name('credit-outstanding-details');
+
     Route::get('/billing-report', [AdminController::class, 'BillingReport'])->name('billing-report');
     Route::get('/billing-report-cash-listing', [AdminController::class, 'BillingReportCashListing'])->name('billing-report-cash-listing');
-    Route::get('/credit-outstanding', [AdminController::class, 'CreditOutstanding'])->name('credit-outstanding');
-    Route::get('/credit-outstanding-details', [AdminController::class, 'CreditOutstandingDetails'])->name('credit-outstanding-details');
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(function () {
