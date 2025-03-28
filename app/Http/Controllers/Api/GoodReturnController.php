@@ -629,9 +629,22 @@ class GoodReturnController extends Controller
                                 ];
                 $getGoodReturn->update($billDetail);
 
-                #Delete Gr Items
+                #Delete Good return Items
                 if(count($request->deleteGrItem)){
-                    $this->goodReturnDetails->whereIn('id',$request->deleteGrItem)->delete();
+                    foreach($request->deleteGrItem as $goodReturnItemId){
+                        #Get Good return item  Details
+                        $goodReturnItemDetails = $this->goodReturnDetails->where('id',$goodReturnItemId)->first();
+                        if(!empty($goodReturnItemDetails)){
+                            #Get Inventory Details
+                            $getInventoryDetails = $this->inventory->whereId($goodReturnItemDetails->inventory_id)->first();
+                            if(!empty($getInventoryDetails)){
+                                $inevtoryQty = $getInventoryDetails->qty + $goodReturnItemDetails->qty;
+                                $getInventoryDetails->update(['qty' => $inevtoryQty ?? 0 ]);
+                            }
+                        }
+                        #Delete Good return item  Details
+                        $goodReturnItemDetails->delete();
+                    }
                 }
 
                 if(count($request->article)){
