@@ -73,7 +73,7 @@
                 <div class="row">
                     <div class="col-md-6 col-sm-6 col-6">
                         <div class="header_search_box">
-                            <input type="search" id="search" name="search" placeholder="Search">
+                            <input type="search" id="searchh" name="searchh" placeholder="Search">
                             <img class="input_search" src="{{ url('/assets/images/search-icon.svg') }}"
                                 alt="search-icon">
                         </div>

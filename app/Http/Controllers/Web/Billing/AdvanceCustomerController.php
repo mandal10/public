@@ -451,11 +451,13 @@ class AdvanceCustomerController extends Controller
                 $orderItemStatusData = [
                                             'item_current_status'  => 1,
                                             'inventory_status'     => 0,
+                                            'factory_head_status'  => 1,
                 ];
             }else{
                 $orderItemStatusData = [
                                     'item_current_status'  => 1,
                                     'inventory_status'     => 1,
+                                    'factory_head_status'  => 1,
                           ];
             }
            $orderItemStatus   =  $this->orderItemStatus->firstWhere('order_id', $order1->id);

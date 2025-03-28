@@ -518,7 +518,7 @@
                                     <div class="col-md-4 col-sm-4 col-6">
                                         <div class="item_name_box1 mr_btn">
                                             <p class="item_name">Order From</p>
-                                            <p class="item_Shirt">{{isset($order->salesman) && isset($order->order_add_from) && $order->order_add_from == 1 ? $order->salesman->name .'|Desig.Salesman' : $order->salesman->name.'|Desig.Measurement'}}</p>
+                                            <p class="item_Shirt">{{isset($order->salesman) && isset($order->order_add_from) && $order->order_add_from == 1 ? $order->salesman->name .'|Salesman' : $order->salesman->name.'|Measurement'}}</p>
                                         </div>
                                     </div>
                                     <div class="col-md-4 col-sm-4 col-6">

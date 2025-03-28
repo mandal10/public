@@ -11,14 +11,14 @@
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
-                            <h1>{{isset($fabricItems) ? $fabricItems->customer_name : ''}}- Orders</h1>
+                            <h1>{{isset($fabricItems->customer) ? $fabricItems->customer->name : ''}}- Orders</h1>
                             <div class="date_filter_box">
                                 <a class="call_text" href="tel:+91 9696858596">
                                     <img src="{{url('/assets/images/phone-call.svg')}}" alt="call icon">
-                                    +91 {{isset($fabricItems) ? $fabricItems->contact : ''}}
+                                    +91 {{isset($fabricItems->customer) ? $fabricItems->customer->contact : ''}}
                                 </a>
                                 
-                                <a href="{{route('fabric-selling-billing-history')}}" class="add_btn">
+                                <a href="{{route('fabric-selling-billing-history',$fabricItems->customer->slug)}}" class="add_btn">
                                     <img src="{{url('/assets/images/history-icon1.svg')}}" alt="history icon">
                                     View Bill History
                                 </a>

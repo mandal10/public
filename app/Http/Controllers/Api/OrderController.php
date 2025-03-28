@@ -428,14 +428,23 @@ class OrderController extends Controller
                 foreach($getOrders as $orderData){
                     $getCustomerDetails = $this->customer->select('id','name','contact','avtar','customer_id')->whereId($orderData->customer_id)->first();
                     $getOrders =$this->order->where('customer_id',$orderData->customer_id)->latest()->first();
+
+                    $customerTotalOrders = DB::table('orders')->where([
+                                                                        'customer_id'     => $orderData->customer_id,
+                                                                        'orders.added_by' => $this->apiMaskedServices->userId()
+                                                                       ])->get();
+                    $totalOrders = $customerTotalOrders->count();
+                    $totalPaidOrders = $customerTotalOrders->where('advance_payment_status',1)->count();
+
                     $customerData[] = [
-                                            'id'                =>$getCustomerDetails->id ??'',
-                                            'name'              =>$getCustomerDetails->name ??'',  
-                                            'contact'           =>$getCustomerDetails->contact ??'',
-                                            'avtar'             =>$getCustomerDetails->avtar ??'',
-                                            'customer_id'       =>$getCustomerDetails->customer_id ??'',
-                                            'total_Order'       => $orderData->orders ??"",
-                                            'latest_order_date' => Carbon::parse($getOrders->created_at)->format('Y-m-d') ??"",
+                                            'id'                  =>$getCustomerDetails->id ??'',
+                                            'name'                =>$getCustomerDetails->name ??'',  
+                                            'contact'             =>$getCustomerDetails->contact ??'',
+                                            'avtar'               =>$getCustomerDetails->avtar ??'',
+                                            'customer_id'         =>$getCustomerDetails->customer_id ??'',
+                                            'total_Order'         =>$orderData->orders ??"",
+                                            'latest_order_date'   =>Carbon::parse($getOrders->created_at)->format('Y-m-d') ??"",
+                                            'orders_advance_paid' => ($totalOrders == $totalPaidOrders)? true : false ??'',
                                       ];
                 }
                 return response()->json([

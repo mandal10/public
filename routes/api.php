@@ -210,11 +210,12 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     Route::get('get-item-assign-to-tailor-factory-head',[FactoryHeadController::class,'getTailorOrder']);
     Route::get('received-item-from-tailor-factory-head/{orderItemStatusQrCode}/{type}',[FactoryHeadController::class,'receivedItemFromTailor']);
     Route::post('reassign-tailor-factory-head',[FactoryHeadController::class,'reassignToTailor']);
-    #Route::get('get-alteration-detail-in-factory-head/{itemDetailId}',[FactoryHeadController::class,'getAlterationDetails']);
-    #Route::get('view-alteration-detail-in-factory-head/{itemDetailId}',[FactoryHeadController::class,'viewAlterationDetails']);
-    #Route::post('set-alteration-price-in-factory-head',[FactoryHeadController::class,'setAlterationPrice']);
+    
+    Route::get('get-alteration-detail-in-factory-head/{itemDetailId}',[FactoryHeadController::class,'getAlterationDetails']);
+    Route::get('view-alteration-detail-in-factory-head/{itemDetailId}',[FactoryHeadController::class,'viewAlterationDetails']);
+    Route::post('set-alteration-price-in-factory-head',[FactoryHeadController::class,'setAlterationPrice']);
 
-    /*--------------------------------Qualityin Check api in Factory Head App Routes-----------------------*/
+    /*--------------------------------Quality in Check api in Factory Head App Routes-----------------------*/
     Route::get('assign-item-to-quality-check/{type}',[FactoryHeadController::class,'assignItemToQualityCheck']);
     Route::get('get-assign-item-to-quality-check',[FactoryHeadController::class,'getAssignItemToQualityCheck']);
     Route::get('get-item-return-from-quality-check',[FactoryHeadController::class,'getItemReturnFromQualityCheck']);

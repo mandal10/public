@@ -139,7 +139,7 @@ class FactoryHeadController extends Controller
         try{
             
             if($request->list_type == 1){
-                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status')->whereIn('order_item_statuses.factory_head_status',[1,2,3])->latest();
+                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status')->whereIn('order_item_statuses.factory_head_status',[2,3])->latest();
             }else{
                 $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status')->where('order_item_statuses.factory_head_status',4)->latest();
             }
@@ -168,7 +168,7 @@ class FactoryHeadController extends Controller
                                         'delivery_date'      => $orderlItemsDetail->item->delivery_date ??'',
                                         'order_by'           => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name." | Salesman" : $orderlItemsDetail->item->getUserDetails->name." | Measurment" ??'',
                                         'salesman_contact'   => $orderlItemsDetail->item->getUserDetails->contact ??'',
-                                        'received_status'    => ($orderlItemsDetail->factory_head_status == 2 ) ? " Received ": "" ??'',
+                                        'received_status'    => ($orderlItemsDetail->factory_head_status == 2 || $orderlItemsDetail->factory_head_status == 3) ? " Received ": "" ??'',
                                         'current_status'     =>  $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status)??'Factory Head',
                                     ]; 
             }
@@ -639,7 +639,7 @@ class FactoryHeadController extends Controller
                                         'order_id'              => $getOrderSendToTailor->order_id ??'',
                                         'customer_no'           => $getOrderSendToTailor->customer->customer_id ??'',
                                         'salesman_contact'      => $getOrderSendToTailor->item->getUserDetails->contact ??'',
-                                        'order_by'              => ($getOrderSendToTailor->item->getOrder->order_add_from == 1)  ? $getOrderSendToTailor->item->getUserDetails->name." | Salesman" : $getOrderSendToTailor->item->getUserDetails->name." | Measurment" ??'',
+                                        'order_by'              => ($getOrderSendToTailor->ordersdetail->order_add_from == 1)  ? $getOrderSendToTailor->item->getUserDetails->name." | Salesman" : $getOrderSendToTailor->item->getUserDetails->name." | Measurment" ??'',
                                         'item_name'             => ($getOrderSendToTailor->item->inventory_id) ? $getOrderSendToTailor->item->getGarments->name.' | '. $getOrderSendToTailor->item->getInventory->article_no : $getOrderSendToTailor->item->getGarments->name ??'',
                                         'order_no'              => $getOrderSendToTailor->ordersdetail->order_no ??'',
                                         'delivery_date'         => $getOrderSendToTailor->item->delivery_date ??'',
@@ -847,7 +847,8 @@ class FactoryHeadController extends Controller
                                     'id'                 => $getItemDetails->id ??'',
                                     'order_no'           => $getItemDetails->getOrder->order_no ??'',
                                     'customer_no'        => $getItemDetails->getOrder->getCustomer->customer_id ??'',
-                                    'item_name'          => ($getItemDetails->inventory_id) ? $getItemDetails->getGarments->name.' | '. $getItemDetails->getInventory->article_no : $getItemDetails->getGarments->name ??'',
+                                    'article_name'       => $getItemDetails->getGarments->name ??'',
+                                    'article_no'         => ($getItemDetails->inventory_id) ? $getItemDetails->getInventory->article_no : '-' ??'',
                                     'garment_photo'      => json_decode($getItemDetails->garment_photo) ?? "",
                                     'garment_video'      => json_decode($getItemDetails->garment_video) ?? "",
                                     'fabric_image'       => json_decode($getItemDetails->fabric_image) ?? "",
@@ -885,7 +886,7 @@ class FactoryHeadController extends Controller
      * @param  order details id
      * @return alration details
      */
-    public function viewAlterationDetails($orderItemId)
+    public function viewAlterationDetails($itemDetailId)
     {
         try{
             $getItemDetails = $this->orderDetail->with(['getOrder', 'getGarments', 'getInventory', 'getAltrationAssignTo'])
@@ -896,6 +897,9 @@ class FactoryHeadController extends Controller
                                         'id'                 => $getItemDetails->id ??'',
                                         'order_no'           => $getItemDetails->getOrder->order_no ??'',
                                         'customer_no'        => $getItemDetails->getOrder->getCustomer->customer_id ??'',
+                                        'customer_name'      => $getItemDetails->getOrder->getCustomer->name ??'',
+                                        'salesman_no'        => $getItemDetails->getOrder->salesman->contact ??'',
+                                        'salesman_name'      => $getItemDetails->getOrder->salesman->name ??'',
                                         'item_name'          => ($getItemDetails->inventory_id) ? $getItemDetails->getGarments->name.' | '. $getItemDetails->getInventory->article_no : $getItemDetails->getGarments->name ??'',
                                         'garment_photo'      => json_decode($getItemDetails->garment_photo) ?? "",
                                         'garment_video'      => json_decode($getItemDetails->garment_video) ?? "",
@@ -903,8 +907,11 @@ class FactoryHeadController extends Controller
                                         'fabric_image'       => json_decode($getItemDetails->fabric_image) ?? "",
                                         'alteration_image'   => json_decode($getItemDetails->alteration_images) ?? "",
                                         'alteration_audio'   => json_decode($getItemDetails->alteration_audio) ?? "",
-                                        'trial_audio'        => json_decode($getItemDetails->trial_audio) ?? "",
-                                        'trail_image'        => json_decode($getItemDetails->trial_images) ?? "",
+                                        #'trial_audio'        => json_decode($getItemDetails->trial_audio) ?? "",
+                                        #'trail_image'        => json_decode($getItemDetails->trial_images) ?? "",
+                                        'tailor_name'        => $getItemDetails->getTrailor->name ?? "",
+                                        'out_fabric'         => ($getItemDetails->inventory_id) ? "Yes" : "No" ?? "",
+                                        'delivery_date'      => $getItemDetails->delivery_date ?? "",
                                       ];
                 $measurmentInformation;
                 if(!empty($getItemDetails->getOrder->customer_id)){
@@ -970,10 +977,10 @@ class FactoryHeadController extends Controller
             if(!empty($getItemDetails)){
                 $getItemDetails->update(['altration_amount'=>$request->amount]);
                 return response()->json([
-                                            'status_code'  => $this->error_code,
-                                            'status'       => $this->error,
+                                            'status_code'  => $this->success_code,
+                                            'status'       => $this->success,
                                             'message'      => 'Amount added successfully.', 
-                                        ],$this->error_code); 
+                                        ],$this->success_code); 
             }else{
                 return response()->json([
                                             'status_code'  => $this->error_code,
