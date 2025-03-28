@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('slug')->nullable()->index();
             $table->integer('vendor_id')->nullable()->index();
             $table->string('sub_total_before_gst')->default(0)->index();
-            $table->string('gst')->default(0)->index();
+            $table->string('tax_amount')->default(0)->index();
             $table->string('sub_total_after_gst')->default(0)->index();
             $table->string('freight_id')->nullable()->index();
             $table->string('freight_amt')->nullable()->index();

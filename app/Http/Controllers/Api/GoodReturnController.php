@@ -16,6 +16,7 @@ use App\Models\BillDetail;
 use App\Models\Bill;
 use App\Models\InventoryHistory;
 use App\Http\Requests\Api\CreateGoodReturnRequest;
+use DB;
 
 class GoodReturnController extends Controller
 {
@@ -384,6 +385,8 @@ class GoodReturnController extends Controller
                                             'bill_discount'        => $getBillDetails->getBillDetail->discount ??'',
                                             'article_discount'     => $getBillDetails->discount ??'',
                                             'article_qty'          => $getBillDetails->total_qty ??'',
+                                            'sgst'                 => $getBillDetails->sgst ??'',
+                                            'cgst'                 => $getBillDetails->cgst ??'',
                                             'article_hsn_code'     => $getBillDetails->hsn_code ??'',
                                             'article_total_amount' => $getBillDetails->total_amount ??'',
                                             'article_buying_price' => $getBillDetails->buying_price ??'',
@@ -424,23 +427,26 @@ class GoodReturnController extends Controller
     public function Store(CreateGoodReturnRequest $request)
     {
         try{
+            DB::beginTransaction();
             $billDetail =   [
                                 'slug'                  => $this->slugServices->smallSlug() ??'',
                                 'vendor_id'             => $request->vendor_id ?? Null,
                                 'sub_total_before_gst'  => $request->sub_total_before_gst ??'',
-                                'gst'                   => $request->gst ??'',
+                                'tax_amount'            => $request->tax_amount ??'',
                                 'sub_total_after_gst'   => $request->sub_total_after_gst ??'',
-                                #'tax_amount'            => $request->tax_amount ??'',
                                 'freight_amt'           => $request->freight_amt ??'',
                                 'freight_id'            => $request->freight_id ??'',
-                                'total_freight_amt'     => $request->total_freight_amt ??'',
-                                'other_charges'         => $request->other_charges ??'',
+                                'total_freight_amt'     => $request->total_freight_amt ?? 0,
+                                'packing'               => $request->packing ?? 0,
+                                'other_charges'         => $request->other_charges ?? 0,
                                 'net_amount'            => $request->net_amount ??'',
                                 'added_by'              => $this->apiMaskedServices->userId() ??'',
                           ];
             $goodReturnData = $this->goodReturn->create($billDetail);
 
             if(count($request->article)){
+                $total_amt = 0;
+                $total_tax_amt = 0;
                 foreach($request->article as $getArticle){
 
                     $getInventory = $this->inventory->where([
@@ -448,17 +454,36 @@ class GoodReturnController extends Controller
                                                                 'vendor_id' =>$request->vendor_id
                                                             ])->first();
                     if(!empty($getInventory)){
+                        
+
+                        $article_amt = $getArticle['qty'] * $getArticle['buying_price'] ?? 0; #Article total amount
+
+                        $discount_amt = round(($article_amt * $getArticle['discount']/100),2) ?? 0; #Discount amount
+
+                        $amt_after_dis = round(($article_amt - $discount_amt),2) ?? 0;  #Amount after discount
+                        
+                        $total_amt = $total_amt + $amt_after_dis; #Calculate total amt after discount
+
+                        $tax_amt = $amt_after_dis * ($getArticle['sgst'] + $getArticle['cgst'])/100 ?? 0; # tax amount
+                        $total_tax_amt = $total_tax_amt  + $tax_amt; #Calculate total tax amount
+                        
+                        $total_amt_after_gst = $amt_after_dis + $tax_amt;
+
                         $articleDetail = [
-                                            'good_return_id'    => $goodReturnData->id ??'',
-                                            'inventory_id'      => $getInventory->id ?? Null,
-                                            'bill_id'           => $getArticle['bill_id'] ?? Null,
-                                            'bill_no'           => $getArticle['bill_no'] ??'',
-                                            'hsn_code'          => $getArticle['hsn_code'] ??'',
-                                            'article_no'        => $getArticle['article_no'] ??'',
-                                            'qty'               => $getArticle['qty'] ??'',
-                                            'rate'              => $getArticle['rate'] ??'',
-                                            'total_amount'      => $getArticle['total_amount'] ??'',
-                                            'discount'          => $getArticle['discount'] ??'',
+                                            'good_return_id'        => $goodReturnData->id ??'',
+                                            'inventory_id'          => $getInventory->id ?? Null,
+                                            'bill_id'               => $getArticle['bill_id'] ?? Null,
+                                            'bill_no'               => $getArticle['bill_no'] ??'',
+                                            'hsn_code'              => $getArticle['hsn_code'] ??'',
+                                            'article_no'            => $getArticle['article_no'] ??'',
+                                            'qty'                   => $getArticle['qty'] ??'',
+                                            'buying_price'          => $getArticle['buying_price'] ??'',
+                                            'sub_total_amount'      => $article_amt ??'',
+                                            'discount'              => $getArticle['discount'] ??'',
+                                            'amount_after_discount' => $amt_after_dis ??'',
+                                            'sgst'                  => $getArticle['sgst'] ??'',
+                                            'cgst'                  => $getArticle['cgst'] ??'',
+                                            'total_amount'          => round($total_amt_after_gst,2) ??'',
                                             'added_by'          => $this->apiMaskedServices->userId() ??'',
                                         ];
                         $this->goodReturnDetails->create($articleDetail);
@@ -486,6 +511,12 @@ class GoodReturnController extends Controller
                 }
             }
 
+            #Update good return with total and tax amount
+            $goodReturnData->update([
+                                     'tax_amount'=>round($total_tax_amt,2),
+                                     'net_amount'=>round(($total_amt + $total_tax_amt + $request->total_freight_amt + $request->other_charges + $request->packing ),2) ?? 0,
+                                    ]);
+            DB::commit();
             return response()->json([
                                         'status_code'        => $this->success_code,
                                         'status'             => $this->success,
@@ -493,6 +524,7 @@ class GoodReturnController extends Controller
                                     ],$this->success_code);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Add Good Return Function".$e->getMessage()); 
+            DB::rollBack();
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
@@ -518,7 +550,7 @@ class GoodReturnController extends Controller
                                     'id'                     => $getGoodReturns->id ??'',
                                     'vendor_id'              => $getGoodReturns->vendor_id ??'',
                                     'sub_total_before_gst'   => $getGoodReturns->sub_total_before_gst ??'',
-                                    'gst'                    => $getGoodReturns->gst ??'',
+                                    'tax_amount'             => $getGoodReturns->tax_amount ??'',
                                     'sub_total_after_gst'    => $getGoodReturns->sub_total_after_gst ??'',
                                     'freight_amt'            => $getGoodReturns->freight_amt ??'',
                                     'freight_id'             => $getGoodReturns->freight_id ??'',
@@ -536,12 +568,15 @@ class GoodReturnController extends Controller
                                               'bill_no'           => $getGoodReturnDetail->bill_no ??'',
                                               'hsn_code'          => $getGoodReturnDetail->hsn_code ??'',
                                               'article_no'        => $getGoodReturnDetail->article_no ??'',
-                                              'qty'               => $getGoodReturnDetail->qty ??'',
-                                              'rate'              => $getGoodReturnDetail->rate ??'',
-                                              'total_amount'      => $getGoodReturnDetail->total_amount ??'',
-                                              'discount'          => $getGoodReturnDetail->discount ??'',
+                                              'qty'                   => $getGoodReturnDetail->qty ??'',
+                                              'buying_price'          => $getGoodReturnDetail->buying_price ??'',
+                                              'sub_total_amount'      => $getGoodReturnDetail->sub_total_amount ??'',
+                                              'discount'              => $getGoodReturnDetail->discount ??'',
+                                              'amount_after_discount' => $getGoodReturnDetail->amount_after_discount ??'',
+                                              'sgst'                  => $getGoodReturnDetail->sgst ??'',
+                                              'cgst'                  => $getGoodReturnDetail->cgst ??'',
+                                              'total_amount'          => $getGoodReturnDetail->total_amount ??'',
                                             ];
-
                 }
 
                 return response()->json([
@@ -582,43 +617,71 @@ class GoodReturnController extends Controller
                 $billDetail =   [
                                     'vendor_id'             => $request->vendor_id ?? Null,
                                     'sub_total_before_gst'  => $request->sub_total_before_gst ??'',
-                                    'gst'                   => $request->gst ??'',
+                                    'tax_amount'            => $request->tax_amount ??'',
                                     'sub_total_after_gst'   => $request->sub_total_after_gst ??'',
                                     'freight_amt'           => $request->freight_amt ??'',
                                     'freight_id'            => $request->freight_id ??'',
-                                    'total_freight_amt'     => $request->total_freight_amt ??'',
-                                    'other_charges'         => $request->other_charges ??'',
-                                    'packing'               => $request->packing ??'',
+                                    'total_freight_amt'     => $request->total_freight_amt ?? 0,
+                                    'packing'               => $request->packing ?? 0,
+                                    'other_charges'         => $request->other_charges ?? 0,
                                     'net_amount'            => $request->net_amount ??'',
                                     'updated_by'            => $this->apiMaskedServices->userId() ??'',
                                 ];
                 $getGoodReturn->update($billDetail);
-                
+
+                #Delete Gr Items
+                if(count($request->deleteGrItem)){
+                    $this->goodReturnDetails->whereIn('id',$request->deleteGrItem)->delete();
+                }
+
                 if(count($request->article)){
 
+                    $total_amt = 0;
+                    $total_tax_amt = 0;
                     foreach($request->article as $getArticle){
                         #Get inventory details
-                        $getInventory = $this->inventory->where(['article_no'=>$getArticle['article_no'],'vendor_id' =>$request->vendor_id])->first();
+                        $getInventory = $this->inventory->where(['article_no'=>$getArticle['article_no'],'vendor_id'=>$request->vendor_id])->first();
                      
                         if(!empty($getInventory)){
                             #Get Good return detail
                             $getGodReturnVDetails = $this->goodReturnDetails->where('id',$getArticle['id'])->first();
 
                             if(!empty($getGodReturnVDetails)){
+                                
+                                #Article total amount
+                                $article_amt = $getArticle['qty'] * $getArticle['buying_price'] ?? 0; 
+                                #Discount amount
+                                $discount_amt = round(($article_amt * $getArticle['discount']/100),2) ?? 0; 
+                                #Amount after discount
+                                $amt_after_dis = round(($article_amt - $discount_amt),2) ?? 0;  
+                                #Calculate total amt after discount
+                                $total_amt = $total_amt + $amt_after_dis; 
+                                #Tax amount
+                                $tax_amt = $amt_after_dis * ($getArticle['sgst'] + $getArticle['cgst'])/100 ?? 0; 
+                                #Calculate total tax amount
+                                $total_tax_amt = $total_tax_amt  + $tax_amt; 
+                                
+                                $total_amt_after_gst = $amt_after_dis + $tax_amt;
+
                                 $articleDetail = [
-                                                    'good_return_id'    => $request->id ??'',
-                                                    'inventory_id'      => $getInventory->id ?? Null,
-                                                    'bill_id'           => $getArticle['bill_id'] ?? Null,
-                                                    'bill_no'           => $getArticle['bill_no'] ??'',
-                                                    'hsn_code'          => $getArticle['hsn_code'] ??'',
-                                                    'article_no'        => $getArticle['article_no'] ??'',
-                                                    'qty'               => $getArticle['qty'] ??'',
-                                                    'rate'              => $getArticle['rate'] ??'',
-                                                    'total_amount'      => $getArticle['total_amount'] ??'',
-                                                    'discount'          => $getArticle['discount'] ??'',
-                                                    'updated_by'        => $this->apiMaskedServices->userId() ??'',
+                                                    'good_return_id'        => $request->id ??'',
+                                                    'inventory_id'          => $getInventory->id ?? Null,
+                                                    'bill_id'               => $getArticle['bill_id'] ?? Null,
+                                                    'bill_no'               => $getArticle['bill_no'] ??'',
+                                                    'hsn_code'              => $getArticle['hsn_code'] ??'',
+                                                    'article_no'            => $getArticle['article_no'] ??'',
+                                                    'qty'                   => $getArticle['qty'] ??'',
+                                                    'buying_price'          => $getArticle['buying_price'] ??'',
+                                                    'sub_total_amount'      => $article_amt ??'',
+                                                    'discount'              => $getArticle['discount'] ??'',
+                                                    'amount_after_discount' => $amt_after_dis ??'',
+                                                    'sgst'                  => $getArticle['sgst'] ??'',
+                                                    'cgst'                  => $getArticle['cgst'] ??'',
+                                                    'total_amount'          => round($total_amt_after_gst,2) ??'',
+                                                    'updated_by'            => $this->apiMaskedServices->userId() ??'',
                                                 ];
                                 $getGodReturnVDetails->update($articleDetail);
+
                             }
                             
                             $totalInventory = $getInventory->qty + $getGodReturnVDetails->qty - $getArticle['qty'] ??'';
@@ -640,6 +703,12 @@ class GoodReturnController extends Controller
                     }
                 }
                 
+                #Update good return with total and tax amount
+                $getGoodReturn->update([
+                                            'tax_amount'=>round($total_tax_amt,2),
+                                            'net_amount'=>round(($total_amt + $total_tax_amt + $request->total_freight_amt + $request->other_charges + $request->packing ),2) ?? 0,
+                                        ]);
+
                 return response()->json([
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,

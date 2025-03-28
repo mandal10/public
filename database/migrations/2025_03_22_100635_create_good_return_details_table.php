@@ -20,9 +20,13 @@ return new class extends Migration
             $table->string('hsn_code')->nullable()->index();
             $table->string('article_no')->nullable()->index();
             $table->string('qty')->default(0)->index();
-            $table->string('rate')->default(0)->index();
-            $table->string('total_amount')->default(0)->index();
+            $table->string('buying_price')->default(0)->index();
+            $table->string('sub_total_amount')->default(0)->index();
             $table->string('discount')->default(0)->index();
+            $table->string('amount_after_discount')->default(0)->index();
+            $table->string('sgst')->nullable()->index();
+            $table->string('cgst')->nullable()->index();
+            $table->string('total_amount')->default(0)->index();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
             $table->integer('deleted_by')->nullable()->index();
