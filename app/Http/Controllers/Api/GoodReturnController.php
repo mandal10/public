@@ -497,7 +497,7 @@ class GoodReturnController extends Controller
                         #Create Inventory History
                         $inventoryDataHistory = [
                                                     'slug'            => $this->slugServices->smallSlug() ??'',
-                                                    'inventory_id'    => $getArticle['inventory_id'] ??'',
+                                                    'inventory_id'    => $getInventory->id ??'',
                                                     'good_return_id'  => $goodReturnData->id ??'',
                                                     'type'            => 4 ??'',
                                                     'out_date'        => $this->slugServices->getCurrentDate()??'',
