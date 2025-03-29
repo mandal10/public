@@ -123,7 +123,7 @@ class QualityController extends Controller
             if( $checkStatus){
                 if ($checkStatus->quality_status == '1') {
                     $data = ['next_step' => 1];
-                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['quality_status' => 2, "item_current_status" => 7]);
+                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['quality_status' => 2,"factory_head_status"=>7,"item_current_status" => 7]);
                     if ($updateRecive) {
                         return apiResponse(
                             $this->success_code,
@@ -297,11 +297,18 @@ class QualityController extends Controller
                         "Data retrieved successfully",
                         $data
                     );
-                }else{
+                }elseif ($checkStatus->quality_status  == '4'){
+                    $response =  apiResponse(
+                        $this->success_code,
+                        $this->success,
+                        "This Item recived from inhouse",
+                    ); 
+                }
+                else{
                     $response =  apiResponse(
                         $this->error_code,
                          $this->error,
-                        "Invaid Qr Code",
+                        "This item may be re-assign to factory head list",
                        
                     ); 
                 }
@@ -458,12 +465,7 @@ class QualityController extends Controller
                 return [
                     'order_id' => optional($orderStatus->item)->order_id ?? 'N/A',
                     'order_no' => optional($orderStatus->item->getOrder)->order_no ?? 'N/A',
-                    'item_received'  => [
-                        5 => 'request_to_fc',
-                        6 => 'order_received_to_qc',
-                        7 => 'order_request_from_fc',
-                        8 => 'order_received_to_qc',
-                    ][$orderStatus->quality_status] ?? 'N/A',
+                    'item_received'  =>$orderStatus->quality_status == 8 ? true:false,
                     'item_name'      => optional($orderStatus->item->getGarments)->name ?? 'N/A',
                     'item_id'        => optional($orderStatus->item)->id ?? 'N/A',
                     'salesman_name'  => optional($orderStatus->salesman)->name ?? 'N/A',
@@ -478,7 +480,7 @@ class QualityController extends Controller
                     'mf_id'          => optional($orderStatus->item)->mfid ?? 'N/A',
                     // 'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                     // 'fabric_image'   => $imageUrl ?? 'N/A',
-                    'order_by'       => ($orderStatus->item->getOrder->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
+                    'order_by'       => ($orderStatus->ordersdetail->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
                 ];
             });
             $responseData = [
@@ -618,7 +620,7 @@ class QualityController extends Controller
                     'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
                     'item_id'        => optional($query->item)->id ?? 'N/A',
                     'order_id' => optional($query->item)->order_id ?? 'N/A',
-                    'order_no' => optional($query->item->getOrder)->order_no ?? 'N/A',
+                    'order_no' => optional($query->ordersdetail)->order_no ?? 'N/A',
                 ];
                 $garmentInformation = [
                     // 'fabric_image' => $fabricImage,
@@ -650,7 +652,7 @@ class QualityController extends Controller
                 $response =  apiResponse(
                     $this->error_code,
                      $this->error,
-                    "Invalid Qr Code",
+                    "This item not in reassign order item list",
                 );
             }
         }else{

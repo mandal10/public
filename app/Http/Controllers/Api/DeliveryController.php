@@ -412,14 +412,13 @@ class DeliveryController extends Controller
                 4 => 'Pattern Cutter',
                 5 => 'Trims',
                 6 => 'Factory Head',
-                7 => 'Trailer',
-                8 => 'QC',
-                9 => 'Inhouse',
-                10 => 'Trial',
-                11 => 'Alteration',
-                12 => 'Delivery',
-                13 => 'Billing',
-                14 => 'Delivered to Customer'
+                7 => 'QC',
+                8 => 'Inhouse',
+                9 => 'Trial',
+                10 => 'Alteration',
+                11 => 'Delivery',
+                12 => 'Billing',
+                0 => 'Delivered to Customer'
             ];
             // $aproveStatus = [
             //     1 => 'Request to Inhouse',
