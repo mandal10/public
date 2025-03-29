@@ -412,7 +412,7 @@ class FactoryHeadController extends Controller
                                         'order_no'              => $getOrderSendToTailor->ordersdetail->order_no ??'',
                                         'embroidery'            => ($getOrderSendToTailor->item->embroidery_amount == 0) ? "No" : "Yes" ??'',
                                         'mfid'                  => ($getOrderSendToTailor->item->inventory_id) ? $getOrderSendToTailor->item->getInventory->mfid : '-' ??'',
-                                        'tailor_name'           => $getOrderSendToTailor->item->getTrailor->name ??'',
+                                        'tailor_name'           => $getOrderSendToTailor->item->getTailor->name ??'',
                                         'tailor_receiving_date' => $getOrderSendToTailor->item->receiving_date_from_tailor ??'',
                                         'delivery_date'         => $getOrderSendToTailor->item->delivery_date ??'',
                                         'order_receiving_date'  => Carbon::parse($getOrderSendToTailor->created_at)->format('Y-m-d') ??'',
@@ -459,8 +459,31 @@ class FactoryHeadController extends Controller
                                          ];
                         $getOrderItemStatus->update($updateDetails);
 
-                        $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>6]);
-                        #Credit tailor extra and fixed amount
+                        $getOrderItemDetail = $this->orderDetail->whereId($getOrderItemStatus->item_id)->first();
+                        $getOrderItemDetail->update(['status'=>6]);
+                        
+                        $tailor_amount = round($getOrderItemDetail->getGarments->tailor_stiching_price,2) ?? 0;
+                        $tailor_extra_amount = round($getOrderItemDetail->getTailor->extra_amount,2) ?? 0;
+                        $article_extra_amount = round($getOrderItemDetail->tailor_amount,2) ?? 0;
+
+                        #Credit tailor incentive and extra , fixed amount
+                        $incentiveDetails = [
+                                                'slug'                  => $this->slugServices->smallSlug() ??'',
+                                                'type'                  => 1 ??'', #Salesman
+                                                'order_type'            => 1 ??'', #Noraml Order
+                                                'beneficiary_id'        => $getOrderItemDetail->assign_to ??'',
+                                                'order_id'              => $getOrderItemDetail->order_id ??'',
+                                                'order_detail_id'       => $getOrderItemDetail->id ??'',
+                                                'comment'               => "Tailoring fee" ??'',
+                                                'transaction_type'      => 1 ??'', #Credit
+                                                #'status'                => 0 ??'', #Pending
+                                                'tailor_amount'         => $tailor_amount ??'', 
+                                                'tailor_extra_amount'   => $tailor_extra_amount ??'', 
+                                                'tailor_article_amount' => $article_extra_amount ??'', 
+                                                'amount'                => $tailor_amount + $tailor_extra_amount + $article_extra_amount ?? 0, 
+                                                'added_by'              => $this->apiMaskedServices->userId() ?? 1,
+                                            ];
+                        $this->incentive->create($incentiveDetails);
                         
                         return response()->json([
                                                     'status_code'   => $this->success_code,
@@ -910,7 +933,7 @@ class FactoryHeadController extends Controller
                                         'alteration_audio'   => json_decode($getItemDetails->alteration_audio) ?? "",
                                         #'trial_audio'        => json_decode($getItemDetails->trial_audio) ?? "",
                                         #'trail_image'        => json_decode($getItemDetails->trial_images) ?? "",
-                                        'tailor_name'        => $getItemDetails->getTrailor->name ?? "",
+                                        'tailor_name'        => $getItemDetails->getTailor->name ?? "",
                                         'out_fabric'         => ($getItemDetails->inventory_id) ? "Yes" : "No" ?? "",
                                         'delivery_date'      => $getItemDetails->delivery_date ?? "",
                                       ];

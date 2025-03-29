@@ -369,7 +369,7 @@ class TrailController extends Controller
                         $orderItemDetail[] = [
                                                'id'                 =>  $orderDetailStatu->id ??'',
                                                'item_name'          => ($orderDetailStatu->item->inventory_id) ? $orderDetailStatu->item->getGarments->name.' | '. $orderDetailStatu->item->getInventory->article_no : $orderDetailStatu->item->getGarments->name ??'',
-                                               'tailor_name'        => $orderDetailStatu->item->getTrailor->name ??'',
+                                               'tailor_name'        => $orderDetailStatu->item->getTailor->name ??'',
                                                'mfid'               => ($orderDetailStatu->item->inventory_id) ? $orderDetailStatu->item->getInventory->mfid : '-' ??'',
                                                'garment_photo'      => json_decode($orderDetailStatu->item->garment_photo) ?? "",
                                                'garment_video'      => json_decode($orderDetailStatu->item->garment_video) ?? "",
@@ -450,7 +450,7 @@ class TrailController extends Controller
                 $orderItemDetail = [
                                         'id'                 =>  $getItemDetails->id ??'',
                                         'item_name'          => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getGarments->name.' | '. $getItemDetails->item->getInventory->article_no : $getItemDetails->item->getGarments->name ??'',
-                                        'tailor_name'        => $getItemDetails->item->getTrailor->name ??'',
+                                        'tailor_name'        => $getItemDetails->item->getTailor->name ??'',
                                         'mfid'               => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getInventory->mfid : '-' ??'',
                                         'garment_photo'      => json_decode($getItemDetails->item->garment_photo) ?? "",
                                         'garment_video'      => json_decode($getItemDetails->item->garment_video) ?? "",
@@ -538,7 +538,7 @@ class TrailController extends Controller
                 $orderItemDetail[] = [
                                         'id'                 =>  $getItemSendForDelivery->id ??'',
                                         'item_name'          => ($getItemSendForDelivery->item->inventory_id) ? $getItemSendForDelivery->item->getGarments->name.' | '. $getItemSendForDelivery->item->getInventory->article_no : $getItemSendForDelivery->item->getGarments->name ??'',
-                                        'tailor_name'        => $getItemSendForDelivery->item->getTrailor->name ??'',
+                                        'tailor_name'        => $getItemSendForDelivery->item->getTailor->name ??'',
                                         'mfid'               => ($getItemSendForDelivery->item->inventory_id) ? $getItemSendForDelivery->item->getInventory->mfid : '-' ??'',
                                         'garment_photo'      => json_decode($getItemSendForDelivery->item->garment_photo) ?? "",
                                         'garment_video'      => json_decode($getItemSendForDelivery->item->garment_video) ?? "",
