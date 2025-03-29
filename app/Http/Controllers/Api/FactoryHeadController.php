@@ -139,7 +139,7 @@ class FactoryHeadController extends Controller
         try{
             
             if($request->list_type == 1){
-                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status')->whereIn('order_item_statuses.factory_head_status',[2,3])->latest();
+                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status')->whereIn('order_item_statuses.factory_head_status',[2,3,4,5,6,8,9,10,11,12])->latest();
             }else{
                 $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status')->where('order_item_statuses.factory_head_status',4)->latest();
             }
@@ -168,7 +168,7 @@ class FactoryHeadController extends Controller
                                         'delivery_date'      => $orderlItemsDetail->item->delivery_date ??'',
                                         'order_by'           => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name." | Salesman" : $orderlItemsDetail->item->getUserDetails->name." | Measurment" ??'',
                                         'salesman_contact'   => $orderlItemsDetail->item->getUserDetails->contact ??'',
-                                        'received_status'    => ($orderlItemsDetail->factory_head_status == 2 || $orderlItemsDetail->factory_head_status == 3) ? " Received ": "" ??'',
+                                        'received_status'    => ($orderlItemsDetail->factory_head_status >= 3) ? " Received ": "" ??'',
                                         'current_status'     =>  $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status)??'Factory Head',
                                     ]; 
             }
@@ -460,7 +460,8 @@ class FactoryHeadController extends Controller
                         $getOrderItemStatus->update($updateDetails);
 
                         $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>6]);
-                        
+                        #Credit tailor extra and fixed amount
+
                         return response()->json([
                                                     'status_code'   => $this->success_code,
                                                     'status'        => $this->success,
