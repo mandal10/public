@@ -21,6 +21,7 @@ class Incentive extends Model
                             'comment',
                             'transaction_type',
                             'tailor_amount',
+                            'tailor_extra_amount',
                             'tailor_article_amount',
                             'amount',
                             'status',
