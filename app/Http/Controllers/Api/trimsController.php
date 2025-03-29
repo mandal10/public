@@ -154,7 +154,6 @@ class TrimsController extends Controller
                     /// ******************************** customer photo **************************************///////
     
                     $customeImage = optional($query->customer)->physique_image ?? '[]';
-                    dd($customeImage);
                     $customerImagesArray = is_string($customeImage) ? json_decode($customeImage, true) : $customeImage;
     
                     if (json_last_error() !== JSON_ERROR_NONE) {
