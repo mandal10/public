@@ -486,7 +486,7 @@ class GoodReturnController extends Controller
                                             'total_amount'          => round($total_amt_after_gst,2) ??'',
                                             'added_by'          => $this->apiMaskedServices->userId() ??'',
                                         ];
-                        $this->goodReturnDetails->create($articleDetail);
+                        $goddReturnItemDetail = $this->goodReturnDetails->create($articleDetail);
 
                         #Update inventory qty
                         $totalQty = $getInventory->qty - $getArticle['qty'] ??'';
@@ -496,15 +496,16 @@ class GoodReturnController extends Controller
 
                         #Create Inventory History
                         $inventoryDataHistory = [
-                                                    'slug'            => $this->slugServices->smallSlug() ??'',
-                                                    'inventory_id'    => $getArticle['inventory_id'] ??'',
-                                                    'good_return_id'  => $goodReturnData->id ??'',
-                                                    'type'            => 4 ??'',
-                                                    'out_date'        => $this->slugServices->getCurrentDate()??'',
-                                                    'qty'             => $getArticle['qty'] ??'',
-                                                    'total_qty'       => $totalQty ??'',
-                                                    'amount'          => round($totalQty * $getInventory->selling_price,2) ??'',
-                                                    'added_by'        => $this->apiMaskedServices->userId() ??'',
+                                                    'slug'                 => $this->slugServices->smallSlug() ??'',
+                                                    'inventory_id'         => $getInventory->id ??'',
+                                                    'good_return_id'       => $goodReturnData->id ??'',
+                                                    'good_return_item_id'  => $goddReturnItemDetail->id ??'',
+                                                    'type'                 => 4 ??'',
+                                                    'out_date'             => $this->slugServices->getCurrentDate()??'',
+                                                    'qty'                  => $getArticle['qty'] ??'',
+                                                    'total_qty'            => $totalQty ??'',
+                                                    'amount'               => round($totalQty * $getInventory->selling_price,2) ??'',
+                                                    'added_by'             => $this->apiMaskedServices->userId() ??'',
                                                 ];
                         $this->inventoryHistory->create($inventoryDataHistory);
                     }
@@ -629,9 +630,39 @@ class GoodReturnController extends Controller
                                 ];
                 $getGoodReturn->update($billDetail);
 
-                #Delete Gr Items
+                #Delete Good return Items
                 if(count($request->deleteGrItem)){
-                    $this->goodReturnDetails->whereIn('id',$request->deleteGrItem)->delete();
+                    foreach($request->deleteGrItem as $goodReturnItemId){
+                        #Get Good return item  Details
+                        $goodReturnItemDetails = $this->goodReturnDetails->where('id',$goodReturnItemId)->first();
+                        if(!empty($goodReturnItemDetails)){
+                            #Get Inventory Details
+                            $getInventoryDetails = $this->inventory->whereId($goodReturnItemDetails->inventory_id)->first();
+                            if(!empty($getInventoryDetails)){
+                                $inevtoryQty = $getInventoryDetails->qty + $goodReturnItemDetails->qty;
+                                $getInventoryDetails->update(['qty' => $inevtoryQty ?? 0 ]);
+                                
+                                #Create Inventory History
+                                $inventoryDataHistory = [
+                                                            'slug'                 => $this->slugServices->smallSlug() ??'',
+                                                            'inventory_id'         => $getInventoryDetails->id ??'',
+                                                            'good_return_id'       => $request->id ??'',
+                                                            'good_return_item_id'  => $goodReturnItemDetails->id ??'',
+                                                            'type'                 => 4 ??'',
+                                                            'in_date'              => $this->slugServices->getCurrentDate()??'',
+                                                            'qty'                  => $getGoodReturnDetail->qty ??'',
+                                                            'total_qty'            => $inevtoryQty ??'',
+                                                            'amount'               => round($inevtoryQty * $getInventoryDetails->selling_price,2) ??'',
+                                                            'added_by'             => $this->apiMaskedServices->userId() ??'',
+                                                        ];
+                                $this->inventoryHistory->create($inventoryDataHistory);
+                            }
+                        }
+
+
+                        #Delete Good return item  Details
+                        $goodReturnItemDetails->delete();
+                    }
                 }
 
                 if(count($request->article)){
@@ -698,7 +729,12 @@ class GoodReturnController extends Controller
                                                         'amount'          => round($totalInventory * $getInventory->selling_price, 2) ??'',
                                                         'updated_by'      => $this->apiMaskedServices->userId() ??'',
                                                     ];
-                            $this->inventoryHistory->where('good_return_id',$request->id)->update($inventoryDataHistory);
+                            $this->inventoryHistory->where([
+                                                             'good_return_id'       => $request->id,
+                                                             'good_return_item_id'  => $getGodReturnVDetails->id
+                                                           ])->update($inventoryDataHistory);
+
+
                         }
                     }
                 }
@@ -732,5 +768,68 @@ class GoodReturnController extends Controller
                                     ],$this->error_code);
         }
     }
+    
+    /**
+     * @method  Delete Good return 
+     * @param Good Return id
+     * @return response
+     */
+    public function deleteGoodReturn($goodReturnId)
+    {
+        try{
+            $getGoodReturns = $this->goodReturn->whereId($goodReturnId)->first();
+            
+            if(!empty($getGoodReturns)){
+                $getGoodReturnDetails = $getGoodReturns->goodReturnDetail()->get();
 
+                foreach($getGoodReturnDetails as $getGoodReturnDetail){
+                    $getInventoryDetails = $this->inventory->whereId($getGoodReturnDetail->inventory_id)->first();
+                    if(!empty($getInventoryDetails)){
+                        $inevtoryQty = $getInventoryDetails->qty + $getGoodReturnDetail->qty;
+                        $getInventoryDetails->update(['qty' => $inevtoryQty ??0 ]);
+                    }
+                    #Delete good return details
+                    $this->goodReturnDetails->whereId($getGoodReturnDetail->id)->delete();
+
+                    #Create Inventory History
+                    $inventoryDataHistory = [
+                                                'slug'                 => $this->slugServices->smallSlug() ??'',
+                                                'inventory_id'         => $getInventoryDetails->id ??'',
+                                                'good_return_id'       => $goodReturnId ??'',
+                                                'good_return_item_id'  => $getGoodReturnDetail->id ??'',
+                                                'type'                 => 4 ??'',
+                                                'in_date'              => $this->slugServices->getCurrentDate()??'',
+                                                'qty'                  => $getGoodReturnDetail->qty ??'',
+                                                'total_qty'            => $inevtoryQty ??'',
+                                                'amount'               => round($inevtoryQty * $getInventoryDetails->selling_price,2) ??'',
+                                                'added_by'             => $this->apiMaskedServices->userId() ??'',
+                                            ];
+                    $this->inventoryHistory->create($inventoryDataHistory);
+
+                }
+                $getGoodReturns->delete();
+                #Delete Good Return From inventory history
+                $this->inventoryHistory->where('good_return_id',$getGoodReturns->id)->delete();
+
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Good Return Deleted Successfully !!', 
+                                        ],$this->success_code);   
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Good Return Not Found !!', 
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Delete Good Return Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }

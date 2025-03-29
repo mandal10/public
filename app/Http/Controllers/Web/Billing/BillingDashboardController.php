@@ -14,6 +14,7 @@ use App\Models\OrderItemStatus;
 use App\Models\Payment;
 use App\Models\PettyCash;
 use App\Services\AuthInfo;
+use App\Services\BillDashboard;
 use App\Services\LogServices;
 use App\Trait\StatusTrait;
 use Carbon\Carbon;
@@ -54,13 +55,17 @@ class BillingDashboardController extends Controller
     #Bind order Detail Model
     protected $orderDetail;
 
+    #Bind billDashboard Services
+    protected $billDashboard;
+
     public function __construct(      
                                     LogServices $logServices,
                                     Customer    $customer,
                                     Order       $order,
                                     AuthInfo    $authInfo,
                                     Payment     $payment,
-                                    PettyCash   $pettyCash
+                                    PettyCash   $pettyCash,
+                                    BillDashboard $billDashboard,
                                 )
     {
         $this->customer        = $customer;
@@ -69,6 +74,7 @@ class BillingDashboardController extends Controller
         $this->authInfo        = $authInfo;
         $this->payment         = $payment;
         $this->pettyCash       = $pettyCash;
+        $this->billDashboard   = $billDashboard;
     }
  
     /**
@@ -111,79 +117,12 @@ class BillingDashboardController extends Controller
     public function Dashboard(Request $request)
     {
         try{
-            $cardPayment   = 0;
-            $cashPayment   = 0;
-            $upiPayment    = 0;
-            $totalExpenses = 0;
-
-            $pettyCashList =  $this->pettyCash->orderBy('id','DESC');
-            if(isset($request->fromDate) && isset($request->toDate))
-            {   
-                session(['fromDate' => $request->fromDate ?? '']);
-                session(['toDate'   => $request->toDate ?? '']);
-
-                $pettyCashLists   = $pettyCashList->whereDate('created_at','>=',$request->fromDate)
-                                                  ->whereDate('created_at','<=',$request->toDate);
-                $filteredPayments =  $this->payment->whereDate('created_at','>=',$request->fromDate)
-                                                   ->whereDate('created_at','<=',$request->toDate)->get();
-                if(isset($filteredPayments) && sizeof($filteredPayments) > 0)
-                foreach($filteredPayments as $index => $value)
-                    {
-                    $paymentWithType =  json_decode($value['amount_with_payment_type'],true);
-                    if($paymentWithType != null)
-                        {
-                            $cashPayment     += isset($paymentWithType['cash']) ? (int)$paymentWithType['cash'] : 0;
-                            $cardPayment     += isset($paymentWithType['card']) ? (int)$paymentWithType['card'] : 0;
-                            $upiPayment      += isset($paymentWithType['upi'])  ? (int)$paymentWithType['upi'] : 0;
-                        }
-                    }
-
-                    $pettyCashData = $this->pettyCash->whereDate('created_at','>=',$request->fromDate)
-                                                    ->whereDate('created_at','<=',$request->toDate)->get();
-                    if($pettyCashData)
-                    {
-                        $totalExpenses = $pettyCashData->sum('amount');
-                    }
-            }else{
-                session(['fromDate' =>  null]);
-                session(['toDate'   =>  null]);
-
-               $pettyCashLists  =  $pettyCashList->whereDate('created_at' ,'=',Carbon::now());
-               $todaysPayment   =  $this->payment->whereDate('created_at','=',Carbon::now())->get();
-               if(isset($todaysPayment) && sizeof($todaysPayment) > 0)
-               foreach($todaysPayment as $index => $value)
-                {
-                   $paymentWithType =  json_decode($value['amount_with_payment_type'],true);
-                   if($paymentWithType != null)
-                   {
-                        $cashPayment     += isset($paymentWithType['cash']) ? (int)$paymentWithType['cash'] : 0;
-                        $cardPayment     += isset($paymentWithType['card']) ? (int)$paymentWithType['card'] : 0;
-                        $upiPayment      += isset($paymentWithType['upi'])  ? (int)$paymentWithType['upi'] : 0;
-                   }
-                }
-                $pettyCashData = $this->pettyCash->whereDate('created_at','=',Carbon::now())->get();
-                if($pettyCashData)
-                {
-                    $totalExpenses = $pettyCashData->sum('amount');
-                }
-            }
-            $totalCredit = isset($cashPayment) && isset($cardPayment) && isset($upiPayment)? $cashPayment + $upiPayment + $cardPayment : 0;
-            $totalClosingBalance = isset($totalCredit) && isset($totalExpenses) ? $totalCredit - $totalExpenses : 0;
+           $data =  $this->billDashboard->getBillDashboard($request);
            if($request->ajax())
            {
-                $pettyData = DataTables::of($pettyCashLists)
-                ->editColumn('amount',function($row){
-                    return " ₹".$row->amount;
-                })
-                ->editColumn('payment_type',function($row){
-                    return str()->ucfirst($row->payment_type);
-                })
-                ->with(['cashPayment' => $cashPayment,'cardPayment' => $cardPayment,'upiPayment' => $upiPayment,'totalCredit' => $totalCredit,'totalExpenses' => isset($totalExpenses) ? $totalExpenses : 0,'totalClosingBalance' => isset($totalClosingBalance) ? $totalClosingBalance : 0])
-                ->rawColumns(['amount','payment_type'])
-                ->make(true);
-                return $pettyData;
+                return $data;
            }
-           return view('Billing.dashboard.dashboard')->with(['cashPayment' => $cashPayment,'cardPayment' => $cardPayment ,'upiPayment' => $upiPayment]);
+           return view('Billing.dashboard.dashboard')->with(['cashPayment' => $data['cashPayment'],'cardPayment' => $data['cardPayment'] ,'upiPayment' => $data['upiPayment']]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' Dashboard() function','MFD_Web');
