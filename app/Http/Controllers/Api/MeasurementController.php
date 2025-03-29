@@ -21,6 +21,7 @@ use App\Models\OrderItemStatus;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Log;
 use App\Models\Garments;
+use App\Models\Payment;
 
 
 class MeasurementController extends Controller
@@ -49,7 +50,7 @@ class MeasurementController extends Controller
             $query = Customer::where('measurment_status', '0')
                 ->where('measurment_assign_to', $userId)
                 ->with('getsalesManDetails')
-                ->orderByDesc('id');
+                ->orderByDesc('updated_at');
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
                     $q->where('id', 'LIKE', "%$search%")
@@ -70,7 +71,7 @@ class MeasurementController extends Controller
                     'customer_name' => optional($order)->name,
                     'customer_mob' => optional($order)->contact,
                     'profile_picture' => $this->getS3urls(optional($order)->avtar),
-                    'date_time' => $order->created_at,
+                    'date_time' => $order->updated_at,
                     // 'order_id' => $order->id,
                     'salesman_name' => optional($order->getsalesManDetails)->name,
                 ];
@@ -114,7 +115,7 @@ class MeasurementController extends Controller
             $custId = $request->custumer_id;
             if ($request->order_id) {
                 $orderId = $request->order_id;
-                $orderData =  Order::where('order_no', $orderId)->with('salesman')->first();
+                $orderData =  Order::where('order_no', $orderId)->where('order_add_from', '2')->with('salesman')->first();
                 if ($orderData) {
                     $orData = [
                         "date_time" => $orderData->created_at,
@@ -127,19 +128,31 @@ class MeasurementController extends Controller
                 } else {
                     $orData = [];
                 }
-            } else {
+            } 
+            else {
                 $orderId = $request->order_id;
-                $orderData =  Order::where('customer_id', $custId)->with('salesman')->get();
-                if ($orderData) {
-                    foreach($orderData as $orderDatas)
-                    $orData[] = [
-                        "date_time" => $orderDatas->created_at,
-                        "order_no" =>$orderDatas->order_no,
-                        "selsman_name" => $orderDatas->salesman->name,
-                        "delivery_date" => $orderDatas->delivery_date,
-                        "total_item" => $orderDatas->total_item,
-                        "order_id"   => $orderDatas->id
-                    ];
+                $orderData = Order::where('customer_id', $custId)->where('order_add_from', '2')
+                                  ->with('salesman')
+                                  ->orderByDesc('id')
+                                  ->get();
+            
+                $orData = []; // Ensure array is initialized
+            
+                if ($orderData->isNotEmpty()) { // Check if the result is not empty
+                    foreach ($orderData as $orderDatas) { // Add curly braces here
+                        $totalPaid = Payment::where('order_id', $orderDatas->id)->sum('paid_amount');
+            
+                        $orData[] = [
+                            "date_time"     => $orderDatas->created_at,
+                            "order_no"      => $orderDatas->order_no,
+                            "selsman_name"  => $orderDatas->salesman->name ?? 'N/A', // Prevent error if no salesman
+                            "delivery_date" => $orderDatas->delivery_date,
+                            "total_item"    => $orderDatas->total_item,
+                            "order_id"      => $orderDatas->id,
+                            "total_amount"  => $orderDatas->total_payment, // Fixed incorrect value (was $orderDatas->id)
+                            "paid_amount"   => $totalPaid
+                        ];
+                    }
                 } else {
                     $orData = [];
                 }
@@ -1050,15 +1063,16 @@ class MeasurementController extends Controller
     {
         try {
             $userId = $this->apiMaskedServices->userId();
-
+    
             $search = request()->input('search');
             $page = request()->input('page', 1);
             $pageLength = request()->input('page_length', 10);
-
+    
             // Build query with conditions
             $query = Order::where('order_add_from', '2')
                 ->with('customer')
                 ->orderBy('id', 'DESC');
+    
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
                     $q->where('id', 'LIKE', "%$search%")
@@ -1067,21 +1081,26 @@ class MeasurementController extends Controller
                         ->orWhere('contact', 'LIKE', "%$search%");
                 });
             }
-
+    
             // Get paginated results
             $ordersPaginated = $query->paginate($pageLength, ['*'], 'page', $page);
             $orderCount = $ordersPaginated->total();
-
+    
             if ($ordersPaginated->isNotEmpty()) {
                 $responseData = $ordersPaginated->groupBy(function ($order) {
                     return $order->customer->id;
                 })->map(function ($ordersGroup) {
+                    $allOrdersAdvancePaid = $ordersGroup->every(function ($order) {
+                        return $order->advance_payment_status == 1;
+                    });
+    
                     return [
                         'customer_id_primarykey' => $ordersGroup->first()->customer->id,
                         'customer_id' => $ordersGroup->first()->customer->customer_id,
                         'customer_name' => $ordersGroup->first()->customer->name,
                         'customer_mob' => $ordersGroup->first()->customer->contact,
                         'profile_picture' => $this->getS3urls($ordersGroup->first()->customer->avtar),
+                        'orders_advance_paid' => $allOrdersAdvancePaid, // true if all orders have advance_payment_status = 1
                         'orders' => $ordersGroup->map(function ($order) {
                             return [
                                 'date_time' => $order->created_at,
@@ -1094,7 +1113,7 @@ class MeasurementController extends Controller
                         }),
                     ];
                 });
-
+    
                 $responseData = [
                     'customerData' => $responseData->values()->toArray(),
                     'total_order_count' => $orderCount,
@@ -1103,16 +1122,17 @@ class MeasurementController extends Controller
                     'total_pages' => $ordersPaginated->lastPage(),
                     'per_page' => $ordersPaginated->perPage(),
                 ];
-
+    
                 $response = apiResponse($this->success_code, $this->success, "Data retrieved successfully", $responseData);
             } else {
                 $response = apiResponse($this->success_code, $this->success, "No orders found", []);
             }
         } catch (\Exception $e) {
             Log::channel('Exception')->info("mesurementCustomerListMeasurementOrder FUNCTION EXCEPTION : " . $e->getMessage());
-            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+            $response = apiResponse($this->error_code, $this->error, "Something went wrong", []);
         }
-        Log::channel('Measurement')->info(" mesurementCustomerListMeasurementOrder Response: " . json_encode($response));
+        Log::channel('Measurement')->info("mesurementCustomerListMeasurementOrder Response: " . json_encode($response));
         return $response;
     }
+    
 }

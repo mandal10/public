@@ -11,11 +11,14 @@ use App\Models\Role;
 use App\Models\Tailor;
 use App\Models\User;
 use App\Services\LogServices;
+use App\Trait\StatusTrait;
 use Carbon\Carbon;
 use Yajra\DataTables\Facades\DataTables;
 
 class FactoryHeadReportController extends Controller
 {
+     use StatusTrait;
+
       #Bind LogServices
       protected $logServices;
 
@@ -74,10 +77,55 @@ class FactoryHeadReportController extends Controller
      * @param request
      * @return DataTable
      */
-    public function FactoryHeadTailor(Request $request)
+    public function FactoryHeadTailor(Request $request,$tailorSlug)
     {
         try{
-            return view('Admin.Reports.factoryHead.factory-head-tailor-report');
+            $tailor = $this->tailor->firstWhere('slug',$tailorSlug);
+            if(!$tailor)
+            {
+                $notification = [
+                    'alert-type' => "error",
+                    'message'    => "Tailor not found !!"
+                ];
+                return redirect()->back()->with($notification);
+            }
+            $orderItemsInfo = $this->orderDetail->with('getOrder:id,order_no,customer_id,added_by','getGarments:id,name','getOrder.getCustomer:customer_id,id,name,contact,customer_id','getOrder.salesman')->where('assign_to',$tailor->id);
+            if($request->ajax())
+            {
+               $tailorReport =  DataTables::of($orderItemsInfo)
+                                ->editColumn('order_no',function($row){
+                                                    return isset($row->getOrder) ? $row->getOrder->order_no : '---';
+                                                })
+                                                ->editColumn('item_name',function($row){
+                                                    return isset($row->getGarments) ? $row->getGarments->name : '---';
+                                                })
+                                                ->editColumn('customer_id',function($row){
+                                                    return isset($row->getOrder->getCustomer) ? $row->getOrder->getCustomer->customer_id : '---';
+                                                })
+                                                ->editColumn('customer_name',function($row){
+                                                    return isset($row->getOrder->getCustomer) ? $row->getOrder->getCustomer->name : '---';
+                                                })
+                                                ->editColumn('salesman',function($row){
+                                                    return isset($row->getOrder->salesman) ? $row->getOrder->salesman->name : '---';
+                                                })
+                                                ->editColumn('design_image',function($row){
+                                                    $html = '<div class="Trial_Image">';
+                                                    if (isset($row->garment_photo) && !empty($row->garment_photo) && (is_array($row->garment_photo) || str()->isJson($row->garment_photo)) && ($row->garment_photo != "null")) {
+                                                        foreach (json_decode($row->garment_photo, true) as $image) {
+                                                            $html .= '<img class="Design_Image_td" src="'. $this->imageBaseurl.$image .'" alt="Design Image">';
+                                                                }
+                                                            } else {
+                                                                $html .= 'No Images';
+                                                            }
+                                                            $html .= '</div>';
+                                                    
+                                                    return $html;
+                                                 })
+                                       ->rawColumns(['item_name','customer_id','customer_name','salesman','design_image'])
+                                       ->make(true);
+               return $tailorReport;
+            }
+            return view('Admin.Reports.factoryHead.factory-head-tailor-report')->with(['tailor' => $tailor]);
         }catch(\Throwable $e) {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller . ' in FactoryHeadTailor()','MFD_Web');
             $notification = [
@@ -144,10 +192,10 @@ class FactoryHeadReportController extends Controller
             $allTailors = $this->tailor->with(['getItemDetail','getIncentive'])
                 ->withSum('getIncentive as t_stich_amount','tailor_amount')
                 ->withSum(['getIncentive as t_advance_amount' => function($q){
-                    $q->where('comment','Advance')->where('transaction_type',2);
+                    $q->where('transaction_type',2);
                 }],'amount')
                 ->withSum(['getIncentive as t_amount' => function($q1){
-                    $q1->where('comment','Incentive')->where('transaction_type',1);
+                    $q1->where('transaction_type',1);
                 }],'amount')
                 ->withCount('getItemDetail as article_count');
 
@@ -193,6 +241,26 @@ class FactoryHeadReportController extends Controller
         } catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller . ' in tailorReportData()','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+         return redirect()->back()->with($notification);
+        }
+    }
+
+     /**
+     * @method helps to make alteration report (GET)
+     * @param request
+     * @return DataTable
+     */
+    public function alterationReportData(Request $request)
+    {
+        try{
+
+        } catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller . ' in alterationReportData()','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'

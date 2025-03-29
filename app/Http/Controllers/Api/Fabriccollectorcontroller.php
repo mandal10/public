@@ -42,7 +42,7 @@ class Fabriccollectorcontroller extends Controller
 
         // Build query with conditions
         $query = OrderItemStatus::whereNotIn('fabric_collector_status',[0, 4])
-            ->with(['customer', 'salesman.role', 'item.getInventory','item.getGarments'])->orderBy('updated_at', 'desc');
+            ->with(['customer', 'ordersdetail','salesman.role', 'item.getInventory','item.getGarments'])->orderBy('updated_at', 'desc');
 
         if ($search) {
             $query->whereHas('customer', function ($q) use ($search) {
@@ -80,7 +80,7 @@ class Fabriccollectorcontroller extends Controller
                     'mf_id'          => optional($orderStatus->item)->mfid ?? 'N/A',
                     'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                     'fabric_image'   => $imageUrl ?? 'N/A',
-                    'order_by'       => ($orderStatus->item->getOrder->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
+                    'order_by'       => ($orderStatus->ordersdetail->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
                 ];
             });
             $responseData = [
@@ -185,11 +185,11 @@ class Fabriccollectorcontroller extends Controller
                 $audioUrl = isset($firstAudio) ? getS3urls($firstAudio) : null;
     
                 if ($query->item->getGarments->body_type == 'UB') {
-                    $details =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '2')->select('key', 'value')->get();
+                    $details =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '2')->select('key', 'value')->get();
                 } elseif ($query->item->getGarments->body_type == 'UB') {
-                    $details =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '3')->select('key', 'value')->get();
+                    $details =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
                 }
-                $length =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
+                $length =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
                 foreach ($details as $da) {
                     $upper_body[$da->key] = $da->value;
                 }
@@ -285,11 +285,11 @@ class Fabriccollectorcontroller extends Controller
                 $audioUrl = isset($firstAudio) ? getS3urls($firstAudio) : null;
     
                 if ($query->item->getGarments->body_type == 'UB') {
-                    $details =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '2')->select('key', 'value')->get();
+                    $details =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '2')->select('key', 'value')->get();
                 } elseif ($query->item->getGarments->body_type == 'UB') {
-                    $details =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '3')->select('key', 'value')->get();
+                    $details =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
                 }
-                $length =  MeasurmentDetail::where('order_id', $checkStatus->order_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
+                $length =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
                 foreach ($details as $da) {
                     $upper_body[$da->key] = $da->value;
                 }

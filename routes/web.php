@@ -24,11 +24,14 @@ use App\Http\Controllers\Web\ItemController;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\MeasurementTimeController;
 use App\Http\Controllers\Web\OrderController;
+use App\Http\Controllers\Web\ReportsControllers\AlterationDelayedController;
+use App\Http\Controllers\Web\ReportsControllers\BillingReportController;
 use App\Http\Controllers\Web\ReportsControllers\DelayedOrdersController;
 use App\Http\Controllers\Web\REportsControllers\FactoryHeadReportController;
 use App\Http\Controllers\Web\ReportsControllers\GarmentReportController;
 use App\Http\Controllers\Web\ReportsControllers\InhouseReportController;
 use App\Http\Controllers\Web\ReportsControllers\InventoryReportController;
+use App\Http\Controllers\Web\ReportsControllers\ItemTrackReportController;
 use App\Http\Controllers\Web\ReportsControllers\PatterCutterReportController;
 use App\Http\Controllers\Web\ReportsControllers\SalesmanReportController;
 use App\Http\Controllers\Web\TailorController;
@@ -162,7 +165,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     #Fabric Selling
     Route::get('/fabric-selling', [FabricSellingController::class, 'FabricSelling'])->name('fabric-selling');
     Route::get('/fabric-selling-view/{id}', [FabricSellingController::class, 'FabricSellingView'])->name('fabric-selling-view');
-    Route::get('/fabric-selling-billing-history', [FabricSellingController::class, 'FabricSellingBillHistory'])->name('fabric-selling-billing-history');
+    Route::get('/fabric-selling-billing-history/{id}', [FabricSellingController::class, 'FabricSellingBillHistory'])->name('fabric-selling-billing-history');
     
     #Report -- Salesman
     Route::get('/salesman-report', [SalesmanReportController::class, 'SalesmanReport'])->name('salesman-report');
@@ -200,16 +203,22 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/factory-head-alteration-report', [FactoryHeadReportController::class, 'FactoryHeadAlteration'])->name('factory-head-alteration-report');
     Route::get('render-factory-head-partial-view',[FactoryHeadReportController::class,'renderPartialView'])->name('render-factory-head-partial-view');
     Route::get('factory-head-tailor-partial-view',[FactoryHeadReportController::class,'tailorReportData'])->name('factory-head-tailor-partial-view');
-    
-    Route::get('/item-track-report', [AdminController::class, 'ItemTrackReport'])->name('item-track-report');
-    Route::get('/item-track-report-order-details', [AdminController::class, 'ItemTrackReportOrderDetails'])->name('item-track-report-order-details');
-    Route::get('/item-track-report-history', [AdminController::class, 'ItemTrackReportHistory'])->name('item-track-report-history');
-    Route::get('/alteration-delayed', [AdminController::class, 'AlterationDelayed'])->name('alteration-delayed');
-    Route::get('/billing-report', [AdminController::class, 'BillingReport'])->name('billing-report');
+    Route::get('factory-head-alteration-partial-view',[FactoryHeadReportController::class,'alterationReportData'])->name('factory-head-alteration-partial-view');
+
+    #Report -- ItemTrack Report
+    Route::get('/item-track-report', [ItemTrackReportController::class, 'ItemTrackReport'])->name('item-track-report');
+    Route::get('/item-track-report-order-details/{id}', [ItemTrackReportController::class, 'ItemTrackReportOrderDetails'])->name('item-track-report-order-details');
+    Route::get('/item-track-report-history/{id}', [ItemTrackReportController::class, 'ItemTrackReportHistory'])->name('item-track-report-history');
+
+   #Report -- Alteration Delayed
+    Route::get('/alteration-delayed', [AlterationDelayedController::class, 'AlterationDelayed'])->name('alteration-delayed');
+
+    #Report -- Billing Report
+    Route::get('/billing-report', [BillingReportController::class, 'BillingReport'])->name('billing-report');
+    Route::get('/credit-outstanding', [BillingReportController::class, 'CreditOutstanding'])->name('credit-outstanding');
+    Route::get('/credit-outstanding-details/{id}', [BillingReportController::class, 'CreditOutstandingDetails'])->name('credit-outstanding-details');
+
     Route::get('/billing-report-cash-listing', [AdminController::class, 'BillingReportCashListing'])->name('billing-report-cash-listing');
-    Route::get('/credit-outstanding', [AdminController::class, 'CreditOutstanding'])->name('credit-outstanding');
-    Route::get('/credit-outstanding-details', [AdminController::class, 'CreditOutstandingDetails'])->name('credit-outstanding-details');
-    
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(function () {
@@ -247,11 +256,31 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/dashboard', [BillingDashboardController::class, 'Dashboard'])->name('dashboard');
     Route::get('get-petty-cash-list',[BillingDashboardController::class,'showPettyCashList'])->name('get-petty-cash-list');
     Route::post('add-petty-cash',[BillingDashboardController::class,'addPettyCash'])->name('add-petty-cash');
+
+    #Cash Listing
     Route::get('/cash-listing', [BillingDashboardController::class, 'CashListing'])->name('cash-listing');
     Route::get('/cash-listing-advance-partial',[BillingDashboardController::class,'partialAdvanceCashListing'])->name('cash-listing-advance-partial');
     Route::get('cash-listing-delivery-partial',[BillingDashboardController::class,'partialDeliveryCashListing'])->name('cash-listing-delivery-partial');
     Route::get('cash-listing-credit-partial',[BillingDashboardController::class,'partialCreditCashListing'])->name('cash-listing-credit-partial');
     Route::get('render-cash-listing-partial-views',[BillingDashboardController::class,'renderCashPartialViews'])->name('render-cash-listing-partial-views');
+    
+    #Card Listing 
+    Route::get('card-listing',[BillingDashboardController::class,'cardListing'])->name('card-listing');
+    Route::get('render-card-listing-partial-views',[BillingDashboardController::class,'renderCardPartialViews'])->name('render-card-listing-partial-views');
+    Route::get('/card-listing-advance-partial',[BillingDashboardController::class,'partialAdvanceCardListing'])->name('card-listing-advance-partial');
+    Route::get('card-listing-delivery-partial',[BillingDashboardController::class,'partialDeliveryCardListing'])->name('card-listing-delivery-partial');
+    Route::get('card-listing-credit-partial',[BillingDashboardController::class,'partialCreditCardListing'])->name('card-listing-credit-partial');
+
+    #Upi Listing
+    Route::get('upi-listing',[BillingDashboardController::class,'upiListing'])->name('upi-listing');
+    Route::get('render-upi-listing-partial-views',[BillingDashboardController::class,'renderUpiPartialViews'])->name('render-upi-listing-partial-views');
+    Route::get('/upi-listing-advance-partial',[BillingDashboardController::class,'partialAdvanceUpiListing'])->name('upi-listing-advance-partial');
+    Route::get('upi-listing-delivery-partial',[BillingDashboardController::class,'partialDeliveryUpiListing'])->name('upi-listing-delivery-partial');
+    Route::get('upi-listing-credit-partial',[BillingDashboardController::class,'partialCreditUpiListing'])->name('upi-listing-credit-partial');
+
+
+
+
 
     #Fabric selling
     Route::get('/fabric-selling', [BillingFabricSellingController::class, 'FabricSelling'])->name('fabric-selling');
@@ -259,7 +288,6 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('fabric-selling-payment',[BillingFabricSellingController::class,'fabricSellingPaymentRecieved'])->name('fabric-selling-payment');
     Route::get('fabric-selling-bill-history/{id}',[BillingFabricSellingController::class,'getBillHistory'])->name('fabric-selling-bill-history');
     
-
     Route::get('/customer-order-details', [BillingController::class, 'CustomerOrderDetails'])->name('customer-order-details');
 
     Route::get('submit-credit-bill-payment',[AdvanceCustomerController::class,'payCreditBill'])->name('submit-credit-bill-payment');
@@ -270,9 +298,6 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('fabric-selling-credit-bill-history-list/{id}',[AdvanceCustomerController::class,'fsCreditBillHistoryList'])->name('fabric-selling-credit-bill-history-list');
     Route::get('submit-fabric-credit-bill-payment',[AdvanceCustomerController::class,'submitFabricCreditBill'])->name('submit-fabric-credit-bill-payment');
     Route::get('render-bill-pdf-view',[AdvanceCustomerController::class,'billPdfView'])->name('render-bill-pdf-view');
-    
-    
-
 });
 
 

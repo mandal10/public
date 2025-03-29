@@ -110,41 +110,16 @@ class AdminController extends Controller
    
 
 
-    public function ItemTrackReport()
-    {
-        return view('Admin.Reports.item-track-report');
-    }
-    public function ItemTrackReportOrderDetails()
-    {
-        return view('Admin.Reports.item-track-report-order-details');
-    }
-    public function ItemTrackReportHistory()
-    {
-        return view('Admin.Reports.item-track-report-history');
-    }
-
-
-    public function AlterationDelayed()
-    {
-        return view('Admin.Reports.alteration-delayed');
-    }
-
     
-    public function BillingReport()
-    {
-        return view('Admin.Reports.billing-report');
-    }
+
+
+   
+
+   
     public function BillingReportCashListing()
     {
         return view('Admin.Reports.billing-report-cash-listing');
     }
-    public function CreditOutstanding()
-    {
-        return view('Admin.Reports.credit-outstanding');
-    }
-    public function CreditOutstandingDetails()
-    {
-        return view('Admin.Reports.credit-outstanding-details');
-    }
+  
    
 }

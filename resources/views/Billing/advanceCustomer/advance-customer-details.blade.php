@@ -100,7 +100,7 @@
                                             <h4>₹{{isset($order) ? number_format($order->total_payment , 2) : 'NA'}} </h4>
                                         </div>
                                     </div>
-                                    <a class="view_btn" href="#">View Breakup</a>
+                                    <a class="view_btn" data-toggle="modal" data-target="#viewBreakup">View Breakup</a>
                                 </div>
                             </div>
                             <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4" id="pay_advance_div" 
@@ -474,6 +474,144 @@
                                 </div>
                                 {{-- start of partial --}}
                                 {{-- end of partial --}}
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <div class="modal" id="viewBreakup" >
+                <div class="modal-dialog modal-dialog-centered view_breakup">
+                    <div class="modal-content">
+                        <div class="modal-header deleteModalHeader">
+                            <h4 class="modal-title">View Breakup</h4>
+                            <button type="button" id="pay_advance_modal" class="close" data-dismiss="modal">&times;</button>
+                        </div>
+                        <div class="modal-body view_breakup_body pb-0">
+                            <h1 class="pay_heading">Order Details</h1>
+                            <div class="item_name_box">
+                                <div class="row">
+                                    <div class="col-md-4 col-sm-4 col-6">
+                                        <div class="item_name_box1 mb-3">
+                                            <p class="item_name">Customer Name</p>
+                                            <p class="item_Shirt">{{isset($order->customer) ? $order->customer->name : 'Customer'}}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 col-sm-4 col-6">
+                                        <div class="item_name_box1 mb-3">
+                                            <p class="item_name">Customer ID</p>
+                                            <p class="item_Shirt">{{isset($order->customer) ? $order->customer->customer_id : 'NA'}}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 col-sm-4 col-6">
+                                        <div class="item_name_box1 mr_btn">
+                                            <p class="item_name">Phone No.</p>
+                                            <p class="item_Shirt">{{isset($order->customer) ? $order->customer->contact : 'NA'}}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 col-sm-4 col-6">
+                                        <div class="item_name_box1 mr_btn">
+                                            <p class="item_name">Order Created At</p>
+                                            <p class="item_Shirt">{{isset($order->created_at) ? date('d-m-Y',strtotime($order->created_at)) : 'NA'}}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 col-sm-4 col-6">
+                                        <div class="item_name_box1 mr_btn">
+                                            <p class="item_name">Order From</p>
+                                            <p class="item_Shirt">{{isset($order->salesman) && isset($order->order_add_from) && $order->order_add_from == 1 ? $order->salesman->name .'|Salesman' : $order->salesman->name.'|Measurement'}}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 col-sm-4 col-6">
+                                        <div class="item_name_box1 mr_btn">
+                                            <p class="item_name">Order Delivery Date</p>
+                                            <span class="item_Shirt" id="paid_advance">{{isset($order) ? $order->delivery_date : ''}}</span>
+                                        </div>
+                                    </div>
+                                   
+                                </div>
+                            </div>
+                            @if (sizeof($order->orderDetail) > 0 && isset($order->orderDetail))
+                            @foreach ($order->orderDetail as $index =>$item)
+                            <div class="view_article_content">
+                                <div class="view_breakup_item_name">
+                                <h1 class="pay_heading">{{isset($item->getGarments) ? $item->getGarments->name: 'NA'}}</h1>
+                                <div class="item_name_box">
+                                    <div class="row">
+                                        <div class="col-md-4 col-sm-4 col-6">
+                                            <div class="item_name_box1 mb-3">
+                                                <p class="item_name">Stitching Price</p>
+                                                <p class="item_Shirt">₹{{ isset($item) ?  number_format($item->stitching_amount , 2) : '0' }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-4 col-6">
+                                            <div class="item_name_box1 mb-3">
+                                                <p class="item_name">Embroidery Amonut</p>
+                                                <p class="item_Shirt">₹{{ isset($item) ?  number_format($item->embroidery_amount  , 2) : '0' }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-4 col-6">
+                                            <div class="item_name_box1 mr_btn">
+                                                <p class="item_name">Fabric Amount</p>
+                                                <p class="item_Shirt">₹{{ isset($item) ?  number_format(($item->fabric_amount) , 2) : '0' }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-4 col-6">
+                                            <div class="item_name_box1 mr_btn">
+                                                <p class="item_name">Quantity</p>
+                                                <p class="item_Shirt">₹{{ isset($item) ?   $item->qty : '0' }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-4 col-6">
+                                            <div class="item_name_box1 mr_btn">
+                                                <p class="item_name">Total fabric Amount</p>
+                                                <p class="item_Shirt">₹{{ isset($item) ?  number_format(($item->fabric_amount * $item->qty) , 2) : '0' }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-4 col-6">
+                                            <div class="item_name_box1 mr_btn">
+                                                <p class="item_name">Total Amount</p>
+                                                <span class="item_Shirt" id="paid_advance">₹{{ isset($item) ?  number_format($item->total_amount , 2) : '0' }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-4 col-6 mt-2">
+                                            <div class="item_name_box1 mr_btn">
+                                                <p class="item_name">Delivery Date</p>
+                                                <span class="item_Shirt" id="paid_advance">{{ isset($item) ?  $item->delivery_date : '' }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            @endforeach
+                            @endif
+
+                            <div class="view-breakup-total">
+                                <div class="view-breakup-content">
+                                    <div class="view-breakup-text">
+                                        <p>Total Item</p>
+                                        <p>{{isset($order->orderDetail) ? sizeof($order->orderDetail) : 0}}</p>
+                                    </div>
+                                    <div class="view-breakup-text">
+                                        <p>Total Fabric Amt</p>
+                                        <p>₹{{isset($order) ? $order->fabric_amount : 0}}</p>
+                                    </div>
+                                    <div class="view-breakup-text">
+                                        <p>Total Stitching Amt</p>
+                                        <p>₹{{isset($order) ? $order->stitching_amount : 0}}</p>
+                                    </div>
+                                    <div class="view-breakup-text">
+                                        <p>Total Discount Amt</p>
+                                        <p>₹{{isset($order) ? $order->discount_amount : 0}}</p>
+                                    </div>
+                                    <div class="view-breakup-text">
+                                       <strong>
+                                        <p>Total Order Amt</p>
+                                       </strong>
+                                       <strong>
+                                        <p>₹{{isset($order) ? $order->total_payment : 0}}</p>
+                                       </strong>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 

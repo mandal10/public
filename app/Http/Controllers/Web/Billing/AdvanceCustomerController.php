@@ -98,11 +98,20 @@ class AdvanceCustomerController extends Controller
                     return isset($row->customer) ?  '<a class="user_link" href="'. route('advance-customer-details',['id' => $row->slug]) .'"> '.$row->customer->customer_id.'</a>': $row->customer_id;
                 })
                 ->addColumn('customer_name',function($row){
-                    return  '<div class="Trial_Image">
-                                <img class="Design_Image_td"
-                                    src="'. (isset($row->customer->avtar) ?  $this->imageBaseurl.$row->customer->avtar : url('/assets/images/profile2.jpg')) .'"
-                                    alt="Customer Image">'.$row->customer->name.'
-                            </div>';
+                    // return  '<div class="Trial_Image">
+                    //             <img class="Design_Image_td"
+                    //                 src="'. (isset($row->customer->avtar) ?  $this->imageBaseurl.$row->customer->avtar : url('/assets/images/profile2.jpg')) .'"
+                    //                 alt="Customer Image">'.$row->customer->name.'
+                    //         </div>';
+
+                    $imageUrl = isset($row->customer->avtar) ? $this->imageBaseurl.$row->customer->avtar : url('/assets/images/profile2.jpg');
+                    return '
+                    <div class="Trial_Image">
+                        <a href="#" data-bs-toggle="modal" data-bs-target="#imageModal" onclick="imageEnlarge(\''.$imageUrl.'\')">
+                            <img class="Design_Image_td" src="'.$imageUrl.'" alt="Customer Image">
+                        </a>
+                        '.$row->customer->name.'
+                    </div>';
                 })
                 ->addColumn('salesman_name',function($row){
                     return isset($row->salesman) ? $row->salesman->name : 'NA';
@@ -442,11 +451,13 @@ class AdvanceCustomerController extends Controller
                 $orderItemStatusData = [
                                             'item_current_status'  => 1,
                                             'inventory_status'     => 0,
+                                            'factory_head_status'  => 1,
                 ];
             }else{
                 $orderItemStatusData = [
                                     'item_current_status'  => 1,
                                     'inventory_status'     => 1,
+                                    'factory_head_status'  => 1,
                           ];
             }
            $orderItemStatus   =  $this->orderItemStatus->firstWhere('order_id', $order1->id);

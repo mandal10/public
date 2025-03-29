@@ -1,0 +1,170 @@
+<?php
+
+namespace App\Http\Controllers\Web\ReportsControllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Customer;
+use App\Models\Order;
+use App\Models\OrderDetail;
+use App\Services\BillDashboard;
+use App\Services\LogServices;
+use Carbon\Carbon;
+use Yajra\DataTables\Facades\DataTables;
+
+class BillingReportController extends Controller
+{
+    //
+      #Bind LogServices
+      protected $logServices;
+  
+      #Bind orderDetail
+      protected $orderDetail;
+ 
+      #Bind order Model
+      protected $order;
+
+      #Bind Customer Model
+      protected $customer;
+
+      #Bind Class BillingDashBoardController
+      protected $billingDashboard;
+ 
+      #Bind the class Name as controller name
+      protected $controller = "BillingReportController";
+
+      #Bind BillDashBoard Service
+      protected $billDashboard;
+      
+      public function __construct(LogServices $logServices,OrderDetail $orderDetail,Order $order,Customer $customer,BillDashboard $billDashboard)
+      {
+          $this->logServices      = $logServices;
+          $this->orderDetail      = $orderDetail;
+          $this->order            = $order;
+          $this->customer         = $customer;
+          $this->billDashboard    = $billDashboard;
+      }
+
+    /**
+     * @method helps to get billing report(GET)
+     * @param request
+     * @return  
+     */
+    public function BillingReport(Request $request)
+    {
+        try{
+            $data =  $this->billDashboard->getBillDashboard($request);
+            if($request->ajax())
+            {
+                    return $data;
+            }
+            return view('Admin.Reports.billing.billing-report')->with(['cashPayment' => $data['cashPayment'],'cardPayment' => $data['cardPayment'] ,'upiPayment' => $data['upiPayment']]);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' BillingReport() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    /**
+     * @method helps to get Customers list with its pending amount(GET)
+     * @param request
+     * @return Datatable
+     */
+    public function CreditOutstanding(Request $request)
+    {
+        try{
+            $allCustomer = $this->customer->with('getPayments','orders')
+                                          ->withSum('orders as total_payment','total_payment')
+                                          ->withSum('getPayments as t_paid_amount','paid_amount')
+                                          ->orderBy('created_at','DESC');
+
+            if(isset($request->fromDate) && isset($request->toDate))
+            {
+                $allCustomer = $allCustomer->whereDate('created_at','>=',$request->fromDate)
+                                           ->whereDate('created_at','<=',$request->toDate);
+            }
+
+            if($request->ajax())
+            {
+               $customers =  DataTables::of($allCustomer)
+                                ->editColumn('due_amount',function($row){
+                                    return " ₹".((int)$row->total_payment - (int)$row->t_paid_amount) ?? 0;
+                                })
+                                ->addColumn('action',function($row){
+                                    return    '<div class="table_view_icon">
+                                                    <a class="view_icon_table"
+                                                        href="'. route('credit-outstanding-details',$row->slug) .'">
+                                                        <img src="'. url('/assets/images/view-icon.svg') .'"
+                                                            alt="view-icon">
+                                                    </a>
+                                                </div>';
+                                })
+                                ->rawColumns(['due_amount','action'])
+                                ->make(true);
+               return $customers;
+            }
+            return view('Admin.Reports.billing.credit-outstanding');
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CreditOutstanding() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    /**
+     * @method helps to get customer specific order lists with its pending amount(GET)
+     * @param customerSlug
+     * @return Datatable
+     */
+    public function CreditOutstandingDetails(Request $request,$customerSlug)
+    {
+        try{
+            $backUrl = $request->header('referer');
+            $customer = $this->customer->firstWhere('slug',$customerSlug);
+            if(!$customer)
+            {
+                $notification = [
+                    'alert-type' => 'error',
+                    'message'    => "Customer not found !!"
+                ];
+                return redirect()->back()->with($notification);
+            }
+            $orders = $this->order->with('salesman','getPayments')->withSum('getPayments as t_paid_amount','paid_amount')->where('customer_id',$customer->id)->orderBy('created_at','DESC');
+            if(isset($request->toDate) && isset($request->fromDate))
+            {
+                $orders = $orders->whereDate('created_at','>=',$request->fromDate)
+                                       ->whereDate('created_at','<=',$request->toDate);
+            }
+            if($request->ajax())
+            {
+               $orderInfo =  DataTables::of($orders)
+                                        ->editColumn('due_amount',function($row){
+                                            return  " ₹".((int)$row->total_payment - (int)$row->t_paid_amount) ?? 0;
+                                        })
+                                        ->editColumn('total_payment',function($row){
+                                            return  " ₹".$row->total_payment;
+                                        })
+                                        ->editColumn('salesman',function($row){
+                                            return isset($row->salesman) ? $row->salesman->name : '---';
+                                        })
+                                        ->rawColumns(['salesman','due_amount','salesman'])
+                                        ->make(true);
+               return $orderInfo;
+            }
+            return view('Admin.Reports.billing.credit-outstanding-details')->with(['backUrl' => $backUrl]);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CreditOutstandingDetails() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+}
