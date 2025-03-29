@@ -456,11 +456,11 @@ class FactoryHeadController extends Controller
                                             'factory_head_status' => 5 ??'', #order received from tailor 5
                                             #'quality_status'      => 1 ??'', #order send to qc 1
                                             'item_current_status' => 6 ??'', #current status factory head 6
-                                        ];
+                                         ];
                         $getOrderItemStatus->update($updateDetails);
 
                         $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>6]);
-
+                        
                         return response()->json([
                                                     'status_code'   => $this->success_code,
                                                     'status'        => $this->success,
