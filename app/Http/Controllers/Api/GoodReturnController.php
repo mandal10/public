@@ -808,7 +808,9 @@ class GoodReturnController extends Controller
 
                 }
                 $getGoodReturns->delete();
-                
+                #Delete Good Return From inventory history
+                $this->inventoryHistory->where('good_return_id',$getGoodReturns->id)->delete();
+
                 return response()->json([
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
