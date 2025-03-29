@@ -149,7 +149,7 @@ class OrderDetail extends Model
     /**
      * @method  Get tailor information
      */
-    public function getTrailor():BelongsTo
+    public function getTailor():BelongsTo
     {
         return $this->belongsTo(Tailor::class,'assign_to','id');
     }
