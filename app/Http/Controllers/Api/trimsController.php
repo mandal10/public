@@ -146,7 +146,6 @@ class TrimsController extends Controller
                     }
     
                     $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
-                    dd( $allImage);
                     if (isset($allImage)) {
                         foreach ($allImage as $img) {
                             $fabricImage[] =  isset($img) ? getS3urls($img) : null;
@@ -155,6 +154,7 @@ class TrimsController extends Controller
                     /// ******************************** customer photo **************************************///////
     
                     $customeImage = optional($query->customer)->physique_image ?? '[]';
+                    dd($customeImage);
                     $customerImagesArray = is_string($customeImage) ? json_decode($customeImage, true) : $customeImage;
     
                     if (json_last_error() !== JSON_ERROR_NONE) {
