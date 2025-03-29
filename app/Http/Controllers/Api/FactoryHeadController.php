@@ -168,7 +168,7 @@ class FactoryHeadController extends Controller
                                         'delivery_date'      => $orderlItemsDetail->item->delivery_date ??'',
                                         'order_by'           => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name." | Salesman" : $orderlItemsDetail->item->getUserDetails->name." | Measurment" ??'',
                                         'salesman_contact'   => $orderlItemsDetail->item->getUserDetails->contact ??'',
-                                        'received_status'    => ($orderlItemsDetail->factory_head_status == 2 || $orderlItemsDetail->factory_head_status == 3) ? " Received ": "" ??'',
+                                        'received_status'    => ($orderlItemsDetail->factory_head_status == 3) ? " Received ": "" ??'',
                                         'current_status'     =>  $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status)??'Factory Head',
                                     ]; 
             }
@@ -200,10 +200,10 @@ class FactoryHeadController extends Controller
         try{
             $getOrderItemStatus = $this->orderItemStatus->where('item_qr',$orderItemStatusQrCode)->first();
             if($getOrderItemStatus){
-                if($getOrderItemStatus->factory_head_status == 1){
+                if($getOrderItemStatus->factory_head_status == 2){
                     $updateDetails = [
                                         'trims_status'            =>4 ??'',
-                                        'factory_head_status'     =>2 ??'',
+                                        'factory_head_status'     =>3 ??'',
                                         'item_current_status'     =>6 ??'',
                                      ];
                     $getOrderItemStatus->update($updateDetails);
@@ -460,6 +460,7 @@ class FactoryHeadController extends Controller
                         $getOrderItemStatus->update($updateDetails);
 
                         $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>6]);
+                        #Credit tailor extra and fixed amount
                         
                         return response()->json([
                                                     'status_code'   => $this->success_code,
@@ -477,7 +478,7 @@ class FactoryHeadController extends Controller
                 }else{
                     if($getOrderItemStatus->factory_head_status == 10){  
                         $updateDetails = [
-                                            'factory_head_status' => 11 ??'', #order received from tailor 5
+                                            'factory_head_status' => 11 ??'', #order re received from tailor 5
                                             'item_current_status' => 6 ??'', #current status factory head 6
                                         ];
                         $getOrderItemStatus->update($updateDetails);
@@ -619,7 +620,7 @@ class FactoryHeadController extends Controller
     {
         try{
                 
-            $getOrderSendToQualityChecks = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.quality_status','order_item_statuses.item_current_status')->whereIn('quality_status',[1,2])->latest();
+            $getOrderSendToQualityChecks = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.quality_status','order_item_statuses.item_current_status')->whereIn('factory_head_status',[6,7,12,13])->latest();
             $search = $request->search ??'';
             if($search){
                 $getOrderSendToQualityChecks->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderSendToQualityChecks) use($search){
@@ -646,8 +647,8 @@ class FactoryHeadController extends Controller
                                         'order_receiving_date'  => Carbon::parse($getOrderSendToTailor->created_at)->format('Y-m-d') ??'',
                                         'garment_images'        => json_decode($getOrderSendToTailor->item->garment_photo) ??'',
                                         'audio'                 => json_decode($getOrderSendToTailor->item->garment_audio) ??'',
-                                        'receive_status'        => ($getOrderSendToTailor->quality_status == 2) ? 1 : 0 ??'', #1 means qc received and 0 means qc not received from Factory Head
-                                        'current_status'        =>  $this->apiMaskedServices->getOrderStaus($getOrderSendToTailor->item_current_status)??'Quality Check',
+                                        'receive_status'        => ($getOrderSendToTailor->quality_status == 7 || $getOrderSendToTailor->quality_status == 13) ? 1 : 0 ??'', #1 means qc received and 0 means qc not received from Factory Head
+                                        'current_status'        =>  $this->apiMaskedServices->getOrderStaus($getOrderSendToTailor->item_current_status) ??'Quality Check',
                                     ]; 
             }
          

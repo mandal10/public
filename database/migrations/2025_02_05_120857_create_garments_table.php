@@ -16,8 +16,9 @@ return new class extends Migration
             $table->string('slug')->nullable()->index();
             $table->string('image')->nullable()->index();
             $table->string('name')->nullable()->index();
-            $table->bigInteger('customer_stiching_price')->nullable();
-            $table->bigInteger('tailor_stiching_price')->nullable();
+            $table->string('body_type')->comment('UB For Upper Body, LB For Lower Body, L For Length')->nullable()->index();
+            $table->bigInteger('customer_stiching_price')->default(0);
+            $table->bigInteger('tailor_stiching_price')->default(0);
             $table->boolean('status')->default(1)->comment("1 active and 0 for deactive");
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
