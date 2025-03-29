@@ -203,7 +203,7 @@ class FactoryHeadController extends Controller
                 if($getOrderItemStatus->factory_head_status == 1){
                     $updateDetails = [
                                         'trims_status'            =>4 ??'',
-                                        'factory_head_status'     =>2 ??'',
+                                        'factory_head_status'     =>3 ??'',
                                         'item_current_status'     =>6 ??'',
                                      ];
                     $getOrderItemStatus->update($updateDetails);
@@ -461,7 +461,7 @@ class FactoryHeadController extends Controller
 
                         $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>6]);
                         #Credit tailor extra and fixed amount
-
+                        
                         return response()->json([
                                                     'status_code'   => $this->success_code,
                                                     'status'        => $this->success,
