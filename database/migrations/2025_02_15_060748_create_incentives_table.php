@@ -21,9 +21,10 @@ return new class extends Migration
             $table->bigInteger('order_detail_id')->comment('order detail id show order item')->nullable()->index();
             $table->longText('comment')->nullable()->index();
             $table->bigInteger('transaction_type')->comment('1 for credit, 2 for debit')->nullable()->index();
-            $table->string('tailor_amount')->comment('In case of type 1 only')->nullable()->index();
-            $table->string('tailor_article_amount')->comment('In case of type 1 only')->nullable()->index();
-            $table->string('amount')->comment('final amount')->nullable()->index();
+            $table->string('tailor_amount')->comment('In case of type 1 only')->default(0)->index();
+            $table->string('tailor_extra_amount')->comment('In case of type 1 only')->default(0)->index();
+            $table->string('tailor_article_amount')->comment('In case of type 1 only')->default(0)->index();
+            $table->string('amount')->comment('final amount')->default(0)->index();
             $table->boolean('status')->default(0)->comment("1 Paid and 0 for Pending");
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
