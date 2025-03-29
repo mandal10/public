@@ -17,6 +17,7 @@ use App\Http\Requests\Api\AssignTailorRequest;
 use App\Models\Incentive;
 use App\Models\Measurment;
 use App\Models\MeasurmentDetail;
+use DB;
 
 class FactoryHeadController extends Controller
 {
@@ -447,6 +448,7 @@ class FactoryHeadController extends Controller
     public function receivedItemFromTailor($itemQrCode,$type)
     {
         try{
+            DB::beginTransaction();
             $getOrderItemStatus = $this->orderItemStatus->where('item_qr',$itemQrCode)->first();
             if($getOrderItemStatus){
                 
@@ -465,6 +467,7 @@ class FactoryHeadController extends Controller
                         $tailor_amount = round($getOrderItemDetail->getGarments->tailor_stiching_price,2) ?? 0;
                         $tailor_extra_amount = round($getOrderItemDetail->getTailor->extra_amount,2) ?? 0;
                         $article_extra_amount = round($getOrderItemDetail->tailor_amount,2) ?? 0;
+                        $total_amount = $tailor_amount + $tailor_extra_amount + $article_extra_amount ?? 0;
 
                         #Credit tailor incentive and extra , fixed amount
                         $incentiveDetails = [
@@ -480,11 +483,17 @@ class FactoryHeadController extends Controller
                                                 'tailor_amount'         => $tailor_amount ??'', 
                                                 'tailor_extra_amount'   => $tailor_extra_amount ??'', 
                                                 'tailor_article_amount' => $article_extra_amount ??'', 
-                                                'amount'                => $tailor_amount + $tailor_extra_amount + $article_extra_amount ?? 0, 
+                                                'amount'                => $total_amount ?? 0, 
                                                 'added_by'              => $this->apiMaskedServices->userId() ?? 1,
                                             ];
                         $this->incentive->create($incentiveDetails);
                         
+                        #Update tailor final balance
+                        $getTailorDetails = $this->tailor->whereId($getOrderItemDetail->assign_to)->first();
+                        $currentBalance = $getTailorDetails->balance + $total_amount ?? 0;
+                        $getTailorDetails->update(['balance'=>$currentBalance]);
+                        DB::commit();
+
                         return response()->json([
                                                     'status_code'   => $this->success_code,
                                                     'status'        => $this->success,
@@ -529,8 +538,10 @@ class FactoryHeadController extends Controller
                                             'message'      => 'Invalid QR Code.', 
                                         ],$this->error_code);
             }
+            
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Receive item from tailor in Factory Head App -".$e->getMessage()); 
+            DB::rollBack();
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
