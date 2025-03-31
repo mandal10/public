@@ -376,7 +376,7 @@ class QualityController extends Controller
         }
         return $response;
     }
-    public function fcAudioDelite(Request $request){
+    public function fcAudioDelete(Request $request){
         Log::channel('Quality')->info(" fcReassign Request: " . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
             'order_id' => 'required|exists:orders,id',

@@ -320,6 +320,9 @@ Route::post('inhouse-assing',[QualityController::class,'inhouseAssign']);
 Route::post('factoryhead-assing-fromquality',[QualityController::class,'fcReassign']);
 Route::get('reassing-qc-order-item',[QualityController::class,'reassingFromQcToFactoryHead']);
 Route::get('reassing-order-item-reciving-update-list-quality/{qr}',[QualityController::class,'reassingfromQcToFactoryHeadReciving']);
+Route::post('qc-audio-image-upload',[QualityController::class,'fcAudioUpload']);
+Route::post('qc-audio-image-delete',[QualityController::class,'fcAudioDelete']);
+
 
 //*---------------------------------------------------------triler routes */
 Route::get('get-data-for-trailer/{qr}',[trailerController::class,'trailerData']);
