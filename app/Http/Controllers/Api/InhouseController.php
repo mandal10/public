@@ -179,7 +179,7 @@ class InhouseController extends Controller
                 ];
 
                 if ($checkStatus->inhouse_status == '1') {
-                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, "item_current_status" => 8, 'inhouse_receiving_date' => now()]);
+                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, 'quality_status'=>4,"item_current_status" => 7, 'inhouse_receiving_date' => now()]);
 
                     if ($updateRecive) {
                         $response =  apiResponse(
@@ -922,14 +922,13 @@ class InhouseController extends Controller
                 4 => 'Pattern Cutter',
                 5 => 'Trims',
                 6 => 'Factory Head',
-                7 => 'Trailer',
-                8 => 'QC',
-                9 => 'Inhouse',
-                10 => 'Trial',
-                11 => 'Alteration',
-                12 => 'Delivery',
-                13 => 'Billing',
-                14 => 'Delivered to Customer'
+                7 => 'QC',
+                8 => 'Inhouse',
+                9 => 'Trial',
+                10 => 'Alteration',
+                11 => 'Delivery',
+                12 => 'Billing',
+                0 => 'Delivered to Customer'
             ];
 
             foreach ($checkStatus as $itemdata) {
