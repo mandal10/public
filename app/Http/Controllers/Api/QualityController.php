@@ -387,9 +387,8 @@ class QualityController extends Controller
         }
         $imageData = OrderDetail::where('id', $request->item_id)
         ->first();
-        dd($imageData);
         if($imageData->qc_audio){
-            $delete = Storage::disk('s3')->delete($imageData->file);
+            $delete = Storage::disk('s3')->delete($imageData->qc_audio);
             if($delete){
                 $updateNull = OrderDetail::where('id', $request->item_id)->update([
                     "qc_audio" => null,
