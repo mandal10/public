@@ -17,6 +17,7 @@ use App\Http\Requests\Api\AssignTailorRequest;
 use App\Models\Incentive;
 use App\Models\Measurment;
 use App\Models\MeasurmentDetail;
+use DB;
 
 class FactoryHeadController extends Controller
 {
@@ -168,7 +169,7 @@ class FactoryHeadController extends Controller
                                         'delivery_date'      => $orderlItemsDetail->item->delivery_date ??'',
                                         'order_by'           => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name." | Salesman" : $orderlItemsDetail->item->getUserDetails->name." | Measurment" ??'',
                                         'salesman_contact'   => $orderlItemsDetail->item->getUserDetails->contact ??'',
-                                        'received_status'    => ($orderlItemsDetail->factory_head_status == 2 || $orderlItemsDetail->factory_head_status == 3) ? " Received ": "" ??'',
+                                        'received_status'    => ($orderlItemsDetail->factory_head_status == 3) ? " Received ": "" ??'',
                                         'current_status'     =>  $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status)??'Factory Head',
                                     ]; 
             }
@@ -200,10 +201,10 @@ class FactoryHeadController extends Controller
         try{
             $getOrderItemStatus = $this->orderItemStatus->where('item_qr',$orderItemStatusQrCode)->first();
             if($getOrderItemStatus){
-                if($getOrderItemStatus->factory_head_status == 1){
+                if($getOrderItemStatus->factory_head_status == 2){
                     $updateDetails = [
                                         'trims_status'            =>4 ??'',
-                                        'factory_head_status'     =>2 ??'',
+                                        'factory_head_status'     =>3 ??'',
                                         'item_current_status'     =>6 ??'',
                                      ];
                     $getOrderItemStatus->update($updateDetails);
@@ -412,7 +413,7 @@ class FactoryHeadController extends Controller
                                         'order_no'              => $getOrderSendToTailor->ordersdetail->order_no ??'',
                                         'embroidery'            => ($getOrderSendToTailor->item->embroidery_amount == 0) ? "No" : "Yes" ??'',
                                         'mfid'                  => ($getOrderSendToTailor->item->inventory_id) ? $getOrderSendToTailor->item->getInventory->mfid : '-' ??'',
-                                        'tailor_name'           => $getOrderSendToTailor->item->getTrailor->name ??'',
+                                        'tailor_name'           => $getOrderSendToTailor->item->getTailor->name ??'',
                                         'tailor_receiving_date' => $getOrderSendToTailor->item->receiving_date_from_tailor ??'',
                                         'delivery_date'         => $getOrderSendToTailor->item->delivery_date ??'',
                                         'order_receiving_date'  => Carbon::parse($getOrderSendToTailor->created_at)->format('Y-m-d') ??'',
@@ -447,6 +448,7 @@ class FactoryHeadController extends Controller
     public function receivedItemFromTailor($itemQrCode,$type)
     {
         try{
+            DB::beginTransaction();
             $getOrderItemStatus = $this->orderItemStatus->where('item_qr',$itemQrCode)->first();
             if($getOrderItemStatus){
                 
@@ -456,10 +458,41 @@ class FactoryHeadController extends Controller
                                             'factory_head_status' => 5 ??'', #order received from tailor 5
                                             #'quality_status'      => 1 ??'', #order send to qc 1
                                             'item_current_status' => 6 ??'', #current status factory head 6
-                                        ];
+                                         ];
                         $getOrderItemStatus->update($updateDetails);
 
-                        $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>6]);
+                        $getOrderItemDetail = $this->orderDetail->whereId($getOrderItemStatus->item_id)->first();
+                        $getOrderItemDetail->update(['status'=>6]);
+                        
+                        $tailor_amount = round($getOrderItemDetail->getGarments->tailor_stiching_price,2) ?? 0;
+                        $tailor_extra_amount = round($getOrderItemDetail->getTailor->extra_amount,2) ?? 0;
+                        $article_extra_amount = round($getOrderItemDetail->tailor_amount,2) ?? 0;
+                        $total_amount = $tailor_amount + $tailor_extra_amount + $article_extra_amount ?? 0;
+
+                        #Credit tailor incentive and extra , fixed amount
+                        $incentiveDetails = [
+                                                'slug'                  => $this->slugServices->smallSlug() ??'',
+                                                'type'                  => 1 ??'', #Salesman
+                                                'order_type'            => 1 ??'', #Noraml Order
+                                                'beneficiary_id'        => $getOrderItemDetail->assign_to ??'',
+                                                'order_id'              => $getOrderItemDetail->order_id ??'',
+                                                'order_detail_id'       => $getOrderItemDetail->id ??'',
+                                                'comment'               => "Tailoring fee" ??'',
+                                                'transaction_type'      => 1 ??'', #Credit
+                                                #'status'                => 0 ??'', #Pending
+                                                'tailor_amount'         => $tailor_amount ??'', 
+                                                'tailor_extra_amount'   => $tailor_extra_amount ??'', 
+                                                'tailor_article_amount' => $article_extra_amount ??'', 
+                                                'amount'                => $total_amount ?? 0, 
+                                                'added_by'              => $this->apiMaskedServices->userId() ?? 1,
+                                            ];
+                        $this->incentive->create($incentiveDetails);
+                        
+                        #Update tailor final balance
+                        $getTailorDetails = $this->tailor->whereId($getOrderItemDetail->assign_to)->first();
+                        $currentBalance = $getTailorDetails->balance + $total_amount ?? 0;
+                        $getTailorDetails->update(['balance'=>$currentBalance]);
+                        DB::commit();
 
                         return response()->json([
                                                     'status_code'   => $this->success_code,
@@ -477,7 +510,7 @@ class FactoryHeadController extends Controller
                 }else{
                     if($getOrderItemStatus->factory_head_status == 10){  
                         $updateDetails = [
-                                            'factory_head_status' => 11 ??'', #order received from tailor 5
+                                            'factory_head_status' => 11 ??'', #order re received from tailor 5
                                             'item_current_status' => 6 ??'', #current status factory head 6
                                         ];
                         $getOrderItemStatus->update($updateDetails);
@@ -505,8 +538,10 @@ class FactoryHeadController extends Controller
                                             'message'      => 'Invalid QR Code.', 
                                         ],$this->error_code);
             }
+            
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Receive item from tailor in Factory Head App -".$e->getMessage()); 
+            DB::rollBack();
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
@@ -619,7 +654,7 @@ class FactoryHeadController extends Controller
     {
         try{
                 
-            $getOrderSendToQualityChecks = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.quality_status','order_item_statuses.item_current_status')->whereIn('quality_status',[1,2])->latest();
+            $getOrderSendToQualityChecks = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.quality_status','order_item_statuses.item_current_status')->whereIn('factory_head_status',[6,7,12,13])->latest();
             $search = $request->search ??'';
             if($search){
                 $getOrderSendToQualityChecks->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderSendToQualityChecks) use($search){
@@ -646,8 +681,8 @@ class FactoryHeadController extends Controller
                                         'order_receiving_date'  => Carbon::parse($getOrderSendToTailor->created_at)->format('Y-m-d') ??'',
                                         'garment_images'        => json_decode($getOrderSendToTailor->item->garment_photo) ??'',
                                         'audio'                 => json_decode($getOrderSendToTailor->item->garment_audio) ??'',
-                                        'receive_status'        => ($getOrderSendToTailor->quality_status == 2) ? 1 : 0 ??'', #1 means qc received and 0 means qc not received from Factory Head
-                                        'current_status'        =>  $this->apiMaskedServices->getOrderStaus($getOrderSendToTailor->item_current_status)??'Quality Check',
+                                        'receive_status'        => ($getOrderSendToTailor->quality_status == 7 || $getOrderSendToTailor->quality_status == 13) ? 1 : 0 ??'', #1 means qc received and 0 means qc not received from Factory Head
+                                        'current_status'        =>  $this->apiMaskedServices->getOrderStaus($getOrderSendToTailor->item_current_status) ??'Quality Check',
                                     ]; 
             }
          
@@ -909,7 +944,7 @@ class FactoryHeadController extends Controller
                                         'alteration_audio'   => json_decode($getItemDetails->alteration_audio) ?? "",
                                         #'trial_audio'        => json_decode($getItemDetails->trial_audio) ?? "",
                                         #'trail_image'        => json_decode($getItemDetails->trial_images) ?? "",
-                                        'tailor_name'        => $getItemDetails->getTrailor->name ?? "",
+                                        'tailor_name'        => $getItemDetails->getTailor->name ?? "",
                                         'out_fabric'         => ($getItemDetails->inventory_id) ? "Yes" : "No" ?? "",
                                         'delivery_date'      => $getItemDetails->delivery_date ?? "",
                                       ];

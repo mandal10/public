@@ -20,6 +20,7 @@ return new class extends Migration
             $table->integer('item_id')->comment('order item id or fabric selling item id on behalf of order type')->nullable()->index();
             $table->integer('customer_id')->comment('customer id if type = 3 for out Inventory')->nullable()->index();
             $table->integer('good_return_id')->comment('if type is 4 then pass good return id')->nullable()->index();
+            $table->integer('good_return_item_id')->comment('if type is 4 & good_return_id then pass good return item id')->nullable()->index();
             $table->integer('extra_fabric_id')->comment('if type is 5 then pass extra fabric id')->nullable()->index();
             $table->date('in_date')->comment('inventory added/restock date')->nullable()->index();
             $table->date('out_date')->comment('inventory outdate')->nullable()->index();

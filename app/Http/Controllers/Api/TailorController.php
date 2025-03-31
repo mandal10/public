@@ -343,12 +343,13 @@ class TailorController extends Controller
                    $type = 1;
                    if($getTransactionsDetails->getOrderDetails->order_add_from == 1){
                         $transactionDetail = [
-                                                  'customer_id'          => $getTransactionsDetails->getOrderDetails->getCustomer->name ??"",
-                                                  'article_id'           => "",
-                                                  'article_name'         => $getTransactionsDetails->getOrderItemDetails->getInventory->article_no ??"",
-                                                  'receiving_date'       => $getTransactionsDetails->getOrderItemDetails->receiving_date_from_tailor ??"",
-                                                  'received'             => ($getTransactionsDetails->getOrderItemDetails->receive_status_from_tailor) ?"Yes" : "No" ??"",
-                                                  'tailor_amount'        => $getTransactionsDetails->tailor_amount ??"",
+                                                  'customer_id'            => $getTransactionsDetails->getOrderDetails->getCustomer->name ??"",
+                                                  'article_id'             => $getTransactionsDetails->getOrderItemDetails->getInventory->mfid ??"",
+                                                  'article_name'           => $getTransactionsDetails->getOrderItemDetails->getInventory->article_no ??"",
+                                                  'receiving_date'         => $getTransactionsDetails->getOrderItemDetails->receiving_date_from_tailor ??"",
+                                                  'received'               => ($getTransactionsDetails->getOrderItemDetails->receive_status_from_tailor) ?"Yes" : "No" ??"",
+                                                  'tailor_amount'          => $getTransactionsDetails->tailor_amount ??"",
+                                                  'tailor_extra_amount'    => $getTransactionsDetails->tailor_extra_amount ??"",
                                                   'tailor_article_amount'  => $getTransactionsDetails->tailor_article_amount ??"",
                                                   'total_amount'  => $getTransactionsDetails->amount ??"",
                                             ];
@@ -360,6 +361,7 @@ class TailorController extends Controller
                                                 'receiving_date'=> $getTransactionsDetails->getOrderItemDetails->receiving_date_from_tailor ??"",
                                                 'received'      => ($getTransactionsDetails->getOrderItemDetails->receive_status_from_tailor) ?"Yes" : "No" ??"",
                                                 'tailor_amount'        => $getTransactionsDetails->tailor_amount ??"",
+                                                'tailor_extra_amount'    => $getTransactionsDetails->tailor_extra_amount ??"",
                                                 'tailor_article_amount'  => $getTransactionsDetails->tailor_article_amount ??"",
                                                 'total_amount'  => $getTransactionsDetails->amount ??"",
                                         ];
