@@ -179,7 +179,7 @@ class InhouseController extends Controller
                 ];
 
                 if ($checkStatus->inhouse_status == '1') {
-                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, 'quality_status'=>4,"item_current_status" => 8, 'inhouse_receiving_date' => now()]);
+                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, 'quality_status'=>4,"item_current_status" => 7, 'inhouse_receiving_date' => now()]);
 
                     if ($updateRecive) {
                         $response =  apiResponse(
