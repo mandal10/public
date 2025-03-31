@@ -316,31 +316,14 @@ class BillingDashboardController extends Controller
     public function cardListing()
     {
         try{
-            $paymentType        =  2; //for card
-            $paymentMode        = 'card';
-            $paymentData        =  $this->payment::query();
-
-            $fromDate           = session('fromDate');
-            $toDate             = session('toDate');
-            if(isset($fromDate) && isset($toDate))
-            {
-                $paymentData = $paymentData->whereDate('created_at','>=',$fromDate)
-                                           ->whereDate('created_at','<=',$toDate);
-            }else{
-                $paymentData = $paymentData->whereDate('created_at',now());
-            }
-            $paymentData2       =  clone $paymentData;
-            $paymentData3       =  clone $paymentData2;   
- 
-            #for advance
-            $totalAdvanceCard  =  $this->getTotalCashInfo($paymentData,1,$paymentType,$paymentMode);
-            #for Delivery
-            $totalDeliveryCard =  $this->getTotalCashInfo($paymentData2,2,$paymentType,$paymentMode);
-            #for Credit
-            $totalCreditCard   =  $this->getTotalCashInfo($paymentData3,3,$paymentType,$paymentMode);
-            #Total 
-            $totalCardAmountIs = ($totalAdvanceCard ?? 0) + ($totalDeliveryCard ?? 0) + ($totalCreditCard ?? 0);
-             return view('Billing.dashboard.cardPartial.cardListing')->with(['totalAdvanceCard' => $totalAdvanceCard,'totalDeliveryCard' => $totalDeliveryCard,'totalCreditCard' => $totalCreditCard,'totalCardAmountIs' => $totalCardAmountIs]);
+            $data =  $this->billDashboard->cardListingOtherData();
+             return view('Billing.dashboard.cardPartial.cardListing')->with(
+                                                                        [
+                                                                            'totalAdvanceCard'  => $data['totalAdvanceCard'],
+                                                                            'totalDeliveryCard' => $data['totalDeliveryCard'],
+                                                                            'totalCreditCard'   => $data['totalCreditCard'],
+                                                                            'totalCardAmountIs' => $data['totalCardAmountIs']
+                                                                        ]);
         }
         catch(\Throwable $e)
         {
@@ -375,50 +358,11 @@ class BillingDashboardController extends Controller
     public function partialAdvanceCardListing(Request $request)
     {
         try{
-          $paymentType        = 2;  //for card
-          $advanceCardData    = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',1)
-                                                                                                                           ->whereJsonContains('payment_type',$paymentType);
-
-          $fromDate           = session('fromDate');
-          $toDate             = session('toDate');
-          if(isset($fromDate) && isset($toDate))
-          {
-                $advanceCardData = $advanceCardData->whereDate('created_at','>=',$fromDate)
-                                            ->whereDate('created_at','<=',$toDate);
-          }else{
-                $advanceCardData = $advanceCardData->whereDate('created_at',now());
-          }
-                                                                                                                 
-          if($request->ajax())
-          {
-              $cardListing = DataTables::of($advanceCardData)
-                              ->addColumn('name',function($row){
-                                  return isset($row->customer) ? $row->customer->name : 'NA';
-                              })
-                              ->addColumn('customer_id',function($row){
-                                  return isset($row->customer) ? $row->customer->customer_id : 'NA';
-                              })
-                              ->editColumn('fabric_selling_order_id',function($row){
-                                  return isset($row->fabric_selling_order_id) && isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no :  '---';
-                              })
-                              ->editColumn('payment_type',function($row){
-                                  return "Card";
-                              })
-                              ->editColumn('amount_with_payment_type',function($row){
-                                   if($row->amount_with_payment_type)
-                                   {
-                                      $amountWithType = json_decode($row->amount_with_payment_type,true);
-                                      $cardAmount = isset($amountWithType) && sizeof($amountWithType) > 0 ?  $amountWithType['card'] : 0;
-                                    }
-                                    return " ₹".$cardAmount;
-                              })
-                              ->editColumn('order_id',function($row){
-                                  return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
-                              })
-                              ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
-                             ->make(true);
-              return $cardListing;
-          }
+            $data =  $this->billDashboard->cardPartialAdvanceData($request);
+            if($request->ajax())
+            {
+                return $data;
+            }
         }
         catch(\Throwable $e)
         {
@@ -434,48 +378,10 @@ class BillingDashboardController extends Controller
     public function partialDeliveryCardListing(Request $request)
     {
         try{
-            $paymentType =  2; //for card
-            $deliveryCardData       = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',2)
-                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
-            $fromDate           = session('fromDate');
-            $toDate             = session('toDate');
-            if(isset($fromDate) && isset($toDate))
-            {
-                $deliveryCardData = $deliveryCardData->whereDate('created_at','>=',$fromDate)
-                                            ->whereDate('created_at','<=',$toDate);
-            }else{
-                $deliveryCardData = $deliveryCardData->whereDate('created_at',now());
-            }
-                                                                                                                     
+            $data =  $this->billDashboard->cardPartialDeliveryData($request);
             if($request->ajax())
             {
-                $cardListing = DataTables::of($deliveryCardData)
-                                ->addColumn('name',function($row){
-                                    return isset($row->customer) ? $row->customer->name : 'NA';
-                                })
-                                ->addColumn('customer_id',function($row){
-                                    return isset($row->customer) ? $row->customer->customer_id : 'NA';
-                                })
-                                ->editColumn('fabric_selling_order_id',function($row){
-                                    return isset($row->fabric_selling_order_id) && isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no :  '---';
-                                })
-                                ->editColumn('payment_type',function($row){
-                                    return "Card";
-                                })
-                                ->editColumn('amount_with_payment_type',function($row){
-                                     if($row->amount_with_payment_type)
-                                     {
-                                        $amountWithType = json_decode($row->amount_with_payment_type,true);
-                                        $cardAmount = isset($amountWithType) && sizeof($amountWithType) > 0 ?  $amountWithType['card'] : 0;
-                                      }
-                                      return " ₹".$cardAmount;
-                                })
-                                ->editColumn('order_id',function($row){
-                                    return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
-                                })
-                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
-                               ->make(true);
-                return $cardListing;
+                return $data;
             }
         }catch(\Throwable $e)
         {
@@ -491,48 +397,10 @@ class BillingDashboardController extends Controller
     public function partialCreditCardListing(Request $request)
     {
         try{
-            $paymentType       =  2; //for card
-            $creditCardData    = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',3)
-                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
-            $fromDate           = session('fromDate');
-            $toDate             = session('toDate');
-            if(isset($fromDate) && isset($toDate))
-            {
-                $creditCardData = $creditCardData->whereDate('created_at','>=',$fromDate)
-                                            ->whereDate('created_at','<=',$toDate);
-            }else{
-                $creditCardData = $creditCardData->whereDate('created_at',now());
-            }
-                                                                                                                                                                                                                                 
+            $data =  $this->billDashboard->cardPartialCreditData($request);
             if($request->ajax())
             {
-                $cardListing = DataTables::of($creditCardData)
-                                ->addColumn('name',function($row){
-                                    return isset($row->customer) ? $row->customer->name : 'NA';
-                                })
-                                ->addColumn('customer_id',function($row){
-                                    return isset($row->customer) ? $row->customer->customer_id : 'NA';
-                                })
-                                ->editColumn('fabric_selling_order_id',function($row){
-                                    return isset($row->fabric_selling_order_id) && isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no :  '---';
-                                })
-                                ->editColumn('payment_type',function($row){
-                                    return "Card";
-                                })
-                                ->editColumn('amount_with_payment_type',function($row){
-                                     if($row->amount_with_payment_type)
-                                     {
-                                        $amountWithType = json_decode($row->amount_with_payment_type,true);
-                                        $cardAmount = isset($amountWithType) && sizeof($amountWithType) > 0 ?  $amountWithType['card'] : 0;
-                                      }
-                                      return " ₹".$cardAmount;
-                                })
-                                ->editColumn('order_id',function($row){
-                                    return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
-                                })
-                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
-                               ->make(true);
-                return $cardListing;
+                return $data;
             }
         }catch(\Throwable $e)
         {

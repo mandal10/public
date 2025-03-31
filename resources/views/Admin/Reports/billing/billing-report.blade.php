@@ -40,7 +40,7 @@
                                 </a>
                             </div>
                             <div class="col-md-4 col-lg-4">
-                                <a href="" class="billing_cash_box billing_card_box">
+                                <a href="{{route('billing-report-card-listing')}}" class="billing_cash_box billing_card_box">
                                     <img src="{{ url('/assets/images/card.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Card</p>
