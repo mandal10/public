@@ -455,6 +455,7 @@ class QualityController extends Controller
                     }
                 }
             }
+            dd($photoPaths,$request->audio_path);
             $update = OrderDetail::where('id', $request->item_id)->update([
                 "qc_images" => count($photoPaths) > 0 ? json_encode($photoPaths, JSON_UNESCAPED_SLASHES):null, // Store as JSON array
                 "qc_audio" => $request->audio_path ?? null, 
