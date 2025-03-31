@@ -438,7 +438,7 @@ class QualityController extends Controller
             //     $storage_User_profile = Storage::disk('s3')->put($audioPath, fopen($decodedFile, 'r+'));
             // }
             $photoPaths = [];
-            dd($request->file('photo'));
+            dd($request->hasFile('photo'));
             if ($request->hasFile('photo')) {
                 $photoPaths = []; // Initialize array
                 foreach ($request->file('photo') as $file) {
