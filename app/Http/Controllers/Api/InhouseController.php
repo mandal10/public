@@ -69,7 +69,7 @@ class InhouseController extends Controller
                     return [
                         'order_id' => optional($orderStatus->item)->order_id ?? 'N/A',
                         'order_no' => optional($orderStatus->item->getOrder)->order_no ?? 'N/A',
-                        'item_received'  => $orderStatus->quality_status == '1' ? false : true,
+                        'item_received'  => $orderStatus->inhouse_status == '1' ? false : true,
                         'item_name'      => optional($orderStatus->item->getGarments)->name ?? 'N/A',
                         'item_id'        => optional($orderStatus->item)->id ?? 'N/A',
                         'salesman_name'  => optional($orderStatus->salesman)->name ?? 'N/A',
