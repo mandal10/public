@@ -13,19 +13,20 @@
                                 <h3>Filter</h3>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="date"
-                                            id="date" placeholder="Form Date">
+                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="fromDate"
+                                        id="fromDate" placeholder="Form Date" value="{{date('d-m-Y',strtotime(now()))}}">
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="date"
-                                            id="date" placeholder="To Date">
+                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="toDate"
+                                          id="toDate" placeholder="To Date" value="{{date('d-m-Y',strtotime(now()))}}">
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
-                                <button type="button" class="add_btn">Submit</button>
+                                <button type="button" class="add_btn" onclick="resetFilter(event)" style="background-color: #e11b1b !important">Reset</button>
+                                <button type="button" id="sendDate" class="add_btn ml-2">Submit</button>
                             </div>
                         </div>
                         <div class="row mb-4">
@@ -107,23 +108,6 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody"></tbody>
-                                            {{-- <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>₹100</td>
-                                                    <td>Piyush Singh</td>
-                                                    <td>Transportation</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>₹400</td>
-                                                    <td>Piyush Singh</td>
-                                                    <td>Transportation</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>₹300</td>
-                                                    <td>Piyush Singh</td>
-                                                    <td>Transportation</td>
-                                                </tr>
-                                            </tbody> --}}
                                         </table>
                                     </div>
                                 </div>
@@ -208,5 +192,15 @@
                 }
        });
    });
+</script>
+<script>
+    function resetFilter(e)
+    {
+        e.preventDefault();
+        $("#toDate").val('');
+        $("#fromDate").val('');
+        $("#sendDate").click();
+        return true;
+    }
 </script>
 @endsection

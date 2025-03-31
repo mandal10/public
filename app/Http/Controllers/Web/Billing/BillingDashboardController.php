@@ -143,40 +143,48 @@ class BillingDashboardController extends Controller
     public function CashListing(Request $request)
     {
         try{
-           $paymentType        =  1; //for cash
-           $paymentMode        = 'cash';
-           $paymentData        =  $this->payment::query();
-           $fromDate           = session('fromDate');
-           $toDate             = session('toDate');
-           if(isset($fromDate) && isset($toDate))
-           {
-               $paymentData = $paymentData->whereDate('created_at','>=',$fromDate)
-                                          ->whereDate('created_at','<=',$toDate);
-           }else{
-               $paymentData = $paymentData->whereDate('created_at',now());
-           }
-           $paymentData2       =  clone $paymentData;
-           $paymentData3       =  clone $paymentData2;   
+        //    $paymentType        =  1; //for cash
+        //    $paymentMode        = 'cash';
+        //    $paymentData        =  $this->payment::query();
+        //    $fromDate           = session('fromDate');
+        //    $toDate             = session('toDate');
+        //    if(isset($fromDate) && isset($toDate))
+        //    {
+        //        $paymentData = $paymentData->whereDate('created_at','>=',$fromDate)
+        //                                   ->whereDate('created_at','<=',$toDate);
+        //    }else{
+        //        $paymentData = $paymentData->whereDate('created_at',now());
+        //    }
+        //    $paymentData2       =  clone $paymentData;
+        //    $paymentData3       =  clone $paymentData2;   
 
-           #for advance
-           $totalAdvanceCash  =  $this->getTotalCashInfo($paymentData,1,$paymentType,$paymentMode);
-           #for Delivery
-           $totalDeliveryCash =  $this->getTotalCashInfo($paymentData2,2,$paymentType,$paymentMode);
-           #for Credit
-           $totalCreditCash   =  $this->getTotalCashInfo($paymentData3,3,$paymentType,$paymentMode);
-           #Total 
-           $totalCashAmountIs = ($totalAdvanceCash ?? 0) + ($totalDeliveryCash ?? 0) + ($totalCreditCash ?? 0);
+        //    #for advance
+        //    $totalAdvanceCash  =  $this->getTotalCashInfo($paymentData,1,$paymentType,$paymentMode);
+        //    #for Delivery
+        //    $totalDeliveryCash =  $this->getTotalCashInfo($paymentData2,2,$paymentType,$paymentMode);
+        //    #for Credit
+        //    $totalCreditCash   =  $this->getTotalCashInfo($paymentData3,3,$paymentType,$paymentMode);
+        //    #Total 
+        //    $totalCashAmountIs = ($totalAdvanceCash ?? 0) + ($totalDeliveryCash ?? 0) + ($totalCreditCash ?? 0);
 
-            return view('Billing.dashboard.cash-listing')->with(
-                                                      [
-                                                        'totalAdvanceCash'  => $totalAdvanceCash,
-                                                        'totalDeliveryCash' => $totalDeliveryCash,
-                                                        'totalCreditCash'   => $totalCreditCash,
-                                                        'totalCashAmountIs' => $totalCashAmountIs
-                                                    ]);
+        //     return view('Billing.dashboard.cash-listing')->with(
+        //                                               [
+        //                                                 'totalAdvanceCash'  => $totalAdvanceCash,
+        //                                                 'totalDeliveryCash' => $totalDeliveryCash,
+        //                                                 'totalCreditCash'   => $totalCreditCash,
+        //                                                 'totalCashAmountIs' => $totalCashAmountIs
+        //                                             ]);
+        $data =  $this->billDashboard->cashListingOtherData();
+        return view('Billing.dashboard.cash-listing')->with(
+                                                  [
+                                                    'totalAdvanceCash'  => $data['totalAdvanceCash'],
+                                                    'totalDeliveryCash' => $data['totalDeliveryCash'],
+                                                    'totalCreditCash'   => $data['totalCreditCash'],
+                                                    'totalCashAmountIs' => $data['totalCashAmountIs']
+                                                ]);
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' Dashboard() function','MFD_Web');
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CashListing() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -199,7 +207,7 @@ class BillingDashboardController extends Controller
             return response()->json(['status' => true, 'advance_table_view' => $advance_table_view,'delivery_table_view' => $delivery_table_view,'credit_table_view' => $credit_table_view]);
         }catch(\Throwable $e)
         {
-            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' Dashboard() function','MFD_Web');
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' renderCashPartialViews() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -216,49 +224,10 @@ class BillingDashboardController extends Controller
     public function partialAdvanceCashListing(Request $request)
     {
         try{
-            $paymentType= 1;  //for cash
-            $advanceCashData       = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',1)
-                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
-
-            $fromDate = session('fromDate');
-            $toDate   = session('toDate');
-            if(isset($fromDate) && isset($toDate))
-            {
-                $advanceCashData = $advanceCashData->whereDate('created_at','>=',$fromDate)
-                                                   ->whereDate('created_at','<=',$toDate);
-            }else{
-                $advanceCashData = $advanceCashData->whereDate('created_at',now());
-            }
-                                                                                                    
+            $data =  $this->billDashboard->advancePartialData($request);
             if($request->ajax())
             {
-                $cashListing = DataTables::of($advanceCashData)
-                                ->addColumn('name',function($row){
-                                    return isset($row->customer) ? $row->customer->name : 'NA';
-                                })
-                                ->addColumn('customer_id',function($row){
-                                    return isset($row->customer) ? $row->customer->customer_id : 'NA';
-                                })
-                                ->editColumn('fabric_selling_order_id',function($row){
-                                    return isset($row->fabric_selling_order_id) && isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no :  '---';
-                                })
-                                ->editColumn('payment_type',function($row){
-                                    return "Cash";
-                                })
-                                ->editColumn('amount_with_payment_type',function($row){
-                                     if($row->amount_with_payment_type)
-                                     {
-                                        $amountWithType = json_decode($row->amount_with_payment_type,true);
-                                        $cashAmount = isset($amountWithType) && sizeof($amountWithType) > 0 ?  $amountWithType['cash'] : 0;
-                                      }
-                                      return " ₹".$cashAmount;
-                                })
-                                ->editColumn('order_id',function($row){
-                                    return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
-                                })
-                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
-                               ->make(true);
-                return $cashListing;
+                 return $data;
             }
         }catch(\Throwable $e)
         {
@@ -279,47 +248,10 @@ class BillingDashboardController extends Controller
     public function partialDeliveryCashListing(Request $request)
     {
         try{
-            $paymentType =  1; //for cash
-            $deliveryCashData   = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',2)
-                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
-            $fromDate           = session('fromDate');
-            $toDate             = session('toDate');
-            if(isset($fromDate) && isset($toDate))
-            {
-                $deliveryCashData = $deliveryCashData->whereDate('created_at','>=',$fromDate)
-                                        ->whereDate('created_at','<=',$toDate);
-            }else{
-                $deliveryCashData = $deliveryCashData->whereDate('created_at',now());
-            }
+            $data =  $this->billDashboard->deliveryPartialData($request);
             if($request->ajax())
             {
-                $cashListing = DataTables::of($deliveryCashData)
-                                ->addColumn('name',function($row){
-                                    return isset($row->customer) ? $row->customer->name : 'NA';
-                                })
-                                ->addColumn('customer_id',function($row){
-                                    return isset($row->customer) ? $row->customer->customer_id : 'NA';
-                                })
-                                ->editColumn('fabric_selling_order_id',function($row){
-                                    return isset($row->fabric_selling_order_id) && isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no :  '---';
-                                })
-                                ->editColumn('payment_type',function($row){
-                                    return "Cash";
-                                })
-                                ->editColumn('amount_with_payment_type',function($row){
-                                     if($row->amount_with_payment_type)
-                                     {
-                                        $amountWithType = json_decode($row->amount_with_payment_type,true);
-                                        $cashAmount = isset($amountWithType) && sizeof($amountWithType) > 0 ?  $amountWithType['cash'] : 0;
-                                      }
-                                      return " ₹".$cashAmount;
-                                })
-                                ->editColumn('order_id',function($row){
-                                    return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
-                                })
-                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
-                               ->make(true);
-                return $cashListing;
+                 return $data;
             }
         }catch(\Throwable $e)
         {
@@ -339,49 +271,11 @@ class BillingDashboardController extends Controller
     public function partialCreditCashListing(Request $request)
     {
         try{
-            $paymentType        =  1; //for cash
-            $creditBillCashData   = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',3)
-                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
-            $fromDate           = session('fromDate');
-            $toDate             = session('toDate');
-            if(isset($fromDate) && isset($toDate))
-            {
-                $creditBillCashData = $creditBillCashData->whereDate('created_at','>=',$fromDate)
-                                        ->whereDate('created_at','<=',$toDate);
-            }else{
-                $creditBillCashData = $creditBillCashData->whereDate('created_at',now());
-            }
-                                                                                                                                                                                                                             
-            if($request->ajax())
-            {
-                $cashListing = DataTables::of($creditBillCashData)
-                                ->addColumn('name',function($row){
-                                    return isset($row->customer) ? $row->customer->name : 'NA';
-                                })
-                                ->addColumn('customer_id',function($row){
-                                    return isset($row->customer) ? $row->customer->customer_id : 'NA';
-                                })
-                                ->editColumn('fabric_selling_order_id',function($row){
-                                    return isset($row->fabric_selling_order_id) && isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no :  '---';
-                                })
-                                ->editColumn('payment_type',function($row){
-                                    return "Cash";
-                                })
-                                ->editColumn('amount_with_payment_type',function($row){
-                                     if($row->amount_with_payment_type)
-                                     {
-                                        $amountWithType = json_decode($row->amount_with_payment_type,true);
-                                        $cashAmount = isset($amountWithType) && sizeof($amountWithType) > 0 ?  $amountWithType['cash'] : 0;
-                                      }
-                                      return " ₹".$cashAmount;
-                                })
-                                ->editColumn('order_id',function($row){
-                                    return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
-                                })
-                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
-                               ->make(true);
-                return $cashListing;
-            }
+                $data =  $this->billDashboard->creditPartialData($request);
+                if($request->ajax())
+                {
+                    return $data;
+                }
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' partialDeliveryCashListing() function','MFD_Web');

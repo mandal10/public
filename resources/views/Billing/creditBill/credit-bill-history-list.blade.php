@@ -7,9 +7,9 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
-                        {{-- <a href="{{ route('credit-bill',['id' => $customer->slug]) }}" class="back_arrow">
+                        <a href="{{ isset($backUrlReferer) ? $backUrlReferer: "#"}}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
-                        </a> --}}
+                        </a>
                         <div class="heading_box">
                             <div class="billing_customer_img">
                                 @if(isset($customer) && ($customer->avtar == null || $customer->avtar == ''))

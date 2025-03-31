@@ -167,4 +167,115 @@ class BillingReportController extends Controller
             return redirect()->back()->with($notification);
         }
     }
+
+    #Cash Listing
+     /**
+      *@method helps to get cash listing page (GET)
+      *@param nothing
+      * @return nothing
+      */
+    public function BillingReportCashListing()
+    {
+        try{
+            $data =  $this->billDashboard->cashListingOtherData();
+            return view('Admin.Reports.billing.cashListing.billing-report-cash-listing')->with(
+                                                                [
+                                                                'totalAdvanceCash'  => $data['totalAdvanceCash'],
+                                                                'totalDeliveryCash' => $data['totalDeliveryCash'],
+                                                                'totalCreditCash'   => $data['totalCreditCash'],
+                                                                'totalCashAmountIs' => $data['totalCashAmountIs']
+                                                            ]);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' BillingReportCashListing() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+     /**
+      *@method helps to render the cash listing partial view of dataTables (GET)
+      *@param nothing
+      * @return nothing
+      */
+    public function renderCashPartialViews()
+    {
+        try{
+            $advance_table_view   = view('Admin.Reports.billing.cashListing.advance')->render();
+            $delivery_table_view  = view('Admin.Reports.billing.cashListing.delivery')->render();
+            $credit_table_view    = view('Admin.Reports.billing.cashListing.credit')->render();
+            return response()->json(['status' => true, 'advance_table_view' => $advance_table_view,'delivery_table_view' => $delivery_table_view,'credit_table_view' => $credit_table_view]);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' renderCashPartialViews() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    public function partialAdvanceCashListing(Request $request)
+    {
+        try{
+            $data =  $this->billDashboard->advancePartialData($request);
+            if($request->ajax())
+            {
+                return $data;
+            }
+        }
+        catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' partialAdvanceCashListing() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    public function partialDeliveryCashListing(Request $request)
+    {
+        try{
+            $data =  $this->billDashboard->deliveryPartialData($request);
+            if($request->ajax())
+            {
+                 return $data;
+            }
+        }
+        catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' partialDeliveryCashListing() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    public function partialCreditCashListing(Request $request)
+    {
+        try{
+            $data =  $this->billDashboard->creditPartialData($request);
+            if($request->ajax())
+            {
+                return $data;
+            }
+        }
+        catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' partialDeliveryCashListing() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+  
 }
