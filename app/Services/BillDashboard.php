@@ -16,6 +16,8 @@ class BillDashboard
     #Bind Customer Model
     protected $customer;
 
+    protected $controller = "BillDashboardController";
+
     #Bind LogServices
     protected $logServices;
 
@@ -45,6 +47,7 @@ class BillDashboard
     }
     function getBillDashboard($request)
     {
+        try{
         $cardPayment   = 0;
         $cashPayment   = 0;
         $upiPayment    = 0;
@@ -105,13 +108,483 @@ class BillDashboard
             ->make(true);
             return $pettyData;
        }
-       $data = [
-        'cardPayment'   => $cardPayment,
-        'cashPayment'   => $cashPayment,
-        'upiPayment'    => $upiPayment,
-        'totalExpenses' => $totalExpenses,
-       ];
-       return $data;
+        $data = [
+            'cardPayment'   => $cardPayment,
+            'cashPayment'   => $cashPayment,
+            'upiPayment'    => $upiPayment,
+            'totalExpenses' => $totalExpenses,
+        ];
+        return $data;
+        }
+        catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' getBillDashboard() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    #Cash Listing Page Data
+    public function cashListingOtherData()
+    {
+        try{
+            $paymentType        =  1; //for cash
+            $paymentMode        = 'cash';
+            $paymentData        =  $this->payment::query();
+            $fromDate           = session('fromDate');
+            $toDate             = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                $paymentData = $paymentData->whereDate('created_at','>=',$fromDate)
+                                        ->whereDate('created_at','<=',$toDate);
+            }else{
+                $paymentData = $paymentData->whereDate('created_at',now());
+            }
+            $paymentData2       =  clone $paymentData;
+            $paymentData3       =  clone $paymentData2;   
+
+            #for advance
+            $totalAdvanceCash  =  $this->getTotalCashInfo($paymentData,1,$paymentType,$paymentMode);
+            #for Delivery
+            $totalDeliveryCash =  $this->getTotalCashInfo($paymentData2,2,$paymentType,$paymentMode);
+            #for Credit
+            $totalCreditCash   =  $this->getTotalCashInfo($paymentData3,3,$paymentType,$paymentMode);
+            #Total 
+            $totalCashAmountIs = ($totalAdvanceCash ?? 0) + ($totalDeliveryCash ?? 0) + ($totalCreditCash ?? 0);
+            $data = [
+                'totalAdvanceCash'  => $totalAdvanceCash,
+                'totalDeliveryCash' => $totalDeliveryCash,
+                'totalCreditCash'   => $totalCreditCash,
+                'totalCashAmountIs' => $totalCashAmountIs
+            ];
+            return $data;
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' advancePartialData() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    public function advancePartialData($request)
+    {
+        try{
+            $paymentType= 1;  //for cash
+            $advanceCashData       = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',1)
+                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
+
+            $fromDate = session('fromDate');
+            $toDate   = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                $advanceCashData = $advanceCashData->whereDate('created_at','>=',$fromDate)
+                                                   ->whereDate('created_at','<=',$toDate);
+            }else{
+                $advanceCashData = $advanceCashData->whereDate('created_at',now());
+            }
+                                                                                                    
+            if($request->ajax())
+            {
+                $cashListing = DataTables::of($advanceCashData)
+                                ->addColumn('name',function($row){
+                                    return isset($row->customer) ? $row->customer->name : 'NA';
+                                })
+                                ->addColumn('customer_id',function($row){
+                                    return isset($row->customer) ? $row->customer->customer_id : 'NA';
+                                })
+                                ->editColumn('fabric_selling_order_id',function($row){
+                                    return isset($row->fabric_selling_order_id) && isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no :  '---';
+                                })
+                                ->editColumn('payment_type',function($row){
+                                    return "Cash";
+                                })
+                                ->editColumn('amount_with_payment_type',function($row){
+                                     if($row->amount_with_payment_type)
+                                     {
+                                        $amountWithType = json_decode($row->amount_with_payment_type,true);
+                                        $cashAmount = isset($amountWithType) && sizeof($amountWithType) > 0 ?  $amountWithType['cash'] : 0;
+                                      }
+                                      return " ₹".$cashAmount;
+                                })
+                                ->editColumn('order_id',function($row){
+                                    return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
+                                })
+                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
+                               ->make(true);
+                return $cashListing;
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' advancePartialData() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    public function deliveryPartialData($request)
+    {
+        try{
+        $paymentType =  1; //for cash
+            $deliveryCashData   = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',2)
+                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
+            $fromDate           = session('fromDate');
+            $toDate             = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                $deliveryCashData = $deliveryCashData->whereDate('created_at','>=',$fromDate)
+                                        ->whereDate('created_at','<=',$toDate);
+            }else{
+                $deliveryCashData = $deliveryCashData->whereDate('created_at',now());
+            }
+            if($request->ajax())
+            {
+                $cashListing = DataTables::of($deliveryCashData)
+                                ->addColumn('name',function($row){
+                                    return isset($row->customer) ? $row->customer->name : 'NA';
+                                })
+                                ->addColumn('customer_id',function($row){
+                                    return isset($row->customer) ? $row->customer->customer_id : 'NA';
+                                })
+                                ->editColumn('fabric_selling_order_id',function($row){
+                                    return isset($row->fabric_selling_order_id) && isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no :  '---';
+                                })
+                                ->editColumn('payment_type',function($row){
+                                    return "Cash";
+                                })
+                                ->editColumn('amount_with_payment_type',function($row){
+                                     if($row->amount_with_payment_type)
+                                     {
+                                        $amountWithType = json_decode($row->amount_with_payment_type,true);
+                                        $cashAmount = isset($amountWithType) && sizeof($amountWithType) > 0 ?  $amountWithType['cash'] : 0;
+                                      }
+                                      return " ₹".$cashAmount;
+                                })
+                                ->editColumn('order_id',function($row){
+                                    return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
+                                })
+                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
+                               ->make(true);
+                return $cashListing;
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' deliveryPartialData() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    public function creditPartialData($request)
+    {
+        try{
+        $paymentType        =  1; //for cash
+        $creditBillCashData   = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',3)
+                                                                                                                         ->whereJsonContains('payment_type',$paymentType);
+        $fromDate           = session('fromDate');
+        $toDate             = session('toDate');
+        if(isset($fromDate) && isset($toDate))
+        {
+            $creditBillCashData = $creditBillCashData->whereDate('created_at','>=',$fromDate)
+                                    ->whereDate('created_at','<=',$toDate);
+        }else{
+            $creditBillCashData = $creditBillCashData->whereDate('created_at',now());
+        }
+                                                                                                                                                                                                                         
+        if($request->ajax())
+        {
+            $cashListing = DataTables::of($creditBillCashData)
+                            ->addColumn('name',function($row){
+                                return isset($row->customer) ? $row->customer->name : 'NA';
+                            })
+                            ->addColumn('customer_id',function($row){
+                                return isset($row->customer) ? $row->customer->customer_id : 'NA';
+                            })
+                            ->editColumn('fabric_selling_order_id',function($row){
+                                return isset($row->fabric_selling_order_id) && isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no :  '---';
+                            })
+                            ->editColumn('payment_type',function($row){
+                                return "Cash";
+                            })
+                            ->editColumn('amount_with_payment_type',function($row){
+                                 if($row->amount_with_payment_type)
+                                 {
+                                    $amountWithType = json_decode($row->amount_with_payment_type,true);
+                                    $cashAmount = isset($amountWithType) && sizeof($amountWithType) > 0 ?  $amountWithType['cash'] : 0;
+                                  }
+                                  return " ₹".$cashAmount;
+                            })
+                            ->editColumn('order_id',function($row){
+                                return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
+                            })
+                            ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
+                           ->make(true);
+            return $cashListing;
+        }
+    }catch(\Throwable $e)
+    {
+        $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' creditPartialData() function','MFD_Web');
+        $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+        ];
+        return redirect()->back()->with($notification);
+    }
+    }
+
+    #Card Listing
+    public function cardListingOtherData()
+    {   
+        try{
+            $paymentType        =  2; //for card
+            $paymentMode        = 'card';
+            $paymentData        =  $this->payment::query();
+
+            $fromDate           = session('fromDate');
+            $toDate             = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                $paymentData = $paymentData->whereDate('created_at','>=',$fromDate)
+                                           ->whereDate('created_at','<=',$toDate);
+            }else{
+                $paymentData = $paymentData->whereDate('created_at',now());
+            }
+            $paymentData2       =  clone $paymentData;
+            $paymentData3       =  clone $paymentData2;   
+ 
+            #for advance
+            $totalAdvanceCard  =  $this->getTotalCashInfo($paymentData,1,$paymentType,$paymentMode);
+            #for Delivery
+            $totalDeliveryCard =  $this->getTotalCashInfo($paymentData2,2,$paymentType,$paymentMode);
+            #for Credit
+            $totalCreditCard   =  $this->getTotalCashInfo($paymentData3,3,$paymentType,$paymentMode);
+            #Total 
+            $totalCardAmountIs = ($totalAdvanceCard ?? 0) + ($totalDeliveryCard ?? 0) + ($totalCreditCard ?? 0);
+            $data = [
+                'totalAdvanceCard' => $totalAdvanceCard,
+                'totalDeliveryCard' => $totalDeliveryCard,
+                'totalCreditCard'   => $totalCreditCard,
+                'totalCardAmountIs' => $totalCardAmountIs
+            ];
+            return $data;
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' cardListingOtherData() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    public function cardPartialAdvanceData($request)
+    {
+        try{
+            $paymentType        = 2;  //for card
+          $advanceCardData    = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',1)
+                                                                                                                           ->whereJsonContains('payment_type',$paymentType);
+
+          $fromDate           = session('fromDate');
+          $toDate             = session('toDate');
+          if(isset($fromDate) && isset($toDate))
+          {
+                $advanceCardData = $advanceCardData->whereDate('created_at','>=',$fromDate)
+                                            ->whereDate('created_at','<=',$toDate);
+          }else{
+                $advanceCardData = $advanceCardData->whereDate('created_at',now());
+          }
+                                                                                                                 
+          if($request->ajax())
+          {
+              $cardListing = DataTables::of($advanceCardData)
+                              ->addColumn('name',function($row){
+                                  return isset($row->customer) ? $row->customer->name : 'NA';
+                              })
+                              ->addColumn('customer_id',function($row){
+                                  return isset($row->customer) ? $row->customer->customer_id : 'NA';
+                              })
+                              ->editColumn('fabric_selling_order_id',function($row){
+                                  return isset($row->fabric_selling_order_id) && isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no :  '---';
+                              })
+                              ->editColumn('payment_type',function($row){
+                                  return "Card";
+                              })
+                              ->editColumn('amount_with_payment_type',function($row){
+                                   if($row->amount_with_payment_type)
+                                   {
+                                      $amountWithType = json_decode($row->amount_with_payment_type,true);
+                                      $cardAmount = isset($amountWithType) && sizeof($amountWithType) > 0 ?  $amountWithType['card'] : 0;
+                                    }
+                                    return " ₹".$cardAmount;
+                              })
+                              ->editColumn('order_id',function($row){
+                                  return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
+                              })
+                              ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
+                             ->make(true);
+              return $cardListing;
+          }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' cardPartialAdvanceData() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    public function cardPartialDeliveryData($request)
+    {
+        try{
+            $paymentType =  2; //for card
+            $deliveryCardData       = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',2)
+                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
+            $fromDate           = session('fromDate');
+            $toDate             = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                $deliveryCardData = $deliveryCardData->whereDate('created_at','>=',$fromDate)
+                                            ->whereDate('created_at','<=',$toDate);
+            }else{
+                $deliveryCardData = $deliveryCardData->whereDate('created_at',now());
+            }
+                                                                                                                     
+            if($request->ajax())
+            {
+                $cardListing = DataTables::of($deliveryCardData)
+                                ->addColumn('name',function($row){
+                                    return isset($row->customer) ? $row->customer->name : 'NA';
+                                })
+                                ->addColumn('customer_id',function($row){
+                                    return isset($row->customer) ? $row->customer->customer_id : 'NA';
+                                })
+                                ->editColumn('fabric_selling_order_id',function($row){
+                                    return isset($row->fabric_selling_order_id) && isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no :  '---';
+                                })
+                                ->editColumn('payment_type',function($row){
+                                    return "Card";
+                                })
+                                ->editColumn('amount_with_payment_type',function($row){
+                                     if($row->amount_with_payment_type)
+                                     {
+                                        $amountWithType = json_decode($row->amount_with_payment_type,true);
+                                        $cardAmount = isset($amountWithType) && sizeof($amountWithType) > 0 ?  $amountWithType['card'] : 0;
+                                      }
+                                      return " ₹".$cardAmount;
+                                })
+                                ->editColumn('order_id',function($row){
+                                    return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
+                                })
+                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
+                               ->make(true);
+                return $cardListing;
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' cardPartialDeliveryData() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    public function cardPartialCreditData($request)
+    {
+        try{
+            $paymentType       =  2; //for card
+            $creditCardData    = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',3)
+                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
+            $fromDate           = session('fromDate');
+            $toDate             = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                $creditCardData = $creditCardData->whereDate('created_at','>=',$fromDate)
+                                            ->whereDate('created_at','<=',$toDate);
+            }else{
+                $creditCardData = $creditCardData->whereDate('created_at',now());
+            }
+                                                                                                                                                                                                                                 
+            if($request->ajax())
+            {
+                $cardListing = DataTables::of($creditCardData)
+                                ->addColumn('name',function($row){
+                                    return isset($row->customer) ? $row->customer->name : 'NA';
+                                })
+                                ->addColumn('customer_id',function($row){
+                                    return isset($row->customer) ? $row->customer->customer_id : 'NA';
+                                })
+                                ->editColumn('fabric_selling_order_id',function($row){
+                                    return isset($row->fabric_selling_order_id) && isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no :  '---';
+                                })
+                                ->editColumn('payment_type',function($row){
+                                    return "Card";
+                                })
+                                ->editColumn('amount_with_payment_type',function($row){
+                                     if($row->amount_with_payment_type)
+                                     {
+                                        $amountWithType = json_decode($row->amount_with_payment_type,true);
+                                        $cardAmount = isset($amountWithType) && sizeof($amountWithType) > 0 ?  $amountWithType['card'] : 0;
+                                      }
+                                      return " ₹".$cardAmount;
+                                })
+                                ->editColumn('order_id',function($row){
+                                    return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
+                                })
+                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
+                               ->make(true);
+                return $cardListing;
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' cardPartialCreditData() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    #Upi Listing
+    
+
+
+
+    /**
+     * @method gives the total cash amount detail of advance,delivery ,credit moment
+     * @param takes paymentData as parameter
+     * @return amount
+     */
+    public function getTotalCashInfo($paymentData,$paymentcategory,$paymentType,$paymentMode)
+    {
+        try{
+
+            $cashAtAdvance    = $paymentData->where('payment_category_status',$paymentcategory)->whereJsonContains('payment_type',$paymentType)->pluck('amount_with_payment_type')->toArray();
+            $data             = collect($cashAtAdvance);
+            $totalCashAmount = $data->sum(fn($item) => json_decode($item, true)[$paymentMode] ?? 0);
+            return $totalCashAmount ?? 0;
+        }
+        catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' getTotalCashInfo() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
 
 }

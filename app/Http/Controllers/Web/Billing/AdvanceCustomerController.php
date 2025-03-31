@@ -657,9 +657,9 @@ class AdvanceCustomerController extends Controller
      */
     public function CreditBill(Request $request,$customerSlug)
     {
-  
         try{
-            $customer = $this->customer->withSum('orders as total_order_pay_amount','total_payment')
+            $backUrlReferer = $request->header('referer');
+            $customer       = $this->customer->withSum('orders as total_order_pay_amount','total_payment')
                                        ->withSum('getPayments as t_paid_amount' ,'paid_amount')
                                        ->firstWhere('slug',$customerSlug);
             if(!$customer)
@@ -705,7 +705,7 @@ class AdvanceCustomerController extends Controller
                                  ->make(true);
                 return $orderListData;
             }
-            return view('Billing.creditBill.credit-bill')->with(['customer' => $customer,'outstandingbalance' => $outstandingbalance ?? 0]);
+            return view('Billing.creditBill.credit-bill')->with(['customer' => $customer,'outstandingbalance' => $outstandingbalance ?? 0,'backUrlReferer' => $backUrlReferer]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CreditBill() function','MFD_Web');
@@ -724,6 +724,7 @@ class AdvanceCustomerController extends Controller
     public function CreditBillHistoryList($orderSlug,Request $request)
     {
         try{
+            $backUrlReferer  = $request->header('referer');
            $order =  $this->order->with('customer')->firstWhere('slug',$orderSlug);
            if(!$order)
            {
@@ -786,7 +787,7 @@ class AdvanceCustomerController extends Controller
             //                                                             ->withSum('fabricOrders as t_fabric_amount','total_amount')
             //                                                             ->firstWhere('slug',$customer->slug);
             $outstandingPayment = $this->getOutStandingBalance($customer->slug);
-            return view('Billing.creditBill.credit-bill-history-list')->with(['customer' => $customer,'outstandingPayment' => $outstandingPayment]);
+            return view('Billing.creditBill.credit-bill-history-list')->with(['customer' => $customer,'outstandingPayment' => $outstandingPayment,'backUrlReferer' => $backUrlReferer]);
         }
         catch(\Throwable $e)
         {

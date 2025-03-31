@@ -102,7 +102,7 @@ class ApiMaskedServices{
     */
    public static function getOrderStaus($status)
    {
-      return  ($status == 1)? "Advance Bill Paid" :(($status==2)? "Inventory" :(($status==3)?"Fabric Collector":(($status==4)?" Pattern Cutter":(($status==5)?"Trims":(($status==6)?"Factory Head":(($status==7)?"Quality Check":(($status==8)?"Inhouse":(($status==9)?"Trial":(($status==10)?"Alteration":(($status==11)?"Delivery":(($status==12)?"billing":"Deliverd"))))))))))) ??'';
+      return  ($status == 1)? "Advance Bill Paid" :(($status==2)? "Inventory" :(($status==3)?"Fabric Collector":(($status==4)?" Pattern Cutter":(($status==5)?"Trims":(($status==6)?"Factory Head":(($status==7)?"Quality Check":(($status==8)?"Inhouse":(($status==9)?"Trial":(($status==10)?"Alteration":(($status==11)?"Delivery":(($status==12)?"billing":(($status==15)?"Deliverd":"Order Initiated")))))))))))) ??'';
    }
 
 }
