@@ -218,7 +218,21 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/credit-outstanding', [BillingReportController::class, 'CreditOutstanding'])->name('credit-outstanding');
     Route::get('/credit-outstanding-details/{id}', [BillingReportController::class, 'CreditOutstandingDetails'])->name('credit-outstanding-details');
 
-    Route::get('/billing-report-cash-listing', [AdminController::class, 'BillingReportCashListing'])->name('billing-report-cash-listing');
+    #Cash Listing
+    Route::get('/billing-report-cash-listing', [BillingReportController::class, 'BillingReportCashListing'])->name('billing-report-cash-listing');
+    Route::get('admin-render-cash-listing-partial-views',[BillingReportController::class,'renderCashPartialViews'])->name('admin-render-cash-listing-partial-views');
+    Route::get('admin-cash-listing-advance-partial',[BillingReportController::class,'partialAdvanceCashListing'])->name('admin-cash-listing-advance-partial');
+    Route::get('admin-cash-listing-delivery-partial',[BillingReportController::class,'partialDeliveryCashListing'])->name('admin-cash-listing-delivery-partial');
+    Route::get('admin-cash-listing-credit-partial',[BillingReportController::class,'partialCreditCashListing'])->name('admin-cash-listing-credit-partial');
+
+    #Card Listing
+    Route::get('/billing-report-card-listing', [BillingReportController::class, 'BillingReportCardListing'])->name('billing-report-card-listing');
+    Route::get('admin-render-card-listing-partial-views',[BillingReportController::class,'renderCardPartialViews'])->name('admin-render-card-listing-partial-views');
+    Route::get('/admin-card-listing-advance-partial',[BillingReportController::class,'partialAdvanceCardListing'])->name('admin-card-listing-advance-partial');
+    Route::get('admin-card-listing-delivery-partial',[BillingReportController::class,'partialDeliveryCardListing'])->name('admin-card-listing-delivery-partial');
+    Route::get('admin-card-listing-credit-partial',[BillingReportController::class,'partialCreditCardListing'])->name('admin-card-listing-credit-partial');
+    
+
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(function () {
