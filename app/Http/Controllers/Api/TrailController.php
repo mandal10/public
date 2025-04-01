@@ -16,6 +16,7 @@ use DB;
 use App\Models\Customer;
 use App\Models\User;
 use App\Models\AlterationHistory;
+use App\Models\Incentive;
 
 class TrailController extends Controller
 {
@@ -29,6 +30,9 @@ class TrailController extends Controller
     
     #Bind Model User
     protected $user;
+    
+    #Bind Model Incentive
+    protected $incentive;
 
     #Bind Model Customer
     protected $customer;
@@ -53,11 +57,12 @@ class TrailController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, Order $order, Customer $customer, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices,User $user,AlterationHistory $alterationHistory)
+    public function __construct(LogServices $logServices, Order $order, Customer $customer, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices,User $user,AlterationHistory $alterationHistory,Incentive $incentive)
     {
         $this->user                 = $user;
         $this->order                = $order;
         $this->customer             = $customer;
+        $this->incentive            = $incentive;
         $this->logServices          = $logServices;
         $this->orderDetail          = $orderDetail;
         $this->slugServices         = $slugServices;
@@ -548,7 +553,8 @@ class TrailController extends Controller
     public function sendItemForDeliveryFromTrail($itemStatusId)
     {
         try{
-            $getItemDetails = $this->orderItemStatus->whereId($itemStatusId)->where('trail_status',3)->first();
+            #trail_status 3 means received from inhouse and 5v for received from alteration
+            $getItemDetails = $this->orderItemStatus->whereId($itemStatusId)->whereIn('trail_status',[3,5])->first();
             if(!empty($getItemDetails)){
                     $getItemDetails->update(['trail_status' => 6,'delivery_status' => 4]);
                     return response()->json([
@@ -665,7 +671,7 @@ class TrailController extends Controller
     public function getAlterationList(Request $request)
     {
         try{
-            $altrationItemsQuery = $this->orderDetail->with(['getOrder', 'getGarments', 'getInventory', 'getAltrationAssignTo'])
+            $altrationItemsQuery = $this->orderDetail->with(['getOrder', 'getGarments', 'getInventory', 'getAltrationAssignTo','getOrderDetailStatus'])
                                                      ->whereNotNull('altration_assign_to')
                                                      ->orderBy('alteration_assign_date', 'asc');
                                                      #->latest();
@@ -684,6 +690,7 @@ class TrailController extends Controller
                     $altrationList = $altrationItems->map(function($altrationItem) {
                         return [
                                     'id'                   => $altrationItem->id ?? '',
+                                    'delivery_id'          => $altrationItem->getOrderDetailStatus->id ?? '',
                                     'order_no'             => $altrationItem->getOrder->order_no ?? '',
                                     'item_name'            => ($altrationItem->inventory_id) ? $altrationItem->getGarments->name.' | '. $altrationItem->getInventory->article_no : $altrationItem->getGarments->name ??'',
                                     'alteration_assign_to' => $altrationItem->getAltrationAssignTo->name ?? '',
@@ -716,17 +723,17 @@ class TrailController extends Controller
     {
         try{
             $getItemDetails = $this->orderItemStatus->where('item_qr',$ItemQrCode)->first();
-            if(!empty($getItemDetails)){
-                    $orderDetails =  [
-                                        'id'                 =>  $getItemDetails->id ??'',
-                                        'item_id'            =>  $getItemDetails->item_id ??'',
-                                        'customer_no'        =>  $getItemDetails->customer->customer_id ??'',
-                                        'item_name'          => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getGarments->name.' | '. $getItemDetails->item->getInventory->article_no : $getItemDetails->item->getGarments->name ??'',
-                                        'garment_photo'      => json_decode($getItemDetails->item->garment_photo) ?? "",
-                                        'garment_video'      => json_decode($getItemDetails->item->garment_video) ?? "",
-                                        'fabric_image'       => json_decode($getItemDetails->item->fabric_image) ?? "",
-                                    ];
+                if(!empty($getItemDetails)){
                     if($getItemDetails->trail_status == 3){
+                        $orderDetails =  [
+                                            'id'                 =>  $getItemDetails->id ??'',
+                                            'item_id'            =>  $getItemDetails->item_id ??'',
+                                            'customer_no'        =>  $getItemDetails->customer->customer_id ??'',
+                                            'item_name'          => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getGarments->name.' | '. $getItemDetails->item->getInventory->article_no : $getItemDetails->item->getGarments->name ??'',
+                                            'garment_photo'      => json_decode($getItemDetails->item->garment_photo) ?? "",
+                                            'garment_video'      => json_decode($getItemDetails->item->garment_video) ?? "",
+                                            'fabric_image'       => json_decode($getItemDetails->item->fabric_image) ?? "",
+                                        ];
                         $getAlterMan = $this->user->where('role_id',11)->get();
                         $altermanData = [];
                         if(count($getAlterMan)){
@@ -751,16 +758,53 @@ class TrailController extends Controller
                                                     'customer_no'        => $getItemDetails->customer->customer_id ??'',
                                                 ],$this->success_code);
                     }else if($getItemDetails->trail_status == 4){
+                        
+                        #Only received from alteration when factory head set alter amount
+                        if($getItemDetails->item->altration_amount > 0){
+
+                            #If trail status is 4 then received it from trail on scan qr
+                            $getItemDetails->update(['trail_status' => 5]);
+                            
+                            #Credit alterman amount.
+                            $incentiveDetails = [
+                                                    'slug'                  => $this->slugServices->smallSlug() ??'',
+                                                    'type'                  => 3 ??'', #Alteration
+                                                    'order_type'            => 1 ??'', #Noraml Order
+                                                    'beneficiary_id'        => $getItemDetails->item->altration_assign_to ??'',
+                                                    'order_id'              => $getItemDetails->item->order_id ??'',
+                                                    'order_detail_id'       => $getItemDetails->item->id ??'',
+                                                    'comment'               => "Alteration fee" ??'',
+                                                    'transaction_type'      => 1 ??'', #Credit
+                                                    'status'                => 1 ??'', #Pending
+                                                    'amount'                => $getItemDetails->item->altration_amount ?? 0, 
+                                                    'added_by'              => $getItemDetails->item->altration_assign_by ??'',
+                                                ];
+                            $this->incentive->create($incentiveDetails);
+
+                            return response()->json([
+                                                        'status_code'        => $this->error_code,
+                                                        'status'             => $this->error,
+                                                        'message'            => 'Item Received From Alteration.', 
+                                                    ],$this->success_code);
+                        }else{
+                            return response()->json([
+                                                        'status_code'        => $this->error_code,
+                                                        'status'             => $this->error,
+                                                        'message'            => 'Please set alteration fee.', 
+                                                    ],$this->success_code);
+                        }
+                        
+                    }elseif($getItemDetails->trail_status < 3){
                         return response()->json([
                                                     'status_code'        => $this->error_code,
                                                     'status'             => $this->error,
-                                                    'message'            => 'Item is already assign For alteration.', 
+                                                    'message'            => 'Item is not received from inhouse.', 
                                                 ],$this->success_code);
                     }else{
                         return response()->json([
                                                     'status_code'        => $this->error_code,
                                                     'status'             => $this->error,
-                                                    'message'            => 'Item is already assign For alteration.', 
+                                                    'message'            => 'Item sent for delivery.', 
                                                 ],$this->success_code);
                     }
                                             
