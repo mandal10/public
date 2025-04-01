@@ -371,5 +371,105 @@ class BillingReportController extends Controller
             return redirect()->back()->with($notification);
         }
     }
+
+    #Upi Listing
+    public function BillingReportUpiListing()
+    {
+        try{
+            $data =  $this->billDashboard->upiListingOtherData();
+            return view('Admin.Reports.billing.upiListing.upi')->with(
+                                                                       [
+                                                                           'totalAdvanceUpi'  => $data['totalAdvanceUpi'],
+                                                                           'totalDeliveryUpi' => $data['totalDeliveryUpi'],
+                                                                           'totalCreditUpi'   => $data['totalCreditUpi'],
+                                                                           'totalUpiAmountIs' => $data['totalUpiAmountIs']
+                                                                       ]);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' BillingReportUpiListing() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    public function renderUpiPartialViews(Request $request)
+    {
+        try{
+            $advance_table_view   = view('Admin.Reports.billing.upiListing.advance')->render();
+            $delivery_table_view  = view('Admin.Reports.billing.upiListing.delivery')->render();
+            $credit_table_view    = view('Admin.Reports.billing.upiListing.credit')->render();
+            return response()->json(['status' => true, 'advance_table_view' => $advance_table_view,'delivery_table_view' => $delivery_table_view,'credit_table_view' => $credit_table_view]);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' renderUpiPartialViews() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    public function partialAdvanceUpiListing(Request $request)
+    {
+        try{
+            $data =  $this->billDashboard->upiPartialAdvanceData($request);
+            if($request->ajax())
+            {
+                return $data;
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' partialAdvanceUpiListing() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    public function partialDeliveryUpiListing(Request $request)
+    {
+        try{
+            $data =  $this->billDashboard->upiPartialDeliveryData($request);
+            if($request->ajax())
+            {
+                return $data;
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' partialDeliveryUpiListing() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    public function partialCreditUpiListing(Request $request)
+    {
+        try{
+            $data =  $this->billDashboard->upiPartialCreditData($request);
+            if($request->ajax())
+            {
+                return $data;
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' partialCreditUpiListing() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+
+
+
   
 }

@@ -232,6 +232,14 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('admin-card-listing-delivery-partial',[BillingReportController::class,'partialDeliveryCardListing'])->name('admin-card-listing-delivery-partial');
     Route::get('admin-card-listing-credit-partial',[BillingReportController::class,'partialCreditCardListing'])->name('admin-card-listing-credit-partial');
     
+    #Upi Listing
+    Route::get('billing-report-upi-listing',[BillingReportController::class,'BillingReportUpiListing'])->name('billing-report-upi-listing');
+    Route::get('admin-render-upi-listing-partial-views',[BillingReportController::class,'renderUpiPartialViews'])->name('admin-render-upi-listing-partial-views');
+    Route::get('/admin-upi-listing-advance-partial',[BillingReportController::class,'partialAdvanceUpiListing'])->name('admin-upi-listing-advance-partial');
+    Route::get('admin-upi-listing-delivery-partial',[BillingReportController::class,'partialDeliveryUpiListing'])->name('admin-upi-listing-delivery-partial');
+    Route::get('admin-upi-listing-credit-partial',[BillingReportController::class,'partialCreditUpiListing'])->name('admin-upi-listing-credit-partial');
+
+
 
 });
 
@@ -291,9 +299,6 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/upi-listing-advance-partial',[BillingDashboardController::class,'partialAdvanceUpiListing'])->name('upi-listing-advance-partial');
     Route::get('upi-listing-delivery-partial',[BillingDashboardController::class,'partialDeliveryUpiListing'])->name('upi-listing-delivery-partial');
     Route::get('upi-listing-credit-partial',[BillingDashboardController::class,'partialCreditUpiListing'])->name('upi-listing-credit-partial');
-
-
-
 
 
     #Fabric selling

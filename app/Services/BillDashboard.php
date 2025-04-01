@@ -558,7 +558,219 @@ class BillDashboard
     }
 
     #Upi Listing
+    public function upiListingOtherData()
+    {   
+        try{
+            $paymentType        =  3; //for upi
+            $paymentMode        = 'upi';
+            $paymentData        =  $this->payment::query();
+            $fromDate           = session('fromDate');
+            $toDate             = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                $paymentData = $paymentData->whereDate('created_at','>=',$fromDate)
+                                            ->whereDate('created_at','<=',$toDate);
+            }else{
+                $paymentData = $paymentData->whereDate('created_at',now());
+            }
+            $paymentData2       =  clone $paymentData;
+            $paymentData3       =  clone $paymentData2;   
+ 
+            #for advance
+            $totalAdvanceUpi  =  $this->getTotalCashInfo($paymentData,1,$paymentType,$paymentMode);
+            #for Delivery
+            $totalDeliveryUpi =  $this->getTotalCashInfo($paymentData2,2,$paymentType,$paymentMode);
+            #for Credit
+            $totalCreditUpi   =  $this->getTotalCashInfo($paymentData3,3,$paymentType,$paymentMode);
+            #Total 
+            $totalUpiAmountIs = ($totalAdvanceUpi ?? 0) + ($totalDeliveryUpi ?? 0) + ($totalCreditUpi ?? 0);
+            $data = [
+                'totalAdvanceUpi'  => $totalAdvanceUpi,
+                'totalDeliveryUpi' => $totalDeliveryUpi,
+                'totalCreditUpi'   => $totalCreditUpi,
+                'totalUpiAmountIs' => $totalUpiAmountIs
+            ];
+            return $data;
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' cardListingOtherData() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    public function upiPartialAdvanceData($request)
+    {
+        try{
+            $paymentType       = 3;  //for upi
+            $advanceUpiData    = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',1)
+                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
+            $fromDate           = session('fromDate');
+            $toDate             = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                $advanceUpiData = $advanceUpiData->whereDate('created_at','>=',$fromDate)
+                                            ->whereDate('created_at','<=',$toDate);
+            }else{
+                $advanceUpiData = $advanceUpiData->whereDate('created_at',now());
+            }
+                                                                                                                       
+            if($request->ajax())
+            {
+                $upiListing = DataTables::of($advanceUpiData)
+                                ->addColumn('name',function($row){
+                                    return isset($row->customer) ? $row->customer->name : 'NA';
+                                })
+                                ->addColumn('customer_id',function($row){
+                                    return isset($row->customer) ? $row->customer->customer_id : 'NA';
+                                })
+                                ->editColumn('fabric_selling_order_id',function($row){
+                                    return isset($row->fabric_selling_order_id) && isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no :  '---';
+                                })
+                                ->editColumn('payment_type',function($row){
+                                    return "Upi";
+                                })
+                                ->editColumn('amount_with_payment_type',function($row){
+                                     if($row->amount_with_payment_type)
+                                     {
+                                        $amountWithType = json_decode($row->amount_with_payment_type,true);
+                                        $upiAmount = isset($amountWithType) && sizeof($amountWithType) > 0 ?  $amountWithType['upi'] : 0;
+                                      }
+                                      return " ₹".$upiAmount;
+                                })
+                                ->editColumn('order_id',function($row){
+                                    return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
+                                })
+                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
+                               ->make(true);
+                return $upiListing;
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' upiPartialAdvanceData() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    public function upiPartialDeliveryData($request)
+    {
+        try{
+            $paymentType        =  3; //for upi
+            $deliveryUpiData    = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',2)
+                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
+            $fromDate           = session('fromDate');
+            $toDate             = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                $deliveryUpiData = $deliveryUpiData->whereDate('created_at','>=',$fromDate)
+                                            ->whereDate('created_at','<=',$toDate);
+            }else{
+                $deliveryUpiData = $deliveryUpiData->whereDate('created_at',now());
+            }
+                                                                                                                                                                                                                               
+            if($request->ajax())
+            {
+                $upiListing = DataTables::of($deliveryUpiData)
+                                ->addColumn('name',function($row){
+                                    return isset($row->customer) ? $row->customer->name : 'NA';
+                                })
+                                ->addColumn('customer_id',function($row){
+                                    return isset($row->customer) ? $row->customer->customer_id : 'NA';
+                                })
+                                ->editColumn('fabric_selling_order_id',function($row){
+                                    return isset($row->fabric_selling_order_id) && isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no :  '---';
+                                })
+                                ->editColumn('payment_type',function($row){
+                                    return "Upi";
+                                })
+                                ->editColumn('amount_with_payment_type',function($row){
+                                     if($row->amount_with_payment_type)
+                                     {
+                                        $amountWithType = json_decode($row->amount_with_payment_type,true);
+                                        $upiAmount = isset($amountWithType) && sizeof($amountWithType) > 0 ?  $amountWithType['upi'] : 0;
+                                      }
+                                      return " ₹".$upiAmount;
+                                })
+                                ->editColumn('order_id',function($row){
+                                    return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
+                                })
+                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
+                               ->make(true);
+                return $upiListing;
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' upiPartialDeliveryData() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
     
+    public function upiPartialCreditData($request)
+    {
+        try{
+            $paymentType =  2; //for card
+            $creditUpiData       = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',3)
+                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
+            $fromDate           = session('fromDate');
+            $toDate             = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                $creditUpiData = $creditUpiData->whereDate('created_at','>=',$fromDate)
+                                            ->whereDate('created_at','<=',$toDate);
+            }else{
+                $creditUpiData = $creditUpiData->whereDate('created_at',now());
+            }                                                                                                                                                                                                          
+            if($request->ajax())
+            {
+                $upiListing = DataTables::of($creditUpiData)
+                                ->addColumn('name',function($row){
+                                    return isset($row->customer) ? $row->customer->name : 'NA';
+                                })
+                                ->addColumn('customer_id',function($row){
+                                    return isset($row->customer) ? $row->customer->customer_id : 'NA';
+                                })
+                                ->editColumn('fabric_selling_order_id',function($row){
+                                    return isset($row->fabric_selling_order_id) && isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no :  '---';
+                                })
+                                ->editColumn('payment_type',function($row){
+                                    return "Upi";
+                                })
+                                ->editColumn('amount_with_payment_type',function($row){
+                                     if($row->amount_with_payment_type)
+                                     {
+                                        $amountWithType = json_decode($row->amount_with_payment_type,true);
+                                        $upiAmount = isset($amountWithType) && sizeof($amountWithType) > 0 ?  $amountWithType['upi'] : 0;
+                                      }
+                                      return " ₹".$upiAmount;
+                                })
+                                ->editColumn('order_id',function($row){
+                                    return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
+                                })
+                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
+                               ->make(true);
+                return $upiListing;
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' upiPartialCreditData() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
 
 
 
