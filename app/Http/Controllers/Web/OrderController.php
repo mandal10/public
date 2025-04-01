@@ -89,7 +89,7 @@ class OrderController extends Controller
             $orderStatus = $request->order_status;
             $order = $this->order->whereHas('getCustomer')->with('getCustomer','getPayments')
                                                             ->withSum('getPayments as t_paid_amount','paid_amount')
-                                                            ->where('status',$orderStatus);
+                                                            ->where(['status'=>$orderStatus,'order_type' => 1])->orderBy('created_at','DESC');
             if ($request->ajax()) {
                 $order = DataTables::of($order) 
                     ->addColumn('customer_name',function($row){
