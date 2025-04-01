@@ -456,6 +456,7 @@ class QualityController extends Controller
             foreach ($imageUrl as $imu) {
                 $photoPaths[] = '"' . ltrim(parse_url($imu, PHP_URL_PATH), '/') . '"';
             }
+            dd($photoPaths);
             $commaSeparatedPaths = implode(',', $photoPaths);
             dd( $commaSeparatedPaths);
             $update = OrderDetail::where('id', $request->item_id)->update([
