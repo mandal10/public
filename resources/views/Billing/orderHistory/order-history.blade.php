@@ -7,10 +7,16 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
-                      
+                        <a href="{{isset($backUrlRefferer) ? $backUrlRefferer : '#'}}" id="back_route" class="back_arrow">
+                            <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
+                        </a>
                         <div class="heading_box">
                             <div class="billing_customer_img">
+                                @if(isset($customer) && ($customer->avtar == null || $customer->avtar == ''))
                                 <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
+                                @else
+                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}"  alt="">
+                            @endif
                                 <div>
                                     <h3>{{isset($customer) ? $customer->name : 'Customer'}}</h3>
                                     <p>{{isset($customer) ? $customer->customer_id : 'NA'}}</p>

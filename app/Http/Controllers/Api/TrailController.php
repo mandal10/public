@@ -466,29 +466,67 @@ class TrailController extends Controller
     public function scanItemQrToGetDetailForDeliveryFromTrail($itemQrCode)
     {
         try{
-            $getItemDetails = $this->orderItemStatus->where(['item_qr'=>$itemQrCode,'trail_status'=>3])->first();
+            #$getItemDetails = $this->orderItemStatus->where(['item_qr'=>$itemQrCode,'trail_status'=>3])->first();
+            $getItemDetails = $this->orderItemStatus->where(['item_qr'=>$itemQrCode])->first();
             if(!empty($getItemDetails)){
-                $orderItemDetail = [
-                                        'id'                 =>  $getItemDetails->id ??'',
-                                        'item_name'          => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getGarments->name.' | '. $getItemDetails->item->getInventory->article_no : $getItemDetails->item->getGarments->name ??'',
-                                        'tailor_name'        => $getItemDetails->item->getTailor->name ??'',
-                                        'mfid'               => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getInventory->mfid : '-' ??'',
-                                        'garment_photo'      => json_decode($getItemDetails->item->garment_photo) ?? "",
-                                        'garment_video'      => json_decode($getItemDetails->item->garment_video) ?? "",
-                                        'fabric_image'       => json_decode($getItemDetails->item->fabric_image) ?? "",
-                                        #'received_status'    => ($getItemDetails->trail_status == 2) ? 1 :0 ?? "",
-                                    ];
-                return response()->json([
-                                            'status_code'        => $this->success_code,
-                                            'status'             => $this->success,
-                                            'message'            => 'Item detail fetched successfully.', 
-                                            'data'               => $orderItemDetail,
-                                        ],$this->success_code);
+         
+                if($getItemDetails->trail_status == 3){
+                    $orderItemDetail = [
+                                            'id'                 =>  $getItemDetails->id ??'',
+                                            'item_name'          => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getGarments->name.' | '. $getItemDetails->item->getInventory->article_no : $getItemDetails->item->getGarments->name ??'',
+                                            'tailor_name'        => $getItemDetails->item->getTailor->name ??'',
+                                            'mfid'               => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getInventory->mfid : '-' ??'',
+                                            'garment_photo'      => json_decode($getItemDetails->item->garment_photo) ?? "",
+                                            'garment_video'      => json_decode($getItemDetails->item->garment_video) ?? "",
+                                            'fabric_image'       => json_decode($getItemDetails->item->fabric_image) ?? "",
+                                            #'received_status'    => ($getItemDetails->trail_status == 2) ? 1 :0 ?? "",
+                                        ];
+                    return response()->json([
+                                                'status_code'        => $this->success_code,
+                                                'status'             => $this->success,
+                                                'message'            => 'Item detail fetched successfully.', 
+                                                'data'               => $orderItemDetail,
+                                            ],$this->success_code);
+                }elseif($getItemDetails->trail_status > 3){
+                    if($getItemDetails->trail_status == 4){
+                        return response()->json([
+                                                    'status_code'        => $this->success_code,
+                                                    'status'             => $this->success,
+                                                    'message'            => 'Order item is sent for alteration.', 
+                                                ],$this->success_code);
+                    }elseif($getItemDetails->trail_status == 5){
+                        return response()->json([
+                                                    'status_code'        => $this->success_code,
+                                                    'status'             => $this->success,
+                                                    'message'            => 'Order item is received form alteration.', 
+                                                ],$this->success_code);
+                    }elseif($getItemDetails->trail_status == 6){
+                        return response()->json([
+                                                    'status_code'        => $this->success_code,
+                                                    'status'             => $this->success,
+                                                    'message'            => 'Order item is requested for delivery.', 
+                                                ],$this->success_code);
+                    }elseif($getItemDetails->trail_status == 7){
+                        return response()->json([
+                                                    'status_code'        => $this->success_code,
+                                                    'status'             => $this->success,
+                                                    'message'            => 'Order item is sent for delivery', 
+                                                ],$this->success_code);
+                    }
+                    
+                }else{
+                    return response()->json([
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
+                                                'message'      => 'Item is not received for trail from inhouse.', 
+                                            ],$this->error_code);
+                }
+                
             }else{
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
-                                            'message'      => 'Either Item is already sent for delivery or altration.', 
+                                            'message'      => 'Item details not found.', 
                                         ],$this->error_code);
             }
         }catch(\Throwable $e){
@@ -850,7 +888,7 @@ class TrailController extends Controller
     }
     
     /**
-     * @method Pullback in Alteration(Reassign or send for delivery)
+     * @method Pullback in Alteration(1 for Reassign alteration or 2 for send for delivery)
      * @param alterman Id and staus
      * @return response
      */
@@ -877,6 +915,7 @@ class TrailController extends Controller
             }else{
                 $getOrderDetail = $this->orderDetail->whereId($request->item_id)->first();
                 if(!empty($getOrderDetail)){
+                    #Update alerman for alteration
                     $this->orderDetail->whereId($request->item_id)->update([
                                                                                 'altration_assign_to'           => $request->alterman_id ??'',
                                                                                 'altration_assign_by'           => $this->apiMaskedServices->userId() ??'',
@@ -884,7 +923,7 @@ class TrailController extends Controller
                                                                                 'receive_status_from_alteration'=> 0 ??'',
                                                                             ]);
                     
-                                                                            #Create Alteration history
+                    #Create Alteration history on reassign alterman
                     $this->alterationHistory->create([
                                                         'alterman_id'                    => $request->alterman_id ??'',
                                                         'order_id'                       => $getOrderDetail->order_id ??'',

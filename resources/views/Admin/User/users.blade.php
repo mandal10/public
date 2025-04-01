@@ -47,10 +47,11 @@
                "serverSide": true,
                "ordering": false,
                "bLengthChange": true,
-               "searching": false, 
+               "searching": true, 
                "info": true,
                "stateSave": true,
                "language": {
+                "searchPlaceholder": "Search user",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
