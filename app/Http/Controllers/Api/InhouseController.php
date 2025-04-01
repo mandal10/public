@@ -801,6 +801,7 @@ class InhouseController extends Controller
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
                     ->pluck('order_count', 'customer_id');
+                    dd($orderCounts);
                 $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) use ($orderCounts) {
                     return [
                         'customer_id'            => optional($orderStatus->customer)->customer_id ?? 'N/A',
