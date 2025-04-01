@@ -449,6 +449,7 @@ class QualityController extends Controller
         try {
             $audioUrl = $request->audio_url;
             $imageUrl = $request->image_url;
+            dd( $imageUrl);
 
             $parsedUrlAudio = parse_url($audioUrl, PHP_URL_PATH); // Extracts only the path
             $relativePathAudio = ltrim($parsedUrlAudio, '/');
