@@ -795,7 +795,6 @@ class InhouseController extends Controller
 
 
             $fabricCollecterRequestData = $query->paginate($pageLength, ['*'], 'page', $page);
-            dd($fabricCollecterRequestData);
 
             if ($fabricCollecterRequestData->isNotEmpty()) {
                 $orderCounts = Order::whereIn('customer_id', $fabricCollecterRequestData->pluck('id'))
@@ -830,7 +829,7 @@ class InhouseController extends Controller
 
             $response = apiResponse($this->success_code, $this->success, $message, $responseData);
         } catch (\Exception $e) {
-            Log::channel('Exception')->error("delayedOrderList FUNCTION EXCEPTION : " . $e->getMessage());
+            Log::channel('Exception')->error("delayedOrderList FUNCTION EXCEPTION : " . $e->getLine());
             $response = apiResponse($this->error_code, $this->error, "Something went wrong", []);
         }
 
