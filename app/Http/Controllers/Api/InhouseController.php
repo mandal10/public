@@ -494,7 +494,7 @@ class InhouseController extends Controller
             if ($item) {
                 $update =  $item->update([
                     'inhouse_status' => 5,
-                    'trail_status ' => 2
+                    'trail_status' => 2
                 ]);
                 if ($update) {
                     $response = apiResponse($this->success_code, $this->success, "Order Approve successfully");
