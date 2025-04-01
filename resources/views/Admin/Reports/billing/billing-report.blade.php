@@ -49,7 +49,7 @@
                                 </a>
                             </div>
                             <div class="col-md-4 col-lg-4">
-                                <a href="" class="billing_cash_box billing_upi_box">
+                                <a href="{{route('billing-report-upi-listing')}}" class="billing_cash_box billing_upi_box">
                                     <img src="{{ url('/assets/images/upi.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>UPI</p>
