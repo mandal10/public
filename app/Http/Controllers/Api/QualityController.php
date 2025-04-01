@@ -330,9 +330,7 @@ class QualityController extends Controller
     {
         Log::channel('Quality')->info(" fcReassign Request: " . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
-            'order_id' => 'required|exists:orders,id',
-            'item_id' => 'required|exists:order_details,id',
-            'audio_file'=>'required'
+            'audio_file' => 'required'
         ]);
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
@@ -347,69 +345,93 @@ class QualityController extends Controller
             $extension = explode('/', $mimeType)[1];
             $fileName = date('mdYHis') . uniqid() . '.' . $extension;
             $audioPath = env('QC_FILE_S3_PATH') . $fileName;
-            $storage_User_profile = Storage::disk('s3')->put($audioPath, fopen($decodedFile, 'r+'));
+            $audioUpload = Storage::disk('s3')->put($audioPath, fopen($decodedFile, 'r+'));
         }
-        $update = OrderDetail::where('id', $request->item_id)->update([
-            "qc_audio" => $audioPath ?? null,
-        ]);
-        if ($update) {
-            $audioUrl =  getS3urls($audioPath);
-            $data  = [
-                'order_id' => $request->order_id,
-                'item_id' => $request->item_id,
-                'local_path' => $audioPath,
-                'audio_path' => $audioUrl
-            ];
+        if ($audioUpload) {
+            $url = Storage::disk('s3')->url($audioPath); // Get the S3 URL of the uploaded file
             $response =  apiResponse(
                 $this->success_code,
                 $this->success,
-                "Audio aupload successfully",
-                $data
+                "Audio Uploaded successfully",
+                [$url]
             );
         } else {
             $response =  apiResponse(
                 $this->error_code,
                 $this->error,
-                "audio not uploaded successfully",
+                "Audio not uploade successfully",
 
             );
         }
         return $response;
     }
-    public function fcAudioDelete(Request $request){
+    public function fileDelete(Request $request)
+    {
         Log::channel('Quality')->info(" fcReassign Request: " . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
-            'order_id' => 'required|exists:orders,id',
-            'item_id' => 'required|exists:order_details,id',
+            'url' => 'required|url',
         ]);
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
-        $imageData = OrderDetail::where('id', $request->item_id)
-        ->first();
-        if($imageData->qc_audio){
-            $delete = Storage::disk('s3')->delete($imageData->qc_audio);
-            if($delete){
-                $updateNull = OrderDetail::where('id', $request->item_id)->update([
-                    "qc_audio" => null,
-                ]);
-                $response =  apiResponse(
-                    $this->success_code,
-                    $this->success,
-                    "Audio delete successfully",
-                );
-            }
-            
-        }else{
+        $url = $request->url;
+        $parsedUrl = parse_url($url, PHP_URL_PATH); // Extracts only the path
+        $relativePath = ltrim($parsedUrl, '/');
+
+        // Delete the file from S3
+        if (Storage::disk('s3')->exists($relativePath)) {
+            Storage::disk('s3')->delete($relativePath);
+            $response =  apiResponse(
+                $this->success_code,
+                $this->success,
+                "file deleted successfully ",
+            );
+        } else {
             $response =  apiResponse(
                 $this->error_code,
                 $this->error,
-                "audio not deleted successfully",
+                "Audio not deleted successfully",
 
             );
         }
-       return $response;
-       
+        return $response;
+    }
+    public function uploadFcImage(Request $request)
+    {
+        Log::channel('Quality')->info(" uploadFcImage Request: " . json_encode($request->all()));
+        $validator = Validator::make($request->all(), [
+            'photo' => 'file|mimes:jpg,jpeg,png|max:2048'
+        ]);
+        if ($validator->fails()) {
+            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+        }
+        $file = $request->photo;
+        $f = finfo_open();
+        $mimeType = finfo_buffer($f, file_get_contents($file), FILEINFO_MIME_TYPE);
+        finfo_close($f);
+
+        $extension = explode('/', $mimeType)[1] ?? 'jpg'; // Default to jpg if no valid extension
+        $fileName = date('mdYHis') . uniqid() . '.' . $extension;
+        $path = env('QC_FILE_S3_PATH') . $fileName;
+
+        $checkstore = Storage::disk('s3')->put($path, file_get_contents($file));
+        if ($checkstore) {
+            $url = Storage::disk('s3')->url($path); // Get the S3 URL of the uploaded file
+            $response =  apiResponse(
+                $this->success_code,
+                $this->success,
+                "Image Uploaded successfully",
+                [$url]
+            );
+        } else {
+            $response =  apiResponse(
+                $this->error_code,
+                $this->error,
+                "Image not uploade successfully",
+
+            );
+        }
+        return $response;
     }
     public function fcReassign(Request $request)
     {
@@ -417,47 +439,27 @@ class QualityController extends Controller
         $validator = Validator::make($request->all(), [
             'order_id' => 'required|exists:orders,id',
             'item_id' => 'required|exists:order_details,id',
-            // 'photo' => 'nullable|array',
-            // 'photo.*' => 'file|mimes:jpg,jpeg,png|max:2048'
+            'audio_url' => 'required|url',
+            'image_url' => 'required|array',
+            'image_url.*' => 'required|url',
         ]);
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
-
         try {
-            // $decodedFile =  $request->file('audio_file');
-            // if ($decodedFile) {
-            //     $mimeType = $decodedFile->getMimeType();
-            //     $validAudioMimeTypes = ['audio/mp3', 'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/aac', 'audio/x-hx-aac-adts'];
-            //     if (!in_array($mimeType, $validAudioMimeTypes)) {
-            //         return apiResponse($this->error_code, $this->error, 'Invalid audio file format. Only MP3, WAV, and OGG are allowed.');
-            //     }
-            //     $extension = explode('/', $mimeType)[1];
-            //     $fileName = date('mdYHis') . uniqid() . '.' . $extension;
-            //     $audioPath = env('QC_FILE_S3_PATH') . $fileName;
-            //     $storage_User_profile = Storage::disk('s3')->put($audioPath, fopen($decodedFile, 'r+'));
-            // }
+            $audioUrl = $request->audio_url;
+            $imageUrl = $request->image_url;
+
+            $parsedUrlAudio = parse_url($audioUrl, PHP_URL_PATH); // Extracts only the path
+            $relativePathAudio = ltrim($parsedUrlAudio, '/');
             $photoPaths = [];
-            if ($request->hasFile('photo')) {
-                $photoPaths = []; // Initialize array
-                foreach ($request->file('photo') as $file) {
-                    $f = finfo_open();
-                    $mimeType = finfo_buffer($f, file_get_contents($file), FILEINFO_MIME_TYPE);
-                    finfo_close($f);
-
-                    $extension = explode('/', $mimeType)[1] ?? 'jpg'; // Default to jpg if no valid extension
-                    $fileName = date('mdYHis') . uniqid() . '.' . $extension;
-                    $path = env('QC_FILE_S3_PATH') . $fileName;
-
-                    $checkstore = Storage::disk('s3')->put($path, file_get_contents($file));
-                    if ($checkstore) {
-                        $photoPaths[] = $path;
-                    }
-                }
+            foreach ($imageUrl as $imu) {
+                $photoPaths[] = '"' . ltrim(parse_url($imu, PHP_URL_PATH), '/') . '"';
             }
+            $commaSeparatedPaths = implode(',', $photoPaths);
             $update = OrderDetail::where('id', $request->item_id)->update([
-                "qc_images" => count($photoPaths) > 0 ? json_encode($photoPaths, JSON_UNESCAPED_SLASHES):null, // Store as JSON array
-                "qc_audio" => $request->audio_path ?? null, 
+                "qc_images" => $commaSeparatedPaths ?? null, // Store as JSON array
+                "qc_audio" =>  $relativePathAudio ?? null,
             ]);
             if ($update) {
                 $orderitemStatus = OrderItemStatus::where('item_id', $request->item_id)->where('order_id', $request->order_id)->update(['quality_status' => 5]);
