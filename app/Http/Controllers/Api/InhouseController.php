@@ -179,7 +179,7 @@ class InhouseController extends Controller
                 ];
 
                 if ($checkStatus->inhouse_status == '1') {
-                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, 'quality_status'=>4,"item_current_status" => 7, 'inhouse_receiving_date' => now()]);
+                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, 'quality_status' => 4, "item_current_status" => 7, 'inhouse_receiving_date' => now()]);
 
                     if ($updateRecive) {
                         $response =  apiResponse(
@@ -266,7 +266,7 @@ class InhouseController extends Controller
             $pageLength = request()->input('page_length', 10);
             $query = OrderItemStatus::whereIn('inhouse_status', [4, 5])
                 ->with('customer')
-                ->select('customer_id','order_id') // Select only customer_id to avoid MySQL errors
+                ->select('customer_id') // Select only customer_id to avoid MySQL errors
                 ->distinct();
 
             if ($search) {
@@ -283,12 +283,12 @@ class InhouseController extends Controller
 
 
             if ($fabricCollecterRequestData->isNotEmpty()) {
-                $orderCounts = Order::whereIn('customer_id',$fabricCollecterRequestData->pluck('id'))
+                $orderCounts = Order::whereIn('customer_id', $fabricCollecterRequestData->pluck('id'))
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
                     ->pluck('order_count', 'customer_id');
                 $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) use ($orderCounts) {
-                    
+
                     return [
                         'customer_id'            => optional($orderStatus->customer)->customer_id ?? 'N/A',
                         'customer_id_primarykey' => optional($orderStatus->customer)->id ?? 'N/A',
@@ -297,9 +297,8 @@ class InhouseController extends Controller
                         'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
                         'customer_profile' => optional($orderStatus->customer)->avtar ? getS3urls($orderStatus->customer->avtar) : 'N/A',
                         'order_count' => $orderCounts[$orderStatus->customer->id] ?? 0,
-                        'order_id'=>$orderStatus->order_id
-                            
-                           
+
+
                     ];
                 });
 
@@ -340,8 +339,11 @@ class InhouseController extends Controller
         try {
             $ordrdetails = [];
             $customerId = $request->customer_id;
-
-            $orderAllDetails = Order::where('customer_id', $customerId)->with('orderDetail')->get();
+            $orderIds = OrderItemStatus::where('customer_id', $customerId)
+                ->whereIn('inhouse_status', [4, 5])
+                ->pluck('order_id')
+                ->toArray();
+            $orderAllDetails = Order::whereIn('id', $orderIds)->with('orderDetail')->get();
             if (!$orderAllDetails->isEmpty()) {
                 foreach ($orderAllDetails as $ordr) {
                     $count = $ordr->orderDetail->where('status', '!=', 0)->count();
@@ -477,7 +479,7 @@ class InhouseController extends Controller
         Log::channel('Inhouse')->info(" trailOrderdetails Response: " . json_encode($response));
         return $response;
     }
-    public function trailOrderConform(Request $request ,$qr)
+    public function trailOrderConform(Request $request, $qr)
     {
         Log::channel('Inhouse')->info(" trailOrderConform Request: " . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
@@ -488,11 +490,11 @@ class InhouseController extends Controller
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
         try {
-            $item = OrderItemStatus::where('item_qr', $qr)->where('order_id',$request->order_id)->whereIn('inhouse_status', [4, 5])->first();
+            $item = OrderItemStatus::where('item_qr', $qr)->where('order_id', $request->order_id)->whereIn('inhouse_status', [4, 5])->first();
             if ($item) {
                 $update =  $item->update([
                     'inhouse_status' => 5,
-                     'trail_status '=>2
+                    'trail_status ' => 2
                 ]);
                 if ($update) {
                     $response = apiResponse($this->success_code, $this->success, "Order Approve successfully");
@@ -544,7 +546,7 @@ class InhouseController extends Controller
 
 
             if ($fabricCollecterRequestData->isNotEmpty()) {
-                $orderCounts = Order::whereIn('customer_id',$fabricCollecterRequestData->pluck('id'))
+                $orderCounts = Order::whereIn('customer_id', $fabricCollecterRequestData->pluck('id'))
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
                     ->pluck('order_count', 'customer_id');
@@ -745,7 +747,7 @@ class InhouseController extends Controller
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
         try {
-            $item = OrderItemStatus::where('item_qr', $qr)->where('order_id',$request->order_id)->whereIn('inhouse_status', [7, 8])->first();
+            $item = OrderItemStatus::where('item_qr', $qr)->where('order_id', $request->order_id)->whereIn('inhouse_status', [7, 8])->first();
             if ($item) {
                 $update =  $item->update([
                     'inhouse_status' => '8', // Replace 'column_name' with the actual column
@@ -791,7 +793,7 @@ class InhouseController extends Controller
 
 
             if ($fabricCollecterRequestData->isNotEmpty()) {
-                $orderCounts = Order::whereIn('customer_id',$fabricCollecterRequestData->pluck('id'))
+                $orderCounts = Order::whereIn('customer_id', $fabricCollecterRequestData->pluck('id'))
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
                     ->pluck('order_count', 'customer_id');
