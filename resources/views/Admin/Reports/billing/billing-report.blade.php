@@ -52,7 +52,7 @@
                                 <a href="{{route('billing-report-upi-listing')}}" class="billing_cash_box billing_upi_box">
                                     <img src="{{ url('/assets/images/upi.svg') }}" alt="Cash Icon">
                                     <div>
-                                        <p>UPI</p>
+                                        <p>Upi</p>
                                         <h4 id="upi_payment">₹{{isset($upiPayment) ? number_format($upiPayment,2) : 0}}</h4>
                                     </div>
                                 </a>

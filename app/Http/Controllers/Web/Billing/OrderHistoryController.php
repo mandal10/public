@@ -62,6 +62,7 @@ class OrderHistoryController extends Controller
     public function OrderHistory(Request $request,$customerSlug)
     {
         try{
+            $backUrlRefferer = $request->header('referer');
             $customer   = $this->customer->withSum('orders as all_orders_total_amount','total_payment')
                                                                 ->withSum('getPayments as t_paid_amount' ,'paid_amount')
                                                                 ->whereSlug($customerSlug)->first();
@@ -92,13 +93,18 @@ class OrderHistoryController extends Controller
                                 return $row->total_payment - $row->advance_payment;
                             })
                             ->editColumn('status', function($row){
-                                return $row->status == 1 ? "Delivered" : "Pending";
+                                if($row->status == 1)
+                                {
+                                    return '<p class="paid_status">Delivered</p>';
+                                }else{
+                                    return '<p class="panding_status">Pending</p>';
+                                }
                             })
                     ->rawColumns(['order_no','created_at','added_by','pending_amount','status'])
                     ->make(true);
                return $orderData;
             }
-            return view('Billing.orderHistory.order-history')->with(['customer' => $customer,'totalOutstandingBalance' => $totalOutstandingBalance]);
+            return view('Billing.orderHistory.order-history')->with(['customer' => $customer,'totalOutstandingBalance' => $totalOutstandingBalance,'backUrlRefferer' => $backUrlRefferer]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' OrderHistory() function','MFD_Web');

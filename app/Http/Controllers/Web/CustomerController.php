@@ -125,11 +125,19 @@ class CustomerController extends Controller
     {
         try{
             $customer              = $this->customer->whereSlug($slug)->first(); 
-            $customerWithAllOrders = $this->order->with('salesman')->where(['customer_id' => $customer->id]);
+            $customerWithAllOrders = $this->order->with('salesman')
+                                                 ->withSum('getPayments as t_paid_amount','paid_amount')
+                                                 ->where(['customer_id' => $customer->id]);
             if ($request->ajax()) {
                 $customerWithAllOrders = DataTables::of($customerWithAllOrders)
                     ->addColumn ('due_amount',function($row){
-                        return $row->total_payment - $row->advance_payment;
+                        return ($row->total_payment - $row->t_paid_amount) ?? $row->total_payment;
+                    })
+                    ->editColumn('t_paid_amount',function($row){
+                        return isset($row->t_paid_amount) ? $row->t_paid_amount : '---';
+                    })
+                    ->editColumn('advance_payment',function($row){
+                        return isset($row->advance_payment) ? $row->advance_payment : '---';
                     })
                     ->addColumn ('action',function($row){
                         return '<div class="table_view_icon">
