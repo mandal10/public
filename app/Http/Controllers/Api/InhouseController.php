@@ -343,7 +343,7 @@ class InhouseController extends Controller
                 ->whereIn('inhouse_status', [4, 5])
                 ->pluck('order_id')
                 ->toArray();
-            $orderAllDetails = Order::whereIn('id', $orderIds)->with('orderDetail')->get();
+            $orderAllDetails = Order::whereIn('id', $orderIds)->with('orderDetail')->orderBy('id','DESC')->get();
             if (!$orderAllDetails->isEmpty()) {
                 foreach ($orderAllDetails as $ordr) {
                     $count = $ordr->orderDetail->where('status', '!=', 0)->count();
@@ -382,7 +382,7 @@ class InhouseController extends Controller
             $customerId = $request->customer_id;
             $orderId = $request->order_id;
             $orders = Order::where('customer_id', $customerId)->where('id', $orderId)
-                ->with('orderDetail.getGarmentscount', 'orderDetail.getInventory', 'salesman') // Load related garments
+                ->with('orderDetail.getGarmentscount', 'orderDetail.getInventory', 'salesman')
                 ->get();
             $orderDetailsArray = [];
 
@@ -600,7 +600,11 @@ class InhouseController extends Controller
             $ordrdetails = [];
             $customerId = $request->customer_id;
 
-            $orderAllDetails = Order::where('customer_id', $customerId)->with('orderDetail')->get();
+            $orderIds = OrderItemStatus::where('customer_id', $customerId)
+                ->whereIn('inhouse_status', [7, 8])
+                ->pluck('order_id')
+                ->toArray();
+            $orderAllDetails = Order::whereIn('id', $orderIds)->with('orderDetail')->orderBy('id','DESC')->get();
             if (!$orderAllDetails->isEmpty()) {
                 foreach ($orderAllDetails as $ordr) {
                     $count = $ordr->orderDetail->where('status', '!=', 0)->count();
@@ -750,7 +754,8 @@ class InhouseController extends Controller
             $item = OrderItemStatus::where('item_qr', $qr)->where('order_id', $request->order_id)->whereIn('inhouse_status', [7, 8])->first();
             if ($item) {
                 $update =  $item->update([
-                    'inhouse_status' => '8', // Replace 'column_name' with the actual column
+                    'inhouse_status' => 8,
+                    'delivery_status'=> 2
                 ]);
                 if ($update) {
                     $response = apiResponse($this->success_code, $this->success, "Order Approve successfully");
@@ -847,7 +852,9 @@ class InhouseController extends Controller
             $ordrdetails = [];
             $customerId = $request->customer_id;
 
-            $orderAllDetails = Order::where('customer_id', $customerId)->with('orderDetail')->get();
+            $orderAllDetails = Order::where('customer_id', $customerId)
+            ->where('delivery_date', '<', now())->orderBy('id','DESC')
+            ->with('orderDetail')->get();
             if (!$orderAllDetails->isEmpty()) {
                 foreach ($orderAllDetails as $ordr) {
                     $count = $ordr->orderDetail->where('status', '!=', 0)->count();
