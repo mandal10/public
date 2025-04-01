@@ -450,7 +450,7 @@
                                         <div class="col-md-4 col-sm-4 col-4">
                                             <div class="payment_box">
                                                 <img src="{{ url('assets/images/upi.png') }}" alt="UPI">
-                                                <p>UPI</p>
+                                                <p>Upi</p>
                                             </div>
                                         </div>
                                         <div class="col-lg-6 col-md-6 col-sm-12 mt-4">

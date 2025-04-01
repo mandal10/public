@@ -25,6 +25,7 @@
                                                     <th scope="col">Delivery Date</th>
                                                     <th scope="col">Total Price</th>
                                                     <th scope="col">Advance Amount</th>
+                                                    <th scope="col">T. Paid Amount</th>
                                                     <th scope="col">Due Amount</th>
                                                     <th scope="col">Salesman</th>
                                                     <th scope="col">Action</th>
@@ -81,6 +82,9 @@
                    },
                    {
                        "data": "advance_payment"
+                   },
+                   {
+                       "data": "t_paid_amount"
                    },
                    {
                        "data": "due_amount",
