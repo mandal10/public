@@ -170,7 +170,7 @@ class TailorController extends Controller
     }
     
     /**
-     * @method Add Tailor Advance payment 
+     * @method Add type 1 for Tailor and 2 for salesman 3 for Alterman Advance payment  
      * @param  
      * @return response
      */

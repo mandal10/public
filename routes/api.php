@@ -234,7 +234,9 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     Route::get('view-transactions-details/{transactionId}',[TailorController::class,'viewTransactionDetails']);
     
     #-----------------Alterman transactions in Factory Head Routes-----------------------------
-    Route::get('alterman-transactions',[FactoryHeadController::class,'getAlterationTransactionsList']);
+    Route::get('alterman-list',[FactoryHeadController::class,'getAltermanList']);
+    Route::get('alterman-transactions-list',[FactoryHeadController::class,'getAltermanTransactionList']);
+    Route::post('add-advance-payment-for-alterman',[FactoryHeadController::class,'addAdvancePaymentForAlterman']);
 
     /*--------------------------------------------Trail Routes------------------------------------------*/
     Route::get('get-customer-list-trail',[TrailController::class,'index']);
