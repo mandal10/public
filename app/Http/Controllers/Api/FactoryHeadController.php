@@ -20,6 +20,7 @@ use App\Models\Measurment;
 use App\Models\MeasurmentDetail;
 use DB;
 use App\Models\AlterationHistory;
+use App\Http\Requests\Api\AddAdvanceAltermanPayment;
 
 class FactoryHeadController extends Controller
 {
@@ -1059,7 +1060,7 @@ class FactoryHeadController extends Controller
      * @param
      * @return alterman list
      */
-    public function getAlterationTransactionsList(Request $request)
+    public function getAltermanList(Request $request)
     {
         
             try{
@@ -1099,4 +1100,124 @@ class FactoryHeadController extends Controller
                                     ],$this->error_code);
         }
     }
-} 
+
+    /**
+     * @method Get Tailor transaction list
+     * @param tailor id
+     * @return Transaction details
+     */
+    public function getAltermanTransactionList(Request $request)
+    {
+        try{
+            $getTransactionsQuery = $this->incentive->where(['type'=>3,'beneficiary_id'=>$request->alterman_id])->latest();
+            $startDate = $request->from;
+            $endDate = $request->to;
+            if(!empty($startDate) && !empty($endDate)){
+                $getTransactionsQuery->where(function($getTransactionsQuery) use ($startDate,$endDate){
+                    $getTransactionsQuery->whereBetween('created_at',[$startDate, $endDate]);
+                });
+            }
+            $transactioType = $request->transaction_type;
+            if(!empty($transactioType)){
+                $getTransactionsQuery->where(function($getTransactionsQuery) use ($transactioType){
+                    $getTransactionsQuery->where('transaction_type',$transactioType);
+                });
+            }
+            
+            $garment = $request->garment;
+            if(!empty($garment)){
+                $getTransactionsQuery->where(function($getTransactionsQuery) use ($garment){
+                    $getTransactionsQuery->where('comment','like',"%{$garment}%");
+                });
+            }
+             
+            $transactionDetails = $getTransactionsQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+            $tailorTransactionList = [];
+            foreach($transactionDetails as $transactionDetail)
+            {
+              $tailorTransactionList[] = [
+                                            'id'                => $transactionDetail->id ??'',
+                                            'comment'           => $transactionDetail->comment ??'',
+                                            'amount'            => $transactionDetail->amount ??'',
+                                            'transaction_type'  => $transactionDetail->transaction_type  ??'',
+                                            'date'              => Carbon::parse($transactionDetail->created_at)->format('Y-m-d') ??'',
+                                         ];
+            }
+
+            $altermanDetails = $this->user->select('id','balance')->whereId($request->alterman_id)->first();
+
+            return response()->json([
+                                        'status_code'   => $this->success_code,
+                                        'status'        => $this->success,
+                                        'message'       => 'Transaction Fetched Successfully.', 
+                                        'data'          => $tailorTransactionList ??'',
+                                        'total_amount'  => $altermanDetails->balance ?? 0,
+                                    ],$this->success_code);
+
+   
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Tailor Transaction List -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Add Tailor Advance payment 
+     * @param   alterman_id 
+     * @return response
+     */
+    public function addAdvancePaymentForAlterman(AddAdvanceAltermanPayment $request)
+    {
+        try{
+
+            $altermanDetails = $this->user->select('id','balance')->whereId($request->alterman_id)->first();
+            if(!empty($altermanDetails)){
+
+                $tailorAdvancePayment = [
+                                            'slug'            => $this->slugServices->smallSlug() ??'',
+                                            'type'            => 3 ??'', #Alterman
+                                            'order_type'      => 1 ??'', #Normal Order
+                                            'beneficiary_id'  => $request->alterman_id ??'',
+                                            'comment'         => $request->remark ??'Advance',
+                                            'transaction_type'=> 2 ??'', #Debit
+                                            'status'          => 1 ??'', #Pending   
+                                            'amount'          => $request->advance_amount ??'',
+                                            'added_by'        => $this->apiMaskedServices->userId() ?? 1,
+                                        ];
+                $this->incentive->create($tailorAdvancePayment);
+
+                #Calculate tailor balance
+                $balance = $altermanDetails->balance - $request->advance_amount ?? 0;
+
+                #Update Tailor total Balance
+                $altermanDetails->update(['balance'=>$balance]);
+                return response()->json([
+                                            'status_code'   => $this->success_code,
+                                            'status'        => $this->success,
+                                            'message'       => 'Payment Added Successfully.', 
+                                        ],$this->success_code);
+
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Alterman Detail Not Found.', 
+                                        ],$this->error_code);
+            }
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Add Advance Payment For Alterman -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+}  

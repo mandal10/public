@@ -91,7 +91,7 @@
                                 Reports
                             </a>
                         </li>
-                        <div id="Reports" class="collapse show" aria-labelledby="ReportTab"  data-parent="#faq">
+                        <div id="Reports" class="collapse" aria-labelledby="ReportTab"  data-parent="#faq">
                             <div class="card-body sidebar_drop_body">
                                 <li class="" >
                                     <a href="{{ route('inventory-report') }}"
@@ -324,12 +324,7 @@
         $('#Reports, .show').trigger('click');
     }
 </script>
-<script>
-    // $(document).ready(function(){
-    //     $("#Reports").removeClass("show");
-    // })
-    
-</script>
+
 
 
 
