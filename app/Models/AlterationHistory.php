@@ -19,6 +19,8 @@ class AlterationHistory extends Model
                             'altration_amount',
                             'alteration_assign_date',
                             'receiving_from_alteration_date',
+                            'alteration_images',
+                            'alteration_audio',
                             'added_by',
                             'updated_by',
                             'deleted_by'
