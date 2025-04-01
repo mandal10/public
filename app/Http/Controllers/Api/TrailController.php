@@ -877,6 +877,7 @@ class TrailController extends Controller
                                                         'description'                    => "Re-assign For Alteration" ??'',
                                                         'altration_amount'               => 0 ??'',
                                                         'alteration_assign_date'         => Carbon::now()->format('Y-m-d') ??'',
+                                                        'receiving_from_alteration_date' => $getOrderDetail->receiving_from_alteration_date ??'',
                                                         'added_by'                       => $this->apiMaskedServices->userId() ??'',
                                                     ]);
 
