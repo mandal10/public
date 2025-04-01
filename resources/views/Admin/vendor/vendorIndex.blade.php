@@ -46,9 +46,10 @@
                 "ordering": false,
                 "bLengthChange": true,
                 "stateSave": true,
-                "searching": false, 
+                "searching": true, 
                 "info": true,
                 "language": {
+                    "searchPlaceholder": "Search company",
                     "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                 },
                 ajax: {

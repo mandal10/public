@@ -27,80 +27,7 @@
                                             </thead>
                                             <tbody class="table_tbody">
                                             </tbody>
-                                            {{-- <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>01</td>
-                                                    <td>
-                                                        <div class="td_Customer_image">
-                                                            <img src="{{ url('/assets/images/profile.jpg') }}"
-                                                                alt="Customer Image">
-                                                        </div>
-                                                    </td>
-                                                    <td>Piyush Singh</td>
-                                                    <td>piyu_0001</td>
-                                                    <td>+91-9858585896</td>
-                                                    <td>15/10/2024</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table"
-                                                                href="{{ route('customer-all-order') }}"> <img
-                                                                    src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                            <a href="{{ route('customer-profile') }}"> <img
-                                                                    src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>02</td>
-                                                    <td>
-                                                        <div class="td_Customer_image">
-                                                            <img src="{{ url('/assets/images/profile2.jpg') }}"
-                                                                alt="Customer Image">
-                                                        </div>
-                                                    </td>
-                                                    <td>Manish Sharma</td>
-                                                    <td>mani_0001</td>
-                                                    <td>+91-9858585896</td>
-                                                    <td>15/10/2024</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table"
-                                                                href="{{ route('customer-all-order') }}"> <img
-                                                                    src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                            <a href="{{ route('customer-profile') }}"> <img
-                                                                    src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>03</td>
-                                                    <td>
-                                                        <div class="td_Customer_image">
-                                                            <img src="{{ url('/assets/images/profile1.jpg') }}"
-                                                                alt="Customer Image">
-                                                        </div>
-                                                    </td>
-                                                    <td>Shubham</td>
-                                                    <td>shub_0001</td>
-                                                    <td>+91-9858585896</td>
-                                                    <td>15/10/2024</td>
-                                                    <td>
-                                                        <div class="table_view_icon">
-                                                            <a class="view_icon_table"
-                                                                href="{{ route('customer-all-order') }}"> <img
-                                                                    src="{{ url('/assets/images/view-icon.svg') }}"
-                                                                    alt="view-icon"></a>
-                                                            <a href="{{ route('customer-profile') }}"> <img
-                                                                    src="{{ url('/assets/images/edit-icon.svg') }}"
-                                                                    alt="edit-icon"></a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </tbody> --}}
+                                   
                                         </table>
                                     </div>
                                 </div>
@@ -120,9 +47,10 @@
                "ordering": false,
                "bLengthChange": true,
                "stateSave": true,
-               "searching": false, 
+               "searching": true, 
                "info": true,
                "language": {
+                   "searchPlaceholder": "Search customer",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {

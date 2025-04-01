@@ -191,7 +191,12 @@ class AllCustomersController extends Controller
                                 return (($row->total_payment - ($row->t_advance_paid_amount + $row->t_delivery_paid_amount + $row->t_credit_paid_amount)) ?? 0);
                             })
                             ->editColumn('status', function($row){
-                                return $row->status == 1 ? "Delivered" : "Pending";
+                                if($row->status == 1)
+                                {
+                                    return '<p class="paid_status">Delivered</p>';
+                                }else{
+                                    return '<p class="panding_status">Pending</p>';
+                                }
                             })
                     ->rawColumns(['order_no','created_at','added_by','pending_amount','status','advance_payment'])
                     ->make(true);

@@ -262,7 +262,7 @@
                     class="{{route::is('all-customer') || Route::is('customer-order-list') || Route::is('customer-order-details') ? 'active' : ''}}">
                     <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/vendor.svg') }}"
                         alt="Dashboard-icon" />
-                        All Customer
+                        All Customers
                 </a>
             </li>
             <li class="">
@@ -270,7 +270,7 @@
                     class=" {{ Route::is('advance-customer') || Route::is('advance-customer-details') ? ' active' : '' }}">
                     <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/advance-customer.png') }}"
                         alt="Dashboard-icon" />
-                        Advance Customer
+                        Advance Customers
                 </a>
             </li>
             <li class="">
@@ -278,7 +278,7 @@
                     class=" {{ Route::is('delivery-customer') || Route::is('delivery-customer-details') || Route::is('billing-history') ? ' active' : '' }}">
                     <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/customers.svg') }}"
                         alt="Dashboard-icon" />
-                        Delivery Customer
+                        Delivery Customers
                 </a>
             </li>
             <li class="">
@@ -294,7 +294,7 @@
                     class=" {{ Route::is('credit-list') ? ' active' : '' }}">
                     <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/debit.png') }}"
                         alt="Dashboard-icon" />
-                        Credit List
+                        Credit Lists
                 </a>
             </li>
             <li class="">
