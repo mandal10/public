@@ -753,7 +753,7 @@ class TrailController extends Controller
                                                         'order_id'                       => $getOrderDetail->order_id ??'',
                                                         'item_id'                        => $getOrderDetail->id ??'',
                                                         'customer_id'                    => $getOrderDetail->getOrder->customer_id ??'',
-                                                        'description'                    => "-" ??'',
+                                                        'description'                    => "Assign For Alteration" ??'',
                                                         'altration_amount'               => 0 ??'',
                                                         'alteration_assign_date'         => Carbon::now()->format('Y-m-d') ??'',
                                                         'receiving_from_alteration_date' => $request->receiving_from_alteration ??'',
@@ -867,6 +867,19 @@ class TrailController extends Controller
                                                                                 'alteration_assign_date'        => Carbon::now()->format('Y-m-d') ??'',
                                                                                 'receive_status_from_alteration'=> 0 ??'',
                                                                             ]);
+                    
+                                                                            #Create Alteration history
+                    $this->alterationHistory->create([
+                                                        'alterman_id'                    => $request->alterman_id ??'',
+                                                        'order_id'                       => $getOrderDetail->order_id ??'',
+                                                        'item_id'                        => $getOrderDetail->id ??'',
+                                                        'customer_id'                    => $getOrderDetail->getOrder->customer_id ??'',
+                                                        'description'                    => "Re-assign For Alteration" ??'',
+                                                        'altration_amount'               => 0 ??'',
+                                                        'alteration_assign_date'         => Carbon::now()->format('Y-m-d') ??'',
+                                                        'added_by'                       => $this->apiMaskedServices->userId() ??'',
+                                                    ]);
+
                     return response()->json([
                                                 'status_code'        => $this->success_code,
                                                 'status'             => $this->success,
