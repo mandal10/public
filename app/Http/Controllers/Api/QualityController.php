@@ -453,9 +453,9 @@ class QualityController extends Controller
             $parsedUrlAudio = parse_url($audioUrl, PHP_URL_PATH); // Extracts only the path
             $relativePathAudio = ltrim($parsedUrlAudio, '/');
             $photoPaths = [];
-            foreach ($imageUrl as $imu) {
-                $photoPaths[] = '"' . ltrim(parse_url($imu, PHP_URL_PATH), '/') . '"';
-            }
+            $photoPaths = implode(',', array_map(function($imu) {
+                return ltrim(parse_url($imu, PHP_URL_PATH), '/');
+            }, $imageUrl));
             dd($photoPaths);
             $commaSeparatedPaths = implode(',', $photoPaths);
             dd( $commaSeparatedPaths);
