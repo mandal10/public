@@ -96,6 +96,24 @@ class User extends Authenticatable
     }
 
     /**
+     * @method get user orderDetail assigned to Alteration Man
+     * @param
+     * @return relation
+     */
+    public function getAlterationOrderDetail():HasMany
+    {
+        return $this->hasMany(OrderDetail::class,'altration_assign_to','id');
+    }
+
+    /**
+     * @method helps to define relation between users and its incentive
+     */
+    public function getIncentive():HasMany
+    {
+        return $this->hasMany(Incentive::class,'beneficiary_id','id');
+    }
+
+    /**
      * @method get user specific role name
      * @param
      * @return relation
