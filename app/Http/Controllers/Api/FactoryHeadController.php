@@ -1059,35 +1059,36 @@ class FactoryHeadController extends Controller
      * @param
      * @return alterman list
      */
-    public function getAlterationTransactionsList()
+    public function getAlterationTransactionsList(Request $request)
     {
         
             try{
-                // $tailorQuery = $this->tailor->select('id','name','contact','avtar','balance')->latest();
-                // $serachKey = $request->name;
-                // if($serachKey){
-                //     $tailorQuery->where(function($tailorQuery) use ($serachKey){
-                //         $tailorQuery->where('name','like',"%{$serachKey}%");
-                //     });
-                // }
-                // $tailorDetails = $tailorQuery->paginate($request->per_page,['*'],'page',$request->page_no);
-                // $tailorDetailList = [];
-                // foreach($tailorDetails as $tailorDetail)
-                // {
-                // $tailorDetailList[] = [
-                //                             'id'                         => $tailorDetail->id ??'',
-                //                             'name'                       => $tailorDetail->name ??'',
-                //                             'contact'                    => $tailorDetail->contact ??'',
-                //                             'avtar'                      => $tailorDetail->avtar ??'',
-                //                             'balance'                    => $tailorDetail->balance ??'',
-                //                         ];
-                // }
-                // return response()->json([
-                //                             'status_code'   => $this->success_code,
-                //                             'status'        => $this->success,
-                //                             'message'       => 'Balance Fetched Successfully !!', 
-                //                             'data'          => $tailorDetailList,
-                //                         ],$this->success_code);
+                #Role id 11 for alteration user
+                $getAltermanListQuery = $this->user->select('id','name','contact','avtar','balance')->where('role_id',11)->latest();
+                $serachKey = $request->search;
+                if($serachKey){
+                    $getAltermanListQuery->where(function($getAltermanListQuery) use ($serachKey){
+                        $getAltermanListQuery->where('name','like',"%{$serachKey}%");
+                    });
+                }
+                $altermanDetails = $getAltermanListQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+                $altermanDetailList = [];
+                foreach($altermanDetails as $altermanDetail)
+                {
+                $altermanDetailList[] = [
+                                            'id'                         => $altermanDetail->id ??'',
+                                            'name'                       => $altermanDetail->name ??'',
+                                            'contact'                    => $altermanDetail->contact ??'',
+                                            'avtar'                      => $altermanDetail->avtar ??'',
+                                            'balance'                    => $altermanDetail->balance ??'',
+                                        ];
+                }
+                return response()->json([
+                                            'status_code'   => $this->success_code,
+                                            'status'        => $this->success,
+                                            'message'       => 'Balance Fetched Successfully !!', 
+                                            'data'          => $altermanDetailList,
+                                        ],$this->success_code);
 
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get alteraman list in transaction Factory Head App -".$e->getMessage()); 
