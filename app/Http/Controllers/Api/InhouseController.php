@@ -798,9 +798,8 @@ class InhouseController extends Controller
             $delayedCustomers = $query->paginate($pageLength, ['*'], 'page', $page);
             
             if ($delayedCustomers->isNotEmpty()) {
-                // Get delayed order count for each customer
                 $orderCounts = Order::whereIn('customer_id', $delayedCustomers->pluck('customer_id'))
-                    ->where('delivery_date', '<', now()) // Ensure only delayed orders are counted
+                    ->where('delivery_date', '<', now()) 
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
                     ->pluck('order_count', 'customer_id');
@@ -834,7 +833,7 @@ class InhouseController extends Controller
             $response = apiResponse($this->success_code, $this->success, $message, $responseData);
         } catch (\Exception $e) {
             Log::channel('Exception')->error("delayedOrderList FUNCTION EXCEPTION : " . $e->getMessage());
-            $response = apiResponse($this->error_code, $this->error, $e->getMessage(), []);
+            $response = apiResponse($this->error_code, $this->error, $e->getLine(), []);
         }
     
         // Log final response
