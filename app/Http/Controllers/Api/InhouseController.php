@@ -266,7 +266,7 @@ class InhouseController extends Controller
             $pageLength = request()->input('page_length', 10);
             $query = OrderItemStatus::whereIn('inhouse_status', [4, 5])
                 ->with('customer')
-                ->select('customer_id') // Select only customer_id to avoid MySQL errors
+                ->select('customer_id','order_id') // Select only customer_id to avoid MySQL errors
                 ->distinct();
 
             if ($search) {
@@ -297,6 +297,7 @@ class InhouseController extends Controller
                         'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
                         'customer_profile' => optional($orderStatus->customer)->avtar ? getS3urls($orderStatus->customer->avtar) : 'N/A',
                         'order_count' => $orderCounts[$orderStatus->customer->id] ?? 0,
+                        'order_id'=>$orderStatus->order_id
                             
                            
                     ];
@@ -490,7 +491,8 @@ class InhouseController extends Controller
             $item = OrderItemStatus::where('item_qr', $qr)->where('order_id',$request->order_id)->whereIn('inhouse_status', [4, 5])->first();
             if ($item) {
                 $update =  $item->update([
-                    'inhouse_status' => '5', // Replace 'column_name' with the actual column
+                    'inhouse_status' => 5,
+                     'trail_status '=>2
                 ]);
                 if ($update) {
                     $response = apiResponse($this->success_code, $this->success, "Order Approve successfully");
