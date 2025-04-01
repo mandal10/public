@@ -830,7 +830,7 @@ class InhouseController extends Controller
             $response = apiResponse($this->success_code, $this->success, $message, $responseData);
         } catch (\Exception $e) {
             Log::channel('Exception')->error("delayedOrderList FUNCTION EXCEPTION : " . $e->getLine());
-            $response = apiResponse($this->error_code, $this->error, "Something went wrong", []);
+            $response = apiResponse($this->error_code, $this->error, $e->getLine(), []);
         }
 
         // Log final response
