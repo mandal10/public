@@ -232,6 +232,9 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     Route::get('all-tailors-transactions',[TailorController::class,'tailorTransactionAmount']);
     Route::get('tailors-transactions',[TailorController::class,'transaction']);
     Route::get('view-transactions-details/{transactionId}',[TailorController::class,'viewTransactionDetails']);
+    
+    #-----------------Alterman transactions in Factory Head Routes-----------------------------
+    Route::get('alterman-transactions',[FactoryHeadController::class,'getAlterationTransactionsList']);
 
     /*--------------------------------------------Trail Routes------------------------------------------*/
     Route::get('get-customer-list-trail',[TrailController::class,'index']);
