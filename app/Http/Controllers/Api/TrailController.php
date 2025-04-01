@@ -179,16 +179,17 @@ class TrailController extends Controller
                 $getOrderItems = [];
                 foreach($orderItems as $orderItem){
                 $getOrderItems [] = [
-                                        'id'               => $orderItem->id??'',
-                                        'item_name'        => ($orderItem->inventory_id) ? $orderItem->getGarments->name.' | '. $orderItem->getInventory->article_no : $orderItem->getGarments->name ??'',
-                                        'mfid'             => $orderItem->getInventory->mfid??'',
-                                        'out_fabric'       => ($orderItem->inventory_id)? "No" : "Yes" ??'',
-                                        'embroidery'       => ($orderItem->embroidery_amount >0 )?"Yes":"No"??'',
-                                        'current_status'   => $this->apiMaskedServices->getOrderStaus($orderItem->getOrderDetailStatus->item_current_status ?? "") ??'',
-                                        'delivery_date'    => $orderItem->delivery_date ??'',
-                                        'garment_images'   => json_decode($orderItem->garment_photo) ??'',
-                                        'fabric_image'     => ($orderItem->inventory_id)? json_decode($orderItem->getInventory->images) : json_decode($orderItem->fabric_image)??'', #in case of order created from measurement
-                                    ];
+                                        'id'                           => $orderItem->id??'',
+                                        'item_name'                    => ($orderItem->inventory_id) ? $orderItem->getGarments->name.' | '. $orderItem->getInventory->article_no : $orderItem->getGarments->name ??'',
+                                        'mfid'                         => $orderItem->getInventory->mfid??'',
+                                        'out_fabric'                   => ($orderItem->inventory_id)? "No" : "Yes" ??'',
+                                        'embroidery'                   => ($orderItem->embroidery_amount >0 )?"Yes":"No"??'',
+                                        'current_status'               => $this->apiMaskedServices->getOrderStaus($orderItem->getOrderDetailStatus->item_current_status ?? "") ??'',
+                                        'delivery_date'                => $orderItem->delivery_date ??'',
+                                        'garment_images'               => json_decode($orderItem->garment_photo) ??'',
+                                        'fabric_image'                 => ($orderItem->inventory_id)? json_decode($orderItem->getInventory->images) : json_decode($orderItem->fabric_image)??'', #in case of order created from measurement
+                                        'request_for_trail'            => ($orderItem->getOrderDetailStatus->inhouse_status == 3)?'1':'0' ??'',
+                                ];
                 }
                 return response()->json([
                                             'status_code'             => $this->success_code,
