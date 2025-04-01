@@ -795,9 +795,10 @@ class InhouseController extends Controller
 
 
             $fabricCollecterRequestData = $query->paginate($pageLength, ['*'], 'page', $page);
+            dd($fabricCollecterRequestData);e
 
             if ($fabricCollecterRequestData->isNotEmpty()) {
-                $orderCounts = Order::whereIn('customer_id', $fabricCollecterRequestData->pluck('id'))
+                $orderCounts = Order::whereIn('customer_id', $fabricCollecterRequestData->pluck(''))
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
                     ->pluck('order_count', 'customer_id');
