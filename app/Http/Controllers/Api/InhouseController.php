@@ -779,11 +779,13 @@ class InhouseController extends Controller
             $search = request()->input('search');
             $page = request()->input('page', 1);
             $pageLength = request()->input('page_length', 10);
+    
+            // Get distinct customers with delayed orders
             $query = Order::with('customer')
-                ->select('customer_id') // Select only customer_id to avoid MySQL errors
+                ->select('customer_id') // Fetch only customer_id for unique records
                 ->distinct()
                 ->where('delivery_date', '<', now());
-
+    
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
                     $q->where('id', 'LIKE', "%$search%")
@@ -792,51 +794,56 @@ class InhouseController extends Controller
                         ->orWhere('contact', 'LIKE', "%$search%");
                 });
             }
-
-
-            $fabricCollecterRequestData = $query->paginate($pageLength, ['*'], 'page', $page);
-
-
-            if ($fabricCollecterRequestData->isNotEmpty()) {
-                $orderCounts = Order::whereIn('customer_id', $fabricCollecterRequestData->pluck('customer_id'))
+    
+            $delayedCustomers = $query->paginate($pageLength, ['*'], 'page', $page);
+            
+            if ($delayedCustomers->isNotEmpty()) {
+                // Get delayed order count for each customer
+                $orderCounts = Order::whereIn('customer_id', $delayedCustomers->pluck('customer_id')->filter()) // Filter to avoid null values
+                    ->where('delivery_date', '<', now()) // Ensure only delayed orders are counted
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
                     ->pluck('order_count', 'customer_id');
-                $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) use ($orderCounts) {
+    
+                // Map data with customer details
+                $data = $delayedCustomers->getCollection()->map(function ($orderStatus) use ($orderCounts) {
+                    $customer = optional($orderStatus->customer); 
+                    
                     return [
-                        'customer_id'            => optional($orderStatus->customer)->customer_id ?? 'N/A',
-                        'customer_name'          => $orderStatus->customer ? $orderStatus->customer->name : 'N/A',
-                        'customer_contact'       => $orderStatus->customer ? $orderStatus->customer->contact : 'N/A',
-                        'customer_profile'       => $orderStatus->customer && $orderStatus->customer->avtar ? getS3urls($orderStatus->customer->avtar) : 'N/A',
-                        'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
-                        'order_count' => $orderCounts[$orderStatus->customer->id] ?? 0,
+                        'customer_id'            => $customer->customer_id ?? 'N/A',
+                        'customer_id_primarykey' => $customer->id ?? 'N/A',
+                        'customer_name'          => $customer->name ?? 'N/A',
+                        'date'                   => $customer->created_at ?? 'N/A',
+                        'customer_contact'       => $customer->contact ?? 'N/A',
+                        'customer_profile'       => $customer->avtar ? getS3urls($customer->avtar) : 'N/A',
+                        'order_count'            => $orderCounts[$customer->id] ?? 0,
                     ];
                 });
-
+    
                 $responseData = [
                     'item_data'    => $data,
-                    'current_page' => $fabricCollecterRequestData->currentPage(),
-                    'total_pages'  => $fabricCollecterRequestData->lastPage(),
-                    'per_page'     => $fabricCollecterRequestData->perPage(),
+                    'current_page' => $delayedCustomers->currentPage(),
+                    'total_pages'  => $delayedCustomers->lastPage(),
+                    'per_page'     => $delayedCustomers->perPage(),
                 ];
-
+    
                 $message = $data->isNotEmpty() ? "Data retrieved successfully" : "No data found";
             } else {
                 $responseData = [];
                 $message = "No unique customers found";
             }
-
-
+    
             $response = apiResponse($this->success_code, $this->success, $message, $responseData);
         } catch (\Exception $e) {
             Log::channel('Exception')->error("delayedOrderList FUNCTION EXCEPTION : " . $e->getMessage());
-            $response = apiResponse($this->error_code, $this->error, "Something went wrong", []);
+            $response = apiResponse($this->error_code, $this->error, $e->getMessage(), []);
         }
-
+    
         // Log final response
         Log::channel('Inhouse')->info("delayedOrderList Response: " . json_encode($response));
         return $response;
     }
+    
     public function dslayedOrderIdList(Request $request)
     {
         Log::channel('Inhouse')->info(" dslayedOrderIdList Request: " . json_encode($request->all()));
