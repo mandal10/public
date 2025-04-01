@@ -90,6 +90,11 @@ class FactoryHeadReportController extends Controller
                 return redirect()->back()->with($notification);
             }
             $orderItemsInfo = $this->orderDetail->with('getOrder:id,order_no,customer_id,added_by','getGarments:id,name','getOrder.getCustomer:customer_id,id,name,contact,customer_id','getOrder.salesman')->where('assign_to',$tailor->id);
+            if(isset($request->fromDate) && isset($request->toDate))
+            {
+                $orderItemsInfo = $orderItemsInfo->whereDate('created_at','>=',$request->fromDate)
+                                                     ->whereDate('created_at','<=',$request->toDate);
+            }  
             if($request->ajax())
             {
                $tailorReport =  DataTables::of($orderItemsInfo)
@@ -140,10 +145,60 @@ class FactoryHeadReportController extends Controller
      * @param request
      * @return DataTable
      */
-    public function FactoryHeadAlteration(Request $request)
+    public function FactoryHeadAlteration(Request $request,$alterationManAsUserSlug)
     {
         try{
-            return view('Admin.Reports.factoryHead.factory-head-alteration-report');
+            $userAsAlteration = $this->user->firstWhere('slug',$alterationManAsUserSlug);
+            if(!$userAsAlteration)
+            {
+                $notification = [
+                    'alert-type' => "error",
+                    'message'    => "Alteration Man not found!!"
+                ];
+                return redirect()->back()->with($notification);
+            }
+            $orderDetailInfos = $this->orderDetail->with('getOrder:id,order_no,customer_id,added_by','getGarments:id,name','getOrder.getCustomer:customer_id,id,name,contact,customer_id','getOrder.salesman')->where('altration_assign_to',$userAsAlteration->id);
+            if(isset($request->fromDate) && isset($request->toDate))
+            {
+                $orderDetailInfos = $orderDetailInfos->whereDate('created_at','>=',$request->fromDate)
+                                                     ->whereDate('created_at','<=',$request->toDate);
+            }  
+            if($request->ajax())
+            {
+                $alterationReport =  DataTables::of($orderDetailInfos)
+                ->editColumn('order_no',function($row){
+                                    return isset($row->getOrder) ? $row->getOrder->order_no : '---';
+                                })
+                                ->editColumn('item_name',function($row){
+                                    return isset($row->getGarments) ? $row->getGarments->name : '---';
+                                })
+                                ->editColumn('customer_id',function($row){
+                                    return isset($row->getOrder->getCustomer) ? $row->getOrder->getCustomer->customer_id : '---';
+                                })
+                                ->editColumn('customer_name',function($row){
+                                    return isset($row->getOrder->getCustomer) ? $row->getOrder->getCustomer->name : '---';
+                                })
+                                ->editColumn('salesman',function($row){
+                                    return isset($row->getOrder->salesman) ? $row->getOrder->salesman->name : '---';
+                                })
+                                ->editColumn('design_image',function($row){
+                                    $html = '<div class="Trial_Image">';
+                                    if (isset($row->garment_photo) && !empty($row->garment_photo) && (is_array($row->garment_photo) || str()->isJson($row->garment_photo)) && ($row->garment_photo != "null")) {
+                                        foreach (json_decode($row->garment_photo, true) as $image) {
+                                            $html .= '<img class="Design_Image_td" src="'. $this->imageBaseurl.$image .'" alt="Design Image">';
+                                                }
+                                            } else {
+                                                $html .= 'No Images';
+                                            }
+                                            $html .= '</div>';
+                                    
+                                    return $html;
+                                 })
+                       ->rawColumns(['item_name','customer_id','customer_name','salesman','design_image'])
+                       ->make(true);
+               return $alterationReport;
+            }
+            return view('Admin.Reports.factoryHead.factory-head-alteration-report')->with(['userAsAlteration' => $userAsAlteration]);
         }catch(\Throwable $e) {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller . ' in FactoryHeadAlteration()','MFD_Web');
             $notification = [
@@ -198,6 +253,12 @@ class FactoryHeadReportController extends Controller
                     $q1->where('transaction_type',1);
                 }],'amount')
                 ->withCount('getItemDetail as article_count');
+
+                if(isset($request->fromDate) && isset($request->toDate))
+                {
+                    $allTailors = $allTailors->whereDate('created_at','>=',$request->fromDate)
+                                             ->whereDate('created_at','<=',$request->toDate);
+                }   
 
                 $totalAmount        = number_format($allTailors->get()->sum('t_amount'), 2);
                 $totalStichAmount   = number_format($allTailors->get()->sum('t_stich_amount'), 2);
@@ -257,7 +318,54 @@ class FactoryHeadReportController extends Controller
     public function alterationReportData(Request $request)
     {
         try{
+            $alterationRole   = $this->role->whereRaw('LOWER(name) = (?)', [strtolower('Alteration')])->first();
+            $allAlterationMan = $this->user->with('getAlterationOrderDetail','getIncentive')
+                                            ->withSum(['getIncentive as t_advance_amount' => function($q){
+                                                $q->where('transaction_type',2)->where('type',3);
+                                            }],'amount')
+                                            ->withSum(['getIncentive as t_amount' => function($q1){
+                                                $q1->where('transaction_type',1)->where('type',3);
+                                            }],'amount')
+                                            ->where('role_id',$alterationRole->id);
 
+            if(isset($request->fromDate) && isset($request->toDate))
+            {
+                $allAlterationMan = $allAlterationMan->whereDate('created_at','>=',$request->fromDate)
+                                                     ->whereDate('created_at','<=',$request->toDate);
+            }  
+
+            $totalAmount        = number_format($allAlterationMan->get()->sum('t_amount'), 2);
+            $totalAdvanceAmount = number_format($allAlterationMan->get()->sum('t_advance_amount'), 2);
+            $totalBalanceAmount = number_format($allAlterationMan->get()->sum('balance'), 2);
+            if($request->ajax())
+            {
+               $alterationData =  DataTables::of($allAlterationMan)
+                                                ->editColumn('article_count',function($row){
+                                                       return isset($row->getAlterationOrderDetail) ? sizeof($row->getAlterationOrderDetail) : '---';
+                                                })
+                                                ->editColumn('t_amount',function($row){
+                                                    return isset($row->t_amount) ? " ₹". $row->t_amount : " ₹". 0;
+                                                })
+                                                ->editColumn('t_advance_amount',function($row){
+                                                    return isset($row->t_advance_amount) ? " ₹". $row->t_advance_amount : " ₹". 0;
+                                                })
+                                                ->editColumn('balance',function($row){
+                                                    return isset($row->balance) ? " ₹". $row->balance : " ₹". 0;
+                                                })
+                                                ->addColumn('action',function($row){
+                                                    return '  <div class="table_view_icon">
+                                                                    <a class="view_icon_table"
+                                                                        href="'. route('factory-head-alteration-report',$row->slug) .'">
+                                                                        <img src="'. url('/assets/images/view-icon.svg') .'"
+                                                                            alt="view-icon">
+                                                                    </a>
+                                                                </div>';
+                                                })
+                                                ->with(['t_amount' => $totalAmount,'totalAdvanceAmount' => $totalAdvanceAmount,'totalBalanceAmount' => $totalBalanceAmount])
+                                                ->rawColumns(['article_count','action','t_amount','t_advance_amount','balance'])
+                                                ->make(true);
+               return $alterationData;
+            }
         } catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller . ' in alterationReportData()','MFD_Web');

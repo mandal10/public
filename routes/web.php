@@ -200,7 +200,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     #Report -- FactoryHead
     Route::get('/factory-head', [FactoryHeadReportController::class, 'FactoryHead'])->name('factory-head');
     Route::get('/factory-head-tailor-report/{id}', [FactoryHeadReportController::class, 'FactoryHeadTailor'])->name('factory-head-tailor-report');
-    Route::get('/factory-head-alteration-report', [FactoryHeadReportController::class, 'FactoryHeadAlteration'])->name('factory-head-alteration-report');
+    Route::get('/factory-head-alteration-report/{id}', [FactoryHeadReportController::class, 'FactoryHeadAlteration'])->name('factory-head-alteration-report');
     Route::get('render-factory-head-partial-view',[FactoryHeadReportController::class,'renderPartialView'])->name('render-factory-head-partial-view');
     Route::get('factory-head-tailor-partial-view',[FactoryHeadReportController::class,'tailorReportData'])->name('factory-head-tailor-partial-view');
     Route::get('factory-head-alteration-partial-view',[FactoryHeadReportController::class,'alterationReportData'])->name('factory-head-alteration-partial-view');
