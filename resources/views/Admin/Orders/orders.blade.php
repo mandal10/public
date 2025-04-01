@@ -130,7 +130,7 @@
                         "data": "total_payment"  
                     },
                     {
-                        "data": "advance_payment"  
+                        "data": "t_paid_amount"  
                     },
                     {
                         "data": "due_amount"
