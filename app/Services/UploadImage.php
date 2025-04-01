@@ -104,8 +104,8 @@ class UploadImage{
             //     "item_qr" => isset($data) ? $data : ''
             // ];
             // $jsonString = '{ "item_qr": "' . $jsonData['item_qr'] . '" }';
-          $jsonString      = json_encode($data);
-          $qrCode        = new QrCode($jsonString);
+
+          $qrCode        = new QrCode(strval($data));
           $writer        = new PngWriter();
           $result        = $writer->write($qrCode);
           $qrCodeDataUri = $result->getDataUri();
