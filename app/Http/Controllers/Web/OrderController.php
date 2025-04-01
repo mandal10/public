@@ -87,18 +87,23 @@ class OrderController extends Controller
     {
         try{
             $orderStatus = $request->order_status;
-            $order = $this->order->with('getCustomer')->where('status',$orderStatus);
+            $order = $this->order->whereHas('getCustomer')->with('getCustomer','getPayments')
+                                                            ->withSum('getPayments as t_paid_amount','paid_amount')
+                                                            ->where('status',$orderStatus);
             if ($request->ajax()) {
                 $order = DataTables::of($order) 
                     ->addColumn('customer_name',function($row){
-                        return $row->getCustomer->name;
+                        return isset($row->getCustomer) ? $row->getCustomer->name : '---';
                     })
                     ->addColumn('customer_contact',function($row){
-                        return $row->getCustomer->contact;
+                        return  isset($row->getCustomer) ? $row->getCustomer->contact : '---';
                     })
                     ->addColumn('due_amount',function($row){
-                        $dueAmount = $row->total_payment - $row->advance_payment;
-                        return $dueAmount;
+                        $dueAmount = ($row->total_payment - $row->t_paid_amount) ?? $row->total_payment;
+                        return $dueAmount ?? 0;
+                    })
+                    ->editColumn('t_paid_amount',function($row){
+                        return isset($row->t_paid_amount) ? " ₹".$row->t_paid_amount : "---";
                     })
                     ->addColumn('action',function($row){
                         if($row->status == 1)
