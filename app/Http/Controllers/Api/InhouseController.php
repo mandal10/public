@@ -283,7 +283,7 @@ class InhouseController extends Controller
 
 
             if ($fabricCollecterRequestData->isNotEmpty()) {
-                $orderCounts = Order::whereIn('customer_id', $fabricCollecterRequestData->pluck('id'))
+                $orderCounts = Order::whereIn('customer_id', $fabricCollecterRequestData->pluck('customer_id'))
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
                     ->pluck('order_count', 'customer_id');
@@ -799,7 +799,7 @@ class InhouseController extends Controller
             
             if ($delayedCustomers->isNotEmpty()) {
                 // Get delayed order count for each customer
-                $orderCounts = Order::whereIn('customer_id', $delayedCustomers->pluck('customer_id')->filter()) // Filter to avoid null values
+                $orderCounts = Order::whereIn('customer_id', $delayedCustomers->pluck('customer_id')->filter()) 
                     ->where('delivery_date', '<', now()) // Ensure only delayed orders are counted
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
