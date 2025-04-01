@@ -15,6 +15,7 @@ use App\Services\ApiMaskedServices;
 use Carbon\Carbon;
 use App\Http\Requests\Api\AssignTailorRequest;
 use App\Models\Incentive;
+use App\Models\User;
 use App\Models\Measurment;
 use App\Models\MeasurmentDetail;
 use DB;
@@ -30,6 +31,9 @@ class FactoryHeadController extends Controller
     #Bind the Model Order
     protected $order;
     
+    #Bind the Model User
+    protected $user;
+
     #Bind the Model Tailor
     protected $tailor;
     
@@ -62,8 +66,9 @@ class FactoryHeadController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, Order $order,Tailor $tailor, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,Incentive $incentive,SlugServices $slugServices,Measurment $measurment,MeasurmentDetail $measurmentDetail,AlterationHistory $alterationHistory)
+    public function __construct(LogServices $logServices, Order $order,Tailor $tailor, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,Incentive $incentive,SlugServices $slugServices,Measurment $measurment,MeasurmentDetail $measurmentDetail,AlterationHistory $alterationHistory,User $user)
     {
+        $this->user                 = $user;
         $this->order                = $order;
         $this->tailor               = $tailor;
         $this->logServices          = $logServices;
@@ -1041,6 +1046,51 @@ class FactoryHeadController extends Controller
             
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Set alteration price in Factory Head App -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Get Alterman transaction List
+     * @param
+     * @return alterman list
+     */
+    public function getAlterationTransactionsList()
+    {
+        
+            try{
+                // $tailorQuery = $this->tailor->select('id','name','contact','avtar','balance')->latest();
+                // $serachKey = $request->name;
+                // if($serachKey){
+                //     $tailorQuery->where(function($tailorQuery) use ($serachKey){
+                //         $tailorQuery->where('name','like',"%{$serachKey}%");
+                //     });
+                // }
+                // $tailorDetails = $tailorQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+                // $tailorDetailList = [];
+                // foreach($tailorDetails as $tailorDetail)
+                // {
+                // $tailorDetailList[] = [
+                //                             'id'                         => $tailorDetail->id ??'',
+                //                             'name'                       => $tailorDetail->name ??'',
+                //                             'contact'                    => $tailorDetail->contact ??'',
+                //                             'avtar'                      => $tailorDetail->avtar ??'',
+                //                             'balance'                    => $tailorDetail->balance ??'',
+                //                         ];
+                // }
+                // return response()->json([
+                //                             'status_code'   => $this->success_code,
+                //                             'status'        => $this->success,
+                //                             'message'       => 'Balance Fetched Successfully !!', 
+                //                             'data'          => $tailorDetailList,
+                //                         ],$this->success_code);
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get alteraman list in transaction Factory Head App -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
