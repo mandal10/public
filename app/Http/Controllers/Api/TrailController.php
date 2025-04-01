@@ -413,23 +413,39 @@ class TrailController extends Controller
     public function receivedItemSentFromInhouseForTrail($itemQrCode)
     {
         try{
-            $getItemDetails = $this->orderItemStatus->where(['item_qr'=>$itemQrCode,'trail_status'=>2])->first();
+           #$getItemDetails = $this->orderItemStatus->where(['item_qr'=>$itemQrCode,'trail_status'=>2])->first();
+            $getItemDetails = $this->orderItemStatus->where(['item_qr'=>$itemQrCode])->first();
             if(!empty($getItemDetails)){
-                $getItemDetails->update([
-                                          'inhouse_status'      =>6,
-                                          'trail_status'        =>3,
-                                          'item_current_status' =>9
+                if($getItemDetails->trail_status == 2){
+                    $getItemDetails->update([
+                                            'inhouse_status'      =>6,
+                                            'trail_status'        =>3,
+                                            'item_current_status' =>9
                                         ]);
-                return response()->json([
+                    return response()->json([
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
                                             'message'            => 'Item received successfully.', 
                                         ],$this->success_code);
+                }elseif($getItemDetails->trail_status > 2){
+                    return response()->json([
+                                                'status_code'        => $this->success_code,
+                                                'status'             => $this->success,
+                                                'message'            => 'Item already received.', 
+                                            ],$this->success_code);
+                }else{
+                    return response()->json([
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
+                                                'message'      => 'Item is not approved from inhouse.', 
+                                            ],$this->error_code);
+                }
+                
             }else{
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
-                                            'message'      => 'Item is not confirm from inhouse for trail.', 
+                                            'message'      => 'Item details not found.', 
                                         ],$this->error_code);
             }
         }catch(\Throwable $e){
