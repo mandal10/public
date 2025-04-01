@@ -521,7 +521,7 @@
                                                             <div class="item_name_box1 mb-0">
                                                                 <label for="">Garment Photos</label>
                                                                 <div class="upload_Garment_img">
-                                                                    @if (isset($item->garment_photo) && !empty($item->garment_photo))
+                                                                    @if (isset($item->garment_photo) && !empty($item->garment_photo) && (is_array($item->garment_photo) || str()->isJson($item->garment_photo)) && ($item->garment_photo != "null"))
                                                                     @foreach (json_decode($item->garment_photo, true) as $image)
                                                                         <div class="edit_image">
                                                                             <img class="select_image"
@@ -539,7 +539,7 @@
                                                         <div class="item_name_box1 voice_box">
                                                             <div class="input_box mb-0">
                                                                 <label for="">Voice Note</label>
-                                                                @if (isset($item->garment_audio) && !empty($item->garment_audio))
+                                                                @if (isset($item->garment_audio) && !empty($item->garment_audio) && (is_array($item->garment_audio) || str()->isJson($item->garment_audio)) && ($item->garment_audio != "null"))
                                                                 @foreach (json_decode($item->garment_audio, true) as $audio)
                                                                     <audio class="audio_box" controls>
                                                                         <source
