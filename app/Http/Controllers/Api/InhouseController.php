@@ -343,7 +343,7 @@ class InhouseController extends Controller
                 ->whereIn('inhouse_status', [4, 5])
                 ->pluck('order_id')
                 ->toArray();
-            $orderAllDetails = Order::whereIn('id', $orderIds)->with('orderDetail')->get();
+            $orderAllDetails = Order::whereIn('id', $orderIds)->with('orderDetail')->orderBy('id', 'DESC')->get();
             if (!$orderAllDetails->isEmpty()) {
                 foreach ($orderAllDetails as $ordr) {
                     $count = $ordr->orderDetail->where('status', '!=', 0)->count();
@@ -382,7 +382,7 @@ class InhouseController extends Controller
             $customerId = $request->customer_id;
             $orderId = $request->order_id;
             $orders = Order::where('customer_id', $customerId)->where('id', $orderId)
-                ->with('orderDetail.getGarmentscount', 'orderDetail.getInventory', 'salesman') // Load related garments
+                ->with('orderDetail.getGarmentscount', 'orderDetail.getInventory', 'salesman')
                 ->get();
             $orderDetailsArray = [];
 
@@ -494,7 +494,7 @@ class InhouseController extends Controller
             if ($item) {
                 $update =  $item->update([
                     'inhouse_status' => 5,
-                    'trail_status ' => 2
+                    'trail_status' => 2
                 ]);
                 if ($update) {
                     $response = apiResponse($this->success_code, $this->success, "Order Approve successfully");
@@ -600,7 +600,11 @@ class InhouseController extends Controller
             $ordrdetails = [];
             $customerId = $request->customer_id;
 
-            $orderAllDetails = Order::where('customer_id', $customerId)->with('orderDetail')->get();
+            $orderIds = OrderItemStatus::where('customer_id', $customerId)
+                ->whereIn('inhouse_status', [7, 8])
+                ->pluck('order_id')
+                ->toArray();
+            $orderAllDetails = Order::whereIn('id', $orderIds)->with('orderDetail')->orderBy('id', 'DESC')->get();
             if (!$orderAllDetails->isEmpty()) {
                 foreach ($orderAllDetails as $ordr) {
                     $count = $ordr->orderDetail->where('status', '!=', 0)->count();
@@ -750,7 +754,8 @@ class InhouseController extends Controller
             $item = OrderItemStatus::where('item_qr', $qr)->where('order_id', $request->order_id)->whereIn('inhouse_status', [7, 8])->first();
             if ($item) {
                 $update =  $item->update([
-                    'inhouse_status' => '8', // Replace 'column_name' with the actual column
+                    'inhouse_status' => 8,
+                    'delivery_status' => 2
                 ]);
                 if ($update) {
                     $response = apiResponse($this->success_code, $this->success, "Order Approve successfully");
@@ -793,18 +798,17 @@ class InhouseController extends Controller
 
 
             if ($fabricCollecterRequestData->isNotEmpty()) {
-                $orderCounts = Order::whereIn('customer_id', $fabricCollecterRequestData->pluck('id'))
+                $orderCounts = Order::whereIn('customer_id', $fabricCollecterRequestData->pluck('customer_id'))
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
                     ->pluck('order_count', 'customer_id');
                 $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) use ($orderCounts) {
                     return [
                         'customer_id'            => optional($orderStatus->customer)->customer_id ?? 'N/A',
-                        'customer_id_primarykey' => optional($orderStatus->customer)->id ?? 'N/A',
-                        'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
+                        'customer_name'          => $orderStatus->customer ? $orderStatus->customer->name : 'N/A',
+                        'customer_contact'       => $orderStatus->customer ? $orderStatus->customer->contact : 'N/A',
+                        'customer_profile'       => $orderStatus->customer && $orderStatus->customer->avtar ? getS3urls($orderStatus->customer->avtar) : 'N/A',
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
-                        'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
-                        'customer_profile' => optional($orderStatus->customer)->avtar ? getS3urls($orderStatus->customer->avtar) : 'N/A',
                         'order_count' => $orderCounts[$orderStatus->customer->id] ?? 0,
                     ];
                 });
@@ -847,7 +851,9 @@ class InhouseController extends Controller
             $ordrdetails = [];
             $customerId = $request->customer_id;
 
-            $orderAllDetails = Order::where('customer_id', $customerId)->with('orderDetail')->get();
+            $orderAllDetails = Order::where('customer_id', $customerId)
+                ->where('delivery_date', '<', now())->orderBy('id', 'DESC')
+                ->with('orderDetail')->get();
             if (!$orderAllDetails->isEmpty()) {
                 foreach ($orderAllDetails as $ordr) {
                     $count = $ordr->orderDetail->where('status', '!=', 0)->count();
