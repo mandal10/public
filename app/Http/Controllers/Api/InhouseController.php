@@ -798,22 +798,25 @@ class InhouseController extends Controller
             $delayedCustomers = $query->paginate($pageLength, ['*'], 'page', $page);
             
             if ($delayedCustomers->isNotEmpty()) {
-                $orderCounts = Order::whereIn('customer_id', $delayedCustomers->pluck('customer_id'))
-                    ->where('delivery_date', '<', now()) 
+                // Get delayed order count for each customer
+                $orderCounts = Order::whereIn('customer_id', $delayedCustomers->pluck('customer_id')->filter()) // Filter to avoid null values
+                    ->where('delivery_date', '<', now()) // Ensure only delayed orders are counted
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
                     ->pluck('order_count', 'customer_id');
     
                 // Map data with customer details
                 $data = $delayedCustomers->getCollection()->map(function ($orderStatus) use ($orderCounts) {
+                    $customer = optional($orderStatus->customer); 
+                    
                     return [
-                        'customer_id'            => optional($orderStatus->customer)->customer_id ?? 'N/A',
-                        'customer_id_primarykey' => optional($orderStatus->customer)->id ?? 'N/A',
-                        'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
-                        'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
-                        'customer_contact'       => optional($orderStatus->customer)->contact ?? 'N/A',
-                        'customer_profile'       => optional($orderStatus->customer)->avtar ? getS3urls($orderStatus->customer->avtar) : 'N/A',
-                        'order_count'            => $orderCounts[$orderStatus->customer->id] ?? 0,
+                        'customer_id'            => $customer->customer_id ?? 'N/A',
+                        'customer_id_primarykey' => $customer->id ?? 'N/A',
+                        'customer_name'          => $customer->name ?? 'N/A',
+                        'date'                   => $customer->created_at ?? 'N/A',
+                        'customer_contact'       => $customer->contact ?? 'N/A',
+                        'customer_profile'       => $customer->avtar ? getS3urls($customer->avtar) : 'N/A',
+                        'order_count'            => $orderCounts[$customer->id] ?? 0,
                     ];
                 });
     
@@ -833,7 +836,7 @@ class InhouseController extends Controller
             $response = apiResponse($this->success_code, $this->success, $message, $responseData);
         } catch (\Exception $e) {
             Log::channel('Exception')->error("delayedOrderList FUNCTION EXCEPTION : " . $e->getMessage());
-            $response = apiResponse($this->error_code, $this->error, $e->getLine(), []);
+            $response = apiResponse($this->error_code, $this->error, $e->getMessage(), []);
         }
     
         // Log final response
