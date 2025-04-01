@@ -5,12 +5,10 @@
                 <thead class="table_thead">
                     <tr>
                         <th class="SN_no" scope="col">S.No.</th>
-                        <th scope="col">Tailor Name</th>
+                        <th scope="col">Alter Man Name</th>
                         <th scope="col">Article Quantity</th>
-                        <th scope="col">Tot.Stich Amount</th>
-                        <th scope="col">Tot.Extra Amount</th>
+                        <th scope="col">Tot.Alteration Amount</th>
                         <th scope="col">Tot.Advance Amount</th>
-                        <th scope="col">Total Amount</th>
                         <th scope="col">Amount to be Paid</th>
                         <th scope="col">Action</th>
                     </tr>
@@ -18,82 +16,13 @@
                 <tbody class="table_tbody">
 
                 </tbody>
-                {{-- <tbody class="table_tbody">
-                    <tr>
-                        <td>01</td>
-                        <td>Mansukh</td>
-                        <td>05</td>
-                        <td>₹22000</td>
-                        <td>₹500</td>
-                        <td>₹50,500</td>
-                        <td>₹30,500</td>
-                        <td>₹15,500</td>
-                        <td>
-                            <div class="table_view_icon">
-                                <a class="view_icon_table"
-                                    href="{{ route('factory-head-alteration-report') }}">
-                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                        alt="view-icon">
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>02</td>
-                        <td>Shubhash</td>
-                        <td>05</td>
-                        <td>₹22000</td>
-                        <td>₹500</td>
-                        <td>₹5,900</td>
-                        <td>₹15,200</td>
-                        <td>₹20,100</td>
-                        <td>
-                            <div class="table_view_icon">
-                                <a class="view_icon_table"
-                                    href="{{ route('factory-head-alteration-report') }}">
-                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                        alt="view-icon">
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>03</td>
-                        <td>Kishor</td>
-                        <td>05</td>
-                        <td>₹22000</td>
-                        <td>₹700</td>
-                        <td>₹5,200</td>
-                        <td>₹10,800</td>
-                        <td>₹10,400</td>
-                        <td>
-                            <div class="table_view_icon">
-                                <a class="view_icon_table"
-                                    href="{{ route('factory-head-alteration-report') }}">
-                                    <img src="{{ url('/assets/images/view-icon.svg') }}"
-                                        alt="view-icon">
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr class="tr_bg_color">
-                        <td colspan="3" class="total_text">Total</td>
-                        <td>₹250000</td>
-                        <td>₹5000</td>
-                        <td>₹56600</td>
-                        <td>₹34500</td>
-                        <td colspan="2">₹75400</td>
-                    </tr>
-                </tbody> --}}
                 <tfoot>
                     <tr class="tr_bg_color">
                         <th scope="col" style="color: white">Total</th>
                         <th scope="col" id="name" style="color: white"></th>
                         <th scope="col" id="quan" style="color: white"></th>
-                        <th scope="col" id="total_stich" style="color: white"></th>
-                        <th scope="col" id="total_extra" style="color: white"></th>
+                        <th scope="col" id="t_amount" style="color: white"></th>
                         <th scope="col" id="total_advance" style="color: white"></th>
-                        <th scope="col" id="total_amount" style="color: white"></th>
                         <th scope="col" id="total_due" style="color: white"></th>
                         <th scope="col" id="act" style="color: white"></th>
                     </tr>
@@ -145,16 +74,10 @@
                    "data": "article_count"
                },
                {
-                   "data": "t_stich_amount"
-               },
-               {
-                   "data": "extra_amount"
+                   "data": "t_amount"
                },
                {
                    "data": "t_advance_amount"
-               },
-               {
-                   "data": "t_amount"
                },
                {
                    "data": "balance"
@@ -165,12 +88,9 @@
            ], 
            drawCallback: function(settings) {
          
-            $("#total_stich").html(" ₹" + settings.json.totalStichAmount);
-            $("#total_extra").html(" ₹" +settings.json.totalExtraAmount);
+            $("#t_amount").html(" ₹" + settings.json.t_amount);
             $("#total_advance").html(" ₹" +settings.json.totalAdvanceAmount);
-            $("#total_due").html(" ₹" +settings.json.totalBalanceAmount);
-            $("#total_amount").html(" ₹" +settings.json.t_amount);
-    
+            $("#total_due").html(" ₹" +settings.json.totalBalanceAmount);    
              },
             dom: 'lBfrtip',
             buttons: [{

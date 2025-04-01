@@ -16,19 +16,19 @@
                                 <h3>Filter</h3>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="date"
-                                            id="date" placeholder="Form Date">
+                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="fromDate"
+                                            id="fromDate" placeholder="From Date" required>
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="date"
-                                            id="date" placeholder="To Date">
+                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="toDate"
+                                            id="toDate" placeholder="To Date" required>
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
-                                <button type="button" class="add_btn">Submit</button>
+                                <button type="button" id="sendDate" class="add_btn">Submit</button>
                             </div>
                         </div>
 
@@ -52,50 +52,7 @@
                                                     <th scope="col">Delivery Date</th>
                                                 </tr>
                                             </thead>
-                                            {{-- <tbody class="table_tbody">
-                                                <tr>
-                                                    <td>#0002</td>
-                                                    <td>Shirt</td>
-                                                    <td>piyu_0001</td>
-                                                    <td>Piyush Sharma</td>
-                                                    <td>Avneesh Kumar</td>
-                                                    <td>
-                                                        <img class="Design_Image_td" src="{{url('/assets/images/profile2.jpg')}}" alt="Design Image">
-                                                    </td>
-                                                    <td>₹10,500</td>
-                                                    <td>₹10,500</td>
-                                                    <td>01/10/2024</td>
-                                                    <td>15/10/2024</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>#0003</td>
-                                                    <td>Shirt</td>
-                                                    <td>piyu_0001</td>
-                                                    <td>Piyush Sharma</td>
-                                                    <td>Avneesh Kumar</td>
-                                                    <td>
-                                                        <img class="Design_Image_td" src="{{url('/assets/images/profile1.jpg')}}" alt="Design Image">
-                                                    </td>
-                                                    <td>₹10,500</td>
-                                                    <td>₹10,500</td>
-                                                    <td>01/10/2024</td>
-                                                    <td>15/10/2024</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>#0004</td>
-                                                    <td>Shirt</td>
-                                                    <td>piyu_0001</td>
-                                                    <td>Piyush Sharma</td>
-                                                    <td>Avneesh Kumar</td>
-                                                    <td>
-                                                        <img class="Design_Image_td" src="{{url('/assets/images/profile.jpg')}}" alt="Design Image">
-                                                    </td>
-                                                    <td>₹10,500</td>
-                                                    <td>₹10,500</td>
-                                                    <td>01/10/2024</td>
-                                                    <td>15/10/2024</td>
-                                                </tr>
-                                            </tbody> --}}
+                                     <tbody class="table_tbody"></tbody>
                                         </table>
                                     </div>
                                 </div>
@@ -110,9 +67,17 @@
     <script>
         var table;
        $(document).ready(function() {
+            var fromDate;
+            var toDate;
             let currentUrl = window.location.href;
             let slug       = currentUrl.split("/").pop();
             let url        = `{{ url('admin/factory-head-tailor-report') }}/${slug}`;    
+            $('#sendDate').on('click', function(e) {
+                e.preventDefault();
+                fromDate = $("#fromDate").val();
+                toDate   = $("#toDate").val();
+                table.draw();
+            });
            table = new $('.data-table').DataTable({
                "processing": true,
                "serverSide": true,
@@ -126,6 +91,10 @@
                },
                ajax: {
                    url: url,
+                   data: function(d) {
+                    d.fromDate = fromDate;
+                    d.toDate   = toDate;
+                },
                },
                "columns": [{
                        "data": "id",

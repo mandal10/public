@@ -320,8 +320,9 @@ Route::post('inhouse-assing',[QualityController::class,'inhouseAssign']);
 Route::post('factoryhead-assing-fromquality',[QualityController::class,'fcReassign']);
 Route::get('reassing-qc-order-item',[QualityController::class,'reassingFromQcToFactoryHead']);
 Route::get('reassing-order-item-reciving-update-list-quality/{qr}',[QualityController::class,'reassingfromQcToFactoryHeadReciving']);
-Route::post('qc-audio-image-upload',[QualityController::class,'fcAudioUpload']);
-Route::post('qc-audio-image-delete',[QualityController::class,'fcAudioDelete']);
+Route::post('qc-audio-upload',[QualityController::class,'fcAudioUpload']);
+Route::post('qc-audio-image-delete',[QualityController::class,'fileDelete']);
+Route::post('qc-image-upload',[QualityController::class,'uploadFcImage']);
 
 
 //*---------------------------------------------------------triler routes */
@@ -342,8 +343,8 @@ Route::post('order-delivery-details',[InhouseController::class,'deliveryOrderdet
 Route::post('order-conform-from-delivery/{qr}',[InhouseController::class,'deliveryOrderConform']);
 
 /****** added by mukesh two routes */
-Route::post('qc-add-audio',[trimsController::class,'qcAddAudio'])->name('qc-add-audio');
-Route::post('qc-add-image',[trimsController::class,'qcAddImage'])->name('qc-add-image');
+// Route::post('qc-add-audio',[trimsController::class,'qcAddAudio'])->name('qc-add-audio');
+// Route::post('qc-add-image',[trimsController::class,'qcAddImage'])->name('qc-add-image');
 
 
 Route::get('delayed-order-list',[InhouseController::class,'delayedOrderList']);
