@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use DB;
 use App\Models\Customer;
 use App\Models\User;
+use App\Models\AlterationHistory;
 
 class TrailController extends Controller
 {
@@ -44,12 +45,15 @@ class TrailController extends Controller
     #Bind Model SlugServices 
     protected $slugServices;
 
+    #Bind Model AterationHistory 
+    protected $alterationHistory;
+
     /**
      * @method defining default constructor for controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, Order $order, Customer $customer, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices,User $user)
+    public function __construct(LogServices $logServices, Order $order, Customer $customer, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices,User $user,AlterationHistory $alterationHistory)
     {
         $this->user                 = $user;
         $this->order                = $order;
@@ -59,6 +63,7 @@ class TrailController extends Controller
         $this->slugServices         = $slugServices;
         $this->orderItemStatus      = $orderItemStatus;
         $this->apiMaskedServices    = $apiMaskedServices;
+        $this->alterationHistory    = $alterationHistory;
     }
     
     /**
@@ -736,16 +741,30 @@ class TrailController extends Controller
                                                 'altration_assign_to'           => $request->alterman_id ??'',
                                                 'altration_assign_by'           => $this->apiMaskedServices->userId() ??'',
                                                 'alteration_assign_date'        => Carbon::now()->format('Y-m-d') ??'',
+                                                'receiving_from_alteration_date'=> $request->receiving_from_alteration ??'',
                                                 'receive_status_from_alteration'=> 0 ??'',
                                                 'alteration_audio'              => $request->alteration_audio ?? Null,
                                                 'alteration_images'             => $request->alteration_images ??Null,
                                             ]);
 
-                        return response()->json([
-                                                'status_code'        => $this->success_code,
-                                                'status'             => $this->success,
-                                                'message'            => 'Item assign for alteration.', 
-                                            ],$this->success_code);
+                    #Create Alteration history
+                    $this->alterationHistory->create([
+                                                        'alterman_id'                    => $request->alterman_id ??'',
+                                                        'order_id'                       => $getOrderDetail->order_id ??'',
+                                                        'item_id'                        => $getOrderDetail->id ??'',
+                                                        'customer_id'                    => $getOrderDetail->getOrder->customer_id ??'',
+                                                        'description'                    => "Assign For Alteration" ??'',
+                                                        'altration_amount'               => 0 ??'',
+                                                        'alteration_assign_date'         => Carbon::now()->format('Y-m-d') ??'',
+                                                        'receiving_from_alteration_date' => $request->receiving_from_alteration ??'',
+                                                        'alteration_images'              => $request->alteration_audio ?? Null,
+                                                        'alteration_audio'               => $request->alteration_audio ?? Null,
+                                                     ]);
+                    return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Item assign for alteration.', 
+                                        ],$this->success_code);
                 }else{
                     return response()->json([
                                                 'status_code'  => $this->error_code,
@@ -848,6 +867,20 @@ class TrailController extends Controller
                                                                                 'alteration_assign_date'        => Carbon::now()->format('Y-m-d') ??'',
                                                                                 'receive_status_from_alteration'=> 0 ??'',
                                                                             ]);
+                    
+                                                                            #Create Alteration history
+                    $this->alterationHistory->create([
+                                                        'alterman_id'                    => $request->alterman_id ??'',
+                                                        'order_id'                       => $getOrderDetail->order_id ??'',
+                                                        'item_id'                        => $getOrderDetail->id ??'',
+                                                        'customer_id'                    => $getOrderDetail->getOrder->customer_id ??'',
+                                                        'description'                    => "Re-assign For Alteration" ??'',
+                                                        'altration_amount'               => 0 ??'',
+                                                        'alteration_assign_date'         => Carbon::now()->format('Y-m-d') ??'',
+                                                        'receiving_from_alteration_date' => $getOrderDetail->receiving_from_alteration_date ??'',
+                                                        'added_by'                       => $this->apiMaskedServices->userId() ??'',
+                                                    ]);
+
                     return response()->json([
                                                 'status_code'        => $this->success_code,
                                                 'status'             => $this->success,

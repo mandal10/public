@@ -179,7 +179,7 @@ class InhouseController extends Controller
                 ];
 
                 if ($checkStatus->inhouse_status == '1') {
-                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, "item_current_status" => 8, 'inhouse_receiving_date' => now()]);
+                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, 'quality_status'=>4,"item_current_status" => 7, 'inhouse_receiving_date' => now()]);
 
                     if ($updateRecive) {
                         $response =  apiResponse(
@@ -266,7 +266,7 @@ class InhouseController extends Controller
             $pageLength = request()->input('page_length', 10);
             $query = OrderItemStatus::whereIn('inhouse_status', [4, 5])
                 ->with('customer')
-                ->select('customer_id') // Select only customer_id to avoid MySQL errors
+                ->select('customer_id','order_id') // Select only customer_id to avoid MySQL errors
                 ->distinct();
 
             if ($search) {
@@ -297,6 +297,7 @@ class InhouseController extends Controller
                         'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
                         'customer_profile' => optional($orderStatus->customer)->avtar ? getS3urls($orderStatus->customer->avtar) : 'N/A',
                         'order_count' => $orderCounts[$orderStatus->customer->id] ?? 0,
+                        'order_id'=>$orderStatus->order_id
                             
                            
                     ];
@@ -490,7 +491,8 @@ class InhouseController extends Controller
             $item = OrderItemStatus::where('item_qr', $qr)->where('order_id',$request->order_id)->whereIn('inhouse_status', [4, 5])->first();
             if ($item) {
                 $update =  $item->update([
-                    'inhouse_status' => '5', // Replace 'column_name' with the actual column
+                    'inhouse_status' => 5,
+                     'trail_status '=>2
                 ]);
                 if ($update) {
                     $response = apiResponse($this->success_code, $this->success, "Order Approve successfully");
@@ -922,14 +924,13 @@ class InhouseController extends Controller
                 4 => 'Pattern Cutter',
                 5 => 'Trims',
                 6 => 'Factory Head',
-                7 => 'Trailer',
-                8 => 'QC',
-                9 => 'Inhouse',
-                10 => 'Trial',
-                11 => 'Alteration',
-                12 => 'Delivery',
-                13 => 'Billing',
-                14 => 'Delivered to Customer'
+                7 => 'QC',
+                8 => 'Inhouse',
+                9 => 'Trial',
+                10 => 'Alteration',
+                11 => 'Delivery',
+                12 => 'Billing',
+                0 => 'Delivered to Customer'
             ];
 
             foreach ($checkStatus as $itemdata) {

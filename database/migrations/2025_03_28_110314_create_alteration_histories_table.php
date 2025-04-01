@@ -21,6 +21,8 @@ return new class extends Migration
             $table->string('altration_amount')->default(0)->index();
             $table->date('alteration_assign_date')->comment('item assign for alteration date')->nullable();
             $table->date('receiving_from_alteration_date')->comment('item to be received from alteration date')->nullable();
+            $table->json('alteration_images')->nullable();
+            $table->json('alteration_audio')->nullable();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
             $table->integer('deleted_by')->nullable()->index();

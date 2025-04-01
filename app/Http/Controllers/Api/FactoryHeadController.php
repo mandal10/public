@@ -18,6 +18,7 @@ use App\Models\Incentive;
 use App\Models\Measurment;
 use App\Models\MeasurmentDetail;
 use DB;
+use App\Models\AlterationHistory;
 
 class FactoryHeadController extends Controller
 {
@@ -52,13 +53,16 @@ class FactoryHeadController extends Controller
     
     #Bind Model MeasurmentDetail
     protected $measurmentDetail;
+    
+    #Bind Model AterationHistory 
+    protected $alterationHistory;
 
     /**
      * @method
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, Order $order,Tailor $tailor, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,Incentive $incentive,SlugServices $slugServices,Measurment $measurment,MeasurmentDetail $measurmentDetail)
+    public function __construct(LogServices $logServices, Order $order,Tailor $tailor, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,Incentive $incentive,SlugServices $slugServices,Measurment $measurment,MeasurmentDetail $measurmentDetail,AlterationHistory $alterationHistory)
     {
         $this->order                = $order;
         $this->tailor               = $tailor;
@@ -70,6 +74,7 @@ class FactoryHeadController extends Controller
         $this->orderItemStatus      = $orderItemStatus;
         $this->measurmentDetail     = $measurmentDetail;
         $this->apiMaskedServices    = $apiMaskedServices;
+        $this->alterationHistory    = $alterationHistory;
     }
     
     /**
@@ -1011,6 +1016,16 @@ class FactoryHeadController extends Controller
             $getItemDetails = $this->orderDetail->whereId($request->itemDetailId)->first();
             if(!empty($getItemDetails)){
                 $getItemDetails->update(['altration_amount'=>$request->amount]);
+
+                #Update alteration history
+                $this->alterationHistory->where([
+                                                  'item_id'=>$getItemDetails->id,
+                                                  'order_id'=>$getItemDetails->order_id,
+                                                  'alterman_id'=>$getItemDetails->altration_assign_to
+                                                ])->update([
+                                                             'altration_amount'=>$request->amount ?? 0,
+                                                            ]);
+                
                 return response()->json([
                                             'status_code'  => $this->success_code,
                                             'status'       => $this->success,
