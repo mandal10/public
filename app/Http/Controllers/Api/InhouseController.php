@@ -798,17 +798,18 @@ class InhouseController extends Controller
 
 
             if ($fabricCollecterRequestData->isNotEmpty()) {
-                $orderCounts = Order::whereIn('customer_id', $fabricCollecterRequestData->pluck('customer_id'))
+                $orderCounts = Order::whereIn('customer_id', $fabricCollecterRequestData->pluck('id'))
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
                     ->pluck('order_count', 'customer_id');
                 $data = $fabricCollecterRequestData->getCollection()->map(function ($orderStatus) use ($orderCounts) {
                     return [
                         'customer_id'            => optional($orderStatus->customer)->customer_id ?? 'N/A',
-                        'customer_name'          => $orderStatus->customer ? $orderStatus->customer->name : 'N/A',
-                        'customer_contact'       => $orderStatus->customer ? $orderStatus->customer->contact : 'N/A',
-                        'customer_profile'       => $orderStatus->customer && $orderStatus->customer->avtar ? getS3urls($orderStatus->customer->avtar) : 'N/A',
+                        'customer_id_primarykey' => optional($orderStatus->customer)->id ?? 'N/A',
+                        'customer_name'          => optional($orderStatus->customer)->name ?? 'N/A',
                         'date'                   => optional($orderStatus->customer)->created_at ?? 'N/A',
+                        'customer_contact'                   => optional($orderStatus->customer)->contact  ?? 'N/A',
+                        'customer_profile' => optional($orderStatus->customer)->avtar ? getS3urls($orderStatus->customer->avtar) : 'N/A',
                         'order_count' => $orderCounts[$orderStatus->customer->id] ?? 0,
                     ];
                 });
@@ -829,7 +830,7 @@ class InhouseController extends Controller
 
             $response = apiResponse($this->success_code, $this->success, $message, $responseData);
         } catch (\Exception $e) {
-            Log::channel('Exception')->error("delayedOrderList FUNCTION EXCEPTION : " . $e->getMessage() . " on line " . $e->getLine());
+            Log::channel('Exception')->error("delayedOrderList FUNCTION EXCEPTION : " . $e->getMessage());
             $response = apiResponse($this->error_code, $this->error, "Something went wrong", []);
         }
 
