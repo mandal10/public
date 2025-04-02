@@ -789,7 +789,7 @@ class InhouseController extends Controller
             $pageLength = request()->input('page_length', 10);
     
             // Get distinct customers with delayed orders
-            $query = Order::with('customer')
+            $query = Order::whereNotNull('customer_id')->with('customer')
                 ->select('customer_id') // Fetch only customer_id for unique records
                 ->distinct()
                 ->where('delivery_date', '<', now());
