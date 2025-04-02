@@ -553,15 +553,15 @@ class TrailController extends Controller
     public function sendItemForDeliveryFromTrail($itemStatusId)
     {
         try{
-            #trail_status 3 means received from inhouse and 5v for received from alteration
+            #trail_status 3 means received from inhouse and 5 for received from alteration
             $getItemDetails = $this->orderItemStatus->whereId($itemStatusId)->whereIn('trail_status',[3,5])->first();
             if(!empty($getItemDetails)){
-                    $getItemDetails->update(['trail_status' => 6,'delivery_status' => 4]);
-                    return response()->json([
-                                                'status_code'        => $this->success_code,
-                                                'status'             => $this->success,
-                                                'message'            => 'Item requested for delivery successfully.', 
-                                            ],$this->success_code);                        
+                $getItemDetails->update(['trail_status' => 6,'delivery_status' => 4]);
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Item requested for delivery successfully.', 
+                                        ],$this->success_code);                        
             }else{
                 return response()->json([
                                             'status_code'  => $this->error_code,
@@ -671,36 +671,38 @@ class TrailController extends Controller
     public function getAlterationList(Request $request)
     {
         try{
-            $altrationItemsQuery = $this->orderDetail->with(['getOrder', 'getGarments', 'getInventory', 'getAltrationAssignTo','getOrderDetailStatus'])
-                                                     ->whereNotNull('altration_assign_to')
-                                                     ->orderBy('alteration_assign_date', 'asc');
-                                                     #->latest();
+                $altrationItemsQuery = $this->orderItemStatus->with(['ordersdetail','item'])->whereIn('trail_status',[4,5])->latest();
+                // $altrationItemsQuery = $this->orderDetail->with(['getOrder', 'getGarments', 'getInventory', 'getAltrationAssignTo','getOrderDetailStatus'])
+                //                                          ->whereNotNull('altration_assign_to')
+                //                                          ->orderBy('alteration_assign_date', 'asc');
+                //                                          #->latest();
 
-                    $serachKey = $request->search;
-                    if ($serachKey) {
-                        $altrationItemsQuery->whereHas('getOrder.customer', function($query) use ($serachKey) {
-                            $query->where('contact', 'like', '%' . $serachKey . '%')
-                                ->orWhere('customer_id', 'like', '%' . $serachKey . '%')
-                                ->orWhere('name', 'like', '%' . $serachKey . '%');
-                        });
-                    }
-
-                    $altrationItems = $altrationItemsQuery->paginate($request->per_page ?? 10, ['*'], 'page', $request->page_no ?? 1);
-
-                    $altrationList = $altrationItems->map(function($altrationItem) {
-                        return [
-                                    'id'                   => $altrationItem->id ?? '',
-                                    'delivery_id'          => $altrationItem->getOrderDetailStatus->id ?? '',
-                                    'order_no'             => $altrationItem->getOrder->order_no ?? '',
-                                    'item_name'            => ($altrationItem->inventory_id) ? $altrationItem->getGarments->name.' | '. $altrationItem->getInventory->article_no : $altrationItem->getGarments->name ??'',
-                                    'alteration_assign_to' => $altrationItem->getAltrationAssignTo->name ?? '',
-                                    'customer_name'        => $altrationItem->getOrder->customer->name.' | '.$altrationItem->getOrder->customer->customer_id ?? '',
-                                ];
+                $serachKey = $request->search;
+                if ($serachKey) {   
+                    $altrationItemsQuery->whereHas('ordersdetail.customer', function($query) use ($serachKey) {
+                        $query->where('contact', 'like', '%' . $serachKey . '%')
+                            ->orWhere('customer_id', 'like', '%' . $serachKey . '%')
+                            ->orWhere('name', 'like', '%' . $serachKey . '%');
                     });
+                }
+
+                $altrationItems = $altrationItemsQuery->paginate($request->per_page ?? 10, ['*'], 'page', $request->page_no ?? 1);
+
+                $altrationList = $altrationItems->map(function($altrationItem) {
+                    return [
+                                'id'                   => $altrationItem->item->id ?? '',
+                                'item_status_id'       => $altrationItem->id ?? '',
+                                'order_no'             => $altrationItem->ordersdetail->order_no ?? '',
+                                'item_name'            => ($altrationItem->item->inventory_id) ? $altrationItem->item->getGarments->name.' | '. $altrationItem->item->getInventory->article_no : $altrationItem->item->getGarments->name ??'',
+                                'alteration_assign_to' => $altrationItem->item->getAltrationAssignTo->name ?? '',
+                                'customer_name'        => $altrationItem->ordersdetail->customer->name.' | '.$altrationItem->ordersdetail->customer->customer_id ?? '',
+                                'received_status'      => ($altrationItem->trail_status == 5)? "1" :"0" ??'',
+                            ];      
+                });
                 return response()->json([
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
-                                            'message'            => 'Altration Fetched successfully.', 
+                                            'message'            => 'Altration List Fetched Successfully.', 
                                             'data'               => $altrationList,
                                         ],$this->success_code);                        
             
