@@ -102,7 +102,26 @@ class ApiMaskedServices{
     */
    public static function getOrderStaus($status)
    {
-      return  ($status == 1)? "Advance Bill Paid" :(($status == 2)? "Inventory" :(($status == 3)?"Fabric Collector":(($status == 4)?" Pattern Cutter":(($status == 5)?"Trims":(($status == 6)?"Factory Head":(($status == 7)?"Quality Check":(($status==8)?"Inhouse":(($status==9)?"Trial":(($status == 10)?"Alteration":(($status == 11)?"Delivery":(($status == 12)?"billing":(($status == 15)?"Deliverd":"Order Initiated")))))))))))) ??'';
+
+      # return  ($status == 1) ? "Advance Bill Paid" :(($status == 2)? "Inventory" :(($status == 3)?"Fabric Collector":(($status == 4)?" Pattern Cutter":(($status == 5)?"Trims":(($status == 6)?"Factory Head":(($status == 7)?"Quality Check":(($status==8)?"Inhouse":(($status==9)?"Trial":(($status == 10)?"Alteration":(($status == 11)?"Delivery":(($status == 12)? "billing" :(($status == 15) ? "Deliverd" : "Order Initiated" )))))))))))) ??'';
+      $getCurrentStatus = [
+                              1  => "Advance Bill Paid",
+                              2  => "Inventory",
+                              3  => "Fabric Collector",
+                              4  => "Pattern Cutter",
+                              5  => "Trims",
+                              6  => "Factory Head",
+                              7  => "Quality Check",
+                              8  => "Inhouse",
+                              9  => "Trial",
+                              10 => "Alteration",
+                              11 => "Delivery",
+                              12 => "Billing",
+                              15 => "Order Initiated",
+                              0  => "Delivered",
+                        ];
+
+     return $getCurrentStatus[$status] ?? "Order Initiated";
    }
 
 }
