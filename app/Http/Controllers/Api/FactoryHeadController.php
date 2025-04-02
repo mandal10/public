@@ -244,7 +244,8 @@ class FactoryHeadController extends Controller
                         $garmentDetail =[
                                         'images'                  => ($getOrderItem->inventory_id)? json_decode($getOrderItem->getInventory->images) : json_decode($getOrderItem->fabric_image) ??'',
                                         'button_no'               => $getOrderItem->buttons ?? 0,
-                                        'quality'                 => $getOrderItem->quality ??'',
+                                        'good_quality'            => $getOrderItem->good_quality ??'',
+                                        'kacha_quality'           => $getOrderItem->kacha_quality ??'',
                                         'garment_images'          => json_decode($getOrderItem->garment_photo) ??'',
                                         'garment_video'           => json_decode($getOrderItem->garment_video) ??'',
                                         'garment_audio'           => json_decode($getOrderItem->garment_audio) ??'',
