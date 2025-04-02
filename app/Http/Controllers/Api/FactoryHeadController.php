@@ -890,19 +890,19 @@ class FactoryHeadController extends Controller
                                         ->first();
             if(!empty($getItemDetails)){
                 $alterationDetails =  [
-                                    'id'                 => $getItemDetails->id ??'',
-                                    'order_no'           => $getItemDetails->getOrder->order_no ??'',
-                                    'customer_no'        => $getItemDetails->getOrder->getCustomer->customer_id ??'',
-                                    'article_name'       => $getItemDetails->getGarments->name ??'',
-                                    'article_no'         => ($getItemDetails->inventory_id) ? $getItemDetails->getInventory->article_no : '-' ??'',
-                                    'garment_photo'      => json_decode($getItemDetails->garment_photo) ?? "",
-                                    'garment_video'      => json_decode($getItemDetails->garment_video) ?? "",
-                                    'fabric_image'       => json_decode($getItemDetails->fabric_image) ?? "",
-                                    'alteration_image'   => json_decode($getItemDetails->alteration_images) ?? "",
-                                    'alteration_audio'   => json_decode($getItemDetails->alteration_audio) ?? "",
-                                    'trial_audio'        => json_decode($getItemDetails->trial_audio) ?? "",
-                                    'trail_image'        => json_decode($getItemDetails->trial_images) ?? "",
-                                ];
+                                        'id'                 => $getItemDetails->id ??'',
+                                        'order_no'           => $getItemDetails->getOrder->order_no ??'',
+                                        'customer_no'        => $getItemDetails->getOrder->getCustomer->customer_id ??'',
+                                        'article_name'       => $getItemDetails->getGarments->name ??'',
+                                        'article_no'         => ($getItemDetails->inventory_id) ? $getItemDetails->getInventory->article_no : '-' ??'',
+                                        'garment_photo'      => json_decode($getItemDetails->garment_photo) ?? "",
+                                        'garment_video'      => json_decode($getItemDetails->garment_video) ?? "",
+                                        'fabric_image'       => json_decode($getItemDetails->fabric_image) ?? "",
+                                        'alteration_image'   => json_decode($getItemDetails->alteration_images) ?? "",
+                                        'alteration_audio'   => json_decode($getItemDetails->alteration_audio) ?? "",
+                                        'trial_audio'        => json_decode($getItemDetails->trial_audio) ?? "",
+                                        'trail_image'        => json_decode($getItemDetails->trial_images) ?? "",
+                                    ];
 
                 return response()->json([
                                             'status_code'        => $this->success_code,
