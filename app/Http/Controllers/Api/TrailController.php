@@ -847,7 +847,9 @@ class TrailController extends Controller
                                                 'alteration_audio'              => $request->alteration_audio ?? Null,
                                                 'alteration_images'             => $request->alteration_images ??Null,
                                             ]);
-
+                    #Set trail status send to 4 for alteration 
+                    $this->orderItemStatus->where(['order_id'=>$getOrderDetail->order_id,'item_id'=>$getOrderDetail->id])->update(['trail_status'=>4]);
+                    
                     #Create Alteration history
                     $this->alterationHistory->create([
                                                         'alterman_id'                    => $request->alterman_id ??'',
