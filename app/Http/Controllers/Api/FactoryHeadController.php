@@ -151,9 +151,9 @@ class FactoryHeadController extends Controller
         try{
             
             if($request->list_type == 1){
-                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status')->whereIn('order_item_statuses.factory_head_status',[2,3])->latest();
+                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status','order_item_statuses.item_current_status')->whereIn('order_item_statuses.factory_head_status',[2,3])->latest();
             }else{
-                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status')->where('order_item_statuses.factory_head_status',4)->latest();
+                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status','order_item_statuses.item_current_status')->where('order_item_statuses.factory_head_status',4)->latest();
             }
             
             $search = $request->search ??'';
