@@ -235,6 +235,7 @@ class FactoryHeadController extends Controller
                     if(!empty($getOrderItem)){
                         $itemData = [
                                         'id'                      => $getOrderItem->id ??'',
+                                        'customer_id'             => $getOrderItem->getOrder->customer->customer_id ??'',
                                         'customer_name'           => $getOrderItem->getOrder->customer->name ??'',
                                         'customer_no'             => $getOrderItem->getOrder->customer->contact ??'',
                                         'salesman_name'           => $getOrderItem->getUserDetails->name ??'',
