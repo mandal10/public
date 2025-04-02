@@ -456,7 +456,8 @@ class QualityController extends Controller
             $photoPaths = implode(',', array_map(function($imu) {
                 return ltrim(parse_url($imu, PHP_URL_PATH), '/');
             }, $imageUrl));
-            dd($photoPaths);
+            $commaSeparatedPaths = implode(',', $photoPaths);
+            dd( $commaSeparatedPaths);
             $update = OrderDetail::where('id', $request->item_id)->update([
                 "qc_images" => $commaSeparatedPaths ?? null, // Store as JSON array
                 "qc_audio" =>  $relativePathAudio ?? null,
