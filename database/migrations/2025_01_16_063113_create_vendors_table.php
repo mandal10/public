@@ -21,7 +21,7 @@ return new class extends Migration
             $table->longText('address')->nullable();
             $table->string('state')->nullable()->index();
             $table->string('city')->nullable()->index();
-            $table->bigInteger('gst_state')->nullable()->index();
+            $table->string('gst_state')->nullable()->index();
             $table->string('pan')->nullable()->index();
             $table->date('registration_date')->nullable()->index();
             $table->boolean('status')->default(1)->comment('1 for active and 0 for deactive')->nullable()->index();
