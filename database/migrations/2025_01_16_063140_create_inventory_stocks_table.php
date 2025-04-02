@@ -18,12 +18,12 @@ return new class extends Migration
             $table->integer('vendor_id')->nullable()->index();
             $table->string('bill_no')->nullable()->index();
             $table->string('article_no')->nullable()->index();
-            $table->bigInteger('qty')->default(0)->index();
-            $table->bigInteger('alert_level')->default(0)->index();
-            $table->bigInteger('buying_price')->default(0)->index();
-            $table->bigInteger('selling_price')->default(0)->index();
-            $table->bigInteger('margin_by_time')->default(0)->index();
-            $table->bigInteger('margin_by_amount')->default(0)->index();
+            $table->string('qty')->default(0)->index();
+            $table->string('alert_level')->default(0)->index();
+            $table->string('buying_price')->default(0)->index();
+            $table->string('selling_price')->default(0)->index();
+            $table->string('margin_by_time')->default(0)->index();
+            $table->string('margin_by_amount')->default(0)->index();
             $table->bigInteger('block_no')->nullable()->index();
             $table->bigInteger('total_amount')->comment('on selling price')->default(0)->index();
             $table->integer('stock_type')->comment('1 for New Item ,2 for Restock')->nullable()->index();

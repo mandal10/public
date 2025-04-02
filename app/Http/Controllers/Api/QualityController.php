@@ -453,12 +453,13 @@ class QualityController extends Controller
             $parsedUrlAudio = parse_url($audioUrl, PHP_URL_PATH); // Extracts only the path
             $relativePathAudio = ltrim($parsedUrlAudio, '/');
             $photoPaths = [];
-            foreach ($imageUrl as $imu) {
-                $photoPaths[] = '"' . ltrim(parse_url($imu, PHP_URL_PATH), '/') . '"';
-            }
-            $commaSeparatedPaths = implode(',', $photoPaths);
+            $photoPaths = implode(',', array_map(function($imu) {
+                return ltrim(parse_url($imu, PHP_URL_PATH), '/');
+            }, $imageUrl));
+            $photoArray = explode(',',$photoPaths);
+           $photoArray =  json_encode($photoArray, JSON_UNESCAPED_SLASHES);;
             $update = OrderDetail::where('id', $request->item_id)->update([
-                "qc_images" => $commaSeparatedPaths ?? null, // Store as JSON array
+                "qc_images" => $photoArray ?? null, 
                 "qc_audio" =>  $relativePathAudio ?? null,
             ]);
             if ($update) {

@@ -434,7 +434,7 @@ class MeasurementController extends Controller
                         "measurment_id" => $id,
                         "key" => $key,
                         "value" => $value,
-                        "measurment_type" => "3",
+                        "measurement_type" => "3",
                         // "order_id" => $request->order_id,
                     ];
 

@@ -224,7 +224,7 @@ class TrimsController extends Controller
                         'garment_vedio' => $garmentVedios,
                         'garment_audio' => $audioUrl,
                         'button_no' => optional($query->item)->buttons  ?? 'N/A',
-                        'good_quality' => $query->item->quality == '1' ? true : false
+                        'good_quality' => $query->item->good_quality == '1' ? true : false
     
                     ];
     

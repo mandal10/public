@@ -20,6 +20,7 @@ use App\Models\Measurment;
 use App\Models\MeasurmentDetail;
 use DB;
 use App\Models\AlterationHistory;
+use App\Http\Requests\Api\AddAdvanceAltermanPayment;
 
 class FactoryHeadController extends Controller
 {
@@ -95,7 +96,7 @@ class FactoryHeadController extends Controller
             //                                             ->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')
             //                                             ->with(['getOrder','getGarments','getUserDetails'])->where(['orders.measurment_status'=>1,'orders.advance_payment_status'=>1])
             //                                             ->latest();
-            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status')->where('order_item_statuses.factory_head_status',1)->latest();
+            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status','order_item_statuses.item_current_status')->where('order_item_statuses.factory_head_status',1)->latest();
 
             $search = $request->search;
             if($search){
@@ -112,6 +113,7 @@ class FactoryHeadController extends Controller
                 $orderItemDetail[] = [
                                         'id'                 => $orderlItemsDetail->id ??'',
                                         'order_id'           => $orderlItemsDetail->order_id ??'',
+                                        'order_no'           => $orderlItemsDetail->item->getOrder->order_no ??'',
                                         //'images'           => ($orderlItemsDetail->inventory_id) ? json_decode($orderlItemsDetail->getInventory->images) : json_decode($orderlItemsDetail->fabric_image) ??'',
                                         'item_name'          => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getGarments->name.' | '. $orderlItemsDetail->item->getInventory->article_no : $orderlItemsDetail->item->getGarments->name ??'',
                                         'customer_no'        => $orderlItemsDetail->customer->customer_id ??'',
@@ -150,9 +152,9 @@ class FactoryHeadController extends Controller
         try{
             
             if($request->list_type == 1){
-                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status')->whereIn('order_item_statuses.factory_head_status',[2,3])->latest();
+                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status','order_item_statuses.item_current_status')->whereIn('order_item_statuses.factory_head_status',[2,3])->latest();
             }else{
-                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status')->where('order_item_statuses.factory_head_status',4)->latest();
+                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status','order_item_statuses.item_current_status')->where('order_item_statuses.factory_head_status',4)->latest();
             }
             
             $search = $request->search ??'';
@@ -170,6 +172,7 @@ class FactoryHeadController extends Controller
                 $orderItemDetail[] = [
                                         'id'                 => $orderlItemsDetail->id ??'',
                                         'order_id'           => $orderlItemsDetail->order_id ??'',
+                                        'order_no'           => $orderlItemsDetail->item->getOrder->order_no ??'',
                                         'item_id'            => $orderlItemsDetail->item_id ??'',
                                         'images'             => ($orderlItemsDetail->item->inventory_id) ? json_decode($orderlItemsDetail->item->getInventory->images) : json_decode($orderlItemsDetail->item->fabric_image) ??'',
                                         'item_name'          => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getGarments->name.' | '. $orderlItemsDetail->item->getInventory->article_no : $orderlItemsDetail->item->getGarments->name ??'',
@@ -180,7 +183,7 @@ class FactoryHeadController extends Controller
                                         'order_by'           => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name." | Salesman" : $orderlItemsDetail->item->getUserDetails->name." | Measurment" ??'',
                                         'salesman_contact'   => $orderlItemsDetail->item->getUserDetails->contact ??'',
                                         'received_status'    => ($orderlItemsDetail->factory_head_status == 3) ? " Received ": "" ??'',
-                                        'current_status'     =>  $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status)??'Factory Head',
+                                        'current_status'     =>  $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status) ?? 'Factory Head',
                                     ]; 
             }
          
@@ -232,6 +235,7 @@ class FactoryHeadController extends Controller
                     if(!empty($getOrderItem)){
                         $itemData = [
                                         'id'                      => $getOrderItem->id ??'',
+                                        'customer_id'             => $getOrderItem->getOrder->customer->customer_id ??'',
                                         'customer_name'           => $getOrderItem->getOrder->customer->name ??'',
                                         'customer_no'             => $getOrderItem->getOrder->customer->contact ??'',
                                         'salesman_name'           => $getOrderItem->getUserDetails->name ??'',
@@ -243,7 +247,8 @@ class FactoryHeadController extends Controller
                         $garmentDetail =[
                                         'images'                  => ($getOrderItem->inventory_id)? json_decode($getOrderItem->getInventory->images) : json_decode($getOrderItem->fabric_image) ??'',
                                         'button_no'               => $getOrderItem->buttons ?? 0,
-                                        'quality'                 => $getOrderItem->quality ??'',
+                                        'good_quality'            => $getOrderItem->good_quality ??'',
+                                        'kacha_quality'           => $getOrderItem->kacha_quality ??'',
                                         'garment_images'          => json_decode($getOrderItem->garment_photo) ??'',
                                         'garment_video'           => json_decode($getOrderItem->garment_video) ??'',
                                         'garment_audio'           => json_decode($getOrderItem->garment_audio) ??'',
@@ -889,19 +894,19 @@ class FactoryHeadController extends Controller
                                         ->first();
             if(!empty($getItemDetails)){
                 $alterationDetails =  [
-                                    'id'                 => $getItemDetails->id ??'',
-                                    'order_no'           => $getItemDetails->getOrder->order_no ??'',
-                                    'customer_no'        => $getItemDetails->getOrder->getCustomer->customer_id ??'',
-                                    'article_name'       => $getItemDetails->getGarments->name ??'',
-                                    'article_no'         => ($getItemDetails->inventory_id) ? $getItemDetails->getInventory->article_no : '-' ??'',
-                                    'garment_photo'      => json_decode($getItemDetails->garment_photo) ?? "",
-                                    'garment_video'      => json_decode($getItemDetails->garment_video) ?? "",
-                                    'fabric_image'       => json_decode($getItemDetails->fabric_image) ?? "",
-                                    'alteration_image'   => json_decode($getItemDetails->alteration_images) ?? "",
-                                    'alteration_audio'   => json_decode($getItemDetails->alteration_audio) ?? "",
-                                    'trial_audio'        => json_decode($getItemDetails->trial_audio) ?? "",
-                                    'trail_image'        => json_decode($getItemDetails->trial_images) ?? "",
-                                ];
+                                        'id'                 => $getItemDetails->id ??'',
+                                        'order_no'           => $getItemDetails->getOrder->order_no ??'',
+                                        'customer_no'        => $getItemDetails->getOrder->getCustomer->customer_id ??'',
+                                        'article_name'       => $getItemDetails->getGarments->name ??'',
+                                        'article_no'         => ($getItemDetails->inventory_id) ? $getItemDetails->getInventory->article_no : '-' ??'',
+                                        'garment_photo'      => json_decode($getItemDetails->garment_photo) ?? "",
+                                        'garment_video'      => json_decode($getItemDetails->garment_video) ?? "",
+                                        'fabric_image'       => json_decode($getItemDetails->fabric_image) ?? "",
+                                        'alteration_image'   => json_decode($getItemDetails->alteration_images) ?? "",
+                                        'alteration_audio'   => json_decode($getItemDetails->alteration_audio) ?? "",
+                                        'trial_audio'        => json_decode($getItemDetails->trial_audio) ?? "",
+                                        'trail_image'        => json_decode($getItemDetails->trial_images) ?? "",
+                                    ];
 
                 return response()->json([
                                             'status_code'        => $this->success_code,
@@ -1059,7 +1064,7 @@ class FactoryHeadController extends Controller
      * @param
      * @return alterman list
      */
-    public function getAlterationTransactionsList(Request $request)
+    public function getAltermanList(Request $request)
     {
         
             try{
@@ -1099,4 +1104,124 @@ class FactoryHeadController extends Controller
                                     ],$this->error_code);
         }
     }
-} 
+
+    /**
+     * @method Get Tailor transaction list
+     * @param tailor id
+     * @return Transaction details
+     */
+    public function getAltermanTransactionList(Request $request)
+    {
+        try{
+            $getTransactionsQuery = $this->incentive->where(['type'=>3,'beneficiary_id'=>$request->alterman_id])->latest();
+            $startDate = $request->from;
+            $endDate = $request->to;
+            if(!empty($startDate) && !empty($endDate)){
+                $getTransactionsQuery->where(function($getTransactionsQuery) use ($startDate,$endDate){
+                    $getTransactionsQuery->whereBetween('created_at',[$startDate, $endDate]);
+                });
+            }
+            $transactioType = $request->transaction_type;
+            if(!empty($transactioType)){
+                $getTransactionsQuery->where(function($getTransactionsQuery) use ($transactioType){
+                    $getTransactionsQuery->where('transaction_type',$transactioType);
+                });
+            }
+            
+            $garment = $request->garment;
+            if(!empty($garment)){
+                $getTransactionsQuery->where(function($getTransactionsQuery) use ($garment){
+                    $getTransactionsQuery->where('comment','like',"%{$garment}%");
+                });
+            }
+             
+            $transactionDetails = $getTransactionsQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+            $tailorTransactionList = [];
+            foreach($transactionDetails as $transactionDetail)
+            {
+              $tailorTransactionList[] = [
+                                            'id'                => $transactionDetail->id ??'',
+                                            'comment'           => $transactionDetail->comment ??'',
+                                            'amount'            => $transactionDetail->amount ??'',
+                                            'transaction_type'  => $transactionDetail->transaction_type  ??'',
+                                            'date'              => Carbon::parse($transactionDetail->created_at)->format('Y-m-d') ??'',
+                                         ];
+            }
+
+            $altermanDetails = $this->user->select('id','balance')->whereId($request->alterman_id)->first();
+
+            return response()->json([
+                                        'status_code'   => $this->success_code,
+                                        'status'        => $this->success,
+                                        'message'       => 'Transaction Fetched Successfully.', 
+                                        'data'          => $tailorTransactionList ??'',
+                                        'total_amount'  => $altermanDetails->balance ?? 0,
+                                    ],$this->success_code);
+
+   
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Tailor Transaction List -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+    
+    /**
+     * @method Add Tailor Advance payment 
+     * @param   alterman_id 
+     * @return response
+     */
+    public function addAdvancePaymentForAlterman(AddAdvanceAltermanPayment $request)
+    {
+        try{
+
+            $altermanDetails = $this->user->select('id','balance')->whereId($request->alterman_id)->first();
+            if(!empty($altermanDetails)){
+
+                $tailorAdvancePayment = [
+                                            'slug'            => $this->slugServices->smallSlug() ??'',
+                                            'type'            => 3 ??'', #Alterman
+                                            'order_type'      => 1 ??'', #Normal Order
+                                            'beneficiary_id'  => $request->alterman_id ??'',
+                                            'comment'         => $request->remark ??'Advance',
+                                            'transaction_type'=> 2 ??'', #Debit
+                                            'status'          => 1 ??'', #Pending   
+                                            'amount'          => $request->advance_amount ??'',
+                                            'added_by'        => $this->apiMaskedServices->userId() ?? 1,
+                                        ];
+                $this->incentive->create($tailorAdvancePayment);
+
+                #Calculate tailor balance
+                $balance = $altermanDetails->balance - $request->advance_amount ?? 0;
+
+                #Update Tailor total Balance
+                $altermanDetails->update(['balance'=>$balance]);
+                return response()->json([
+                                            'status_code'   => $this->success_code,
+                                            'status'        => $this->success,
+                                            'message'       => 'Payment Added Successfully.', 
+                                        ],$this->success_code);
+
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Alterman Detail Not Found.', 
+                                        ],$this->error_code);
+            }
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Add Advance Payment For Alterman -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+}  

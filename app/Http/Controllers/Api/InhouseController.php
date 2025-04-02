@@ -550,7 +550,11 @@ class InhouseController extends Controller
 
 
             if ($fabricCollecterRequestData->isNotEmpty()) {
-                $orderCounts = Order::whereIn('customer_id', $fabricCollecterRequestData->pluck('id'))
+                $orderIds = OrderItemStatus::whereIn('customer_id', $fabricCollecterRequestData->pluck('customer_id'))
+                ->whereIn('inhouse_status', [7, 8])
+                ->pluck('order_id')
+                ->toArray();
+                $orderCounts = Order::whereIn('id', $orderIds)->whereIn('customer_id', $fabricCollecterRequestData->pluck('id'))
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
                     ->pluck('order_count', 'customer_id');
@@ -785,7 +789,7 @@ class InhouseController extends Controller
             $pageLength = request()->input('page_length', 10);
     
             // Get distinct customers with delayed orders
-            $query = Order::with('customer')
+            $query = Order::whereNotNull('customer_id')->with('customer')
                 ->select('customer_id') // Fetch only customer_id for unique records
                 ->distinct()
                 ->where('delivery_date', '<', now());
