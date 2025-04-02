@@ -758,6 +758,7 @@ class TrailController extends Controller
                                                     'alter_man_list'     => $altermanData,
                                                     'customer_name'      => $getItemDetails->customer->name ??'',
                                                     'customer_no'        => $getItemDetails->customer->customer_id ??'',
+                                                    'type'               => 1, #type 1 means show detail page on first scan
                                                 ],$this->success_code);
                     }else if($getItemDetails->trail_status == 4){
                         
@@ -784,29 +785,33 @@ class TrailController extends Controller
                             $this->incentive->create($incentiveDetails);
 
                             return response()->json([
-                                                        'status_code'        => $this->error_code,
-                                                        'status'             => $this->error,
+                                                        'status_code'        => $this->success_code,
+                                                        'status'             => $this->success,
                                                         'message'            => 'Item Received From Alteration.', 
+                                                        'type'               => 2, #type 2 means show alteration list page on 2 scan
                                                     ],$this->success_code);
                         }else{
                             return response()->json([
-                                                        'status_code'        => $this->error_code,
-                                                        'status'             => $this->error,
+                                                        'status_code'        => $this->success_code,
+                                                        'status'             => $this->success,
                                                         'message'            => 'Please set alteration fee.', 
+                                                        'type'               => 2, #type 2 means show alteration list page on 2 scan
                                                     ],$this->success_code);
                         }
                         
                     }elseif($getItemDetails->trail_status < 3){
                         return response()->json([
-                                                    'status_code'        => $this->error_code,
-                                                    'status'             => $this->error,
+                                                    'status_code'        => $this->success_code,
+                                                    'status'             => $this->success,
                                                     'message'            => 'Item is not received from inhouse.', 
+                                                    'type'               => 2, #type 2 means show alteration list page on 2 scan
                                                 ],$this->success_code);
                     }else{
                         return response()->json([
-                                                    'status_code'        => $this->error_code,
-                                                    'status'             => $this->error,
+                                                    'status_code'        => $this->success_code,
+                                                    'status'             => $this->success,
                                                     'message'            => 'Item sent for delivery.', 
+                                                    'type'               => 2, #type 2 means show alteration list page on 2 scan
                                                 ],$this->success_code);
                     }
                                             
@@ -815,6 +820,7 @@ class TrailController extends Controller
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
                                             'message'      => 'Item Not Found.', 
+                                            'type'         => 2, #type 2 means show alteration list page on 2 scan
                                         ],$this->error_code);
             }
         }catch(\Throwable $e){
