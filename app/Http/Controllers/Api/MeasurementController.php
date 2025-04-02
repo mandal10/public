@@ -409,6 +409,7 @@ class MeasurementController extends Controller
                 "user_id" => $request->user_id,
                 "measurement_type" => "3", 
             ];
+            dd($data);
             $measurement = Measurment::updateOrCreate(
                 ['customer_id' => $request->customer_id, 'measurment_type' => '3'], // search criteria
                 $data // data to update or insert
