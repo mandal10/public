@@ -291,8 +291,8 @@ class TailorController extends Controller
             
             $garment = $request->garment;
             if(!empty($garment)){
-                $getTransactionsQuery->where(function($getTransactionsQuery) use ($garment){
-                    $getTransactionsQuery->where('comment','like',"%{$garment}%");
+                $getTransactionsQuery->join('order_details','order_details.id','=','incentives.order_detail_id')->where(function($getTransactionsQuery) use ($garment){
+                    $getTransactionsQuery->where('order_details.garment_type',$garment);
                 });
             }
              
