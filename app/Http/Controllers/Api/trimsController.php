@@ -148,12 +148,17 @@ class TrimsController extends Controller
                     $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
                     if (isset($allImage)) {
                         foreach ($allImage as $img) {
-                            $fabricImage[] =  isset($img) ? getS3urls($img) : null;
+                            if (!empty($img)) {  // Add this check
+                                $fabricImage[] = getS3urls($img);
+                            }
                         }
                     }
                     /// ******************************** customer photo **************************************///////
-    
                     $customeImage = optional($query->customer)->physique_image ?? '[]';
+                    $customeImage = json_decode($customeImage, true);
+                    $customeImage = array_filter($customeImage, function ($img) {
+                        return !empty($img);
+                    });
                     $customerImagesArray = is_string($customeImage) ? json_decode($customeImage, true) : $customeImage;
     
                     if (json_last_error() !== JSON_ERROR_NONE) {
@@ -166,9 +171,9 @@ class TrimsController extends Controller
                             $customerPhoto[] =  isset($img) ? getS3urls($img) : null;
                         }
                     }
-    
                     ///************* garment phot0 */
     
+                    
     
                     $garmentImages = optional($query->item)->garment_photo ?? '[]';
                     $GarmentImagesArray = is_string($garmentImages) ? json_decode($garmentImages, true) : $garmentImages;
@@ -264,7 +269,7 @@ class TrimsController extends Controller
            
         } catch (\Exception $e) {
             Log::channel('Exception')->info("recivedOrderListTrims FUNCTION EXCEPTION : " . $e->getMessage());
-            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+            $response = apiResponse($this->error_code, $this->error,  $e->getLine(), []);
         }
         Log::channel('Trims')->info(" recivedOrderListTrims Response: " . json_encode($response));
         return $response;

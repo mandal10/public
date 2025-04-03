@@ -249,7 +249,7 @@ class QualityController extends Controller
                         $details =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '2')->select('key', 'value')->get();
                         $body_type = 'Upper Body';
                     } elseif ($query->item->getGarments->body_type == 'LB') {
-                        $details =  MeasurmentDetail::where('customer_id ', $checkStatus->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
+                        $details =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
                         $body_type = 'Lower Body';
                     }
                     $length =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();

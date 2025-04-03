@@ -274,12 +274,14 @@ class TailorController extends Controller
     public function transaction(Request $request)
     {
         try{
-            $getTransactionsQuery = $this->incentive->where(['type'=>1,'beneficiary_id'=>$request->tailor_id])->latest();
+            $getTransactionsQuery = $this->incentive->select('incentives.id','incentives.comment','incentives.amount','incentives.transaction_type','incentives.created_at')->where(['type'=>1,'beneficiary_id'=>$request->tailor_id])->latest();
             $startDate = $request->from;
             $endDate = $request->to;
             if(!empty($startDate) && !empty($endDate)){
                 $getTransactionsQuery->where(function($getTransactionsQuery) use ($startDate,$endDate){
-                    $getTransactionsQuery->whereBetween('created_at',[$startDate, $endDate]);
+                    #$getTransactionsQuery->whereBetween('incentives.created_at',[$startDate, $endDate]);
+                    $getTransactionsQuery->whereDate('incentives.created_at', '>=', $startDate)
+                                        ->whereDate('incentives.created_at', '<=', $endDate);
                 });
             }
             $transactioType = $request->transaction_type;
@@ -291,8 +293,8 @@ class TailorController extends Controller
             
             $garment = $request->garment;
             if(!empty($garment)){
-                $getTransactionsQuery->where(function($getTransactionsQuery) use ($garment){
-                    $getTransactionsQuery->where('comment','like',"%{$garment}%");
+                $getTransactionsQuery->join('order_details','order_details.id','=','incentives.order_detail_id')->where(function($getTransactionsQuery) use ($garment){
+                    $getTransactionsQuery->where('order_details.garment_type',$garment);
                 });
             }
              
