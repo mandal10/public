@@ -414,7 +414,6 @@ class Fabriccollectorcontroller extends Controller
                 ->orderBy('order_details.delivery_date', 'asc')
                 ->orderBy('order_item_statuses.updated_at', 'desc') // Specify table name
                 ->select('order_item_statuses.*')
-                ->get();
 
             }
 
