@@ -407,7 +407,7 @@ class Fabriccollectorcontroller extends Controller
                 ->select('order_item_statuses.*');
 
             } else {
-                $$query = OrderItemStatus::where('fabric_collector_status', '4')
+                $query = OrderItemStatus::where('fabric_collector_status', '4')
                 ->whereDate('order_item_statuses.updated_at', $today) // Specify table name
                 ->join('order_details', 'order_item_statuses.item_id', '=', 'order_details.id')
                 ->with(['customer', 'ordersdetail', 'salesman.role', 'item.getInventory', 'item.getGarments', 'item.getUserpatternCutterDetail'])
