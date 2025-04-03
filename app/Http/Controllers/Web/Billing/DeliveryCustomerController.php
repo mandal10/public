@@ -82,7 +82,7 @@ class DeliveryCustomerController extends Controller
             //      $query->where('status', 11);
             //     })
                 ->whereHas('orders.orderItemStatus', function($query){
-                    $query->where(['delivery_status'=> 6,'billing_status' => 1]);
+                    $query->where(['delivery_status'=> 5,'billing_status' => 1]);
                    })
                 ->with([
                     'orders' => function($query){
@@ -90,7 +90,7 @@ class DeliveryCustomerController extends Controller
                         //     $query2->where('status', 11);
                         // });
                         $query->whereHas('orderItemStatus',function($query2){
-                            $query2->where(['delivery_status'=> 6,'billing_status' => 1]);
+                            $query2->where(['delivery_status'=> 5,'billing_status' => 1]);
                         });
                     },
                     'orders.salesman',
@@ -171,7 +171,7 @@ class DeliveryCustomerController extends Controller
             //                                         $query->where('status', 11);
             //                                     })
             ->whereHas('orderItemStatus', function($query){
-                $query->where(['delivery_status'=> 6,'billing_status' => 1]);
+                $query->where(['delivery_status'=> 5,'billing_status' => 1]);
                })
                                                 ->with('salesman')
                                                   ->withSum('getPayments as t_paid_amount' ,'paid_amount')
@@ -198,13 +198,18 @@ class DeliveryCustomerController extends Controller
                         return (($row->total_payment - $row->t_paid_amount) ?? 0);
                 })
                 ->editColumn('status', function($row){
-                        return $row->status == 1 ? "Delivered" : "Pending";
+                    if($row->status == 1)
+                    {
+                        return '<p class="panding_status">Delivered</p>';
+                    }else{
+                        return '<p class="paid_status">Pending</p>';
+                    }
                 })
                 ->rawColumns(['order_no','created_at','added_by','pending_amount','status'])
                 ->make(true);
                     return $orderData;
                     }
-                    $outstandingbalance =  isset($customer) ? $this->getOutStandingBalance($customerSlug) : 0;
+            $outstandingbalance =  isset($customer) ? $this->getOutStandingBalance($customerSlug) : 0;
             return view('billing.deliveryCustomer.customer-delivery-order-list')->with(['customer' => $customer,'outstandingbalance' => $outstandingbalance]);
         }catch(\Throwable $e)
         {
@@ -229,7 +234,7 @@ class DeliveryCustomerController extends Controller
             //                                         $query->where('status', 11);
             //                                     })
             ->whereHas('orderItemStatus', function($query){
-                $query->where(['delivery_status'=> 6,'billing_status' => 1]);
+                $query->where(['delivery_status'=> 5,'billing_status' => 1]);
                })
                                                 ->with(['salesman','customer','orderDetail.getGarments','orderDetail'])
                                                 ->withSum('getPayments as t_paid_amount' ,'paid_amount')
@@ -283,7 +288,7 @@ class DeliveryCustomerController extends Controller
             $itemIds            = isset($request->item_ids) ? json_decode($request->item_ids,true) : "";
             $needToPay          = $request->pending_pay;
 
-            $order1 = $this->order->firstWhere(['slug' => $orderSlug, 'customer_id' => $request->customer_id]);
+            $order1 = $this->order->with('customer')->firstWhere(['slug' => $orderSlug, 'customer_id' => $request->customer_id]);
             if (!$order1) {
                 return response()->json(['status' => false, 'error' => "Order not found"], 404);
             }
@@ -403,14 +408,14 @@ class DeliveryCustomerController extends Controller
                     }
                 }
             }
-
                 $olderPayments = $this->payment->where('order_id',$order1->id)->get();
                 if($olderPayments)
                 {
                     $latestPaidAmount  = $olderPayments->sum('paid_amount');
                 }
+                $outstandingbalance =  isset($customer) ? $this->getOutStandingBalance($order1->customer->slug) : 0;
                 DB::commit();
-            return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($latestPaidAmount) ? (int)($latestPaidAmount) : 0,'actualPaidAmount' => isset($advanceAmount) ? $advanceAmount : 0 ],200);
+            return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($latestPaidAmount) ? (int)($latestPaidAmount) : 0,'actualPaidAmount' => isset($advanceAmount) ? $advanceAmount : 0 ,'outstandingbalance' => $outstandingbalance],200);
 
         }catch(\Throwable $e)
         {

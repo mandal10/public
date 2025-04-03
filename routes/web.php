@@ -247,6 +247,9 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
 
     Route::get('/profile', [AdminController::class, 'AdminProfile'])->name('profile');
     Route::post('/update-user-profile',[UserProfileController::class,'updateUserProfile'])->name('update-user-profile');
+
+    #Outstanding 
+    Route::get('get-outstanding',[OrderHistoryController::class,'getOustandingBreakup'])->name('get-outstanding');
     #Advance Customer
     Route::get('/advance-customer', [AdvanceCustomerController::class, 'AdvanceCustomer'])->name('advance-customer');
     Route::get('/advance-customer-details/{id}', [AdvanceCustomerController::class, 'AdvanceCustomerDetails'])->name('advance-customer-details');
