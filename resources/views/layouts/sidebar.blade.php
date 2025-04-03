@@ -326,7 +326,14 @@
 </script>
 <script>
     $(document).ready(function() {
-        checkUrl();
+        let currentUrl = window.location.href;
+        let urlParts       = currentUrl.split("/");
+        if(urlParts.includes("admin"))
+        {
+             checkUrl();
+        }else{
+            return false;
+        }
 });
 function checkUrl()
 { 
@@ -339,21 +346,36 @@ function checkUrl()
                                  "settingListing7"
                              ];
         
-        arrayOfReports.forEach(element => {
+        // arrayOfReports.forEach(element => {
+        //     const arrElement = document.getElementById(element);
+        //     let idIs = arrElement.id;
+        //     if(idIs.includes("report") && arrElement.classList.contains("active"))
+        //     {
+        //         $('#Reports').addClass('show');
+        //         return false;
+        //     }else if(idIs.includes("setting") && arrElement.classList.contains("active"))
+        //     {
+        //         $('#settingsDrop').addClass('show');
+        //          return false;
+        //     }else{
+        //         return true;
+        //     }
+        // });
+        const result = arrayOfReports.some(element => {
             const arrElement = document.getElementById(element);
             let idIs = arrElement.id;
-            if(idIs.includes("report") && arrElement.classList.contains("active"))
-            {
+            
+            if (idIs.includes("report") && arrElement.classList.contains("active")) {
                 $('#Reports').addClass('show');
-                return true;
-            }else if(idIs.includes("setting") && arrElement.classList.contains("active"))
-            {
+                return true; 
+            } else if (idIs.includes("setting") && arrElement.classList.contains("active")) {
                 $('#settingsDrop').addClass('show');
-                 return true;
-            }else{
                 return true;
+            } else {
+                return false;
             }
         });
+
 }
 </script>
 
