@@ -3,26 +3,161 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Auth;
 use App\Models\Notification;
+use App\Models\OrderHistory;
+use App\Models\User;
+use App\Services\LogServices;
+use App\Models\Order;
 
 class Notification_history{
   
+    
     /**
      * @method order created and advance payment done
      * @param order id and order item id
-     * @return response after creating notification
+     * @return response after creating notification and History
      */
-   public static function ordercreated($orderId,$orderItemId)
-   {
-        // try{
-        //     Notification::create([
-        //                             'type'            => 2 ??"",
-        //                             'order_id'        => $inventory->id ??"",
-        //                             'order_item_id'   => $inventory->id ??"",
-        //                             'description'     => "Alert: Low Stock on Fabric (".$inventory->mfid.") action required to replenish inventory" ??'',
-        //                         ]);
-        // }catch(\Throwable $e){
-        //     LogServices::createErrorLog(""); 
-        // } 
-   } 
+    public static function getUserDetails($roleId)
+    {
+        try{
+            $getUserId = User::select('id')->where('role_id',$roleId)->first();
+            if(!empty($getUserId)){
+                return $getUserId->id;
+            }else{
+                LogServices::createErrorLog("Get User Details Not Found In Notification & History"); 
+            }
+        }catch(\Throwable $e){
+            LogServices::createErrorLog("Get User Details In Notification History"); 
+        } 
+    }
+
+    /**
+     * @method Get order detail
+     * @param order id 
+     * @return response 
+     */
+    public static function getOrderDetails($orderId)
+    {
+        try{
+            $getOrderDetails = Order::select('id','order_no','order_add_from','artical_no','added_by')->whereId($orderId)->first();
+            if(!empty($getOrderDetails)){
+                return $getOrderDetails;
+            }else{
+                LogServices::createErrorLog("Order Details Not Found In Notification & History"); 
+            }
+        }catch(\Throwable $e){
+            LogServices::createErrorLog("Get Order Details In Notification History"); 
+        } 
+    }
+
+
+    /**
+     * @method order created and advance payment done
+     * @param order id and order item id
+     * @return response after creating notification and History
+     */
+    public static function ordercreated($orderId,$orderItemId)
+    {
+        try{
+            #Create Order Notification For Inventory
+            Notification::create([
+                                    'type'            => 2 ??"",
+                                    'order_id'        => $orderId ??"",
+                                    #'order_item_id'  => $orderItemId ??"",
+                                    'assign_to'       => self::getUserDetails(15) ??"",
+                                    'assign_by'       => Auth::guard('api')->user()->id,
+                                    'description'     => "Item having order no" ??'',
+                                ]);
+            
+            #Create Order Notification For Factory Head
+            Notification::create([
+                                    'type'            => 2 ??"",
+                                    'order_id'        => $orderId ??"",
+                                    #'order_item_id'  => $orderItemId ??"",
+                                    'assign_to'       => self::getUserDetails(5) ??"",
+                                    'assign_by'       => Auth::guard('api')->user()->id,
+                                    'description'     => "Alert: Low Stock on Fabric (".$inventory->mfid.") action required to replenish inventory" ??'',
+                                ]);
+
+            #Create Order Notification For Salesman
+            Notification::create([
+                                    'type'            => 2 ??"",
+                                    'order_id'        => $orderId ??"",
+                                    #'order_item_id'  => $orderItemId ??"",
+                                    'assign_to'       => self::getOrderDetails($orderId)->added_by ??"",
+                                    'assign_by'       => Auth::guard('api')->user()->id,
+                                    'description'     => "Alert: Low Stock on Fabric (".$inventory->mfid.") action required to replenish inventory" ??'',
+                                ]);
+
+        }catch(\Throwable $e){
+            LogServices::createErrorLog("Create order notification and history"); 
+        } 
+    } 
+    
+    /**
+     * @method On Generate qr by inventory send notification to Fabric collector
+     * @param order id and order item id
+     * @return response after creating notification and History
+     */
+    public static function sendNotificationToFabricCollector($orderId,$orderItemId)
+    { 
+        try{
+                #Create Order Notification For Salesman
+                Notification::create([
+                                        'type'            => 2 ??"",
+                                        'order_id'        => $orderId ??"",
+                                        'order_item_id'   => $orderItemId ??"",
+                                        'assign_to'       => self::getUserDetails(4) ??"", #Fabric Colector Id
+                                        'assign_by'       => Auth::guard('api')->user()->id,
+                                        'description'     => "Qr Code Generated By Inventory Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ??'',
+                                    ]);
+        }catch(\Throwable $e){
+            LogServices::createErrorLog("Qr Code Generated by inventory send notification to Fabric collector"); 
+        } 
+    }
+
+    /**
+     * @method On Item Received By Fabric collector Send Notification To Inventory
+     * @param order id and order item id
+     * @return response after creating notification and History
+     */
+    public static function receivedByFabricCollector($orderId,$orderItemId)
+    { 
+        try{
+                #Create Order Notification For Inventory
+                Notification::create([
+                                        'type'            => 2 ??"",
+                                        'order_id'        => $orderId ??"",
+                                        'order_item_id'   => $orderItemId ??"",
+                                        'assign_to'       => self::getUserDetails(15) ??"", #Inventory Id
+                                        'assign_by'       => Auth::guard('api')->user()->id,
+                                        'description'     => "Item Received By Pattern Cuter Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ??'',
+                                    ]);
+        }catch(\Throwable $e){
+            LogServices::createErrorLog("Qr Code Generated by inventory send notification to Fabric collector"); 
+        } 
+    }
+
+    /**
+     * @method On Item Assign By Fabric collector Send Notification To Pattern Cutter
+     * @param order id and order item id
+     * @return response after creating notification and History
+     */
+    public static function assignToPatternCutter($orderId,$orderItemId)
+    { 
+        try{
+                #Create Order Notification For Inventory
+                Notification::create([
+                                        'type'            => 2 ??"",
+                                        'order_id'        => $orderId ??"",
+                                        'order_item_id'   => $orderItemId ??"",
+                                        'assign_to'       => self::getUserDetails(15) ??"", #Inventory Id
+                                        'assign_by'       => Auth::guard('api')->user()->id,
+                                        'description'     => "Item Received By Pattern Cuter Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ??'',
+                                    ]);
+        }catch(\Throwable $e){
+            LogServices::createErrorLog("Qr Code Generated by inventory send notification to Fabric collector"); 
+        } 
+    }
+
 }
 ?>

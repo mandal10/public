@@ -477,7 +477,7 @@ class FactoryHeadController extends Controller
                         $getOrderItemStatus->update($updateDetails);
 
                         $getOrderItemDetail = $this->orderDetail->whereId($getOrderItemStatus->item_id)->first();
-                        $getOrderItemDetail->update(['status'=>6]);
+                        
                         
                         $tailor_amount = round($getOrderItemDetail->getGarments->tailor_stiching_price,2) ?? 0;
                         $tailor_extra_amount = round($getOrderItemDetail->getTailor->extra_amount,2) ?? 0;
@@ -507,6 +507,10 @@ class FactoryHeadController extends Controller
                         $getTailorDetails = $this->tailor->whereId($getOrderItemDetail->assign_to)->first();
                         $currentBalance = $getTailorDetails->balance + $total_amount ?? 0;
                         $getTailorDetails->update(['balance'=>$currentBalance]);
+                        
+                        #Item Received by Factory Head
+                        $getOrderItemDetail->update(['status'=>6]);
+
                         DB::commit();
 
                         return response()->json([

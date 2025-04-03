@@ -93,6 +93,8 @@ class PatternCutterController extends Controller
                                         'salesman_name'      => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name : '-' ??'',
                                         'order_by'           => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name." | Salesman" : $orderlItemsDetail->item->getUserDetails->name." | Measurment" ??'',
                                         'received_status'    => ($orderlItemsDetail->pattern_cutter_status == 2 || $orderlItemsDetail->pattern_cutter_status == 3) ?"Received": "" ??'',
+                                        'garment_image'      => json_decode($orderlItemsDetail->item->garment_photo) ??'',
+                                        'fabric_image'       => json_decode($orderlItemsDetail->item->fabric_image) ??'',
                                     ];
             }
          
