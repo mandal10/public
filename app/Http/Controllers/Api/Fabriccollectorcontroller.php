@@ -42,10 +42,12 @@ class Fabriccollectorcontroller extends Controller
 
             // Build query with conditions
             $query = OrderItemStatus::whereNotIn('fabric_collector_status', [0, 4])
-                ->with(['customer', 'ordersdetail', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getUserpatternCutterDetail'])
-                ->orderBy('item.delivery_date', 'asc')
-                ->orderBy('updated_at', 'desc')
-                ->get();
+            ->join('order_details', 'order_item_statuses.item_id', '=', 'order_details.id') // Join order_details table
+            ->with(['customer', 'ordersdetail', 'salesman.role', 'item.getInventory', 'item.getGarments'])
+            ->orderBy('order_details.delivery_date', 'asc') // Correct column reference
+            ->orderBy('order_item_statuses.updated_at', 'desc')
+            ->select('order_item_statuses.*') // Ensure we only fetch necessary columns
+            ->get();
 
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
