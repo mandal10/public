@@ -799,4 +799,30 @@ class BillDashboard
         }
     }
 
+          /**
+     * @method helps to get total outstanding of that customer
+     */
+    public function getOutStandingBalance($customerSlug)
+    {
+        try{
+            $customerWithAllOrderAndRelatedPayments = $this->customer->withSum('orders as total_order_pay_amount','total_payment')
+                                                                      ->withSum('fabricOrders as t_fabric_amount','total_amount')
+                                                                        ->withSum('getPayments as t_paid_amount' ,'paid_amount')
+                                                                        ->firstWhere('slug',$customerSlug);
+            if($customerWithAllOrderAndRelatedPayments)
+            {
+                $outstandingPayment = (((int)$customerWithAllOrderAndRelatedPayments->total_order_pay_amount + $customerWithAllOrderAndRelatedPayments->t_fabric_amount)  - $customerWithAllOrderAndRelatedPayments->t_paid_amount) ?? 0;
+                return $outstandingPayment;
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' OrderHistoryDetails() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
 }

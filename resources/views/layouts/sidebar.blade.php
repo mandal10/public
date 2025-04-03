@@ -275,7 +275,7 @@
             </li>
             <li class="">
                 <a href="{{ route('delivery-customer') }}"
-                    class=" {{ Route::is('delivery-customer') || Route::is('delivery-customer-details') || Route::is('billing-history') ? ' active' : '' }}">
+                    class=" {{ Route::is('delivery-customer') || Route::is('delivery-customer-details') ? ' active' : '' }}">
                     <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/customers.svg') }}"
                         alt="Dashboard-icon" />
                         Delivery Customers
@@ -327,7 +327,7 @@
 <script>
     $(document).ready(function() {
         let currentUrl = window.location.href;
-        let urlParts       = currentUrl.split("/");
+        let urlParts   = currentUrl.split("/");
         if(urlParts.includes("admin"))
         {
              checkUrl();
@@ -346,21 +346,6 @@ function checkUrl()
                                  "settingListing7"
                              ];
         
-        // arrayOfReports.forEach(element => {
-        //     const arrElement = document.getElementById(element);
-        //     let idIs = arrElement.id;
-        //     if(idIs.includes("report") && arrElement.classList.contains("active"))
-        //     {
-        //         $('#Reports').addClass('show');
-        //         return false;
-        //     }else if(idIs.includes("setting") && arrElement.classList.contains("active"))
-        //     {
-        //         $('#settingsDrop').addClass('show');
-        //          return false;
-        //     }else{
-        //         return true;
-        //     }
-        // });
         const result = arrayOfReports.some(element => {
             const arrElement = document.getElementById(element);
             let idIs = arrElement.id;

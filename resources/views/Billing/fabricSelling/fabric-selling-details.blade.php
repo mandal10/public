@@ -29,9 +29,10 @@
                             <input type="hidden" name="fabric_selling_slug" id="fabric_selling_slug" value="{{isset($fabricCustomer) ? $fabricCustomer->slug : ''}}">
                             <input type="hidden" name="customer_id" id="customer_id" value="{{isset($fabricCustomer->customer) ? $fabricCustomer->customer->id : ''}}">
 
+                            <button id="openOutStandingModal" data-toggle="modal" data-target="#Outstanding" class="d-none"></button>
                             <div class="date_filter_box mobile_responsive">
-                                <a class="Outstanding_btn" id="Outstanding_btn">
-                                    Outstanding Bal. : {{isset($fabricCustomer) && isset($totalPaidAmount) ? number_format(((int)$fabricCustomer->total_amount - $totalPaidAmount),2) : 0}}
+                                <a class="Outstanding_btn" id="Outstanding_btn" onclick="getOuStanding(event,'{{$fabricCustomer->customer->slug}}','{{route('get-outstanding')}}')">
+                                    Outstanding Bal. : {{isset($totalOutStanding) ? number_format($totalOutStanding,2) : 0}}
                                 </a>
                          
                                             <a href="{{ route('billing-history',['id' => $fabricCustomer->customer->slug]) }}" class="add_btn">
@@ -396,9 +397,9 @@
                                 <div class="col-md-12">
                                     <div class="Outstanding_heading">
                                         <h3>Outstanding Balance</h3>
-                                        <p>1,00,000</p>
+                                        <p id="t_outStand">1,00,000</p>
                                     </div>
-
+    
                                 </div>
                                 <div class="col-md-6 col-lg-6">
                                     <div class="billing_cash_box btn_right">
@@ -406,18 +407,18 @@
                                             <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                             <div>
                                                 <p>Current Amount</p>
-                                                <h4>₹15000</h4>
+                                                <h4 id="runningDues">₹15000</h4>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-
+    
                                 <div class="col-md-6 col-lg-6">
                                     <div class="billing_cash_box billing_outstanding_box">
                                         <img src="{{ url('/assets/images/outstanding.svg') }}" alt="Cash Icon">
                                         <div>
                                             <p>Credit Amount</p>
-                                            <h4>₹85000</h4>
+                                            <h4 id="deliveredDues">₹85000</h4>
                                         </div>
                                     </div>
                                 </div>
@@ -569,7 +570,7 @@
                                         {   
                                             let totalAmount  = $("#total_payment_of_order").val();
                                             let dueAmount = parseInt(totalAmount) - parseInt(response.totalAmountPaid);
-                                            $("#Outstanding_btn").html("Outstanding Bal.: ₹" + dueAmount);
+                                            $("#Outstanding_btn").html("Outstanding Bal.: ₹" + response.totalOutStanding);
                                             $("#pay_for_fabric_close").click();
                                             $("#paid_advance").text(response.totalAmountPaid);
                                             $("#open_success_modal").click();
@@ -590,4 +591,5 @@
                         });
     }
 </script>
+<script src="{{asset('assets/js/outstanding.js')}}"></script>
 @endsection

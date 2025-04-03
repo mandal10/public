@@ -23,8 +23,10 @@
                                     <p>{{isset($customer) ? $customer->contact : 'NA'}}</p>
                                 </div>
                             </div>
+                            <input type="hidden" value="{{isset($customer) ? $customer->slug : ''}}" id="c_slug">
+                            <button id="openOutStandingModal" data-toggle="modal" data-target="#Outstanding" class="d-none"></button>
                             <div class="date_filter_box mobile_responsive">
-                                <a class="Outstanding_btn">
+                                <a class="Outstanding_btn"  onclick="getOuStanding(event,'{{$customer->slug}}','{{route('get-outstanding')}}')">
                                     Outstanding Bal. : ₹{{number_format(isset($totalOutstandingBalance) ? $totalOutstandingBalance : 0)}}
                                 </a>
                                 <a href="{{ route('billing-history',['id' => $customer->slug]) }}" class="add_btn">
@@ -79,6 +81,50 @@
                 </div>
             </div>
         </div>
+          {{-- Outstanding Balance --}}
+          <div class="modal" id="Outstanding">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header deleteModalHeader">
+                        <h4 class="modal-title">Outstanding Balance</h4>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+                    <div class="modal-body delete_modal_body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="Outstanding_heading">
+                                    <h3>Outstanding Balance</h3>
+                                    <p id="t_outStand">1,00,000</p>
+                                </div>
+
+                            </div>
+                            <div class="col-md-6 col-lg-6">
+                                <div class="billing_cash_box btn_right">
+                                    <div style="display: flex;align-aitems:center;">
+                                        <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
+                                        <div>
+                                            <p>Current Amount</p>
+                                            <h4 id="runningDues">₹15000</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-lg-6">
+                                <div class="billing_cash_box billing_outstanding_box">
+                                    <img src="{{ url('/assets/images/outstanding.svg') }}" alt="Cash Icon">
+                                    <div>
+                                        <p>Credit Amount</p>
+                                        <h4 id="deliveredDues">₹85000</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </section>
     <script>
         var table;
@@ -141,4 +187,5 @@
        });
    });
 </script>
+<script src="{{asset('assets/js/outstanding.js')}}"></script>
 @endsection
