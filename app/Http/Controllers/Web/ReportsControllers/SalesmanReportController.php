@@ -228,10 +228,13 @@ class SalesmanReportController extends Controller
               ->addColumn('amount',function($row){
                   return isset($row->getIncentive) ? (($row->getIncentive->transaction_type == 1) ? '<td class="text_green_td">'.$row->getIncentive->amount.'</td>' : 0)  : 0;
               })
+              ->editColumn('advance_payment',function($row){
+                return isset($row->advance_payment) ? $row->advance_payment : '---';
+              })
               ->addColumn('status',function($row){
                 return isset($row->getIncentive) && $row->getIncentive->status == 0 ? '<p class="td_status">Pending</p>' : '<p class="paid_status">Paid</p>';
               })
-              ->rawColumns(['customer_id','status','customer_id','amount'])
+              ->rawColumns(['customer_id','status','customer_id','amount','advance_payment'])
                               ->make(true);
               return $relateOrders;
            }

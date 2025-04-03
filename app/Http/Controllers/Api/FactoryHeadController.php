@@ -96,7 +96,7 @@ class FactoryHeadController extends Controller
             //                                             ->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')
             //                                             ->with(['getOrder','getGarments','getUserDetails'])->where(['orders.measurment_status'=>1,'orders.advance_payment_status'=>1])
             //                                             ->latest();
-            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status')->where('order_item_statuses.factory_head_status',1)->latest();
+            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status','order_item_statuses.item_current_status')->where('order_item_statuses.factory_head_status',1)->latest();
 
             $search = $request->search;
             if($search){
@@ -113,6 +113,7 @@ class FactoryHeadController extends Controller
                 $orderItemDetail[] = [
                                         'id'                 => $orderlItemsDetail->id ??'',
                                         'order_id'           => $orderlItemsDetail->order_id ??'',
+                                        'order_no'           => $orderlItemsDetail->item->getOrder->order_no ??'',
                                         //'images'           => ($orderlItemsDetail->inventory_id) ? json_decode($orderlItemsDetail->getInventory->images) : json_decode($orderlItemsDetail->fabric_image) ??'',
                                         'item_name'          => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getGarments->name.' | '. $orderlItemsDetail->item->getInventory->article_no : $orderlItemsDetail->item->getGarments->name ??'',
                                         'customer_no'        => $orderlItemsDetail->customer->customer_id ??'',
@@ -151,9 +152,9 @@ class FactoryHeadController extends Controller
         try{
             
             if($request->list_type == 1){
-                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status')->whereIn('order_item_statuses.factory_head_status',[2,3])->latest();
+                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status','order_item_statuses.item_current_status')->whereIn('order_item_statuses.factory_head_status',[2,3])->latest();
             }else{
-                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status')->where('order_item_statuses.factory_head_status',4)->latest();
+                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status','order_item_statuses.item_current_status')->where('order_item_statuses.factory_head_status',4)->latest();
             }
             
             $search = $request->search ??'';
@@ -171,6 +172,7 @@ class FactoryHeadController extends Controller
                 $orderItemDetail[] = [
                                         'id'                 => $orderlItemsDetail->id ??'',
                                         'order_id'           => $orderlItemsDetail->order_id ??'',
+                                        'order_no'           => $orderlItemsDetail->item->getOrder->order_no ??'',
                                         'item_id'            => $orderlItemsDetail->item_id ??'',
                                         'images'             => ($orderlItemsDetail->item->inventory_id) ? json_decode($orderlItemsDetail->item->getInventory->images) : json_decode($orderlItemsDetail->item->fabric_image) ??'',
                                         'item_name'          => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getGarments->name.' | '. $orderlItemsDetail->item->getInventory->article_no : $orderlItemsDetail->item->getGarments->name ??'',
@@ -181,7 +183,7 @@ class FactoryHeadController extends Controller
                                         'order_by'           => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name." | Salesman" : $orderlItemsDetail->item->getUserDetails->name." | Measurment" ??'',
                                         'salesman_contact'   => $orderlItemsDetail->item->getUserDetails->contact ??'',
                                         'received_status'    => ($orderlItemsDetail->factory_head_status == 3) ? " Received ": "" ??'',
-                                        'current_status'     =>  $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status)??'Factory Head',
+                                        'current_status'     =>  $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status) ?? 'Factory Head',
                                     ]; 
             }
          
@@ -233,6 +235,7 @@ class FactoryHeadController extends Controller
                     if(!empty($getOrderItem)){
                         $itemData = [
                                         'id'                      => $getOrderItem->id ??'',
+                                        'customer_id'             => $getOrderItem->getOrder->customer->customer_id ??'',
                                         'customer_name'           => $getOrderItem->getOrder->customer->name ??'',
                                         'customer_no'             => $getOrderItem->getOrder->customer->contact ??'',
                                         'salesman_name'           => $getOrderItem->getUserDetails->name ??'',
@@ -244,7 +247,8 @@ class FactoryHeadController extends Controller
                         $garmentDetail =[
                                         'images'                  => ($getOrderItem->inventory_id)? json_decode($getOrderItem->getInventory->images) : json_decode($getOrderItem->fabric_image) ??'',
                                         'button_no'               => $getOrderItem->buttons ?? 0,
-                                        'quality'                 => $getOrderItem->quality ??'',
+                                        'good_quality'            => $getOrderItem->good_quality ??'',
+                                        'kacha_quality'           => $getOrderItem->kacha_quality ??'',
                                         'garment_images'          => json_decode($getOrderItem->garment_photo) ??'',
                                         'garment_video'           => json_decode($getOrderItem->garment_video) ??'',
                                         'garment_audio'           => json_decode($getOrderItem->garment_audio) ??'',
