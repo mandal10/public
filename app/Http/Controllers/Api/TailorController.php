@@ -279,7 +279,7 @@ class TailorController extends Controller
             $endDate = $request->to;
             if(!empty($startDate) && !empty($endDate)){
                 $getTransactionsQuery->where(function($getTransactionsQuery) use ($startDate,$endDate){
-                    $getTransactionsQuery->whereDateBetween('incentives.created_at',[$startDate, $endDate]);
+                    $getTransactionsQuery->whereBetween('incentives.created_at',[$startDate, $endDate]);
                 });
             }
             $transactioType = $request->transaction_type;
