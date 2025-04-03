@@ -41,12 +41,12 @@ class Fabriccollectorcontroller extends Controller
             $pageLength = request()->input('page_length', 10);
 
             // Build query with conditions
-           $query = OrderItemStatus::whereNotIn('fabric_collector_status', [0, 4])
-    ->join('order_details', 'order_item_statuses.item_id', '=', 'order_details.id') // Join order_details table
-    ->with(['customer', 'ordersdetail', 'salesman.role', 'item.getInventory', 'item.getGarments'])
-    ->orderBy('order_details.delivery_date', 'asc') // Correct column reference
-    ->orderBy('order_item_statuses.updated_at', 'desc')
-    ->select('order_item_statuses.*') ;
+            $query = OrderItemStatus::whereNotIn('fabric_collector_status', [0, 4])
+                ->join('order_details', 'order_item_statuses.item_id', '=', 'order_details.id') // Join order_details table
+                ->with(['customer', 'ordersdetail', 'salesman.role', 'item.getInventory', 'item.getGarments','item.assigned_pattern_cutter'])
+                ->orderBy('order_details.delivery_date', 'asc') // Correct column reference
+                ->orderBy('order_item_statuses.updated_at', 'desc')
+                ->select('order_item_statuses.*');
 
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
@@ -85,7 +85,7 @@ class Fabriccollectorcontroller extends Controller
                         'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                         'fabric_image'   => $imageUrl ?? 'N/A',
                         'order_by'       => ($orderStatus->ordersdetail->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
-                        'assigned_pattern_cutter'=>optional($orderStatus->item->assigned_pattern_cutter)->name ?? 'N/A',
+                        'assigned_pattern_cutter' => optional($orderStatus->item->assigned_pattern_cutter)->name ?? 'N/A',
                     ];
                 });
                 $responseData = [
