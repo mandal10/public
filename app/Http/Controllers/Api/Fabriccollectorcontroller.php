@@ -413,7 +413,7 @@ class Fabriccollectorcontroller extends Controller
                 ->with(['customer', 'ordersdetail', 'salesman.role', 'item.getInventory', 'item.getGarments', 'item.getUserpatternCutterDetail'])
                 ->orderBy('order_details.delivery_date', 'asc')
                 ->orderBy('order_item_statuses.updated_at', 'desc') // Specify table name
-                ->select('order_item_statuses.*')
+                ->select('order_item_statuses.*');
 
             }
 
