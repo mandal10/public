@@ -16,7 +16,9 @@ return new class extends Migration
             $table->string('type')->comment('1 for inventory, 2 for order')->nullable()->index();
             $table->string('inventory_id')->nullable()->index();
             $table->string('order_id')->nullable()->index();
-            $table->string('assign_to')->comment('assign to user like (measurment, other)')->nullable()->index();
+            $table->string('order_item_id')->nullable()->index();
+            $table->string('assign_to')->comment('assign to trim by Factory head')->nullable()->index();
+            $table->string('assign_by')->comment('assign by factory head to trim')->nullable()->index();
             $table->longText('description')->nullable();
             $table->boolean('is_read')->default(0)->comment('1 for read, 0 for pending')->index();
             $table->timestamps();

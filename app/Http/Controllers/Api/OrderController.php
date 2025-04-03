@@ -124,13 +124,20 @@ class OrderController extends Controller
             foreach($users as $user){
                 $orderCount = $this->order->where('added_by',$user->id)->count(); 
                 $latestOrder = $this->order->where('added_by',$user->id)->latest()->first();
-                $newOrderCount = $this->order->where([
-                                                        'added_by'              =>$user->id,
-                                                        'advance_payment_status'=>1,
-                                                        'measurment_status'     =>1,
-                                                        'status'                =>0,
-                                                        'order_add_from'        =>1
-                                                      ])->count(); 
+                // $newOrderCount1 = $this->order->where([
+                //                                         'added_by'              =>$user->id,
+                //                                         'advance_payment_status'=>1,
+                //                                         'measurment_status'     =>1,
+                //                                         'status'                =>0,
+                //                                         'order_add_from'        =>1
+                //                                       ])->count(); 
+                $newOrderCount = $this->order->join('customers','orders.customer_id','=','customers.id')
+                                        ->where([
+                                                    'orders.added_by'                   => $user->id,
+                                                    'orders.advance_payment_status'     => 1,
+                                                    'customers.is_measurment_done_once' => 1,
+                                                    'orders.order_add_from'             => 1
+                                                ])->count();
                 if(!empty($latestOrder)){
 
                     $userData[] = [
