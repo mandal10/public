@@ -173,6 +173,7 @@ class TrimsController extends Controller
                     }
                     ///************* garment phot0 */
     
+                    
     
                     $garmentImages = optional($query->item)->garment_photo ?? '[]';
                     $GarmentImagesArray = is_string($garmentImages) ? json_decode($garmentImages, true) : $garmentImages;
