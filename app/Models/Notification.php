@@ -13,7 +13,9 @@ class Notification extends Model
                             'type',
                             'inventory_id',
                             'order_id',
+                            'order_item_id',
                             'assign_to',
+                            'assign_by',
                             'description',
                             'is_read',
                           ];

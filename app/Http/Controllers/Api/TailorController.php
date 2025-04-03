@@ -343,9 +343,9 @@ class TailorController extends Controller
                    $type = 1;
                    if($getTransactionsDetails->getOrderDetails->order_add_from == 1){
                         $transactionDetail = [
-                                                  'customer_id'            => $getTransactionsDetails->getOrderDetails->getCustomer->name ??"",
-                                                  'article_id'             => $getTransactionsDetails->getOrderItemDetails->getInventory->mfid ??"",
-                                                  'article_name'           => $getTransactionsDetails->getOrderItemDetails->getInventory->article_no ??"",
+                                                  'customer_id'            => $getTransactionsDetails->getOrderDetails->getCustomer->customer_id ??"",
+                                                  'mfid'                   => $getTransactionsDetails->getOrderItemDetails->getInventory->mfid ??"",
+                                                  'item_name'              => $getTransactionsDetails->getOrderItemDetails->getGarments->name ??"",
                                                   'receiving_date'         => $getTransactionsDetails->getOrderItemDetails->receiving_date_from_tailor ??"",
                                                   'received'               => ($getTransactionsDetails->getOrderItemDetails->receive_status_from_tailor) ?"Yes" : "No" ??"",
                                                   'tailor_amount'          => $getTransactionsDetails->tailor_amount ??"",
@@ -355,9 +355,9 @@ class TailorController extends Controller
                                             ];
                    }else{
                     $transactionDetail = [
-                                                'customer_id'   => $getTransactionsDetails->getOrderDetails->getCustomer->name ??"",
-                                                'article_id'    => "Out",
-                                                'article_name'  => '' ??"",
+                                                'customer_id'   => $getTransactionsDetails->getOrderDetails->getCustomer->customer_id ??"",
+                                                'mfid'          => "Out",
+                                                'item_name'     => $getTransactionsDetails->getOrderItemDetails->getGarments->name ??"",
                                                 'receiving_date'=> $getTransactionsDetails->getOrderItemDetails->receiving_date_from_tailor ??"",
                                                 'received'      => ($getTransactionsDetails->getOrderItemDetails->receive_status_from_tailor) ?"Yes" : "No" ??"",
                                                 'tailor_amount'        => $getTransactionsDetails->tailor_amount ??"",
