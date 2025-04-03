@@ -2192,7 +2192,7 @@ div#swal2-content {
 }
 
 .dataTables_wrapper div.dt-buttons {
-    z-index: 999;
+    z-index: 99;
     position: absolute;
     right: 0;
     top: -13px;
