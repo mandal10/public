@@ -154,7 +154,6 @@ class TrimsController extends Controller
                         }
                     }
                     /// ******************************** customer photo **************************************///////
-    dd($fabricImage);
                     $customeImage = optional($query->customer)->physique_image ?? '[]';
                     $customerImagesArray = is_string($customeImage) ? json_decode($customeImage, true) : $customeImage;
     
@@ -168,7 +167,7 @@ class TrimsController extends Controller
                             $customerPhoto[] =  isset($img) ? getS3urls($img) : null;
                         }
                     }
-    
+    dd($customerPhoto);
                     ///************* garment phot0 */
     
     
