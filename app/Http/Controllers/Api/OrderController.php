@@ -136,7 +136,8 @@ class OrderController extends Controller
                                                     'orders.added_by'                   => $user->id,
                                                     'orders.advance_payment_status'     => 1,
                                                     'customers.is_measurment_done_once' => 1,
-                                                    'orders.order_add_from'             => 1
+                                                    'orders.order_add_from'             => 1,
+                                                    #'orders.status'                     => 0,
                                                 ])->count();
                 if(!empty($latestOrder)){
 
