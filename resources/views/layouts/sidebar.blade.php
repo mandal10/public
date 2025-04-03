@@ -178,43 +178,43 @@
                         <div id="settingsDrop" class="collapse" aria-labelledby="Settings" data-parent="#faq">
                             <div class="card-body sidebar_drop_body">
                                 <li class="">
-                                    <a href="{{ route('freight-hsn') }}"
+                                    <a href="{{ route('freight-hsn') }}" id="settingListing1"
                                         class=" {{ route::is('freight-hsn') || route::is('add-update')  ? ' active' : '' }}">
                                         Freight Hsn
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('hsn') }}"
+                                    <a href="{{ route('hsn') }}" id="settingListing2"
                                         class=" {{ route::is('hsn') || route::is('add-freight-hsn') || route::is('edit-freight-hsn') ? ' active' : '' }}">
                                          Hsn
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('item') }}"
+                                    <a href="{{ route('item') }}" id="settingListing3"
                                         class=" {{ route::is('item') || route::is('item-add') || route::is('item-edit') ? ' active' : '' }}">
                                         Item
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('garment') }}"
+                                    <a href="{{ route('garment') }}" id="settingListing4"
                                         class=" {{ route::is('garment') || route::is('garment-add') || route::is('garment-edit') ? ' active' : '' }}">
                                         Garment
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('garment-prep-details') }}"
+                                    <a href="{{ route('garment-prep-details') }}" id="settingListing5"
                                         class="{{ route::is('garment-prep-details') || route::is('add-garment-prep') || route::is('edit-garment-prep') ? 'active' : '' }}">
                                         Garment Prep. Time
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('measurement') }}"
+                                    <a href="{{ route('measurement') }}" id="settingListing6"
                                         class="{{ route::is('measurement') || route::is('add-measurement') || route::is('edit-measurement') ? 'active' : '' }}">
                                         Measurement Time
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('tailor-list') }}"
+                                    <a href="{{ route('tailor-list') }}" id="settingListing7"
                                         class="{{ route::is('tailor-list') ? 'active' : '' }}">
                                         Tailor list
                                     </a>
@@ -326,7 +326,14 @@
 </script>
 <script>
     $(document).ready(function() {
-        checkUrl();
+        let currentUrl = window.location.href;
+        let urlParts       = currentUrl.split("/");
+        if(urlParts.includes("admin"))
+        {
+             checkUrl();
+        }else{
+            return false;
+        }
 });
 function checkUrl()
 { 
@@ -334,14 +341,41 @@ function checkUrl()
                                  "reportListing4","reportListing5","reportListing6",
                                  "reportListing7","reportListing8","reportListing9",
                                  "reportListing10","reportListing11","reportListing12",
+                                 "settingListing1","settingListing2","settingListing3",
+                                 "settingListing4","settingListing5","settingListing6",
+                                 "settingListing7"
                              ];
-        arrayOfReports.forEach(element => {
+        
+        // arrayOfReports.forEach(element => {
+        //     const arrElement = document.getElementById(element);
+        //     let idIs = arrElement.id;
+        //     if(idIs.includes("report") && arrElement.classList.contains("active"))
+        //     {
+        //         $('#Reports').addClass('show');
+        //         return false;
+        //     }else if(idIs.includes("setting") && arrElement.classList.contains("active"))
+        //     {
+        //         $('#settingsDrop').addClass('show');
+        //          return false;
+        //     }else{
+        //         return true;
+        //     }
+        // });
+        const result = arrayOfReports.some(element => {
             const arrElement = document.getElementById(element);
-            if (arrElement.classList.contains("active")) {
+            let idIs = arrElement.id;
+            
+            if (idIs.includes("report") && arrElement.classList.contains("active")) {
                 $('#Reports').addClass('show');
+                return true; 
+            } else if (idIs.includes("setting") && arrElement.classList.contains("active")) {
+                $('#settingsDrop').addClass('show');
                 return true;
+            } else {
+                return false;
             }
         });
+
 }
 </script>
 
