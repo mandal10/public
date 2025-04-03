@@ -159,7 +159,6 @@ class TrimsController extends Controller
                     $customeImage = array_filter($customeImage, function ($img) {
                         return !empty($img);
                     });
-                    dd($customeImage);
                     $customerImagesArray = is_string($customeImage) ? json_decode($customeImage, true) : $customeImage;
     
                     if (json_last_error() !== JSON_ERROR_NONE) {
@@ -172,7 +171,6 @@ class TrimsController extends Controller
                             $customerPhoto[] =  isset($img) ? getS3urls($img) : null;
                         }
                     }
-    dd($customerPhoto);
                     ///************* garment phot0 */
     
     
