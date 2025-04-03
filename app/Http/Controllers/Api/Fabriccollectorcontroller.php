@@ -400,10 +400,20 @@ class Fabriccollectorcontroller extends Controller
             $today = Carbon::now();
             if ($search) {
                 $query = OrderItemStatus::where('fabric_collector_status', '4')
-                    ->with(['customer', 'salesman.role', 'item.getInventory'])->orderBy('updated_at', 'desc');
+                ->join('order_details', 'order_item_statuses.item_id', '=', 'order_details.id') // Join order_details table
+                ->with(['customer', 'ordersdetail', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getUserpatternCutterDetail'])
+                ->orderBy('order_details.delivery_date', 'asc') // Correct column reference
+                ->orderBy('order_item_statuses.updated_at', 'desc')
+                ->select('order_item_statuses.*');
+
             } else {
                 $query = OrderItemStatus::where('fabric_collector_status', '4')->whereDate('updated_at', $today)
-                    ->with(['customer', 'salesman.role', 'item.getInventory'])->orderBy('updated_at', 'desc');
+                ->join('order_details', 'order_item_statuses.item_id', '=', 'order_details.id') // Join order_details table
+                ->with(['customer', 'ordersdetail', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getUserpatternCutterDetail'])
+                ->orderBy('order_details.delivery_date', 'asc') // Correct column reference
+                ->orderBy('order_item_statuses.updated_at', 'desc')
+                ->select('order_item_statuses.*');
+
             }
 
             if ($search) {
@@ -442,6 +452,7 @@ class Fabriccollectorcontroller extends Controller
                         'mf_id'          => optional($orderStatus->item)->mfid ?? 'N/A',
                         'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                         'fabric_image'   => $imageUrl ?? 'N/A',
+                        'assigned_pattern_cutter' => optional($orderStatus->item->getUserpatternCutterDetail)->name ?? 'N/A',
                     ];
                 });
                 $responseData = [
