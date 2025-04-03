@@ -16,6 +16,7 @@ use App\Models\OrderDetail;
 use App\Models\OrderItemStatus;
 use App\Models\Payment;
 use App\Services\AuthInfo;
+use App\Services\BillDashboard;
 use App\Services\LogServices;
 use App\Trait\StatusTrait;
 use Illuminate\Support\Arr;
@@ -62,10 +63,13 @@ class FabricSellingController extends Controller
     #Bind Notification Model
     protected $notification;
 
+    #Bind bill dashboard services
+    protected $billDashboard;
+
     public function __construct(LogServices $logServices,Customer $customer,CreditCoupon $creditCoupon,AuthInfo $authInfo,
                                         Payment $payment,Inventory $inventory,FabricSelling $fabricSelling,
                                         FabricSellingItem $fabricSellingItems,InventoryHistory $inventoryHistory,
-                                        Notification $notification
+                                        Notification $notification,BillDashboard $billDashboard
                                     )
     {
         $this->customer            = $customer;
@@ -78,6 +82,7 @@ class FabricSellingController extends Controller
         $this->fabricSellingItems  = $fabricSellingItems;
         $this->inventoryHistory    = $inventoryHistory;
         $this->notification        = $notification;
+        $this->billDashboard       = $billDashboard;
     }
     /**
      * @method helps to get the list of fabric selling customers (GET)
@@ -168,8 +173,10 @@ class FabricSellingController extends Controller
                 ];
                 return redirect()->back()->with($notification);
            }
-            $payment         = $this->payment->where('fabric_selling_order_id',$fabricCustmer->id)->get();
-            $totalPaidAmount = isset($payment) ? $payment->sum('paid_amount') : 0;
+            $payment           = $this->payment->where('fabric_selling_order_id',$fabricCustmer->id)->get();
+            $totalPaidAmount   = isset($payment) ? $payment->sum('paid_amount') : 0;
+            $totalOutStanding  = $this->billDashboard->getOutStandingBalance($fabricCustmer->customer->slug);
+
             if((int)$fabricCustmer->total_amount == $totalPaidAmount)
             {
                 //make flag true means payment fully done
@@ -177,7 +184,7 @@ class FabricSellingController extends Controller
             }else{
                 $fullPaymentDone = false;
             }
-            return view('Billing.fabricSelling.fabric-selling-details')->with(['relatedItems' => $relatedItems,'fabricCustomer' => $fabricCustmer,'fullPaymentDone' => $fullPaymentDone,'totalPaidAmount' => $totalPaidAmount]);
+            return view('Billing.fabricSelling.fabric-selling-details')->with(['relatedItems' => $relatedItems,'fabricCustomer' => $fabricCustmer,'fullPaymentDone' => $fullPaymentDone,'totalPaidAmount' => $totalPaidAmount,'totalOutStanding' => $totalOutStanding]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' FabricSellingDetails() function','MFD_Web');
@@ -207,7 +214,7 @@ class FabricSellingController extends Controller
             $couponCode         = $request->couponCode;
             $creditCouponAmount = $request->creditCouponAmount;
 
-            $fabricSellingOrder = $this->fabricSelling->with('getFabricSellingItems')->firstWhere(['slug' => $fabricSellingSlug]);
+            $fabricSellingOrder = $this->fabricSelling->with('getFabricSellingItems','customer')->firstWhere(['slug' => $fabricSellingSlug]);
             
             if (!$fabricSellingOrder) {
                 return response()->json(['status' => false, 'error' => "Order not found"], 404);
@@ -354,8 +361,9 @@ class FabricSellingController extends Controller
                     'description'  => $fabricSellingOrder->order_no."-Order Created Successfully." ??'',
              ];
              $this->notification->create($notificationData);
+             $totalOutStanding  = $this->billDashboard->getOutStandingBalance($fabricSellingOrder->customer->slug);
              DB::commit();
-            return response()->json(['status' => true,'data_saved' => true, 'success' => "Payment recieved successfully",'totalAmountPaid' => isset($tillPaidAmount) ? (int)($tillPaidAmount) : 0 ],200);
+            return response()->json(['status' => true,'data_saved' => true, 'success' => "Payment recieved successfully",'totalAmountPaid' => isset($tillPaidAmount) ? (int)($tillPaidAmount) : 0,'totalOutStanding' => $totalOutStanding ?? 0 ],200);
         }catch(\Throwable $e)
         {
             DB::rollBack();
@@ -387,7 +395,7 @@ class FabricSellingController extends Controller
     public function getBillHistory(Request $request,$customerSlug)
     {
         try{
-            $referer = $request->header('referer');                                  
+             $referer = $request->header('referer');                                  
              $customer = $this->customer->with('fabricOrders','fabricOrders.getFabricSellingItems')
                                         ->withSum(['getPayments as t_paid_amount' => function($query){
                                             $query->whereNotNull('fabric_selling_order_id');
@@ -442,12 +450,13 @@ class FabricSellingController extends Controller
                                 <img src="'. url('/assets/images/printer.svg') .'"
                                     alt="view-icon">
                             </a>
-                            <a class="view_icon_table"
-                                href="#">
-                                <img src="'. url('/assets/images/view-icon.svg') .'"
-                                    alt="view-icon">
-                            </a>
+                           
                       </div>';
+                //       <a class="view_icon_table"
+                //       href="#">
+                //       <img src="'. url('/assets/images/view-icon.svg') .'"
+                //           alt="view-icon">
+                //   </a>
                 })
                 ->rawColumns(['total_item','total_amount','payment_type','created_at','action','fabric_selling_order_id'])
                 ->make(true);

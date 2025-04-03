@@ -289,7 +289,7 @@ class DeliveryController extends Controller
             $search = request()->input('search');
             $page = request()->input('page', 1);
             $pageLength = request()->input('page_length', 10);
-            $query = OrderItemStatus::whereIn('delivery_status', [1, 2, 3, 4, 5])
+            $query = OrderItemStatus::whereIn('delivery_status', [1,4 ])
                 ->with('customer')
                 ->select('customer_id') // Select only customer_id to avoid MySQL errors
                 ->distinct();
@@ -308,7 +308,11 @@ class DeliveryController extends Controller
 
 
             if ($fabricCollecterRequestData->isNotEmpty()) {
-                $orderCounts = Order::whereIn('customer_id', $fabricCollecterRequestData->pluck('id'))
+                $orderIds = OrderItemStatus::whereIn('customer_id', $fabricCollecterRequestData->pluck('customer_id'))
+                ->whereIn('delivery_status', [1,4])
+                ->pluck('order_id')
+                ->toArray();
+                $orderCounts =Order::whereIn('id', $orderIds)->whereIn('customer_id', $fabricCollecterRequestData->pluck('customer_id'))
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
                     ->pluck('order_count', 'customer_id');
@@ -361,8 +365,11 @@ class DeliveryController extends Controller
         try {
             $ordrdetails = [];
             $customerId = $request->customer_id;
-
-            $orderAllDetails = Order::where('customer_id', $customerId)->with('orderDetail')->get();
+            $orderIds = OrderItemStatus::where('customer_id', $customerId)
+            ->whereIn('delivery_status', [1, 4])
+            ->pluck('order_id')
+            ->toArray();
+            $orderAllDetails = Order::whereIn('id', $orderIds)->where('customer_id', $customerId)->with('orderDetail')->get();
             if (!$orderAllDetails->isEmpty()) {
                 foreach ($orderAllDetails as $ordr) {
                     $count = $ordr->orderDetail->where('status', '!=', 0)->count();

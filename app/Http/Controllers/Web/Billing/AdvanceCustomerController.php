@@ -209,7 +209,7 @@ class AdvanceCustomerController extends Controller
                     ];
                 return redirect()->back()->with($notification);
             }
-             $paymentList =  $this->payment->with(['getOrder','getCreditCoupon'])->where('customer_id',$customer->id)->whereNotNull('order_id');
+             $paymentList =  $this->payment->whereHas('getOrder')->with(['getOrder','getCreditCoupon'])->where('customer_id',$customer->id)->whereNotNull('order_id');
    
              if ($request->ajax()) {
                 $bills = DataTables::of($paymentList)
@@ -266,12 +266,12 @@ class AdvanceCustomerController extends Controller
                                     <img src="'. url('/assets/images/printer.svg') .'"
                                         alt="view-icon">
                                 </a>
-                                <a class="view_icon_table"
-                                    href="#">
-                                    <img src="'. url('/assets/images/view-icon.svg') .'"
-                                        alt="view-icon">
-                                </a>
                           </div>';
+                    //       <a class="view_icon_table"
+                    //       href="#">
+                    //       <img src="'. url('/assets/images/view-icon.svg') .'"
+                    //           alt="view-icon">
+                    //   </a>
                     })
                     ->with(['customer' => $customer,'slug' => $customer->slug])
                     ->rawColumns(['action','payment_type','total_amount','grand_total','total_item','created_at','order_id',])
