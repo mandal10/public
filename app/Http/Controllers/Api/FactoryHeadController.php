@@ -1117,12 +1117,12 @@ class FactoryHeadController extends Controller
     public function getAltermanTransactionList(Request $request)
     {
         try{
-            $getTransactionsQuery = $this->incentive->where(['type'=>3,'beneficiary_id'=>$request->alterman_id])->latest();
+            $getTransactionsQuery = $this->incentive->select('incentives.created_at')->where(['type'=>3,'beneficiary_id'=>$request->alterman_id])->latest();
             $startDate = $request->from;
             $endDate = $request->to;
             if(!empty($startDate) && !empty($endDate)){
                 $getTransactionsQuery->where(function($getTransactionsQuery) use ($startDate,$endDate){
-                    $getTransactionsQuery->whereBetween('created_at',[$startDate, $endDate]);
+                    $getTransactionsQuery->whereBetween('incentives.created_at',[$startDate, $endDate]);
                 });
             }
             $transactioType = $request->transaction_type;
