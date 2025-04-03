@@ -264,7 +264,7 @@ class TrimsController extends Controller
            
         } catch (\Exception $e) {
             Log::channel('Exception')->info("recivedOrderListTrims FUNCTION EXCEPTION : " . $e->getMessage());
-            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+            $response = apiResponse($this->error_code, $this->error,  $e->getLine(), []);
         }
         Log::channel('Trims')->info(" recivedOrderListTrims Response: " . json_encode($response));
         return $response;
