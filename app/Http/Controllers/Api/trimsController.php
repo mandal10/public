@@ -148,7 +148,9 @@ class TrimsController extends Controller
                     $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
                     if (isset($allImage)) {
                         foreach ($allImage as $img) {
-                            $fabricImage[] =  isset($img) ? getS3urls($img) : null;
+                            if (!empty($img)) {  // Add this check
+                                $fabricImage[] = getS3urls($img);
+                            }
                         }
                     }
                     /// ******************************** customer photo **************************************///////
