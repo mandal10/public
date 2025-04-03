@@ -167,6 +167,11 @@ class QualityController extends Controller
                     /// ******************************** customer photo **************************************///////
 
                     $customeImage = optional($query->customer)->physique_image ?? '[]';
+                    $customeImage = optional($query->customer)->physique_image ?? '[]';
+                    $customeImage = json_decode($customeImage, true);
+                    $customeImage = array_filter($customeImage, function ($img) {
+                        return !empty($img);
+                    });
                     $customerImagesArray = is_string($customeImage) ? json_decode($customeImage, true) : $customeImage;
 
                     if (json_last_error() !== JSON_ERROR_NONE) {
