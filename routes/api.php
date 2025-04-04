@@ -122,6 +122,11 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     Route::get('get-order-without-customer',[OrderController::class,'getOrderWithoutCustomer']);
     Route::get('assign-customer-to-order/{orderId}/{customerId}',[OrderController::class,'assignCustomerToOrder']);
     
+    /*--------------------Get Salesman Delivered Orders Routes(Inventory App Api)-------------------------*/
+    Route::get('salesman-order-delivered-list',[OrderController::class,'getSalesmanDeleveredOrderList']);
+    Route::get('salesman-customers-order-list/{salesmanId}',[OrderController::class,'getSalesmanCustomerDeliveredOrder']);
+    Route::get('customers-delivered-order-list/{orderId}',[OrderController::class,'getCustomerDeliveredOrder']);
+
     /*--------------------Get available Tailor taking measurment Routes(Salesman App Api)-------------------------*/
     Route::get('get-tailor-taking-measurment',[OrderController::class,'getAllTailorTakingMeasurment']);
 
