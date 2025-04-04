@@ -220,9 +220,7 @@ class InhouseController extends Controller
             'order_id' => 'required|exists:orders,id',
             'block_no' => 'required',
             'customer_id' => 'required',
-            'order_no' => 'required',
-            'item_id'=>'required|exists:order_details,id'
-
+            'order_no' => 'required'
         ]);
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
@@ -233,7 +231,7 @@ class InhouseController extends Controller
             $itemId = $request->item_id;
             $update = Order::where('id', $orderId)->update(['inhouse_order_block_no' => $blockNo]);
             if ($update) {
-                Order::where('id', $orderId)->update(['inhouse_order_block_no' => $blockNo]);
+
                 $data = [
                     'order_no' => $request->order_no,
                     'customer_id' => $request->customer_id,
