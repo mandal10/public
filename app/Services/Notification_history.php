@@ -446,7 +446,7 @@ class Notification_history{
     }
 
     /**
-     * @method Requested approved By TInhouse ail Send Notification To Trail
+     * @method Requested approved By Inhouse ail Send Notification To Trail
      * @param order id and order item id
      * @return response after creating notification and History
      */
@@ -593,12 +593,77 @@ class Notification_history{
                                         'order_item_id'   => $orderItemId ??"",
                                         'assign_to'       => self::getUserDetails(7)->id ??"", #Inhouse Id
                                         'assign_by'       => Auth::guard('api')->user()->id,
-                                        'description'     => "Requested By Delivery (".self::getUserDetails(8)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                                        'description'     => "Requested By Delivery (".self::getUserDetails(12)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Requested By Delivery Send Notification To Inhouse"); 
         } 
     }
+    
+    /**
+     * @method Requested approved By Inhouse Send Notification To Delivery
+     * @param order id and order item id
+     * @return response after creating notification and History
+     */
+    public static function requestSendByDeliveryApprovedByInhouse($orderId,$orderItemId)
+    { 
+        try{
+                #Create Order Notification For Delivery
+                Notification::create([
+                                        'type'            => 2 ??"",
+                                        'order_id'        => $orderId ??"",
+                                        'order_item_id'   => $orderItemId ??"",
+                                        'assign_to'       => self::getUserDetails(12)->id ??"", #Delivery Id
+                                        'assign_by'       => Auth::guard('api')->user()->id,
+                                        'description'     => "Request approved by Inhouse(".self::getUserDetails(7)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                                    ]);
+        }catch(\Throwable $e){
+            LogServices::createErrorLog("Requested approved By Inhouse Send Notification To Delivery"); 
+        } 
+    }
+    
+    /**
+     * @method Item Received By Delivery Send Notification To Inhouse
+     * @param order id and order item id
+     * @return response after creating notification and History
+     */
+    public static function receivedByDeliveryFromInhouse($orderId,$orderItemId)
+    { 
+        try{
+                #Create Order Notification For Inhouse
+                Notification::create([
+                                        'type'            => 2 ??"",
+                                        'order_id'        => $orderId ??"",
+                                        'order_item_id'   => $orderItemId ??"",
+                                        'assign_to'       => self::getUserDetails(7)->id ??"", #Inhouse Id
+                                        'assign_by'       => Auth::guard('api')->user()->id,
+                                        'description'     => "Item Received By Delivery(".self::getUserDetails(12)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                                    ]);
+        }catch(\Throwable $e){
+            LogServices::createErrorLog("Item Received By Delivery Send Notification To Inhouse"); 
+        } 
+    }
 
+    /**     
+     * @method On Delivered Item Notify Salesman
+     * @param order id and order item id
+     * @return response after creating notification and History
+     */
+    public static function onDeliveredNotifySalesman($orderId,$orderItemId)
+    { 
+        try{
+                #Create Order Notification For Salesman
+                Notification::create([
+                                        'type'            => 2 ??"",
+                                        'order_id'        => $orderId ??"",
+                                        'order_item_id'   => $orderItemId ??"",
+                                        'assign_to'       => self::getOrderDetails($orderId)->added_by ??"", #Salesman Id
+                                        'assign_by'       => Auth::guard('api')->user()->id,
+                                        'description'     => "Item Delivered By -(".self::getUserDetails(12)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                                    ]);
+        }catch(\Throwable $e){
+            LogServices::createErrorLog("Item Delivered Send Notification To Salesman"); 
+        } 
+    }
 }
 ?>
