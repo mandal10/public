@@ -194,7 +194,7 @@ class TrailController extends Controller
                                         'garment_images'               => json_decode($orderItem->garment_photo) ??'',
                                         'fabric_image'                 => ($orderItem->inventory_id)? json_decode($orderItem->getInventory->images) : json_decode($orderItem->fabric_image)??'', #in case of order created from measurement
                                         'request_for_trail'            => ($orderItem->getOrderDetailStatus->inhouse_status == 3)?'1':'0' ??'',
-                                ];
+                                    ];
                 }
                 return response()->json([
                                             'status_code'             => $this->success_code,
@@ -286,7 +286,7 @@ class TrailController extends Controller
     public function getConfirmItemFromInhouse(Request $request)
     {
         try{
-            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.customer_id')->whereNotNull('order_item_statuses.customer_id')->where('trail_status',2)->latest();
+            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.customer_id')->whereNotNull('order_item_statuses.customer_id')->whereIn('trail_status',[2,3])->latest();
             $search = $request->search;
             if($search){
                 $getOrderQuery->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderQuery) use($search){

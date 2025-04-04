@@ -1626,8 +1626,7 @@ class OrderController extends Controller
                                                         'orders.added_by'                   => $user->id,
                                                         'orders.status'                     => 1,#0 means pending order 1 for delivedred
                                                     ])->count();
-                    
-
+                    if($deliveredOrderCount > 0){
                         $userData[] = [
                                         'id'                       => $user->id ??'',
                                         'name'                     => $user->name ??'',
@@ -1635,6 +1634,8 @@ class OrderController extends Controller
                                         'total_salesman_orders'    => $orderCount ??'',
                                         'delivered_order'          => $deliveredOrderCount ??'',
                                       ];
+                    }
+
                 
                 }  
                 
