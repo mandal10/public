@@ -89,6 +89,7 @@ class QualityController extends Controller
                         // 'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                         // 'fabric_image'   => $imageUrl ?? 'N/A',
                         'order_by'       => ($orderStatus->ordersdetail->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
+                       // 'reassign_order' => $orderStatus->quality_status == '5' ? false : true,
                     ];
                 });
                 $responseData = [
@@ -138,7 +139,7 @@ class QualityController extends Controller
                             "Item  not received successfully please try again",
                         );
                     }
-                } elseif ($checkStatus->quality_status  == '2' || $checkStatus->quality_status == '3') {
+                } elseif ($checkStatus->quality_status  == '2' || $checkStatus->quality_status == '3' || $checkStatus->quality_status == '5') {
                     $customerPhoto = [];
                     $fabricImage = [];
                     $garmentPhoto = [];
@@ -444,9 +445,9 @@ class QualityController extends Controller
         $validator = Validator::make($request->all(), [
             'order_id' => 'required|exists:orders,id',
             'item_id' => 'required|exists:order_details,id',
-            'audio_url' => 'required|url',
-            'image_url' => 'required|array',
-            'image_url.*' => 'required|url',
+            // 'audio_url' => 'required|url',
+            // 'image_url' => 'required|array',
+            // 'image_url.*' => 'required|url',
         ]);
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
@@ -454,17 +455,24 @@ class QualityController extends Controller
         try {
             $audioUrl = $request->audio_url;
             $imageUrl = $request->image_url;
-
-            $parsedUrlAudio = parse_url($audioUrl, PHP_URL_PATH); // Extracts only the path
-            $relativePathAudio = ltrim($parsedUrlAudio, '/');
-            $photoPaths = [];
-            $photoPaths = implode(',', array_map(function($imu) {
-                return ltrim(parse_url($imu, PHP_URL_PATH), '/');
-            }, $imageUrl));
-            $photoArray = explode(',',$photoPaths);
-           $photoArray =  json_encode($photoArray, JSON_UNESCAPED_SLASHES);;
+            if ($audioUrl) {
+                $parsedUrlAudio = parse_url($audioUrl, PHP_URL_PATH); // Extracts only the path
+                $relativePathAudio = ltrim($parsedUrlAudio, '/');
+            } else {
+                $relativePathAudio = null;
+            }
+            if (count($imageUrl) > 0) {
+                $photoPaths = [];
+                $photoPaths = implode(',', array_map(function ($imu) {
+                    return ltrim(parse_url($imu, PHP_URL_PATH), '/');
+                }, $imageUrl));
+                $photoArray = explode(',', $photoPaths);
+                $photoArray =  json_encode($photoArray, JSON_UNESCAPED_SLASHES);
+            } else {
+                $photoArray = null;
+            }
             $update = OrderDetail::where('id', $request->item_id)->update([
-                "qc_images" => $photoArray ?? null, 
+                "qc_images" => $photoArray ?? null,
                 "qc_audio" =>  $relativePathAudio ?? null,
             ]);
             if ($update) {
