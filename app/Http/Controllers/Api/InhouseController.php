@@ -179,7 +179,7 @@ class InhouseController extends Controller
                 ];
 
                 if ($checkStatus->inhouse_status == '1') {
-                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, 'quality_status' => 4, "item_current_status" => 7, 'inhouse_receiving_date' => now()]);
+                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, 'quality_status' => 4, "item_current_status" => 8, 'inhouse_receiving_date' => now()]);
 
                     if ($updateRecive) {
                         $response =  apiResponse(
@@ -220,7 +220,8 @@ class InhouseController extends Controller
             'order_id' => 'required|exists:orders,id',
             'block_no' => 'required',
             'customer_id' => 'required',
-            'order_no' => 'required'
+            'order_no' => 'required',
+            'item_id'=>'required|exists:order_details,id'
 
         ]);
         if ($validator->fails()) {
@@ -229,8 +230,10 @@ class InhouseController extends Controller
         try {
             $orderId = $request->order_id;
             $blockNo = $request->block_no;
+            $itemId = $request->item_id;
             $update = Order::where('id', $orderId)->update(['inhouse_order_block_no' => $blockNo]);
             if ($update) {
+                Order::where('id', $orderId)->update(['inhouse_order_block_no' => $blockNo]);
                 $data = [
                     'order_no' => $request->order_no,
                     'customer_id' => $request->customer_id,
