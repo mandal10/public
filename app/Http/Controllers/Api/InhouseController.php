@@ -253,12 +253,13 @@ class InhouseController extends Controller
 
                 );
             }
-            return $response;
+           
         } catch (\Exception $e) {
             Log::channel('Exception')->info("blockAssing FUNCTION EXCEPTION : " . $e->getMessage());
             $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
         }
         Log::channel('Inhouse')->info(" blockAssing Response: " . json_encode($response));
+        return $response;
     }
     public function trailOrderList()
     {
