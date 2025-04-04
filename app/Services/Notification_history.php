@@ -546,15 +546,59 @@ class Notification_history{
                                         'type'            => 2 ??"", 
                                         'order_id'        => $orderId ??"",  
                                         'order_item_id'   => $orderItemId ??"",
-                                        'assign_to'       => self::getUserDetails(5)->id ??"", #Delivery Id
+                                        'assign_to'       => self::getUserDetails(12)->id ??"", #Delivery Id
                                         'assign_by'       => Auth::guard('api')->user()->id,
-                                        'description'     => "Alterman assign By Trail(".self::getUserDetails(8)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                                        'description'     => "Assign For Delivery By Trail(".self::getUserDetails(8)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
         }catch(\Throwable $e){
-            LogServices::createErrorLog("Alterman Assign By Trail"); 
+            LogServices::createErrorLog("Assign For Delivery By Trail Send Notification To Delivery"); 
+        } 
+    }
+    
+
+    /**
+     * @method Item Received By Delivery Send Notification To Trail
+     * @param order id and order item id
+     * @return response after creating notification and History
+     */
+    public static function receivedByDelivery($orderId,$orderItemId)
+    { 
+        try{
+                #Create Order Notification For Trail
+                Notification::create([
+                                        'type'            => 2 ??"",
+                                        'order_id'        => $orderId ??"",
+                                        'order_item_id'   => $orderItemId ??"",
+                                        'assign_to'       => self::getUserDetails(8)->id ??"", #Trail Id
+                                        'assign_by'       => Auth::guard('api')->user()->id,
+                                        'description'     => "Item Received By Delivery(".self::getUserDetails(12)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                                    ]);
+        }catch(\Throwable $e){
+            LogServices::createErrorLog("Item Received By Delivery"); 
         } 
     }
 
+    /**
+     * @method Requested By Delivery Send Notification To Inhouse
+     * @param order id and order item id
+     * @return response after creating notification and History
+     */
+    public static function requestedByDelivery($orderId,$orderItemId)
+    { 
+        try{
+                #Create Order Notification For Inhouse
+                Notification::create([
+                                        'type'            => 2 ??"",
+                                        'order_id'        => $orderId ??"",
+                                        'order_item_id'   => $orderItemId ??"",
+                                        'assign_to'       => self::getUserDetails(7)->id ??"", #Inhouse Id
+                                        'assign_by'       => Auth::guard('api')->user()->id,
+                                        'description'     => "Requested By Delivery (".self::getUserDetails(8)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                                    ]);
+        }catch(\Throwable $e){
+            LogServices::createErrorLog("Requested By Delivery Send Notification To Inhouse"); 
+        } 
+    }
 
 }
 ?>
