@@ -166,7 +166,7 @@ class PatternCutterController extends Controller
                                                 'garment_photo'   => json_decode($getOrderItemStatus->item->garment_photo) ?? "",
                                                 'garment_video'   => json_decode($getOrderItemStatus->item->garment_video) ?? "",
                                                 'garment_audio'   => json_decode($getOrderItemStatus->item->garment_audio) ?? "",
-                                                'fabric_image'    => json_decode($getOrderItemStatus->item->fabric_image) ?? "",
+                                                'fabric_image'    => ($getOrderItemStatus->ordersdetail->order_add_from == 2 ) ? json_decode($getOrderItemStatus->item->fabric_image): json_decode($getOrderItemStatus->item->getInventory->images) ?? "",
                                               ];
 
                         $measurmentBodyType = $this->measurment->select('file')->where(['customer_id'=>$getOrderItemStatus->customer_id,'value'=>1])->first();
