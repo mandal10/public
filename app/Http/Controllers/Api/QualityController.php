@@ -535,7 +535,7 @@ class QualityController extends Controller
             $pageLength = request()->input('page_length', 10);
 
             // Build query with conditions
-            $query = OrderItemStatus::whereIn('quality_status', [5, 6, 7, 8])
+            $query = OrderItemStatus::whereIn('quality_status', [5, 6])
                 ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments', 'item.getTrailer'])->orderBy('updated_at', 'desc');
 
             if ($search) {
@@ -612,9 +612,9 @@ class QualityController extends Controller
             $userId = $this->apiMaskedServices->userId();
             $checkStatus = OrderItemStatus::where('item_qr', $qr)->first();
             if ($checkStatus) {
-                if ($checkStatus->quality_status == '5' || $checkStatus->quality_status == '6' || $checkStatus->quality_status == '7') {
+                if ($checkStatus->quality_status == '5') {
                     $data = ['next_step' => 1];
-                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['quality_status' => 8, "item_current_status" => 7]);
+                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['quality_status' => 6, "item_current_status" => 7]);
                     if ($updateRecive) {
                         return apiResponse(
                             $this->success_code,
@@ -629,7 +629,7 @@ class QualityController extends Controller
                             "Item  not received successfully please try again",
                         );
                     }
-                } elseif ($checkStatus->quality_status  == '8') {
+                } elseif ($checkStatus->quality_status  == '6') {
                     $customerPhoto = [];
                     $fabricImage = [];
                     $garmentPhoto = [];
