@@ -232,7 +232,7 @@ class InhouseController extends Controller
             $itemId = $request->item_id;
             $update = Order::where('id', $orderId)->update(['inhouse_order_block_no' => $blockNo]);
             if ($update) {
-                OrderItemStatus::where('id', $itemId)->update(['inhouse_status',3]);
+                OrderItemStatus::where('id', $itemId)->update(['inhouse_status'=>3]);
                 $data = [
                     'order_no' => $request->order_no,
                     'customer_id' => $request->customer_id,
