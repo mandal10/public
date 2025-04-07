@@ -477,14 +477,15 @@ class TrailController extends Controller
             if(!empty($getItemDetails)){
          
                 if($getItemDetails->trail_status == 3){
-                    $orderItemDetail = [
+                    $orderItemDetail =  [
                                             'id'                 =>  $getItemDetails->id ??'',
                                             'item_name'          => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getGarments->name.' | '. $getItemDetails->item->getInventory->article_no : $getItemDetails->item->getGarments->name ??'',
                                             'tailor_name'        => $getItemDetails->item->getTailor->name ??'',
                                             'mfid'               => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getInventory->mfid : '-' ??'',
                                             'garment_photo'      => json_decode($getItemDetails->item->garment_photo) ?? "",
                                             'garment_video'      => json_decode($getItemDetails->item->garment_video) ?? "",
-                                            'fabric_image'       => json_decode($getItemDetails->item->fabric_image) ?? "",
+                                            'fabric_image'       => ($getItemDetails->item->inventory_id)? json_decode($getItemDetails->item->getInventory->images) : json_decode($getItemDetails->item->fabric_image) ?? "",
+                                            'delivery_date'      => $getItemDetails->item->delivery_date ?? "",
                                             #'received_status'    => ($getItemDetails->trail_status == 2) ? 1 :0 ?? "",
                                         ];
                     return response()->json([
@@ -753,7 +754,7 @@ class TrailController extends Controller
                         return response()->json([
                                                     'status_code'        => $this->success_code,
                                                     'status'             => $this->success,
-                                                    'message'            => 'Item pull back successfully.', 
+                                                    'message'            => 'Item  Details Fetched Successfully.', 
                                                     'data'               => $orderDetails,
                                                     'alter_man_list'     => $altermanData,
                                                     'customer_name'      => $getItemDetails->customer->name ??'',
