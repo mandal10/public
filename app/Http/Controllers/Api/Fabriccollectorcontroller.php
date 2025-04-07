@@ -297,9 +297,11 @@ class Fabriccollectorcontroller extends Controller
                         $details =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
                     }
                     $length =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
-                    foreach ($details as $da) {
-                        $upper_body[$da->key] = $da->value;
-                    }
+                    if(count($details) > 0){
+                        foreach ($details as $da) {
+                            $upper_body[$da->key] = $da->value;
+                        }
+                    } 
                     $data = [
                         'order_id' => $query->order_id,
                         'fabric_id' => optional($query->item->getInventory)->article_no,

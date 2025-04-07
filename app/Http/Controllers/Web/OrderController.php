@@ -190,7 +190,11 @@ class OrderController extends Controller
     public function CompleteOrdersView($slug)
     {
         try{
-            $order =  $this->order->with('getCustomer','salesman')->firstWhere('slug',$slug);
+            $order =  $this->order->with('getCustomer','salesman')
+                                    ->withSum('getPayments as t_paid_amount','paid_amount')
+                                    ->firstWhere('slug',$slug);
+
+
             if(!$order)
             {
                 $notification = [

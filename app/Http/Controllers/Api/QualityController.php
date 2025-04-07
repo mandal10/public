@@ -259,12 +259,11 @@ class QualityController extends Controller
                         $body_type = 'Lower Body';
                     }
                     $length =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
-                    if (isset($details)) {
+                    if(count($details) > 0){
                         foreach ($details as $da) {
-                            $measurementDetails[] = ["key" => $da->key, "value" => $da->value];
+                            $upper_body[$da->key] = $da->value;
                         }
-                    }
-
+                    } 
                     $img =  Measurment::where('customer_id', $checkStatus->customer_id)->where('value', '3')->select('file')->get();
                     if (!$img->isEmpty()) {
                         foreach ($img as $image) {

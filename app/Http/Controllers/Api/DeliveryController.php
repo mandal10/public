@@ -225,7 +225,7 @@ class DeliveryController extends Controller
                 $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
                 if (isset($garmentAllImage)) {
                     foreach ($garmentAllImage as $img) {
-                        $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $garmentPhoto[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 $itemDetails[] = [
@@ -583,7 +583,7 @@ class DeliveryController extends Controller
         try {
             $orderId = $request->order_id;
             $itemId = $request->item_id;
-            $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '6', "item_current_status" => 13]);
+            $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '6', "item_current_status" => 12,'billing_status'=>1]);
             if ($update) {
                 $response =  apiResponse($this->success_code, $this->success, "Order send for billing successfully");
             } else {
@@ -796,7 +796,7 @@ class DeliveryController extends Controller
                 $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
                 if (isset($garmentAllImage)) {
                     foreach ($garmentAllImage as $img) {
-                        $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $garmentPhoto[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 $itemDetails[] = [

@@ -210,7 +210,7 @@ class DeliveryCustomerController extends Controller
                     return $orderData;
                     }
             $outstandingbalance =  isset($customer) ? $this->getOutStandingBalance($customerSlug) : 0;
-            return view('billing.deliveryCustomer.customer-delivery-order-list')->with(['customer' => $customer,'outstandingbalance' => $outstandingbalance]);
+            return view('Billing.deliveryCustomer.customer-delivery-order-list')->with(['customer' => $customer,'outstandingbalance' => $outstandingbalance]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' DeliveryCustomerOrderList() function','MFD_Web');
