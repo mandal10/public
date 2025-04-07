@@ -1128,7 +1128,7 @@ class FactoryHeadController extends Controller
     public function getAltermanTransactionList(Request $request)
     {
         try{
-            $getTransactionsQuery = $this->incentive->select('incentives.id','incentives.comment','incentives.amount','incentives.transaction_type','incentives.created_at')->where(['type'=>3,'beneficiary_id'=>$request->alterman_id])->latest();
+            $getTransactionsQuery = $this->incentive->select('incentives.id','incentives.comment','incentives.order_detail_id','incentives.amount','incentives.transaction_type','incentives.created_at')->where(['type'=>3,'beneficiary_id'=>$request->alterman_id])->latest();
             $startDate = $request->from;
             $endDate = $request->to;
             if(!empty($startDate) && !empty($endDate)){
@@ -1159,9 +1159,11 @@ class FactoryHeadController extends Controller
               $tailorTransactionList[] = [
                                             'id'                => $transactionDetail->id ??'',
                                             'comment'           => $transactionDetail->comment ??'',
+                                            'garment'           => ($transactionDetail->order_detail_id)?$transactionDetail->getOrderItemDetails->getGarments->name : '-' ??'',
+                                            'item_id'           => ($transactionDetail->order_detail_id)?$transactionDetail->getOrderItemDetails->id : '-' ??'',
                                             'amount'            => $transactionDetail->amount ??'',
                                             'transaction_type'  => $transactionDetail->transaction_type  ??'',
-                                            'date'              => Carbon::parse($transactionDetail->created_at)->format('Y-m-d') ??'',
+                                            'date'              => $transactionDetail->created_at ??'', #Carbon::parse($transactionDetail->created_at)->format('Y-m-d') ??'',
                                          ];
             }
 
