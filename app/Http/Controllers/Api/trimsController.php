@@ -43,7 +43,7 @@ class TrimsController extends Controller
 
             // Build query with conditions
             $query = OrderItemStatus::whereNotIn('trims_status', [0, 4])
-                ->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->orderBy('updated_at', 'desc');
+                ->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getUserpatternCutterDetail'])->orderBy('updated_at', 'desc');
 
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
@@ -82,6 +82,7 @@ class TrimsController extends Controller
                         'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                         'fabric_image'   => $imageUrl ?? 'N/A',
                        'order_by'       => ($orderStatus->ordersdetail->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
+                       'pattern_cuttor'=>optional($orderStatus->item->getUserpatternCutterDetail)->name ?? 'N/A',
                     ];
                 });
                 $responseData = [
