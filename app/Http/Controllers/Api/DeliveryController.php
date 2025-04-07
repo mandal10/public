@@ -225,7 +225,7 @@ class DeliveryController extends Controller
                 $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
                 if (isset($garmentAllImage)) {
                     foreach ($garmentAllImage as $img) {
-                        $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $garmentPhoto[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 $itemDetails[] = [
@@ -796,7 +796,7 @@ class DeliveryController extends Controller
                 $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
                 if (isset($garmentAllImage)) {
                     foreach ($garmentAllImage as $img) {
-                        $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                        $garmentPhoto[] =  isset($img) ? getS3urls($img) : null;
                     }
                 }
                 $itemDetails[] = [
