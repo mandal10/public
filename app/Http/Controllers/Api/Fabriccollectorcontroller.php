@@ -190,9 +190,9 @@ class Fabriccollectorcontroller extends Controller
                     $audioUrl = isset($firstAudio) ? getS3urls($firstAudio) : null;
 
                     if ($query->item->getGarments->body_type == 'UB') {
-                        $details =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '2')->select('key', 'value')->get();
+                        $details =  MeasurmentDetail::where('customer_id', 2222)->where('measurement_type', '2')->select('key', 'value')->get();
                     } elseif ($query->item->getGarments->body_type == 'LB') {
-                        $details =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
+                        $details =  MeasurmentDetail::where('customer_id', 22222)->where('measurement_type', '3')->select('key', 'value')->get();
                     }
                     $length =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
                     dd($details);
