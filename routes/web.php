@@ -322,4 +322,8 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('render-bill-pdf-view',[AdvanceCustomerController::class,'billPdfView'])->name('render-bill-pdf-view');
 });
 
+Route::fallback(function() {
+    return view('errors.404');
+});
+
 

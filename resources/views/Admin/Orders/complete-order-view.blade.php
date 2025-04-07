@@ -42,21 +42,21 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Total Amount</label>
-                                        <input type="text" name="amount" id="amount" value="{{isset($order) ? $order->total_payment : ''}}" readonly class="disabled_input"
+                                        <input type="text" name="amount" id="amount" value="{{isset($order) ? $order->total_payment : '---'}}" readonly class="disabled_input"
                                             placeholder="Total Amount">
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Paid Amount</label>
-                                        <input type="text" name="paidAmount" id="paidAmount" value="{{isset($order) ? $order->advance_payment : ''}}" readonly class="disabled_input"
+                                        <input type="text" name="paidAmount" id="paidAmount" value="{{isset($order) ? $order->t_paid_amount : '---'}}" readonly class="disabled_input"
                                             placeholder="Paid Amount">
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Due Amount</label>
-                                        <input type="text" name="dueAmount" id="dueAmount" value="{{isset($order) ? $order->total_payment - $order->advance_payment : ''}}" readonly class="disabled_input"
+                                        <input type="text" name="dueAmount" id="dueAmount" value="{{isset($order) ? $order->total_payment - $order->t_paid_amount : ''}}" readonly class="disabled_input"
                                             placeholder="Due Amount">
                                     </div>
                                 </div>
