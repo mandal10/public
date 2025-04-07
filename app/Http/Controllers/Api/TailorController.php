@@ -274,7 +274,7 @@ class TailorController extends Controller
     public function transaction(Request $request)
     {
         try{
-            $getTransactionsQuery = $this->incentive->select('incentives.id','incentives.comment','incentives.amount','incentives.transaction_type','incentives.created_at')->where(['type'=>1,'beneficiary_id'=>$request->tailor_id])->latest();
+            $getTransactionsQuery = $this->incentive->select('incentives.id','incentives.order_detail_id','incentives.comment','incentives.amount','incentives.transaction_type','incentives.created_at')->where(['type'=>1,'beneficiary_id'=>$request->tailor_id])->latest();
             $startDate = $request->from;
             $endDate = $request->to;
             if(!empty($startDate) && !empty($endDate)){
@@ -305,9 +305,11 @@ class TailorController extends Controller
               $tailorTransactionList[] = [
                                             'id'                => $transactionDetail->id ??'',
                                             'comment'           => $transactionDetail->comment ??'',
+                                            'garment'           => ($transactionDetail->order_detail_id)?$transactionDetail->getOrderItemDetails->getGarments->name : '-' ??'',
+                                            'item_id'           => ($transactionDetail->order_detail_id)?$transactionDetail->getOrderItemDetails->id : '-' ??'',
                                             'amount'            => $transactionDetail->amount ??'',
                                             'transaction_type'  => $transactionDetail->transaction_type  ??'',
-                                            'date'              => Carbon::parse($transactionDetail->created_at)->format('Y-m-d') ??'',
+                                            'date'              => $transactionDetail->created_at ??'', #Carbon::parse($transactionDetail->created_at)->format('Y-m-d') ??'',
                                          ];
             }
             $tailorDetails = $this->tailor->select('id','balance')->whereId($request->tailor_id)->first();

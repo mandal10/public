@@ -89,6 +89,7 @@ class QualityController extends Controller
                         // 'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                         // 'fabric_image'   => $imageUrl ?? 'N/A',
                         'order_by'       => ($orderStatus->ordersdetail->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
+                       // 'reassign_order' => $orderStatus->quality_status == '5' ? false : true,
                     ];
                 });
                 $responseData = [
@@ -138,7 +139,7 @@ class QualityController extends Controller
                             "Item  not received successfully please try again",
                         );
                     }
-                } elseif ($checkStatus->quality_status  == '2' || $checkStatus->quality_status == '3') {
+                } elseif ($checkStatus->quality_status  == '2' || $checkStatus->quality_status == '3' || $checkStatus->quality_status == '5') {
                     $customerPhoto = [];
                     $fabricImage = [];
                     $garmentPhoto = [];
@@ -167,6 +168,11 @@ class QualityController extends Controller
                     /// ******************************** customer photo **************************************///////
 
                     $customeImage = optional($query->customer)->physique_image ?? '[]';
+                    $customeImage = optional($query->customer)->physique_image ?? '[]';
+                    $customeImage = json_decode($customeImage, true);
+                    $customeImage = array_filter($customeImage, function ($img) {
+                        return !empty($img);
+                    });
                     $customerImagesArray = is_string($customeImage) ? json_decode($customeImage, true) : $customeImage;
 
                     if (json_last_error() !== JSON_ERROR_NONE) {
@@ -253,12 +259,11 @@ class QualityController extends Controller
                         $body_type = 'Lower Body';
                     }
                     $length =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
-                    if (isset($details)) {
+                    if(count($details) > 0){
                         foreach ($details as $da) {
-                            $measurementDetails[] = ["key" => $da->key, "value" => $da->value];
+                            $upper_body[$da->key] = $da->value;
                         }
-                    }
-
+                    } 
                     $img =  Measurment::where('customer_id', $checkStatus->customer_id)->where('value', '3')->select('file')->get();
                     if (!$img->isEmpty()) {
                         foreach ($img as $image) {
@@ -439,9 +444,9 @@ class QualityController extends Controller
         $validator = Validator::make($request->all(), [
             'order_id' => 'required|exists:orders,id',
             'item_id' => 'required|exists:order_details,id',
-            'audio_url' => 'required|url',
-            'image_url' => 'required|array',
-            'image_url.*' => 'required|url',
+            // 'audio_url' => 'required|url',
+            // 'image_url' => 'required|array',
+            // 'image_url.*' => 'required|url',
         ]);
         if ($validator->fails()) {
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
@@ -449,17 +454,24 @@ class QualityController extends Controller
         try {
             $audioUrl = $request->audio_url;
             $imageUrl = $request->image_url;
-
-            $parsedUrlAudio = parse_url($audioUrl, PHP_URL_PATH); // Extracts only the path
-            $relativePathAudio = ltrim($parsedUrlAudio, '/');
-            $photoPaths = [];
-            $photoPaths = implode(',', array_map(function($imu) {
-                return ltrim(parse_url($imu, PHP_URL_PATH), '/');
-            }, $imageUrl));
-            $photoArray = explode(',',$photoPaths);
-           $photoArray =  json_encode($photoArray, JSON_UNESCAPED_SLASHES);;
+            if ($audioUrl) {
+                $parsedUrlAudio = parse_url($audioUrl, PHP_URL_PATH); // Extracts only the path
+                $relativePathAudio = ltrim($parsedUrlAudio, '/');
+            } else {
+                $relativePathAudio = null;
+            }
+            if (count($imageUrl) > 0) {
+                $photoPaths = [];
+                $photoPaths = implode(',', array_map(function ($imu) {
+                    return ltrim(parse_url($imu, PHP_URL_PATH), '/');
+                }, $imageUrl));
+                $photoArray = explode(',', $photoPaths);
+                $photoArray =  json_encode($photoArray, JSON_UNESCAPED_SLASHES);
+            } else {
+                $photoArray = null;
+            }
             $update = OrderDetail::where('id', $request->item_id)->update([
-                "qc_images" => $photoArray ?? null, 
+                "qc_images" => $photoArray ?? null,
                 "qc_audio" =>  $relativePathAudio ?? null,
             ]);
             if ($update) {
@@ -522,7 +534,7 @@ class QualityController extends Controller
             $pageLength = request()->input('page_length', 10);
 
             // Build query with conditions
-            $query = OrderItemStatus::whereIn('quality_status', [5, 6, 7, 8])
+            $query = OrderItemStatus::whereIn('quality_status', [5, 6])
                 ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments', 'item.getTrailer'])->orderBy('updated_at', 'desc');
 
             if ($search) {
@@ -599,9 +611,9 @@ class QualityController extends Controller
             $userId = $this->apiMaskedServices->userId();
             $checkStatus = OrderItemStatus::where('item_qr', $qr)->first();
             if ($checkStatus) {
-                if ($checkStatus->quality_status == '5' || $checkStatus->quality_status == '6' || $checkStatus->quality_status == '7') {
+                if ($checkStatus->quality_status == '5') {
                     $data = ['next_step' => 1];
-                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['quality_status' => 8, "item_current_status" => 7]);
+                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['quality_status' => 6, "item_current_status" => 7]);
                     if ($updateRecive) {
                         return apiResponse(
                             $this->success_code,
@@ -616,7 +628,7 @@ class QualityController extends Controller
                             "Item  not received successfully please try again",
                         );
                     }
-                } elseif ($checkStatus->quality_status  == '8') {
+                } elseif ($checkStatus->quality_status  == '6') {
                     $customerPhoto = [];
                     $fabricImage = [];
                     $garmentPhoto = [];

@@ -184,9 +184,11 @@ class FactoryHeadController extends Controller
                                         'salesman_contact'   => $orderlItemsDetail->item->getUserDetails->contact ??'',
                                         'received_status'    => ($orderlItemsDetail->factory_head_status == 3) ? " Received ": "" ??'',
                                         'current_status'     =>  $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status) ?? 'Factory Head',
+                                        'pattern_cutter'     =>  $orderlItemsDetail->item->getUserpatternCutterDetail->name ?? '-',
+                                        'garment_images'     => json_decode($orderlItemsDetail->item->garment_photo) ??'',
                                     ]; 
             }
-         
+            
             return response()->json([
                                         'status_code'   => $this->success_code,
                                         'status'        => $this->success,
@@ -231,46 +233,56 @@ class FactoryHeadController extends Controller
                                             ],$this->success_code);
                 }else{
                     
-                    $getOrderItem = $this->orderDetail->whereId($getOrderItemStatus->item_id)->first();
-                    if(!empty($getOrderItem)){
-                        $itemData = [
-                                        'id'                      => $getOrderItem->id ??'',
-                                        'customer_id'             => $getOrderItem->getOrder->customer->customer_id ??'',
-                                        'customer_name'           => $getOrderItem->getOrder->customer->name ??'',
-                                        'customer_no'             => $getOrderItem->getOrder->customer->contact ??'',
-                                        'salesman_name'           => $getOrderItem->getUserDetails->name ??'',
-                                        'salesman_contact'        => $getOrderItem->getUserDetails->contact ??'',
-                                        'article_stiching_amount' => $getOrderItem->stitching_amount ??'',
-                                        'extra_amount'            => $getOrderItem->extra_amount ??'',
-                                    ];
-
-                        $garmentDetail =[
-                                        'images'                  => ($getOrderItem->inventory_id)? json_decode($getOrderItem->getInventory->images) : json_decode($getOrderItem->fabric_image) ??'',
-                                        'button_no'               => $getOrderItem->buttons ?? 0,
-                                        'good_quality'            => $getOrderItem->good_quality ??'',
-                                        'kacha_quality'           => $getOrderItem->kacha_quality ??'',
-                                        'garment_images'          => json_decode($getOrderItem->garment_photo) ??'',
-                                        'garment_video'           => json_decode($getOrderItem->garment_video) ??'',
-                                        'garment_audio'           => json_decode($getOrderItem->garment_audio) ??'',
+                    if($getOrderItemStatus->factory_head_status == 3){
+                        $getOrderItem = $this->orderDetail->whereId($getOrderItemStatus->item_id)->first();
+                        if(!empty($getOrderItem)){
+                            $itemData = [
+                                            'id'                      => $getOrderItem->id ??'',
+                                            'customer_id'             => $getOrderItem->getOrder->customer->customer_id ??'',
+                                            'customer_name'           => $getOrderItem->getOrder->customer->name ??'',
+                                            'customer_no'             => $getOrderItem->getOrder->customer->contact ??'',
+                                            'salesman_name'           => $getOrderItem->getUserDetails->name ??'',
+                                            'salesman_contact'        => $getOrderItem->getUserDetails->contact ??'',
+                                            'article_stiching_amount' => $getOrderItem->stitching_amount ??'',
+                                            'extra_amount'            => $getOrderItem->extra_amount ??'',
+                                            'tailor_stiching_amount'  => $getOrderItem->getGarments->tailor_stiching_price ??'',
                                         ];
-                        $getTailors = $this->tailor->select('id','name')->where('status',1)->get();
-                        return response()->json([
-                                                    'status_code'   => $this->success_code,
-                                                    'status'        => $this->success,
-                                                    'message'       => 'Detail Fetched Successfully.', 
-                                                    'type'          => 2,
-                                                    'data'          => $itemData,
-                                                    'garmentDetail' => $garmentDetail,
-                                                    'tailorsList'   => $getTailors
-                                                ],$this->success_code);
 
+                            $garmentDetail =[
+                                            'images'                  => ($getOrderItem->inventory_id)? json_decode($getOrderItem->getInventory->images) : json_decode($getOrderItem->fabric_image) ??'',
+                                            'button_no'               => $getOrderItem->buttons ?? 0,
+                                            'good_quality'            => $getOrderItem->good_quality ??'',
+                                            'kacha_quality'           => $getOrderItem->kacha_quality ??'',
+                                            'garment_images'          => json_decode($getOrderItem->garment_photo) ??'',
+                                            'garment_video'           => json_decode($getOrderItem->garment_video) ??'',
+                                            'garment_audio'           => json_decode($getOrderItem->garment_audio) ??'',
+                                            ];
+                            $getTailors = $this->tailor->select('id','name','extra_amount')->where('status',1)->get();
+                            return response()->json([
+                                                        'status_code'   => $this->success_code,
+                                                        'status'        => $this->success,
+                                                        'message'       => 'Detail Fetched Successfully.', 
+                                                        'type'          => 2,
+                                                        'data'          => $itemData,
+                                                        'garmentDetail' => $garmentDetail,
+                                                        'tailorsList'   => $getTailors
+                                                    ],$this->success_code);
+
+                        }else{
+                            return response()->json([
+                                                        'status_code'   => $this->success_code,
+                                                        'status'        => $this->success,
+                                                        'message'       => 'No Data Found.', 
+                                                    ],$this->success_code); 
+                        }
                     }else{
                         return response()->json([
-                                                    'status_code'   => $this->success_code,
-                                                    'status'        => $this->success,
-                                                    'message'       => 'No Data Found.', 
-                                                ],$this->success_code); 
+                                                    'status_code'   => $this->error_code,
+                                                    'status'        => $this->error,
+                                                    'message'       => 'Item already sent to tailor or QC.', 
+                                                ],$this->error_code); 
                     }
+
                 }
                 
             }else{
@@ -309,6 +321,7 @@ class FactoryHeadController extends Controller
                                 'salesman_contact'        => $getOrderItem->getUserDetails->contact ??'',
                                 'article_stiching_amount' => $getOrderItem->stitching_amount ??'',
                                 'extra_amount'            => $getOrderItem->extra_amount ??'',
+                                'tailor_stitching_amount' => $getOrderItem->getGarments->tailor_stiching_price ??'',
                             ];
 
                 $garmentDetail =[
@@ -319,7 +332,7 @@ class FactoryHeadController extends Controller
                                   'garment_video'           => json_decode($getOrderItem->garment_video) ??'',
                                   'garment_audio'           => json_decode($getOrderItem->garment_audio) ??'',
                                 ];
-                $getTailors = $this->tailor->select('id','name')->where('status',1)->get();
+                $getTailors = $this->tailor->select('id','name','extra_amount')->where('status',1)->get();
                 return response()->json([
                                             'status_code'   => $this->success_code,
                                             'status'        => $this->success,
@@ -1117,7 +1130,7 @@ class FactoryHeadController extends Controller
     public function getAltermanTransactionList(Request $request)
     {
         try{
-            $getTransactionsQuery = $this->incentive->select('incentives.id','incentives.comment','incentives.amount','incentives.transaction_type','incentives.created_at')->where(['type'=>3,'beneficiary_id'=>$request->alterman_id])->latest();
+            $getTransactionsQuery = $this->incentive->select('incentives.id','incentives.comment','incentives.order_detail_id','incentives.amount','incentives.transaction_type','incentives.created_at')->where(['type'=>3,'beneficiary_id'=>$request->alterman_id])->latest();
             $startDate = $request->from;
             $endDate = $request->to;
             if(!empty($startDate) && !empty($endDate)){
@@ -1148,9 +1161,11 @@ class FactoryHeadController extends Controller
               $tailorTransactionList[] = [
                                             'id'                => $transactionDetail->id ??'',
                                             'comment'           => $transactionDetail->comment ??'',
+                                            'garment'           => ($transactionDetail->order_detail_id)?$transactionDetail->getOrderItemDetails->getGarments->name : '-' ??'',
+                                            'item_id'           => ($transactionDetail->order_detail_id)?$transactionDetail->getOrderItemDetails->id : '-' ??'',
                                             'amount'            => $transactionDetail->amount ??'',
                                             'transaction_type'  => $transactionDetail->transaction_type  ??'',
-                                            'date'              => Carbon::parse($transactionDetail->created_at)->format('Y-m-d') ??'',
+                                            'date'              => $transactionDetail->created_at ??'', #Carbon::parse($transactionDetail->created_at)->format('Y-m-d') ??'',
                                          ];
             }
 
