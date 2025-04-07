@@ -602,7 +602,7 @@ class DeliveryController extends Controller
             $search = request()->input('search');
             $page = request()->input('page', 1);
             $pageLength = request()->input('page_length', 10);
-            $query = OrderItemStatus::whereIn('delivery_status', [6])
+            $query = OrderItemStatus::whereIn('delivery_status', [5,6])
                 ->with('customer')
                 ->select('customer_id')
                 ->distinct();
@@ -673,8 +673,12 @@ class DeliveryController extends Controller
         try {
             $ordrdetails = [];
             $customerId = $request->customer_id;
+            $orderIds = OrderItemStatus::where('customer_id', $customerId)
+            ->whereIn('delivery_status',  [5,6 ])
+            ->pluck('order_id')
+            ->toArray();
 
-            $orderAllDetails = Order::where('customer_id', $customerId)->with('orderDetail')->get();
+            $orderAllDetails = Order::whereIn('id', $orderIds)->where('customer_id', $customerId)->with('orderDetail')->get();
             if (!$orderAllDetails->isEmpty()) {
                 foreach ($orderAllDetails as $ordr) {
                     $count = $ordr->orderDetail->where('status', '!=', 0)->count();
