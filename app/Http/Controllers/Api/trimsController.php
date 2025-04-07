@@ -320,7 +320,7 @@ class TrimsController extends Controller
                 ->with(['customer', 'salesman.role', 'item.getInventory'])->orderBy('created_at', 'desc');;
         } else {
             $query = OrderItemStatus::where('trims_status', '4')->whereDate('updated_at', $today)
-                ->with(['customer', 'salesman.role', 'item.getInventory']);
+                ->with(['customer', 'salesman.role', 'item.getInventory','item.getUserpatternCutterDetail']);
         }
 
         if ($search) {
@@ -357,6 +357,7 @@ class TrimsController extends Controller
                     'mf_id'          => optional($orderStatus->item)->mfid ?? 'N/A',
                     'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                     'fabric_image'   => $imageUrl ?? 'N/A',
+                    'pattern_cuttor'=>optional($orderStatus->item->getUserpatternCutterDetail)->name ?? 'N/A',
                 ];
             });
             $responseData = [
