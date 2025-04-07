@@ -185,6 +185,7 @@ class FactoryHeadController extends Controller
                                         'received_status'    => ($orderlItemsDetail->factory_head_status == 3) ? " Received ": "" ??'',
                                         'current_status'     =>  $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status) ?? 'Factory Head',
                                         'pattern_cutter'     =>  $orderlItemsDetail->item->getUserpatternCutterDetail->name ?? '-',
+                                        'garment_images'     => json_decode($orderlItemsDetail->item->garment_photo) ??'',
                                     ]; 
             }
             

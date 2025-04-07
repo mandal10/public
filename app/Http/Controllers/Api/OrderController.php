@@ -556,6 +556,7 @@ class OrderController extends Controller
                                         'images'           => json_decode($orderItem->getInventory->images ??'') ??'',
                                         'fabric_image'     => json_decode($orderItem->fabric_image) ??'', #in case of order created from measurement
                                         'garment_image'    => json_decode($orderItem->garment_photo) ??'',
+                                        'fabric_out_status' => ($getOrderDetails->order_type == 1)? "False" : "True" ??'',
                                    ];
             }
             return response()->json([
