@@ -94,70 +94,70 @@
                         <div id="Reports" class="collapse" aria-labelledby="ReportTab"  data-parent="#faq">
                             <div class="card-body sidebar_drop_body">
                                 <li class="" >
-                                    <a href="{{ route('inventory-report') }}"
-                                        class=" {{ route::is('inventory-report') || route::is('inventory-report-list') || route::is('inventory-report-fabric-list') ? ' active' : '' }}">
+                                    <a href="{{ route('inventory-report') }}" id="reportListing1"
+                                        class="{{ route::is('inventory-report') || route::is('inventory-report-list') || route::is('inventory-report-fabric-list') ? 'active' : '' }}">
                                         Inventory
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('salesman-report') }}" 
+                                    <a href="{{ route('salesman-report') }}" id="reportListing2"
                                         class="{{ route::is('salesman-report') || route::is('salesman-report-list') ? 'active' : '' }}">
                                         Salesman
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('salesman-incentive') }}"
+                                    <a href="{{ route('salesman-incentive') }}" id="reportListing3"
                                         class="{{ route::is('salesman-incentive') || route::is('salesman-incentive-list') ? 'active' : '' }}">
                                         Salesman Incentive
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('report-garment') }}"
+                                    <a href="{{ route('report-garment') }}" id="reportListing4"
                                         class="{{ route::is('report-garment') ? 'active' : '' }}">
                                         Garment
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('pattern-cutter') }}"
+                                    <a href="{{ route('pattern-cutter') }}" id="reportListing5"
                                         class="{{ route::is('pattern-cutter') || route::is('pattern-cutter-complete-list') || route::is('pattern-cutter-panding-list') ? 'active' : '' }}">
                                         Pattern Cutter
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('factory-head') }}"
+                                    <a href="{{ route('factory-head') }}" id="reportListing6"
                                         class="{{ route::is('factory-head') || route::is('factory-head-tailor-report') || route::is('factory-head-alteration-report') ? 'active' : '' }}">
                                         Factory Head
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('inhouse') }}"
+                                    <a href="{{ route('inhouse') }}" id="reportListing7"
                                         class="{{ route::is('inhouse') || route::is('inhouse-non-expiry-view') || route::is('inhouse-expiry-view') ? 'active' : '' }}">
                                         Inhouse
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('delayed-order') }}"
+                                    <a href="{{ route('delayed-order') }}" id="reportListing8"
                                         class="{{ route::is('delayed-order') || route::is('delayed-order-view') ? 'active' : '' }} ">
                                         Delayed Order
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="#">Alteration</a>
+                                    <a href="#" id="reportListing9">Alteration</a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('item-track-report') }}"
+                                    <a href="{{ route('item-track-report') }}" id="reportListing10"
                                         class="{{ route::is('item-track-report') || route::is('item-track-report-order-details') || route::is('item-track-report-history') ? 'active' : '' }}">
                                         Item Track Report
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('alteration-delayed') }}"
+                                    <a href="{{ route('alteration-delayed') }}" id="reportListing11"
                                         class="{{ route::is('alteration-delayed') ? 'active' : '' }}">
                                         Alteration Delayed
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('billing-report') }}"
+                                    <a href="{{ route('billing-report') }}" id="reportListing12"
                                         class="{{ route::is('billing-report') || route::is('billing-report-cash-listing') ? 'active' : '' }}">
                                         Billing Report
                                     </a>
@@ -178,43 +178,43 @@
                         <div id="settingsDrop" class="collapse" aria-labelledby="Settings" data-parent="#faq">
                             <div class="card-body sidebar_drop_body">
                                 <li class="">
-                                    <a href="{{ route('freight-hsn') }}"
+                                    <a href="{{ route('freight-hsn') }}" id="settingListing1"
                                         class=" {{ route::is('freight-hsn') || route::is('add-update')  ? ' active' : '' }}">
                                         Freight Hsn
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('hsn') }}"
+                                    <a href="{{ route('hsn') }}" id="settingListing2"
                                         class=" {{ route::is('hsn') || route::is('add-freight-hsn') || route::is('edit-freight-hsn') ? ' active' : '' }}">
                                          Hsn
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('item') }}"
+                                    <a href="{{ route('item') }}" id="settingListing3"
                                         class=" {{ route::is('item') || route::is('item-add') || route::is('item-edit') ? ' active' : '' }}">
                                         Item
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('garment') }}"
+                                    <a href="{{ route('garment') }}" id="settingListing4"
                                         class=" {{ route::is('garment') || route::is('garment-add') || route::is('garment-edit') ? ' active' : '' }}">
                                         Garment
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('garment-prep-details') }}"
+                                    <a href="{{ route('garment-prep-details') }}" id="settingListing5"
                                         class="{{ route::is('garment-prep-details') || route::is('add-garment-prep') || route::is('edit-garment-prep') ? 'active' : '' }}">
                                         Garment Prep. Time
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('measurement') }}"
+                                    <a href="{{ route('measurement') }}" id="settingListing6"
                                         class="{{ route::is('measurement') || route::is('add-measurement') || route::is('edit-measurement') ? 'active' : '' }}">
                                         Measurement Time
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('tailor-list') }}"
+                                    <a href="{{ route('tailor-list') }}" id="settingListing7"
                                         class="{{ route::is('tailor-list') ? 'active' : '' }}">
                                         Tailor list
                                     </a>
@@ -275,7 +275,7 @@
             </li>
             <li class="">
                 <a href="{{ route('delivery-customer') }}"
-                    class=" {{ Route::is('delivery-customer') || Route::is('delivery-customer-details') || Route::is('billing-history') ? ' active' : '' }}">
+                    class=" {{ Route::is('delivery-customer') || Route::is('delivery-customer-details') ? ' active' : '' }}">
                     <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/customers.svg') }}"
                         alt="Dashboard-icon" />
                         Delivery Customers
@@ -323,6 +323,45 @@
     if (isFinActive) {
         $('#Reports, .show').trigger('click');
     }
+</script>
+<script>
+    $(document).ready(function() {
+        let currentUrl = window.location.href;
+        let urlParts   = currentUrl.split("/");
+        if(urlParts.includes("admin"))
+        {
+             checkUrl();
+        }else{
+            return false;
+        }
+});
+function checkUrl()
+{ 
+        const arrayOfReports = [ "reportListing1","reportListing2","reportListing3",
+                                 "reportListing4","reportListing5","reportListing6",
+                                 "reportListing7","reportListing8","reportListing9",
+                                 "reportListing10","reportListing11","reportListing12",
+                                 "settingListing1","settingListing2","settingListing3",
+                                 "settingListing4","settingListing5","settingListing6",
+                                 "settingListing7"
+                             ];
+        
+        const result = arrayOfReports.some(element => {
+            const arrElement = document.getElementById(element);
+            let idIs = arrElement.id;
+            
+            if (idIs.includes("report") && arrElement.classList.contains("active")) {
+                $('#Reports').addClass('show');
+                return true; 
+            } else if (idIs.includes("setting") && arrElement.classList.contains("active")) {
+                $('#settingsDrop').addClass('show');
+                return true;
+            } else {
+                return false;
+            }
+        });
+
+}
 </script>
 
 

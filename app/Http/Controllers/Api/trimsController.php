@@ -43,7 +43,7 @@ class TrimsController extends Controller
 
             // Build query with conditions
             $query = OrderItemStatus::whereNotIn('trims_status', [0, 4])
-                ->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->orderBy('updated_at', 'desc');
+                ->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getUserpatternCutterDetail'])->orderBy('updated_at', 'desc');
 
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
@@ -82,6 +82,7 @@ class TrimsController extends Controller
                         'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                         'fabric_image'   => $imageUrl ?? 'N/A',
                        'order_by'       => ($orderStatus->ordersdetail->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
+                       'pattern_cuttor'=>optional($orderStatus->item->getUserpatternCutterDetail)->name ?? 'N/A',
                     ];
                 });
                 $responseData = [
@@ -148,12 +149,17 @@ class TrimsController extends Controller
                     $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
                     if (isset($allImage)) {
                         foreach ($allImage as $img) {
-                            $fabricImage[] =  isset($img) ? getS3urls($img) : null;
+                            if (!empty($img)) {  // Add this check
+                                $fabricImage[] = getS3urls($img);
+                            }
                         }
                     }
                     /// ******************************** customer photo **************************************///////
-    
                     $customeImage = optional($query->customer)->physique_image ?? '[]';
+                    $customeImage = json_decode($customeImage, true);
+                    $customeImage = array_filter($customeImage, function ($img) {
+                        return !empty($img);
+                    });
                     $customerImagesArray = is_string($customeImage) ? json_decode($customeImage, true) : $customeImage;
     
                     if (json_last_error() !== JSON_ERROR_NONE) {
@@ -166,9 +172,9 @@ class TrimsController extends Controller
                             $customerPhoto[] =  isset($img) ? getS3urls($img) : null;
                         }
                     }
-    
                     ///************* garment phot0 */
     
+                    
     
                     $garmentImages = optional($query->item)->garment_photo ?? '[]';
                     $GarmentImagesArray = is_string($garmentImages) ? json_decode($garmentImages, true) : $garmentImages;
@@ -264,7 +270,7 @@ class TrimsController extends Controller
            
         } catch (\Exception $e) {
             Log::channel('Exception')->info("recivedOrderListTrims FUNCTION EXCEPTION : " . $e->getMessage());
-            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+            $response = apiResponse($this->error_code, $this->error,  $e->getLine(), []);
         }
         Log::channel('Trims')->info(" recivedOrderListTrims Response: " . json_encode($response));
         return $response;
@@ -314,7 +320,7 @@ class TrimsController extends Controller
                 ->with(['customer', 'salesman.role', 'item.getInventory'])->orderBy('created_at', 'desc');;
         } else {
             $query = OrderItemStatus::where('trims_status', '4')->whereDate('updated_at', $today)
-                ->with(['customer', 'salesman.role', 'item.getInventory']);
+                ->with(['customer', 'salesman.role', 'item.getInventory','item.getUserpatternCutterDetail']);
         }
 
         if ($search) {
@@ -351,6 +357,7 @@ class TrimsController extends Controller
                     'mf_id'          => optional($orderStatus->item)->mfid ?? 'N/A',
                     'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                     'fabric_image'   => $imageUrl ?? 'N/A',
+                    'pattern_cuttor'=>optional($orderStatus->item->getUserpatternCutterDetail)->name ?? 'N/A',
                 ];
             });
             $responseData = [

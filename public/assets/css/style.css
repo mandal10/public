@@ -1306,7 +1306,7 @@ span a.paginate_button.current {
     font-size: 14px;
     font-weight: bold;
     line-height: 20px;
-    text-align: center;
+    text-align: left;
     margin: 0;
 }
 
@@ -1593,13 +1593,19 @@ p.delivery {
 }
 
 .user_link {
-    color: #202b47;
+    color: #2a3b67;
     cursor: pointer;
+    padding: 5px 14px;
+    background-color: #b8bfef;
+    border-radius: 20px;
 }
 
 .user_link:hover {
-    color: #e7a21b;
+    color: #ebebeb;
+    cursor: pointer;
     text-decoration: none;
+    background-color: rgb(202, 151, 22);
+    transition: 0.3s;
 }
 
 .history_time::after {
@@ -2186,7 +2192,7 @@ div#swal2-content {
 }
 
 .dataTables_wrapper div.dt-buttons {
-    z-index: 999;
+    z-index: 99;
     position: absolute;
     right: 0;
     top: -13px;
