@@ -289,7 +289,7 @@ class DeliveryController extends Controller
             $search = request()->input('search');
             $page = request()->input('page', 1);
             $pageLength = request()->input('page_length', 10);
-            $query = OrderItemStatus::whereIn('delivery_status', [1,4 ])
+            $query = OrderItemStatus::whereIn('delivery_status', [1,2,3,4 ])
                 ->with('customer')
                 ->select('customer_id') // Select only customer_id to avoid MySQL errors
                 ->distinct();
@@ -309,7 +309,7 @@ class DeliveryController extends Controller
 
             if ($fabricCollecterRequestData->isNotEmpty()) {
                 $orderIds = OrderItemStatus::whereIn('customer_id', $fabricCollecterRequestData->pluck('customer_id'))
-                ->whereIn('delivery_status', [1,4])
+                ->whereIn('delivery_status',  [1,2,3,4 ])
                 ->pluck('order_id')
                 ->toArray();
                 $orderCounts =Order::whereIn('id', $orderIds)->whereIn('customer_id', $fabricCollecterRequestData->pluck('customer_id'))
@@ -366,7 +366,7 @@ class DeliveryController extends Controller
             $ordrdetails = [];
             $customerId = $request->customer_id;
             $orderIds = OrderItemStatus::where('customer_id', $customerId)
-            ->whereIn('delivery_status', [1, 4])
+            ->whereIn('delivery_status',  [1,2,3,4 ])
             ->pluck('order_id')
             ->toArray();
             $orderAllDetails = Order::whereIn('id', $orderIds)->where('customer_id', $customerId)->with('orderDetail')->get();
