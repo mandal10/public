@@ -245,6 +245,7 @@ class FactoryHeadController extends Controller
                                             'salesman_contact'        => $getOrderItem->getUserDetails->contact ??'',
                                             'article_stiching_amount' => $getOrderItem->stitching_amount ??'',
                                             'extra_amount'            => $getOrderItem->extra_amount ??'',
+                                            'tailor_stiching_amount'  => $getOrderItem->getGarments->tailor_stiching_price ??'',
                                         ];
 
                             $garmentDetail =[
@@ -256,7 +257,7 @@ class FactoryHeadController extends Controller
                                             'garment_video'           => json_decode($getOrderItem->garment_video) ??'',
                                             'garment_audio'           => json_decode($getOrderItem->garment_audio) ??'',
                                             ];
-                            $getTailors = $this->tailor->select('id','name')->where('status',1)->get();
+                            $getTailors = $this->tailor->select('id','name','extra_amount')->where('status',1)->get();
                             return response()->json([
                                                         'status_code'   => $this->success_code,
                                                         'status'        => $this->success,
