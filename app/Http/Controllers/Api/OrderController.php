@@ -1154,7 +1154,7 @@ class OrderController extends Controller
             foreach($getHistoryOrders as $getHistoryOrder){
                 
                 #Get Payment details
-                $getTotalPayment = $this->payment->select('id','order_id','paid_amount')->where('order_id',$getCurrentOrder->id)->get();
+                $getTotalPayment = $this->payment->select('id','order_id','paid_amount')->where('order_id',$getHistoryOrder->id)->get();
 
                 $orderHistory[] = [
                                     'id'           =>  $getHistoryOrder->id ??'',
