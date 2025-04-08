@@ -118,68 +118,68 @@ class InhouseController extends Controller
             $garmentPhoto = [];
             $checkStatus = OrderItemStatus::where('item_qr', $qr)->with(['customer', 'ordersdetail', 'item.getOrder', 'item.getTrailer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
             if ($checkStatus) {
-                $totalItem = Order::where('id', $checkStatus->order_id)->select('total_item')->first();
-                $leftItemcount = OrderDetail::where('order_id', $checkStatus->order_id)->where('status', '!=', 0)->count();
-
-                $images = optional($checkStatus->item->getInventory)->images ?? '[]';
-                $imagesArray = is_string($images) ? json_decode($images, true) : $images;
-
-                if (json_last_error() !== JSON_ERROR_NONE) {
-                    $imagesArray = [];
-                }
-
-                $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
-                if (isset($allImage)) {
-                    foreach ($allImage as $img) {
-                        $fabricImage[] =  isset($img) ? getS3urls($img) : null;
-                    }
-                }
-                ///************* garment phot0 */
-
-
-                $garmentImages = optional($checkStatus->item)->garment_photo ?? '[]';
-                $GarmentImagesArray = is_string($garmentImages) ? json_decode($garmentImages, true) : $garmentImages;
-
-                if (json_last_error() !== JSON_ERROR_NONE) {
-                    $GarmentImagesArray = [];
-                }
-
-                $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
-                if (isset($garmentAllImage)) {
-                    foreach ($garmentAllImage as $img) {
-                        $garmentPhoto[] =  isset($img) ? getS3urls($img) : null;
-                    }
-                }
-                $data = [
-                    'order_id' => optional($checkStatus->item)->order_id ?? 'N/A',
-                    'order_no' => optional($checkStatus->item->getOrder)->order_no ?? 'N/A',
-                    'item_received'  => $checkStatus->quality_status == '1' ? false : true,
-                    'item_name'      => optional($checkStatus->item->getGarments)->name ?? 'N/A',
-                    'item_id'        => optional($checkStatus->item)->id ?? 'N/A',
-                    'salesman_name'  => optional($checkStatus->salesman)->name ?? 'N/A',
-                    'salesman_contact'  => optional($checkStatus->salesman)->contact ?? 'N/A',
-                    'role'  => optional($checkStatus->salesman->role)->name ?? 'N/A',
-                    'customer_id'    => optional($checkStatus->customer)->customer_id ?? 'N/A',
-                    'customer_name'  => optional($checkStatus->customer)->name ?? 'N/A',
-                    'delivery_date'  => optional($checkStatus->item)->delivery_date ?? 'N/A',
-                    'mf_id'          => optional($checkStatus->item)->mfid ?? 'N/A',
-                    'trailer_name' => optional($checkStatus->item->getTrailer)->name ?? 'N/A',
-                    // 'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
-                    // 'fabric_image'   => $imageUrl ?? 'N/A',
-                    'order_by'       => ($checkStatus->item->getOrder->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
-                    'order_date' => optional($checkStatus->item)->created_at ?? 'N/A',
-                    'total_item' => $totalItem->total_item,
-                    'left_item' => $leftItemcount,
-                    'outsidefabric' => $checkStatus->ordersdetail->order_add_from  == '1' ? false : true,
-                    'fabric_img' => $fabricImage,
-                    'garment_img' => $garmentPhoto,
-                    'block_assign' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? true : false,
-                    'block_no' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? $checkStatus->ordersdetail->inhouse_order_block_no : '',
-
-                ];
                 if ($checkStatus->inhouse_status == '1') {
                     $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, 'quality_status' => 4, "item_current_status" => 8, 'inhouse_receiving_date' => now()]);
-
+                    $totalItem = Order::where('id', $checkStatus->order_id)->select('total_item')->first();
+                    $leftItemcount = OrderDetail::where('order_id', $checkStatus->order_id)->where('status', '!=', 0)->count();
+    
+                    $images = optional($checkStatus->item->getInventory)->images ?? '[]';
+                    $imagesArray = is_string($images) ? json_decode($images, true) : $images;
+    
+                    if (json_last_error() !== JSON_ERROR_NONE) {
+                        $imagesArray = [];
+                    }
+    
+                    $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
+                    if (isset($allImage)) {
+                        foreach ($allImage as $img) {
+                            $fabricImage[] =  isset($img) ? getS3urls($img) : null;
+                        }
+                    }
+                    ///************* garment phot0 */
+    
+    
+                    $garmentImages = optional($checkStatus->item)->garment_photo ?? '[]';
+                    $GarmentImagesArray = is_string($garmentImages) ? json_decode($garmentImages, true) : $garmentImages;
+    
+                    if (json_last_error() !== JSON_ERROR_NONE) {
+                        $GarmentImagesArray = [];
+                    }
+    
+                    $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
+                    if (isset($garmentAllImage)) {
+                        foreach ($garmentAllImage as $img) {
+                            $garmentPhoto[] =  isset($img) ? getS3urls($img) : null;
+                        }
+                    }
+                    $data = [
+                        'order_id' => optional($checkStatus->item)->order_id ?? 'N/A',
+                        'order_no' => optional($checkStatus->item->getOrder)->order_no ?? 'N/A',
+                        'item_received'  => $checkStatus->quality_status == '1' ? false : true,
+                        'item_name'      => optional($checkStatus->item->getGarments)->name ?? 'N/A',
+                        'item_id'        => optional($checkStatus->item)->id ?? 'N/A',
+                        'salesman_name'  => optional($checkStatus->salesman)->name ?? 'N/A',
+                        'salesman_contact'  => optional($checkStatus->salesman)->contact ?? 'N/A',
+                        'role'  => optional($checkStatus->salesman->role)->name ?? 'N/A',
+                        'customer_id'    => optional($checkStatus->customer)->customer_id ?? 'N/A',
+                        'customer_name'  => optional($checkStatus->customer)->name ?? 'N/A',
+                        'delivery_date'  => optional($checkStatus->item)->delivery_date ?? 'N/A',
+                        'mf_id'          => optional($checkStatus->item)->mfid ?? 'N/A',
+                        'trailer_name' => optional($checkStatus->item->getTrailer)->name ?? 'N/A',
+                        // 'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
+                        // 'fabric_image'   => $imageUrl ?? 'N/A',
+                        'order_by'       => ($checkStatus->item->getOrder->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
+                        'order_date' => optional($checkStatus->item)->created_at ?? 'N/A',
+                        'total_item' => $totalItem->total_item,
+                        'left_item' => $leftItemcount,
+                        'outsidefabric' => $checkStatus->ordersdetail->order_add_from  == '1' ? false : true,
+                        'fabric_img' => $fabricImage,
+                        'garment_img' => $garmentPhoto,
+                        'block_assign' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? true : false,
+                        'block_no' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? $checkStatus->ordersdetail->inhouse_order_block_no : '',
+                        'reciving_date' => optional($checkStatus)->inhouse_receiving_date  ?? 'N/A',
+    
+                    ];
                     if ($updateRecive) {
                         $response =  apiResponse(
                             $this->success_code,
