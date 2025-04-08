@@ -122,7 +122,9 @@ class PatternCutterController extends Controller
     public function updateReceivedStatus($orderItemStatusQrCode)
     {
         try{
-            $getOrderItemStatus = $this->orderItemStatus->select('order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.customer_id','order_item_statuses.pattern_cutter_status','order_details.pattern_cutter_assign_to')->join('order_details','order_details.id','=','order_item_statuses.item_id')->where(['order_item_statuses.item_qr'=>$orderItemStatusQrCode,'order_details.pattern_cutter_assign_to'=>$this->apiMaskedServices->userId()])->first();
+            $getOrderItemStatus = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.customer_id','order_item_statuses.pattern_cutter_status','order_details.pattern_cutter_assign_to')->join('order_details','order_details.id','=','order_item_statuses.item_id')->where(['order_item_statuses.item_qr'=>$orderItemStatusQrCode,'order_details.pattern_cutter_assign_to'=>$this->apiMaskedServices->userId()])->first();
+            
+            
             if($getOrderItemStatus){
                 if($getOrderItemStatus->pattern_cutter_status == 4){
                     return response()->json([
@@ -137,9 +139,9 @@ class PatternCutterController extends Controller
                                         'pattern_cutter_status'   =>2 ??'',
                                         'item_current_status'     =>4 ??'',
                                     ];
-                    $getOrderItemStatus->update($updateDetails);
+                    $this->orderItemStatus->whereId($getOrderItemStatus->id)->update($updateDetails);
                     $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>4]);
-
+                    
                     return response()->json([
                                                 'status_code'   => $this->success_code,
                                                 'status'        => $this->success,
