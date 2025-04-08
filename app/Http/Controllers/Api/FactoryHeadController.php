@@ -170,8 +170,8 @@ class FactoryHeadController extends Controller
             $endDate = $request->to;
             if(!empty($startDate) && !empty($endDate)){
                 $orderlQuery->where(function($orderlQuery) use ($startDate,$endDate){
-                    $orderlQuery->whereDate('order_detail_created_at', '>=', $startDate)
-                                        ->whereDate('order_detail_created_at', '<=', $endDate);
+                    $orderlQuery->whereDate('order_details.created_at', '>=', $startDate)
+                                        ->whereDate('order_details.created_at', '<=', $endDate);
                 });
             }
 
