@@ -152,9 +152,9 @@ class FactoryHeadController extends Controller
         try{
             
             if($request->list_type == 1){
-                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status','order_item_statuses.item_current_status')->whereIn('order_item_statuses.factory_head_status',[2,3])->latest();
+                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status','order_item_statuses.item_current_status','order_details.created_at as order_detail_created_at')->join('order_details','order_details.id','=','order_item_statuses.item_id')->whereIn('order_item_statuses.factory_head_status',[2,3])->latest();
             }else{
-                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status','order_item_statuses.item_current_status')->where('order_item_statuses.factory_head_status',4)->latest();
+                $orderlQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status','order_item_statuses.item_current_status','order_details.created_at as order_detail_created_at')->join('order_details','order_details.id','=','order_item_statuses.item_id')->where('order_item_statuses.factory_head_status',4)->latest();
             }
             
             $search = $request->search ??'';
@@ -165,6 +165,16 @@ class FactoryHeadController extends Controller
                                     ->orWhere('customers.name','like',"%{$search}%");
                 });
             }
+
+            $startDate = $request->from;
+            $endDate = $request->to;
+            if(!empty($startDate) && !empty($endDate)){
+                $orderlQuery->where(function($orderlQuery) use ($startDate,$endDate){
+                    $orderlQuery->whereDate('order_details.created_at', '>=', $startDate)
+                                        ->whereDate('order_details.created_at', '<=', $endDate);
+                });
+            }
+
             $orderlItemsDetails = $orderlQuery->paginate($request->per_page,['*'],'page',$request->page_no);
             $orderItemDetail = [];
             foreach($orderlItemsDetails as $orderlItemsDetail)
@@ -1253,15 +1263,16 @@ class FactoryHeadController extends Controller
     public function getGramentListByOrder()
     {
         try{
-            $getItemByGarment = $this->orderItemStatus->selectRaw('order_details.garment_type, COUNT(*) as item_count,garments.name as garment_name')->join('order_details','order_details.id','=','order_item_statuses.item_id')->join('garments','garments.id','=','order_details.garment_type')->where('order_item_statuses.factory_head_status',3)->whereNull('order_details.assign_to')->groupBy('order_details.garment_type')->get();
+            $getItemByGarment = $this->orderItemStatus->selectRaw('order_details.garment_type, COUNT(*) as item_count,garments.name as garment_name,garments.image as image')->join('order_details','order_details.id','=','order_item_statuses.item_id')->join('garments','garments.id','=','order_details.garment_type')->where('order_item_statuses.factory_head_status',3)->whereNull('order_details.assign_to')->groupBy('order_details.garment_type')->get();
             if(count($getItemByGarment)){
                 
                    $garmentData = [];
                    foreach($getItemByGarment as $getOrderItem){
                       
                        $garmentData[] = [
+                                            'image'       => $getOrderItem->image ??'',
                                             'garment_name'=> $getOrderItem->garment_name ??'',
-                                            'count'       => $getOrderItem->item_counts ??'',
+                                            'count'       => $getOrderItem->item_count??'',
                                         ];
                    }
 

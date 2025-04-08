@@ -174,13 +174,13 @@ class InhouseController extends Controller
                     'fabric_img' => $fabricImage,
                     'garment_img' => $garmentPhoto,
                     'block_assign' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? true : false,
-                    'block_no' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? $checkStatus->ordersdetail->inhouse_order_block_no : 'N/A',
+                    'block_no' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? $checkStatus->ordersdetail->inhouse_order_block_no : '',
+                    'reciving_date' => optional($checkStatus)->inhouse_receiving_date  ?? 'N/A',
 
                 ];
-
                 if ($checkStatus->inhouse_status == '1') {
                     $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, 'quality_status' => 4, "item_current_status" => 8, 'inhouse_receiving_date' => now()]);
-
+                   
                     if ($updateRecive) {
                         $response =  apiResponse(
                             $this->success_code,
@@ -195,12 +195,20 @@ class InhouseController extends Controller
                             "Item  not received successfully please try again",
                         );
                     }
-                } else {
+                }elseif($checkStatus->inhouse_status == '2' || $checkStatus->inhouse_status == '3'){
                     $response =  apiResponse(
                         $this->success_code,
                         $this->success,
-                        "Data fetch successfully",
+                        "Item already received ",
                         $data
+                    );
+                }
+                 else {
+                    $response =  apiResponse(
+                        $this->error_code,
+                        $this->error,
+                        "This item is not assign to qc",
+        
                     );
                 }
             } else {
