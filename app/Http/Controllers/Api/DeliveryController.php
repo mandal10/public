@@ -269,7 +269,7 @@ class DeliveryController extends Controller
         try {
             $orderId = $request->order_id;
             $itemId = $request->item_id;
-            $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '2']);
+            $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '2','inhouse_status' => '7']);
             if ($update) {
                 $response =  apiResponse($this->success_code, $this->success, "Order request send successfully");
             } else {
