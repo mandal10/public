@@ -1260,26 +1260,26 @@ class FactoryHeadController extends Controller
                    foreach($getItemByGarment as $getOrderItem){
                       
                        $garmentData[] = [
-                                         'garment_name'=> $getOrderItem->garment_name ??'',
-                                         'count'       => $getOrderItem->item_count ??'',
+                                            'garment_name'=> $getOrderItem->garment_name ??'',
+                                            'count'       => $getOrderItem->item_counts ??'',
                                         ];
                    }
 
                    return response()->json([
                                                 'status_code'   => $this->success_code,
                                                 'status'        => $this->success,
-                                                'message'       => 'Order By Garment Fetched Successfully.', 
+                                                'message'       => 'List Fetched Successfully.', 
                                                 'data'          => $garmentData
                                             ],$this->success_code);
             }else{
                 return response()->json([
                                             'status_code'  => $this->error_code,
                                             'status'       => $this->error,
-                                            'message'      => 'No Item Detail Not Found.', 
+                                            'message'      => 'No Data Found.', 
                                         ],$this->error_code);
             }
         }catch(\Throwable $e){
-            $this->logServices->createErrorLog("Add Advance Payment For Alterman -".$e->getMessage()); 
+            $this->logServices->createErrorLog("Get item order with Garment count between item received by Factory head and until assign to any tailor -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
