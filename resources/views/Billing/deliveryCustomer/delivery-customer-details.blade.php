@@ -242,7 +242,7 @@
                                                     <div class="item_name_box">
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Item Name</p>
-                                                            <p class="item_Shirt">{{isset($item->getGarments) ? $item->getGarments->name: 'NA'}}</p>
+                                                            <p class="item_Shirt">{{isset($item->getGarments) ? $item->getGarments->name: '--'}}</p>
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">MF ID</p>
@@ -250,7 +250,7 @@
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Item ID</p>
-                                                            <p class="item_Shirt">{{isset($item) ? Str::ucfirst($item->item_name . '_' . str()->random(2)): 'NA'}}</p>
+                                                            <p class="item_Shirt">{{isset($item->getGarments) ? mb_substr($item->getGarments->name, 0, 2) . '_' . $item->id: 'NA'}}</p>
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Fabric Amount X Quantity</p>
