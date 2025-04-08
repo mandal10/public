@@ -197,8 +197,8 @@ class InhouseController extends Controller
                     }
                 } else {
                     $response =  apiResponse(
-                        $this->success_code,
-                        $this->success,
+                        $this->error_code,
+                        $this->error,
                         "This item is not assign to qc",
         
                     );
