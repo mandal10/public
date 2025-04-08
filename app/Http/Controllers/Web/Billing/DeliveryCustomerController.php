@@ -236,7 +236,11 @@ class DeliveryCustomerController extends Controller
             ->whereHas('orderItemStatus', function($query){
                 $query->where(['delivery_status'=> 5,'billing_status' => 1]);
                })
-                                                ->with(['salesman','customer','orderDetail.getGarments','orderDetail'])
+                                                ->with(['salesman','customer','orderDetail.getGarments','orderDetail' => function($query){
+                                                    $query->whereHas('getOrderDetailStatus',function($q1){
+                                                        $q1->where(['delivery_status'=> 5,'billing_status' => 1]);
+                                                    });
+                                                }])
                                                 ->withSum('getPayments as t_paid_amount' ,'paid_amount')
                                                 ->firstWhere([
                                                         'slug'                   => $orderSlug,
