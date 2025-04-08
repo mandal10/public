@@ -195,7 +195,7 @@ class InhouseController extends Controller
                             "Item  not received successfully please try again",
                         );
                     }
-                }elseif($checkStatus->inhouse_status == '2'){
+                }elseif($checkStatus->inhouse_status == '2' || $checkStatus->inhouse_status == '3'){
                     $response =  apiResponse(
                         $this->success_code,
                         $this->success,
