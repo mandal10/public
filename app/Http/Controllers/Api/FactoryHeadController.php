@@ -532,7 +532,7 @@ class FactoryHeadController extends Controller
                         $getTailorDetails->update(['balance'=>$currentBalance]);
                         
                         #Item Received by Factory Head
-                        $getOrderItemDetail->update(['status'=>6]);
+                        $getOrderItemDetail->update(['status'=>6,'received_from_tailor'=>Carbon::now()]);
 
                         DB::commit();
 

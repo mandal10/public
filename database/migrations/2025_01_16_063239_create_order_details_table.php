@@ -45,12 +45,14 @@ return new class extends Migration
             $table->date('alteration_assign_date')->comment('item assign for alteration date')->nullable();
             $table->date('receiving_from_alteration_date')->comment('item to be received from alteration date')->nullable();
             $table->string('receive_status_from_alteration')->default(0)->comment('0 not received 1 for received');
+            $table->timestamp('received_from_alteration')->comment('item received from altera man')->nullable();
             $table->json('alteration_images')->nullable();
             $table->json('alteration_audio')->nullable();
             $table->string('altration_amount')->nullable();
             $table->date('assign_to_tailor_date')->comment('item assign to tailor date')->nullable();
             $table->date('receiving_date_from_tailor')->comment('item to be received from tailor date')->nullable();
             $table->string('receive_status_from_tailor')->default(0)->comment('0 not received 1 for received');
+            $table->timestamp('received_from_tailor')->comment('item received from tailor')->nullable();
             $table->integer('status')->default(1)->comment('1 for salesman,2 for measurment, 3 for fabric_collector, 4 for pattern_collector, 5 for trims, 6 for factory Head,7 for tailor,8 for quality check, 9 for inhouse, 10 for trail ,11 for delivery , 12 for billing, 0 for delivered')->index();
             $table->string('discount_voucher')->nullable()->index();
             $table->bigInteger('discount_amount')->default(0)->index();
