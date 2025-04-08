@@ -785,6 +785,9 @@ class TrailController extends Controller
                                                 ];
                             $this->incentive->create($incentiveDetails);
 
+                            #Update received date from alterman 
+                            $this->orderDetail->whereId($getItemDetails->item_id)->update(['received_from_alteration'=>Carbon::now()]);
+
                             return response()->json([
                                                         'status_code'        => $this->success_code,
                                                         'status'             => $this->success,
