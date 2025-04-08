@@ -277,6 +277,7 @@ class DeliveryCustomerController extends Controller
         try{
             $paymentType        = [];
             $paidAmountArray    = [];
+            $orderDeliveredFlag = false;
 
             $upiAmount          = $request->upiAmount;
             $cardAmount         = $request->cardAmount;
@@ -288,7 +289,7 @@ class DeliveryCustomerController extends Controller
             $itemIds            = isset($request->item_ids) ? json_decode($request->item_ids,true) : "";
             $needToPay          = $request->pending_pay;
 
-            $order1 = $this->order->with('customer')->firstWhere(['slug' => $orderSlug, 'customer_id' => $request->customer_id]);
+            $order1 = $this->order->with('customer','orderDetail')->firstWhere(['slug' => $orderSlug, 'customer_id' => $request->customer_id]);
             if (!$order1) {
                 return response()->json(['status' => false, 'error' => "Order not found"], 404);
             }
@@ -404,10 +405,21 @@ class DeliveryCustomerController extends Controller
                     $orderItemStatus   =  $this->orderItemStatus->firstWhere('item_id', $id);
                     if($orderItemStatus)
                     {
-                        $this->orderItemStatus->where('order_id', $order1->id)->update(['billing_status' => 2,'delivery_status' => 7]);
+                        $this->orderItemStatus->where('order_id', $order1->id)->update(['billing_status' => 2,'delivery_status' => 6,'item_current_status' => 0]);
                     }
                 }
             }
+                #ensuring all item has been delivered or not
+                $totalItemsOfOrder     = sizeof($order1->orderDetail);
+                $deliveredItemCounts   = $this->orderDetail->where(['status' => 0,'order_id' => $order1->id])->count();
+
+                // dd($totalItemsOfOrder,$deliveredItemCounts);
+                if($deliveredItemCounts == $totalItemsOfOrder)
+                {
+                    #updating the order status
+                    $order1->update(['status'=> 1]);
+                }
+    
                 $olderPayments = $this->payment->where('order_id',$order1->id)->get();
                 if($olderPayments)
                 {
