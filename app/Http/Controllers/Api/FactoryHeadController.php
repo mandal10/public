@@ -1261,7 +1261,7 @@ class FactoryHeadController extends Controller
                       
                        $garmentData[] = [
                                             'garment_name'=> $getOrderItem->garment_name ??'',
-                                            'count'       => $getOrderItem->item_counts ??'',
+                                            'count'       => $getOrderItem->item_count??'',
                                         ];
                    }
 
