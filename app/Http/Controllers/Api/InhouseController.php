@@ -177,7 +177,7 @@ class InhouseController extends Controller
                     'block_no' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? $checkStatus->ordersdetail->inhouse_order_block_no : '',
 
                 ];
-
+dd($checkStatus->inhouse_status == '1');
                 if ($checkStatus->inhouse_status == '1') {
                     $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, 'quality_status' => 4, "item_current_status" => 8, 'inhouse_receiving_date' => now()]);
 
