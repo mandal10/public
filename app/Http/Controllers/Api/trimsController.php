@@ -347,8 +347,8 @@ class TrimsController extends Controller
 
                 return [
                     'item_received'  => $orderStatus->fabric_collector_status == '1' ? false : true,
-                    'item_name'      => optional($orderStatus->item)->item_name ?? 'N/A',
-                    'item_id'        => optional($orderStatus->item)->id ?? 'N/A',
+                    'item_name'      => optional($orderStatus->item->getGarments)->name ?? 'N/A',
+                    'item_id'        => optional($orderStatus->item->getGarments)->id ?? 'N/A',
                     'salesman_name'  => optional($orderStatus->salesman)->name ?? 'N/A',
                     'role'  => optional($orderStatus->salesman->role)->name ?? 'N/A',
                     'customer_id'    => optional($orderStatus->customer)->customer_id ?? 'N/A',
@@ -358,6 +358,7 @@ class TrimsController extends Controller
                     'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                     'fabric_image'   => $imageUrl ?? 'N/A',
                     'pattern_cuttor'=>optional($orderStatus->item->getUserpatternCutterDetail)->name ?? 'N/A',
+                    'order_by'       => ($orderStatus->ordersdetail->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
                 ];
             });
             $responseData = [
