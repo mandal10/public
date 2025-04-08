@@ -174,7 +174,7 @@ class InhouseController extends Controller
                     'fabric_img' => $fabricImage,
                     'garment_img' => $garmentPhoto,
                     'block_assign' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? true : false,
-                    'block_no' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? $checkStatus->ordersdetail->inhouse_order_block_no : 'N/A',
+                    'block_no' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? $checkStatus->ordersdetail->inhouse_order_block_no : '',
 
                 ];
 
@@ -199,8 +199,8 @@ class InhouseController extends Controller
                     $response =  apiResponse(
                         $this->success_code,
                         $this->success,
-                        "Data fetch successfully",
-                        $data
+                        "This item is not assign to qc",
+        
                     );
                 }
             } else {
