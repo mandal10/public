@@ -22,7 +22,7 @@
                                                     <th scope="col">Customer Name</th>
                                                     <th scope="col">Customer ID</th>
                                                     <th scope="col">Customer M. No.</th>
-                                                    <th scope="col">Salesman Name</th>
+                                                    {{-- <th scope="col">Salesman Name</th> --}}
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
@@ -81,9 +81,9 @@
                    {
                        "data": "contact"
                    },
-                   {
-                       "data": "salesman_name"
-                   },
+                //    {
+                //        "data": "salesman_name"
+                //    },
 
            ]
        });

@@ -395,7 +395,7 @@ class AdvanceCustomerController extends Controller
             $totalPaidAmount = (isset($upiAmount) ? (int)$upiAmount : 0) + (isset($cardAmount) ? (int)$cardAmount : 0) + (isset($cashAmount) ? (int)$cashAmount : 0) + (isset($creditCouponAmount) ? (int)$creditCouponAmount : 0);
             if($totalPaidAmount < $minAdvanceRequired)
             {
-                return response()->json(['status' => false, 'error' => "Need to Pay Minimum 30% of Total Amount"], 400);
+                return response()->json(['status' => false, 'error' => "Need to Pay Minimum 30% of Total Amount Is :" . " ₹" .number_format(ceil($minAdvanceRequired),2)], 400);
             }
             if( $totalPaidAmount > $orderTotalAmount)
             {

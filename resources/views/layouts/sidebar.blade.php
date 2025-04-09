@@ -178,6 +178,12 @@
                         <div id="settingsDrop" class="collapse" aria-labelledby="Settings" data-parent="#faq">
                             <div class="card-body sidebar_drop_body">
                                 <li class="">
+                                    <a href="{{ route('transport') }}" id="settingListing1"
+                                        class=" {{ route::is('transport') || route::is('add-transport') || route::is('edit-transport') ? ' active' : '' }}">
+                                     Transport
+                                    </a>
+                                </li>
+                                <li class="">
                                     <a href="{{ route('freight-hsn') }}" id="settingListing1"
                                         class=" {{ route::is('freight-hsn') || route::is('add-update')  ? ' active' : '' }}">
                                         Freight Hsn
