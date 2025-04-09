@@ -47,7 +47,7 @@
                                 </div>
                             </div>
                             <div class="col-md-6 col-lg-4 col-sm-6 col-12 col-xl-3">
-                                <div class="billing_cash_box billing_outstanding_box">
+                                <div class="billing_cash_box billing_outstanding_box" style="cursor:initial">
                                     <img src="{{ url('/assets/images/outstanding.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Credit</p>

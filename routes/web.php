@@ -35,6 +35,7 @@ use App\Http\Controllers\Web\ReportsControllers\ItemTrackReportController;
 use App\Http\Controllers\Web\ReportsControllers\PatterCutterReportController;
 use App\Http\Controllers\Web\ReportsControllers\SalesmanReportController;
 use App\Http\Controllers\Web\TailorController;
+use App\Http\Controllers\Web\TransportController;
 use App\Http\Controllers\Web\UserProfileController;
 use App\Http\Controllers\Web\VendorController;
 use App\Models\Inventory;
@@ -81,6 +82,11 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     #Enquiry
     Route::get('/enquiry', [EnquiryController::class, 'Enquiry'])->name('enquiry');
     Route::get('change-enquiry-status',[EnquiryController::class,'changeStatus'])->name('change-enquiry-status');
+
+    #Settings->transport 
+    Route::get('transport',[TransportController::class,'index'])->name('transport');
+    Route::get('add-transport',[TransportController::class,'addTransport'])->name('add-transport');
+    Route::get('edit-transport',[TransportController::class,'editTransport'])->name('edit-transport');
 
     #Settings->MeasurementTime 
     Route::get('/measurement', [MeasurementTimeController::class, 'Measurement'])->name('measurement');
