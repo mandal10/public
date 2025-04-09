@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\trailerController;
 use App\Http\Controllers\Api\InhouseController;
 use App\Http\Controllers\Api\TrailController;
 use App\Http\Controllers\Api\DeliveryController;
+use App\Http\Controllers\Api\TransportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -79,6 +80,9 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     /*--------------------------------------Get Garment List---------------------------------*/
     Route::get('get-garment',[GarmentController::class,'index']);
     
+    /*--------------------------------------Get Transport List---------------------------------*/
+    Route::get('get-transport-list',[TransportController::class,'index']);
+
     /*--------------------------------------Get Customer List--------------------------------- */
     Route::get('customers',[CustomerController::class,'index']);
     Route::post('create-customers',[CustomerController::class,'store']);

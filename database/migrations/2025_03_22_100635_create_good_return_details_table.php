@@ -26,6 +26,7 @@ return new class extends Migration
             $table->string('amount_after_discount')->default(0)->index();
             $table->string('sgst')->nullable()->index();
             $table->string('cgst')->nullable()->index();
+            $table->string('tax_amount')->nullable()->index();
             $table->string('total_amount')->default(0)->index();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
