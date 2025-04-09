@@ -1531,7 +1531,7 @@ class OrderController extends Controller
                                                 'message'            => 'QR Generated Successfully !!', 
                                                 'article_no'         => $getOrderDetails->getInventory->article_no ?? '',
                                                 'mfid'               => $getOrderDetails->getInventory->mfid ??'',
-                                                'customer_id'        => $getOrders->customer->customer_id ??'',
+                                                'customer_id'        => $getOrderDetails->customer->customer_id ??'',
                                                 'item_qr'            => $qrCodeDetails['item_qr'] ??'',
                                             ],$this->success_code);
                 }else{
