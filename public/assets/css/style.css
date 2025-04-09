@@ -2010,6 +2010,7 @@ div#swal2-content {
     font-size: 16px;
     font-weight: normal;
     line-height: 20px;
+    text-align: center;
 }
 
 .pay_tab_content {
@@ -2021,6 +2022,20 @@ div#swal2-content {
     margin-bottom: 20px !important;
     width: 345px;
 }
+/* remove input type number arrows */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
+}
+/* end */
+
+
 
 .pay_heading {
     color: #202b47;
