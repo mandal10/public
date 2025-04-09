@@ -22,7 +22,7 @@ class AddTransportRequest extends FormRequest
     public function rules(): array
     {
         return [
-              'name' => 'required|unique:garments,name|max:100',
+              'name' => 'required|unique:transports,name|max:100',
             // 'email'   => 'required',
             // 'contact' => 'required|max:150',
             // 'address' => '',

@@ -31,7 +31,7 @@ class UpdateTransportRequest extends FormRequest
             // 'address' => '',
         ];
         if ($transport && $transport->name != $request->name) {
-            $rules['name'] = 'required|unique:garments,name|max:100';
+            $rules['name'] = 'required|unique:transports,name|max:100';
         }
         return $rules;
     }

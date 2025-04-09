@@ -316,6 +316,7 @@ class OrderController extends Controller
                     $this->orderDetail->whereId($orderItemId)->update($qrCodeDetails);
                     $this->orderItemStatus->where('item_id',$orderItemId)->update([
                                                                                     'item_qr'                 => $getQrCode ??'',
+                                                                                    'inventory_status'        => 3 ??'',
                                                                                     'fabric_collector_status' => 1 ??'',
                                                                                     'item_current_status'     => 2 ??''
                                                                                    ]);
@@ -330,6 +331,7 @@ class OrderController extends Controller
                                                 'customer_id'        => $getOrders->getCustomer->customer_id ??'',
                                                 'embroidery'         => ($getOrderDetails->embroidery_amount > 0) ? 1 : 0,
                                                 'item_qr'            => $qrCodeDetails['item_qr'] ??'',
+                                                'order_item_id'      => $getOrderDetails->id ?? "",
                                                 'delivery_date'      => $getOrderDetails->delivery_date ??'',
                                             ],$this->success_code);
                 }else{
@@ -375,8 +377,14 @@ class OrderController extends Controller
                 if(!empty($getOrderItemDetails)){
                     if($getOrderItemDetails->artical_no == $getInventoryDetails->article_no){
                         $getOrderItemDetails->update(['item_receive_status'=>1]);
-                         
-                         return response()->json([
+                        
+                        #Update order item status to 2 order item confirm and current status to  inventory
+                        $this->orderItemStatus->where('item_id',$orderItemId)->update([
+                                                                                        'inventory_status'   => 2 ??'',
+                                                                                        'item_current_status'=> 2 ??'',
+                                                                                      ]);
+
+                        return response()->json([
                                                     'status_code'           => $this->success_code,
                                                     'status'                => $this->success,
                                                     'message'               => 'Fabric Details Processed Successfully !!', 

@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\AddTransportRequest;
+use App\Http\Requests\Web\UpdateTransportRequest;
 use App\Models\Transport;
+use App\Services\AuthInfo;
 use App\Services\LogServices;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
 
 class TransportController extends Controller
@@ -18,12 +21,16 @@ class TransportController extends Controller
      #Bind Transport Model
      protected $transport;
 
+    #Bind authInfo Service
+    protected $authInfo;
+
      protected $controller = "TransportController";
 
-     public function __construct(LogServices $logServices,Transport $transport)
+     public function __construct(LogServices $logServices,Transport $transport,AuthInfo $authInfo)
      {
         $this->logServices = $logServices;
         $this->transport   = $transport;
+        $this->authInfo    = $authInfo;
      }
     /**
      * @method helps to get index page of transport (GET)
@@ -103,11 +110,12 @@ class TransportController extends Controller
     {
         try{
              $transportData = [
-                'slug'    => str()->random(15),
-                'name'    => $request->name ?? null,
-                'email'   => $request->email ?? null,
-                'contact' => $request->email ?? null,
-                'address' => $request->address ?? null,
+                'slug'     => str()->random(15),
+                'name'     => $request->name ?? null,
+                'email'    => $request->email ?? null,
+                'contact'  => $request->contact ?? null,
+                'address'  => $request->address ?? null,
+                'added_by' => $this->authInfo->getUserId() ?? Auth::user()->id,
              ];
              $createdSuccess = $this->transport->create($transportData);
              $notification = [
@@ -130,13 +138,65 @@ class TransportController extends Controller
      * @param transportSlug
      * @return 
      */
-    public function editTransport(Request $request)
+    public function editTransport(Request $request,$transportSlug)
     {
         try{
-            return view('Admin.Settings.transport.edit');
+            $data = $this->transport->firstWhere('slug',$transportSlug);
+          
+            if(!$data)
+            {
+                $notification = [
+                    'message'    => 'Transport Data not found!!',
+                    'alert-type' => 'error',
+                ];
+                return redirect()->back()->with($notification,400);
+            }
+            return view('Admin.Settings.transport.edit')->with(['data' => $data]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' index() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    /**
+     * @method helps to update transportData (POST)
+     * @param slug
+     * @return 
+     */
+    public function updateTransport($transportSlug,UpdateTransportRequest $request)
+    {
+        try{
+           $data =  $this->transport->firstWhere('slug',$transportSlug);
+           if(!$data)
+           {
+               $notification = [
+                   'message'    => 'Transport Data not found!!',
+                   'alert-type' => 'error',
+               ];
+               return redirect()->back()->with($notification,400);
+           }
+           $updateTransportData = [
+                'name'       => $request->name ?? $data->name,
+                'email'      => $request->email ?? $data->email,
+                'contact'    => $request->contact ?? $data->contact,
+                'address'    => $request->address ?? $data->address,
+                'updated_by' => $this->authInfo->getUserId() ?? Auth::user()->id,
+           ];
+           $updateSuccess = $data->update($updateTransportData);
+
+           $notification = [
+            'message'    => $updateSuccess ? 'Transport Data updated successfully' : 'Something went wrong',
+            'alert-type' => $updateSuccess ? 'success' : 'error'
+        ];
+        return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateTransport() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
