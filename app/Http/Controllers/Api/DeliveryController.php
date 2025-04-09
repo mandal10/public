@@ -166,6 +166,7 @@ class DeliveryController extends Controller
                 10 => 'Alteration',
                 11 => 'Delivery',
                 12 => 'Billing',
+                13 => 'Billing Compleated',
                 0 => 'Delivered to Customer'
             ];
 
@@ -269,7 +270,7 @@ class DeliveryController extends Controller
         try {
             $orderId = $request->order_id;
             $itemId = $request->item_id;
-            $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '2','inhouse_status' => '7']);
+            $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '2', 'inhouse_status' => '7']);
             if ($update) {
                 $response =  apiResponse($this->success_code, $this->success, "Order request send successfully");
             } else {
@@ -289,7 +290,7 @@ class DeliveryController extends Controller
             $search = request()->input('search');
             $page = request()->input('page', 1);
             $pageLength = request()->input('page_length', 10);
-            $query = OrderItemStatus::whereIn('delivery_status', [1,2,3,4 ])
+            $query = OrderItemStatus::whereIn('delivery_status', [1, 2, 3, 4])
                 ->with('customer')
                 ->select('customer_id') // Select only customer_id to avoid MySQL errors
                 ->distinct();
@@ -309,10 +310,10 @@ class DeliveryController extends Controller
 
             if ($fabricCollecterRequestData->isNotEmpty()) {
                 $orderIds = OrderItemStatus::whereIn('customer_id', $fabricCollecterRequestData->pluck('customer_id'))
-                ->whereIn('delivery_status',  [1,2,3,4 ])
-                ->pluck('order_id')
-                ->toArray();
-                $orderCounts =Order::whereIn('id', $orderIds)->whereIn('customer_id', $fabricCollecterRequestData->pluck('customer_id'))
+                    ->whereIn('delivery_status',  [1, 2, 3, 4])
+                    ->pluck('order_id')
+                    ->toArray();
+                $orderCounts = Order::whereIn('id', $orderIds)->whereIn('customer_id', $fabricCollecterRequestData->pluck('customer_id'))
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
                     ->pluck('order_count', 'customer_id');
@@ -366,9 +367,9 @@ class DeliveryController extends Controller
             $ordrdetails = [];
             $customerId = $request->customer_id;
             $orderIds = OrderItemStatus::where('customer_id', $customerId)
-            ->whereIn('delivery_status',  [1,2,3,4 ])
-            ->pluck('order_id')
-            ->toArray();
+                ->whereIn('delivery_status',  [1, 2, 3, 4])
+                ->pluck('order_id')
+                ->toArray();
             $orderAllDetails = Order::whereIn('id', $orderIds)->where('customer_id', $customerId)->with('orderDetail')->get();
             if (!$orderAllDetails->isEmpty()) {
                 foreach ($orderAllDetails as $ordr) {
@@ -424,6 +425,7 @@ class DeliveryController extends Controller
                 10 => 'Alteration',
                 11 => 'Delivery',
                 12 => 'Billing',
+                13 => 'Billing Compleated',
                 0 => 'Delivered to Customer'
             ];
             // $aproveStatus = [
@@ -583,7 +585,7 @@ class DeliveryController extends Controller
         try {
             $orderId = $request->order_id;
             $itemId = $request->item_id;
-            $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '5', "item_current_status" => 12,'billing_status'=>1]);
+            $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '5', "item_current_status" => 12, 'billing_status' => 1]);
             if ($update) {
                 $response =  apiResponse($this->success_code, $this->success, "Order send for billing successfully");
             } else {
@@ -602,7 +604,7 @@ class DeliveryController extends Controller
             $search = request()->input('search');
             $page = request()->input('page', 1);
             $pageLength = request()->input('page_length', 10);
-            $query = OrderItemStatus::whereIn('delivery_status', [5,6])
+            $query = OrderItemStatus::whereIn('delivery_status', [5, 6])
                 ->with('customer')
                 ->select('customer_id')
                 ->distinct();
@@ -674,9 +676,9 @@ class DeliveryController extends Controller
             $ordrdetails = [];
             $customerId = $request->customer_id;
             $orderIds = OrderItemStatus::where('customer_id', $customerId)
-            ->whereIn('delivery_status',  [5,6 ])
-            ->pluck('order_id')
-            ->toArray();
+                ->whereIn('delivery_status',  [5, 6])
+                ->pluck('order_id')
+                ->toArray();
 
             $orderAllDetails = Order::whereIn('id', $orderIds)->where('customer_id', $customerId)->with('orderDetail')->get();
             if (!$orderAllDetails->isEmpty()) {
@@ -732,7 +734,8 @@ class DeliveryController extends Controller
                 9 => 'Trial',
                 10 => 'Alteration',
                 11 => 'Delivery',
-                12 => 'Billing',
+                12 => 'Billing Pending',
+                13 => 'Billing Compleated',
                 0 => 'Delivered to Customer'
             ];
             $aproveStatus = [
@@ -768,7 +771,7 @@ class DeliveryController extends Controller
 
                 ];
             }
-            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->get();
+            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->whereIn('delivery_status',  [5, 6])->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->get();
             $itemDetails = [];
 
             foreach ($checkStatus as $itemdata) {
@@ -818,6 +821,8 @@ class DeliveryController extends Controller
                     'steaching_amount'       => optional($itemdata->item)->stitching_amount,
                     'fev_quantity'       => optional($itemdata->item)->qty,
                     'total_amount'       => optional($itemdata->item)->total_amount,
+                    'billing_completed'=>$itemdata->billing_status == 2 ,
+                    'pull_back_button'=>$itemdata->billing_status == 1
 
                 ];
             }
@@ -1084,34 +1089,34 @@ class DeliveryController extends Controller
                 $orderDetails = FabricSelling::where('id', $request->order_id)->first();
                 $orderData = [
                     'total_item' => $orderDetails->total_item ? $orderDetails->total_item : "N/A",
-                    'total_amount'=>$orderDetails->total_amount ? $orderDetails->total_amount:"N/A",
-                    'discount'=>  $orderDetails->discount ? $orderDetails->discount:"N/A",
-                    'coupon'=>$orderDetails->discount_voucher  ? $orderDetails->discount_voucher :"N/A",
+                    'total_amount' => $orderDetails->total_amount ? $orderDetails->total_amount : "N/A",
+                    'discount' =>  $orderDetails->discount ? $orderDetails->discount : "N/A",
+                    'coupon' => $orderDetails->discount_voucher  ? $orderDetails->discount_voucher : "N/A",
                 ];
                 foreach ($orderAllDetails as $ordr) {
                     // ************************** fabric photo ************************************//
                     $images = optional($ordr->getInventory)->images ?? '[]';
                     $imagesArray = is_string($images) ? json_decode($images, true) : $images;
-                    
+
                     if (json_last_error() !== JSON_ERROR_NONE) {
                         $imagesArray = [];
                     }
-                    
+
                     $firstImage = is_array($imagesArray) && !empty($imagesArray) ? reset($imagesArray) : null;
-                    
+
                     $fabricImage = isset($firstImage) ? getS3urls($firstImage) : null;
                     $orderItemData[] = [
                         'mf_id' => $ordr->mfid,
-                        'fabric_img'=>$fabricImage,
+                        'fabric_img' => $fabricImage,
                         'article_id' => $ordr->article_no,
-                        'recived_status'=>$ordr->receive_by_delivery == 1 ? true:false,
+                        'recived_status' => $ordr->receive_by_delivery == 1 ? true : false,
                         'qyt' => $ordr->qty,
                         'amount' => $ordr->fabric_amt,
                     ];
                 }
                 $data = [
-                    'item_details'=>$orderItemData,
-                    'order_detail'=>$orderData
+                    'item_details' => $orderItemData,
+                    'order_detail' => $orderData
                 ];
                 $response = apiResponse($this->success_code, $this->success, "Get order details successfully", $data);
             } else {
@@ -1124,37 +1129,39 @@ class DeliveryController extends Controller
         Log::channel('Delivery')->info(" fcOrderItemDetails Response: " . json_encode($response));
         return $response;
     }
-    public function reciveFcItem(Request $request){
-        try {
-            Log::channel('Delivery')->info(" reciveFcItem Request: " . json_encode($request->all()));
-            $validator = Validator::make($request->all(), [
-                'order_id' => 'required|exists:fabric_sellings,id',
-                'qr'=>'required'
-            ]);
+    public function reciveFcItem(Request $request)
+    {
 
-            if ($validator->fails()) {
-                return apiResponse($this->error_code, $this->error, $validator->errors()->first());
-            }
+        Log::channel('Delivery')->info(" reciveFcItem Request: " . json_encode($request->all()));
+        $validator = Validator::make($request->all(), [
+            'order_id' => 'required|exists:fabric_sellings,id',
+            'qr' => 'required'
+        ]);
+
+        if ($validator->fails()) {
+            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+        }
+        try {
             $qr = $request->qr;
             $orderId = $request->order_id;
-            
+
             $checkStatus = FabricSellingItem::where('item_qr', $qr)->where('fabric_selling_id', $request->order_id)->first();
             if ($checkStatus) {
-              //  if ($checkStatus->delivery_status == '1' || $checkStatus->delivery_status == '2' || $checkStatus->delivery_status == '3' || $checkStatus->delivery_status == '4') {
-                    $updateRecive = FabricSellingItem::where('item_qr', $qr)->update(['receive_by_delivery' => 1]);
-                    if ($updateRecive) {
-                        $response = apiResponse(
-                            $this->success_code,
-                            $this->success,
-                            "Item received successfully",
-                        );
-                    } else {
-                        $response =  apiResponse(
-                            $this->success_code,
-                            $this->success,
-                            "Item  not received successfully please try again",
-                        );
-                    }
+                //  if ($checkStatus->delivery_status == '1' || $checkStatus->delivery_status == '2' || $checkStatus->delivery_status == '3' || $checkStatus->delivery_status == '4') {
+                $updateRecive = FabricSellingItem::where('item_qr', $qr)->update(['receive_by_delivery' => 1]);
+                if ($updateRecive) {
+                    $response = apiResponse(
+                        $this->success_code,
+                        $this->success,
+                        "Item received successfully",
+                    );
+                } else {
+                    $response =  apiResponse(
+                        $this->success_code,
+                        $this->success,
+                        "Item  not received successfully please try again",
+                    );
+                }
                 // } else {
                 //     $response = apiResponse($this->error_code, $this->error, "This item is not in request list");
                 // }
@@ -1168,13 +1175,40 @@ class DeliveryController extends Controller
         Log::channel('Delivery')->info(" reciveFcItem Response: " . json_encode($response));
         return $response;
     }
-    public function deliveryCompleat($orderId){
-        $update = FabricSelling::where('id',$orderId)->update(['status'=>3]);
-        if($update){
-            $response = apiResponse($this->success_code, $this->success, "Order deliverd successfully");  
-        }else{
+    public function deliveryCompleat($orderId)
+    {
+        $update = FabricSelling::where('id', $orderId)->update(['status' => 3]);
+        if ($update) {
+            $response = apiResponse($this->success_code, $this->success, "Order deliverd successfully");
+        } else {
             $response = apiResponse($this->error_code, $this->error, "Order not deliverd please try again");
-        } 
+        }
+        return $response;
+    }
+
+    public function markCompleteDelivery(Request $request)
+    {
+        Log::channel('Delivery')->info(" markCompleteDelivery Request: " . json_encode($request->all()));
+        $validator = Validator::make($request->all(), [
+            'item_id' => 'required|exists:order_details,id',
+        ]);
+
+        if ($validator->fails()) {
+            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+        }
+        try {
+            $itemId = $request->item_id;
+            $update =   OrderItemStatus::where('item_id', $itemId)->update(['delivery_status' => 7, 'item_current_status' => 13]);
+            if ($update) {
+                $response = apiResponse($this->success_code, $this->success, "Item deliverd successfully");
+            } else {
+                $response = apiResponse($this->error_code, $this->error, "Item not deliverd successfully please try again");
+            }
+        } catch (\Exception $e) {
+            Log::channel('Exception')->info("markCompleteDelivery FUNCTION EXCEPTION : " . $e->getMessage());
+            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+        }
+        Log::channel('Delivery')->info(" markCompleteDelivery Response: " . json_encode($response));
         return $response;
     }
     // public function getS3urls($file)

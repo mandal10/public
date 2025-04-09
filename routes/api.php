@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\trailerController;
 use App\Http\Controllers\Api\InhouseController;
 use App\Http\Controllers\Api\TrailController;
 use App\Http\Controllers\Api\DeliveryController;
+use App\Http\Controllers\Api\TransportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -79,6 +80,9 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     /*--------------------------------------Get Garment List---------------------------------*/
     Route::get('get-garment',[GarmentController::class,'index']);
     
+    /*--------------------------------------Get Transport List---------------------------------*/
+    Route::get('get-transport-list',[TransportController::class,'index']);
+
     /*--------------------------------------Get Customer List--------------------------------- */
     Route::get('customers',[CustomerController::class,'index']);
     Route::post('create-customers',[CustomerController::class,'store']);
@@ -386,4 +390,5 @@ Route::post('fabric-selling-order-details',[DeliveryController::class,'fcOrderIt
 Route::post('recive-fc-item',[DeliveryController::class,'reciveFcItem']);
 Route::get('mark-delivery-compleat/{orderid}',[DeliveryController::class,'deliveryCompleat']);
 Route::get('get-hsn',[InventoryController::class,'getHsnForArtical']);
+Route::post('mark-complete-delivery',[DeliveryController::class,'markCompleteDelivery']);
  });
