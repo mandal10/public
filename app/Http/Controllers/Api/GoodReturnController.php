@@ -430,7 +430,11 @@ class GoodReturnController extends Controller
             DB::beginTransaction();
             $billDetail =   [
                                 'slug'                  => $this->slugServices->smallSlug() ??'',
-                                'vendor_id'             => $request->vendor_id ?? Null,
+                                'vendor_id'             => $request->vendor_id ??'',
+                                'transport_id'          => $request->transport_id ??'',
+                                'e_way_bill'            => $request->e_way_bill ??'',
+                                'vendor_state'          => $request->vendor_state ??'',
+                                'freight_outward'       => $request->freight_outward ??'',
                                 'sub_total_before_gst'  => $request->sub_total_before_gst ??'',
                                 'tax_amount'            => $request->tax_amount ??'',
                                 'sub_total_after_gst'   => $request->sub_total_after_gst ??'',
@@ -483,6 +487,7 @@ class GoodReturnController extends Controller
                                             'amount_after_discount' => $amt_after_dis ??'',
                                             'sgst'                  => $getArticle['sgst'] ??'',
                                             'cgst'                  => $getArticle['cgst'] ??'',
+                                            'tax_amount'            => $tax_amt ?? 0,
                                             'total_amount'          => round($total_amt_after_gst,2) ??'',
                                             'added_by'          => $this->apiMaskedServices->userId() ??'',
                                         ];
@@ -550,6 +555,10 @@ class GoodReturnController extends Controller
                 $goodReturnData = [
                                     'id'                     => $getGoodReturns->id ??'',
                                     'vendor_id'              => $getGoodReturns->vendor_id ??'',
+                                    'transport_id'           => $getGoodReturns->transport_id ??'',
+                                    'e_way_bill'             => $getGoodReturns->e_way_bill ??'',
+                                    'vendor_state'           => $getGoodReturns->vendor_state ??'',
+                                    'freight_outward'        => $getGoodReturns->freight_outward ??'',
                                     'sub_total_before_gst'   => $getGoodReturns->sub_total_before_gst ??'',
                                     'tax_amount'             => $getGoodReturns->tax_amount ??'',
                                     'sub_total_after_gst'    => $getGoodReturns->sub_total_after_gst ??'',
@@ -616,7 +625,11 @@ class GoodReturnController extends Controller
             if(!empty($getGoodReturn)){
                 
                 $billDetail =   [
-                                    'vendor_id'             => $request->vendor_id ?? Null,
+                                    'vendor_id'             => $request->vendor_id ??'',
+                                    'transport_id'          => $request->transport_id ??'',
+                                    'e_way_bill'            => $request->e_way_bill ??'',
+                                    'vendor_state'          => $request->vendor_state ??'',
+                                    'freight_outward'       => $request->freight_outward ??'',
                                     'sub_total_before_gst'  => $request->sub_total_before_gst ??'',
                                     'tax_amount'            => $request->tax_amount ??'',
                                     'sub_total_after_gst'   => $request->sub_total_after_gst ??'',
@@ -708,6 +721,7 @@ class GoodReturnController extends Controller
                                                     'amount_after_discount' => $amt_after_dis ??'',
                                                     'sgst'                  => $getArticle['sgst'] ??'',
                                                     'cgst'                  => $getArticle['cgst'] ??'',
+                                                    'tax_amount'            => $tax_amt ?? 0,
                                                     'total_amount'          => round($total_amt_after_gst,2) ??'',
                                                     'updated_by'            => $this->apiMaskedServices->userId() ??'',
                                                 ];
