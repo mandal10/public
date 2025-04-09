@@ -24,6 +24,7 @@ class GoodReturnDetails extends Model
                             'amount_after_discount',
                             'cgst',
                             'sgst',
+                            'tax_amount',
                             'total_amount',
                             'added_by',
                             'updated_by',

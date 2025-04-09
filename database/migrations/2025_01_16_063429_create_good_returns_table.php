@@ -15,6 +15,12 @@ return new class extends Migration
             $table->id();
             $table->string('slug')->nullable()->index();
             $table->integer('vendor_id')->nullable()->index();
+            $table->integer('transport_id')->nullable()->index();
+            $table->string('e_way_bill')->nullable()->index();
+            $table->string('vendor_state')->nullable()->index();
+            $table->string('freight_outward')->default(0)->index();
+            $table->string('invoice_number')->nullable()->index();
+            $table->string('invoice_fy')->nullable()->comment("financial year of invoice")->index();
             $table->string('sub_total_before_gst')->default(0)->index();
             $table->string('tax_amount')->default(0)->index();
             $table->string('sub_total_after_gst')->default(0)->index();
