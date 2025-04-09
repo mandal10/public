@@ -67,7 +67,7 @@
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="billing_order_item_name">
-                                        <h3>Salesperson Name <span>:</span></h3>
+                                        <h3>Salesman Name <span>:</span></h3>
                                         <p>Praveen</p>
                                     </div>
                                 </div>
