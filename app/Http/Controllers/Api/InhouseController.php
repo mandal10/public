@@ -964,6 +964,7 @@ class InhouseController extends Controller
                 10 => 'Alteration',
                 11 => 'Delivery',
                 12 => 'Billing',
+                13 => 'Billing Compleated',
                 0 => 'Delivered to Customer'
             ];
 
