@@ -409,7 +409,7 @@ class DeliveryCustomerController extends Controller
                     $orderItemStatus   =  $this->orderItemStatus->firstWhere('item_id', $id);
                     if($orderItemStatus)
                     {
-                        $this->orderItemStatus->where(['order_id'=> $order1->id,'item_id' => $id])->update(['billing_status' => 2,'delivery_status' => 6,'item_current_status' => 0]);
+                        $this->orderItemStatus->where(['order_id'=> $order1->id,'item_id' => $id])->update(['billing_status' => 2,'delivery_status' => 6,'item_current_status' => 13]);
                     }
                 }
             }

@@ -73,12 +73,6 @@
                         </div>
                     </div>
 
-
-
-
-
-
-
                             <div class="date_filter_box mobile_responsive">
                                 <a class="Outstanding_btn" id="outstanding_bal"  onclick="getOuStanding(event,'{{$order->customer->slug}}','{{route('get-outstanding')}}')">
                                   Outstanding Bal. : ₹{{ isset($outstandingbalance) ? number_format($outstandingbalance,2) : 0 }}
@@ -675,17 +669,29 @@
       
     </section>
     <script>
+        let advanceAmountCashElement   =  document.getElementById("advance_amount_cash");
+        let advanceAmountCardElement   =  document.getElementById("advance_amount_card");
+        let advanceAmountUpiElement    =  document.getElementById("advance_amount_upi");
+        let couponDivFirst             =  document.getElementById("coupon_div_first");
+        let creditCouponAmountDivFirst = document.getElementById("credit_coupon_amount_div_first");
+
+        let cashPayElement   = document.getElementById("cash_pay");
+        let cardPayElement   = document.getElementById("card_pay");
+        let upiPayElement    = document.getElementById("upi_pay");
+        let creditPayElement = document.getElementById("credit_pay");
            //cash
            function makeActiveCash(that)
             {
                 if(that.classList.contains('activePayment')) {
                     that.classList.remove("activePayment");
-                    document.getElementById("advance_amount_cash").style.display = "none";
+                    advanceAmountCashElement.style.display = "none";
                     $("#cash_amount").val('');
+                    addThirtyPercentOfTotalAmount();
                 }else{
                     that.classList.add("activePayment");
-                    document.getElementById("advance_amount_cash").style.display = "block";
+                    advanceAmountCashElement.style.display = "block";
                     $('#payment_option').text("");
+                    addThirtyPercentOfTotalAmount();
                 }
             }
         //card
@@ -693,12 +699,14 @@
             {
                 if(that.classList.contains('activePayment')) {
                     that.classList.remove("activePayment");
-                    document.getElementById("advance_amount_card").style.display = "none";
+                    advanceAmountCardElement.style.display = "none";
                     $("#card_amount").val('');
+                    addThirtyPercentOfTotalAmount();
                 }else{
                     that.classList.add("activePayment");
-                    document.getElementById("advance_amount_card").style.display = "block";
+                    advanceAmountCardElement.style.display = "block";
                     $('#payment_option').text("");
+                    addThirtyPercentOfTotalAmount();
                 }
             }
         //upi
@@ -706,13 +714,14 @@
             {
                 if(that.classList.contains('activePayment')) {
                     that.classList.remove("activePayment");
-                    document.getElementById("advance_amount_upi").style.display = "none";
+                    advanceAmountUpiElement.style.display = "none";
                     $("#upi_amount").val('');
-
+                    addThirtyPercentOfTotalAmount();
                 }else{
                     that.classList.add("activePayment");
-                    document.getElementById("advance_amount_upi").style.display = "block";
+                    advanceAmountUpiElement.style.display = "block";
                     $('#payment_option').text("");
+                    addThirtyPercentOfTotalAmount();
                 }
             }
         //credit coupon
@@ -720,13 +729,38 @@
             {
                 if(that.classList.contains('activePayment')) {
                     that.classList.remove("activePayment");
-                    document.getElementById("coupon_div_first").style.display = "none";
-                    document.getElementById("credit_coupon_amount_div_first").style.display = "none";
+                    couponDivFirst.style.display = "none";
+                    creditCouponAmountDivFirst.style.display = "none";
+                    addThirtyPercentOfTotalAmount();
+ 
                 }else{
                     that.classList.add("activePayment");
-                    document.getElementById("coupon_div_first").style.display = "block";
-                    document.getElementById("credit_coupon_amount_div_first").style.display = "block";
+                    couponDivFirst.style.display = "block";
+                    creditCouponAmountDivFirst.style.display = "block";
                     $('#payment_option').text("");
+                    addThirtyPercentOfTotalAmount();
+                }
+            }
+
+            function addThirtyPercentOfTotalAmount()
+            {
+                const totalPayment = $("#total_payment_of_order").val();
+                const thirtyPercentIs = Math.ceil(totalPayment * 0.3);
+                    $("#cash_amount").val('');
+                    $("#card_amount").val('');
+                    $("#upi_amount").val('');
+                 if(!creditPayElement.classList.contains('activePayment') && upiPayElement.classList.contains('activePayment') && !cardPayElement.classList.contains('activePayment') && !cashPayElement.classList.contains('activePayment'))
+                {
+                    $("#upi_amount").val(thirtyPercentIs);
+                }
+                else if(!creditPayElement.classList.contains('activePayment') && !upiPayElement.classList.contains('activePayment') && cardPayElement.classList.contains('activePayment') && !cashPayElement.classList.contains('activePayment'))
+                {
+                    $("#card_amount").val(thirtyPercentIs);
+                }else if(!creditPayElement.classList.contains('activePayment') && !upiPayElement.classList.contains('activePayment') && !cardPayElement.classList.contains('activePayment') && cashPayElement.classList.contains('activePayment'))
+                {
+                    $("#cash_amount").val(thirtyPercentIs);
+                }else{
+                    return false;
                 }
             }
     </script>
