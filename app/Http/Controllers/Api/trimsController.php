@@ -317,7 +317,7 @@ class TrimsController extends Controller
         $today = Carbon::now();
         // if ($search) {
             $query = OrderItemStatus::where('trims_status', '4')
-                ->with(['customer', 'salesman.role', 'item.getInventory'])->orderBy('created_at', 'desc');;
+                ->with(['customer', 'salesman.role', 'item.getInventory'])->orderBy('created_at', 'desc');
         // } else {
         //     $query = OrderItemStatus::where('trims_status', '4')->whereDate('updated_at', $today)
         //         ->with(['customer', 'salesman.role', 'item.getInventory','item.getUserpatternCutterDetail']);
