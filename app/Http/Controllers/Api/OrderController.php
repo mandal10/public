@@ -1305,7 +1305,7 @@ class OrderController extends Controller
                                                                 'added_by'         =>$user->id,
                                                                 'payment_status'   =>1,
                                                             ])->whereIn('status',[0,1])->count(); 
-                //if(!empty($latestFbSellingOrder)){
+                if(!empty($latestFbSellingOrder)){
 
                     $userData[] = [
                                     'id'            => $user->id ??'',
@@ -1315,7 +1315,7 @@ class OrderController extends Controller
                                     'newOrderCount' => $newOrderCount ??'',
                                     'order_time'   => (!empty($latestFbSellingOrder))?Carbon::parse($latestFbSellingOrder->getRawOriginal('created_at'))->diffForHumans(['options'=>Carbon::ONE_DAY_WORDS]):""??'',
                                   ];
-                //}
+                }
             }  
             
             return response()->json([
