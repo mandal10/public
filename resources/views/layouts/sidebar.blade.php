@@ -180,7 +180,7 @@
                                 <li class="">
                                     <a href="{{ route('transport') }}" id="settingListing1"
                                         class=" {{ route::is('transport') || route::is('add-transport') || route::is('edit-transport') ? ' active' : '' }}">
-                                        Freight Hsn
+                                     Transport
                                     </a>
                                 </li>
                                 <li class="">

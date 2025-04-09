@@ -86,7 +86,9 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     #Settings->transport 
     Route::get('transport',[TransportController::class,'index'])->name('transport');
     Route::get('add-transport',[TransportController::class,'addTransport'])->name('add-transport');
+    Route::post('store-transport',[TransportController::class,'storeTransport'])->name('store-transport');
     Route::get('edit-transport',[TransportController::class,'editTransport'])->name('edit-transport');
+    Route::get('change-transport-status',[TransportController::class,'changeStatus'])->name('change-transport-status');
 
     #Settings->MeasurementTime 
     Route::get('/measurement', [MeasurementTimeController::class, 'Measurement'])->name('measurement');
