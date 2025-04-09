@@ -663,7 +663,7 @@ class GoodReturnController extends Controller
                                                             'good_return_item_id'  => $goodReturnItemDetails->id ??'',
                                                             'type'                 => 4 ??'',
                                                             'in_date'              => $this->slugServices->getCurrentDate()??'',
-                                                            'qty'                  => $getGoodReturnDetail->qty ??'',
+                                                            'qty'                  => $goodReturnItemDetails->qty ??'',
                                                             'total_qty'            => $inevtoryQty ??'',
                                                             'amount'               => round($inevtoryQty * $getInventoryDetails->selling_price,2) ??'',
                                                             'added_by'             => $this->apiMaskedServices->userId() ??'',
