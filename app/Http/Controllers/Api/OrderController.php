@@ -1293,7 +1293,7 @@ class OrderController extends Controller
             $users = $usersQuery->paginate($request->per_page,['*'],'page',$request->page_no);
             $userData= [];
             foreach($users as $user){
-                $fbSellingOrderCount = $this->fabricSelling->where([
+                $fbSellingOrderCount = $this->fabricSelling->where([  
                                                                         'added_by'         =>$user->id,
                                                                     ])->count(); 
                 $latestFbSellingOrder = $this->fabricSelling->where([
@@ -1305,7 +1305,7 @@ class OrderController extends Controller
                                                                 'added_by'         =>$user->id,
                                                                 'payment_status'   =>1,
                                                             ])->whereIn('status',[0,1])->count(); 
-                if(!empty($latestFbSellingOrder)){
+                //if(!empty($latestFbSellingOrder)){
 
                     $userData[] = [
                                     'id'            => $user->id ??'',
@@ -1313,9 +1313,9 @@ class OrderController extends Controller
                                     'avtar'         => $user->avtar ??'',
                                     'orders'        => $fbSellingOrderCount ??'',
                                     'newOrderCount' => $newOrderCount ??'',
-                                    'order_time'   => Carbon::parse($latestFbSellingOrder->getRawOriginal('created_at'))->diffForHumans(['options'=>Carbon::ONE_DAY_WORDS]),
+                                    'order_time'   => (!empty($latestFbSellingOrder))?Carbon::parse($latestFbSellingOrder->getRawOriginal('created_at'))->diffForHumans(['options'=>Carbon::ONE_DAY_WORDS]):""??'',
                                   ];
-                }
+                //}
             }  
             
             return response()->json([
@@ -1348,7 +1348,8 @@ class OrderController extends Controller
                                                 ->where([
                                                             'fabric_sellings.added_by' => $salesmanId,
                                                             'fabric_sellings.payment_status'   => 1,
-                                                        ])->whereIn('fabric_sellings.status',[0,1])->latest();
+                                                        ])->latest();
+                                                        #])->whereIn('fabric_sellings.status',[0,1,2,3])->latest();
 
                 $searchKey = $request->search;
                 if($searchKey){
@@ -1530,7 +1531,7 @@ class OrderController extends Controller
                                                 'message'            => 'QR Generated Successfully !!', 
                                                 'article_no'         => $getOrderDetails->getInventory->article_no ?? '',
                                                 'mfid'               => $getOrderDetails->getInventory->mfid ??'',
-                                                'customer_id'        => $getOrders->customer->customer_id ??'',
+                                                'customer_id'        => $getOrderDetails->getFabricSelling->customer->customer_id ??'',
                                                 'item_qr'            => $qrCodeDetails['item_qr'] ??'',
                                             ],$this->success_code);
                 }else{
