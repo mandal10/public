@@ -107,6 +107,7 @@
                                                     <th scope="col">Amount</th>
                                                     <th scope="col">Payment Type</th>
                                                     <th scope="col">Remark</th>
+                                                    <th scope="col">Action</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
@@ -120,6 +121,7 @@
                 </div>
             </div>
 
+            {{-- Add petty cash modal --}}
             <div class="modal" id="AddPettyCash">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
@@ -135,6 +137,7 @@
                                 <input type="number" min="0" oninput="validity.valid||(value='');" name="amount" id="amount" placeholder="Amount" >
                                 <p class="arror_text" id="petty_amount"></p>
                             </div>
+                            <input type="hidden" id="petty_slug" name="petty_slug" value="">
                             <div class="input_box mb-2">
                                 <label for="">Payment method</label>
                                 <select name="payment_method" id="payment_method" >
@@ -159,6 +162,50 @@
                     </div>
                 </div>
             </div>
+            {{-- end --}}
+            {{-- Edit petty cash modal --}}
+            <button id="open_petty_cash_edit_modal" data-toggle="modal" data-target="#EditPettyCash" class="d-none"></button>
+            <div class="modal" id="EditPettyCash">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header deleteModalHeader">
+                            <h4 class="modal-title">Edit Petty Cash</h4>
+                            <button type="button" id="update_petty_modal_close" class="close" data-dismiss="modal">&times;</button>
+                        </div>
+                        <div class="modal-body delete_modal_body">
+                            <form id="petty_cash_edit_form" method="POST" role="form" enctype="multipart/form-data">
+                                @csrf
+                            <div class="input_box">
+                                <label for="">Amount</label>
+                                <input type="number" min="0" oninput="validity.valid||(value='');" name="update_amount" id="update_amount" placeholder="Amount" >
+                                <p class="arror_text" id="update_petty_amount_error"></p>
+                            </div>
+                            <input type="hidden" id="petty_slug" name="petty_slug" value="">
+                            <div class="input_box mb-2">
+                                <label for="">Payment method</label>
+                                <select name="update_payment_method" id="update_payment_method" >
+                                    <option value="">Please select payment method</option>
+                                    <option value="cash">Cash</option>
+                                    <option value="card">Card</option>
+                                    <option value="upi">Upi</option>
+                                </select>
+                                <p class="arror_text" id="update_petty_payment_method_error"></p>
+                            </div>
+                            <div class="input_box mb-0">
+                                <label for="">Remarks</label>
+                                <textarea name="update_remarks" id="update_remarks" cols="30" placeholder="Remarks" ></textarea>
+                                <p class="arror_text" id="update_petty_remarks_error"></p>
+                            </div>
+                        </div>
+                        <div class="modal-footer delete_modal_footer" style="justify-content: end !important;">
+                            <button type="submit" class="Confirm_btn">Update</button>
+                            <button type="button" class="Cancel_btn" data-dismiss="modal">Cancel</button>
+                        </div>
+                    </form>
+                    </div>
+                </div>
+            </div>
+            {{-- end --}}
         </div>
     </section>
     <script>
@@ -207,6 +254,9 @@
                    },
                    {
                        "data": "remark"
+                   },
+                   {
+                       "data" : "action"
                    },
            ],  drawCallback: function(settings) {
                     const cash = formattedNumber(settings.json.cashPayment);
@@ -292,6 +342,83 @@
             });
         });
     });
+</script>
+{{-- update petty cash data ajax --}}
+<script>
+   $(document).ready(function() {
+
+        $('#petty_cash_edit_form').submit(function(e) {
+            e.preventDefault();
+           let slug =  $("#petty_slug").val();      
+           let url  = `{{ url('billing/update-petty-cash') }}/${slug}`;    
+           const formData = new FormData(this);
+            $.ajax({
+                type        : 'POST',
+                url         :  url,
+                data        : formData,
+                dataType    : 'json',
+                processData : false, 
+                contentType : false,
+                success: function(response) {
+                    if(response.status)
+                    {
+                        table.draw();
+                        toastr.success(response.success);
+                        $("#update_petty_modal_close").click();
+                    }else{
+                        toastr.error(response.error);
+                    }
+                },
+                error: function(xhr, status, error) {
+                        if(xhr.responseJSON.errors.update_amount)
+                        {
+                            $("#update_petty_amount_error").html(xhr.responseJSON.errors.update_amount[0]);
+                        }else{
+                            $("#update_petty_amount_error").html("");
+                        }   
+                        if(xhr.responseJSON.errors.update_payment_method)
+                        {
+                            $("#update_petty_payment_method_error").html(xhr.responseJSON.errors.update_payment_method[0]);
+                        }else{
+                            $("#update_petty_payment_method_error").html("");
+                        }
+                        if(xhr.responseJSON.errors.update_remarks )
+                        {
+                            $("#update_petty_remarks_error").html(xhr.responseJSON.errors.update_remarks[0]);              
+                        }else{
+                            $("#update_petty_remarks_error").html("");     
+                        }  
+                }
+            });
+        });
+    });
+</script>
+<script>
+    function getPettyCash(pettySlug)
+    {
+        $("#petty_slug").val(pettySlug);
+        $.ajax({
+               url: "{{ route('get-petty-cash') }}",
+               method: "get",
+               dataType: "json",
+               data: {
+                   "_token":  "{{ csrf_token() }}",
+                   "pettySlug": pettySlug,
+               },
+               success: function(response) {
+                if(response.status)
+                {
+                    $("#update_amount").val(Number(response.pettyCash.amount));
+                    $("#update_payment_method").val(response.pettyCash.payment_type);
+                    $("#update_remarks").val(response.pettyCash.remark);
+                    $("#open_petty_cash_edit_modal").click();
+                }
+               },
+               error: function(xhr, request, status, erroresponse) {
+                   toastr.error(xhr.responseText);
+               }
+           });
+    }
 </script>
 <script>
     function resetFilter(e)
