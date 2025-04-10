@@ -38,7 +38,7 @@
                             <button id="openOutStandingModal" data-toggle="modal" data-target="#Outstanding" class="d-none"></button>
                             <div class="date_filter_box mobile_responsive">
                                 <a class="Outstanding_btn" id="Outstanding_btn" onclick="getOuStanding(event,'{{$fabricCustomer->customer->slug}}','{{route('get-outstanding')}}')">
-                                    Outstanding Bal. : {{isset($totalOutStanding) ? number_format($totalOutStanding,2) : 0}}
+                                    Outstanding Bal. : ₹{{isset($totalOutStanding) ? number_format($totalOutStanding,2) : 0}}
                                 </a>
                          
                                             <a href="{{ route('billing-history',['id' => $fabricCustomer->customer->slug]) }}" class="add_btn">
@@ -325,7 +325,11 @@
                                             
                                             <div class="input_box input_width">
                                                 <label for="">Cash Amount</label>
-                                                <input type="number" min="0" oninput="validity.valid||(value='');" name="cash_amount" id="cash_amount"  id="customerName"
+                                                <input type="number"
+                                                min="1"
+                                                step="1"
+                                               onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                               title="Numbers only" name="cash_amount" id="cash_amount"  id="customerName"
                                                     placeholder="Advance Amount">
                                                  
                                             </div>
@@ -333,7 +337,11 @@
                                         <div class="col-lg-12 col-md-12 col-sm-12 mt-3" id="advance_amount_card" style="display: none;">
                                             <div class="input_box input_width">
                                                 <label for="">Credit Card Amount</label>
-                                                <input type="number" min="0" oninput="validity.valid||(value='');"  name="card_amount" id="card_amount"  id="customerName"
+                                                <input type="number"
+                                                min="1"
+                                                step="1"
+                                               onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                               title="Numbers only"  name="card_amount" id="card_amount"  id="customerName"
                                                     placeholder="Advance Amount" >
                                               
                                             </div>
@@ -341,7 +349,11 @@
                                         <div class="col-lg-12 col-md-12 col-sm-12 mt-3" id="advance_amount_upi" style="display: none;">
                                             <div class="input_box input_width">
                                                 <label for="">Upi Amount</label>
-                                                <input type="number" min="0" oninput="validity.valid||(value='');"  name="upi_amount" id="upi_amount"  id="customerName"
+                                                <input type="number"
+                                                min="1"
+                                                step="1"
+                                               onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                               title="Numbers only"  name="upi_amount" id="upi_amount"  id="customerName"
                                                     placeholder="Advance Amount" >
                                          
                                             </div>

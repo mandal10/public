@@ -232,7 +232,11 @@
                                         
                                         <div class="input_box input_width">
                                             <label for="">Cash Amount</label>
-                                            <input type="number" min="0" oninput="validity.valid||(value='');" name="cash_amount" id="cash_amount"  id="customerName"
+                                            <input type="number"
+                                            min="1"
+                                            step="1"
+                                           onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                           title="Numbers only" name="cash_amount" id="cash_amount"  id="customerName"
                                                 placeholder="Advance Amount">
                                             
                                         </div>
@@ -240,7 +244,11 @@
                                     <div class="col-lg-12 col-md-12 col-sm-12 mt-3" id="advance_amount_card" style="display: none;">
                                         <div class="input_box input_width">
                                             <label for="">Credit Card Amount</label>
-                                            <input type="number" min="0" oninput="validity.valid||(value='');"  name="card_amount" id="card_amount"  id="customerName"
+                                            <input type="number"
+                                            min="1"
+                                            step="1"
+                                           onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                           title="Numbers only"  name="card_amount" id="card_amount"  id="customerName"
                                                 placeholder="Advance Amount" >
                                         
                                         </div>
@@ -248,7 +256,11 @@
                                     <div class="col-lg-12 col-md-12 col-sm-12 mt-3" id="advance_amount_upi" style="display: none;">
                                         <div class="input_box input_width">
                                             <label for="">Upi Amount</label>
-                                            <input type="number" min="0" oninput="validity.valid||(value='');"  name="upi_amount" id="upi_amount"  id="customerName"
+                                            <input type="number"
+                                            min="1"
+                                            step="1"
+                                           onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                           title="Numbers only"  name="upi_amount" id="upi_amount"  id="customerName"
                                                 placeholder="Advance Amount" >
                                     
                                         </div>
@@ -364,7 +376,11 @@
                                 
                                 <div class="input_box input_width">
                                     <label for="">Cash Amount</label>
-                                    <input type="number" min="0" oninput="validity.valid||(value='');" name="fabric_cash_amount" id="fabric_cash_amount"  
+                                    <input type="number"
+                                    min="1"
+                                    step="1"
+                                   onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                   title="Numbers only" name="fabric_cash_amount" id="fabric_cash_amount"  
                                         placeholder="Advance Amount">
                                     
                                 </div>
@@ -372,7 +388,11 @@
                             <div class="col-lg-12 col-md-12 col-sm-12 mt-3" id="fabric_advance_amount_card" style="display: none;">
                                 <div class="input_box input_width">
                                     <label for="">Credit Card Amount</label>
-                                    <input type="number" min="0" oninput="validity.valid||(value='');"  name="fabric_card_amount" id="fabric_card_amount"  
+                                    <input type="number"
+                                    min="1"
+                                    step="1"
+                                   onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                   title="Numbers only"  name="fabric_card_amount" id="fabric_card_amount"  
                                         placeholder="Advance Amount" >
                                 
                                 </div>
@@ -380,7 +400,11 @@
                             <div class="col-lg-12 col-md-12 col-sm-12 mt-3" id="fabric_advance_amount_upi" style="display: none;">
                                 <div class="input_box input_width">
                                     <label for="">Upi Amount</label>
-                                    <input type="number" min="0" oninput="validity.valid||(value='');"  name="fabric_upi_amount" id="fabric_upi_amount" 
+                                    <input type="number"
+                                    min="1"
+                                    step="1"
+                                   onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                   title="Numbers only"  name="fabric_upi_amount" id="fabric_upi_amount" 
                                         placeholder="Advance Amount" >
                             
                                 </div>

@@ -69,7 +69,11 @@
                         <div class="modal-body delete_modal_body">
                             <div class="input_box mb-0">
                                 <label for=""></label>
-                                <input type="number" min="0" oninput="validity.valid||(value='');" name="extra_amount" id="extra_amount" value="" placeholder="Extra Amount">
+                                <input type="number"
+                                min="1"
+                                step="1"
+                               onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                               title="Numbers only" name="extra_amount" id="extra_amount" value="" placeholder="Extra Amount">
                             </div>
                         </div>
                         <div class="modal-footer delete_modal_footer">

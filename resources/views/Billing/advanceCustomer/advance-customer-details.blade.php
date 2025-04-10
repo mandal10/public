@@ -120,6 +120,7 @@
                                         <p>#{{isset($order) ? $order->order_no : 'NA'}}</p>
                                     </div>
                                 </div>
+                               
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="billing_order_item_name">
                                         <h3>Salesman Name <span>:</span></h3>
@@ -130,6 +131,12 @@
                                     <div class="billing_order_item_name">
                                         <h3>Total Item <span>:</span></h3>
                                         <p>{{isset($order->orderDetail) ? sizeof($order->orderDetail) : 'NA'}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="billing_order_item_name">
+                                        <h3>Order Date. <span>:</span></h3>
+                                        <p>{{isset($order) ? date('Y-m-d H:i A',strtotime($order->getRawOriginal('created_at'))) : 'NA'}}</p>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -471,7 +478,11 @@
                                             
                                             <div class="input_box input_width">
                                                 <label for="">Cash Amount</label>
-                                                <input type="number" min="0" oninput="validity.valid||(value='');" name="cash_amount" id="cash_amount"  id="customerName"
+                                                <input type="number"
+                                                min="1"
+                                                step="1"
+                                               onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                               title="Numbers only" name="cash_amount" id="cash_amount"  id="customerName"
                                                     placeholder="Advance Amount">
                                                  
                                             </div>
@@ -479,7 +490,11 @@
                                         <div class="col-lg-12 col-md-12 col-sm-12 mt-3" id="advance_amount_card" style="display: none;">
                                             <div class="input_box input_width">
                                                 <label for="">Credit Card Amount</label>
-                                                <input type="number" min="0" oninput="validity.valid||(value='');"  name="card_amount" id="card_amount"  id="customerName"
+                                                <input type="number"
+                                                min="1"
+                                                step="1"
+                                               onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                               title="Numbers only"  name="card_amount" id="card_amount"  id="customerName"
                                                     placeholder="Advance Amount" >
                                               
                                             </div>
@@ -487,7 +502,11 @@
                                         <div class="col-lg-12 col-md-12 col-sm-12 mt-3" id="advance_amount_upi" style="display: none;">
                                             <div class="input_box input_width">
                                                 <label for="">Upi Amount</label>
-                                                <input type="number" min="0" oninput="validity.valid||(value='');"  name="upi_amount" id="upi_amount"  id="customerName"
+                                                <input type="number"
+                                                min="1"
+                                                step="1"
+                                               onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                               title="Numbers only"  name="upi_amount" id="upi_amount"  id="customerName"
                                                     placeholder="Advance Amount" >
                                          
                                             </div>

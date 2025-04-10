@@ -237,8 +237,8 @@ class AllCustomersController extends Controller
            $totalItemCount      = $this->orderDetail->where('order_id',$order->id)->count();
            $paidAmount          = isset($orderRelatedPayment) ? $orderRelatedPayment->sum('paid_amount') : 0;
            $advanceAmount       = $order->advance_payment ?? 0;
-           
-            return view('Billing.allCustomer.order-history-details')->with(['order' => $order,'paidAmount' => $paidAmount,'backUrlReferer' => $backUrlReferer,'totalItemCount' => $totalItemCount,'advanceAmount' => $advanceAmount]);
+           $outStandingBalance =  $this->getOutStandingBalance($order->customer->slug);
+            return view('Billing.allCustomer.order-history-details')->with(['order' => $order,'paidAmount' => $paidAmount,'backUrlReferer' => $backUrlReferer,'totalItemCount' => $totalItemCount,'advanceAmount' => $advanceAmount,'outStandingBalance' => $outStandingBalance ?? 0]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' OrderHistoryDetails() function','MFD_Web');

@@ -102,7 +102,7 @@ class BillDashboard
        {
             $pettyData = DataTables::of($pettyCashLists)
             ->editColumn('amount',function($row){
-                return " ₹".$row->amount;
+                return " ₹".number_format($row->amount,2);
             })
             ->editColumn('payment_type',function($row){
                 return str()->ucfirst($row->payment_type);
