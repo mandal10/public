@@ -13,6 +13,7 @@ use App\Models\OrderItemStatus;
 use App\Services\ApiMaskedServices;
 use App\Models\Measurment;
 use App\Models\MeasurmentDetail;
+use App\Services\Notification_history;
 
 class PatternCutterController extends Controller
 {
@@ -27,10 +28,10 @@ class PatternCutterController extends Controller
     #Bind Model measurment
     protected $measurment;
     
-     #Bind Model MeasurmentDetail
-     protected $measurmentDetail;
+    #Bind Model MeasurmentDetail
+    protected $measurmentDetail;
 
-      #Bind the Model OrderDetail
+    #Bind the Model OrderDetail
     protected $orderDetail;
 
     #Bind the ApiMaskedServices 
@@ -38,13 +39,16 @@ class PatternCutterController extends Controller
     
     #Bind model OrderItemStatus 
     protected $orderItemStatus;
+    
+    #Bind notificationHistory Services
+    protected $notificationHistory;
 
     /**
      * @method
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, Order $order, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,Measurment $measurment,MeasurmentDetail $measurmentDetail)
+    public function __construct(LogServices $logServices, Order $order, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,Measurment $measurment,MeasurmentDetail $measurmentDetail,Notification_history $notificationHistory)
     {
         $this->order                = $order;
         $this->logServices          = $logServices;
@@ -53,6 +57,7 @@ class PatternCutterController extends Controller
         $this->measurmentDetail     = $measurmentDetail;
         $this->orderItemStatus      = $orderItemStatus;
         $this->apiMaskedServices    = $apiMaskedServices;
+        $this->notificationHistory  = $notificationHistory;
     }
     
     /**
@@ -142,6 +147,9 @@ class PatternCutterController extends Controller
                     $this->orderItemStatus->whereId($getOrderItemStatus->id)->update($updateDetails);
                     $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>4]);
                     
+                    #Create notification for fabric collector item received
+                    #$this->notificationHistory->receivedByPatternCutter($getOrderItemStatus->order_id,$getOrderItemStatus->item_id);
+
                     return response()->json([
                                                 'status_code'   => $this->success_code,
                                                 'status'        => $this->success,
@@ -240,6 +248,9 @@ class PatternCutterController extends Controller
                                  ];
                 $getOrderItemStatus->update($updateDetails);
                 
+                #Create notification to trim assign by pattern cutter
+                #$this->notificationHistory->assignToTrim($getOrderItemStatus->order_id,$getOrderItemStatus->item_id);
+
                 return response()->json([
                                             'status_code'   => $this->success_code,
                                             'status'        => $this->success,

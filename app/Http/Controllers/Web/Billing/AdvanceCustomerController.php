@@ -578,7 +578,7 @@ class AdvanceCustomerController extends Controller
                     'order_id'     => $order1->id,
                     'description'  => $order1->order_no."-Order Created Successfully." ??'',
              ];
-             $this->notification->create($notificationData);
+            //  $this->notification->create($notificationData);
              $this->notificationHistory->ordercreated($order1->id);
              $outstandingbalance =  $this->getOutStandingBalance($customer->slug);
              DB::commit();
