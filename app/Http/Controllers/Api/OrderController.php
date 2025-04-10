@@ -26,6 +26,7 @@ use App\Models\Notification;
 use App\Services\OrderActivity;
 use App\Models\FabricSelling;
 use App\Models\FabricSellingItem;
+use App\Services\Notification_history;
 
 class OrderController extends Controller
 {
@@ -75,13 +76,16 @@ class OrderController extends Controller
     
     #Bind Model FabricSellingItem
     protected $fabricSellingItem;
+    
+    #Bind notificationHistory Services
+    protected $notificationHistory;
 
     /**
      * @method
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order,OrderItemStatus $orderItemStatus, OrderDetail $orderDetail, OrderHistory $orderHistory, GarmentPreparationTime $garmentPreparationTime,MeasurmentTime $measurmentTime,FabricSelling $fabricSelling,FabricSellingItem $fabricSellingItem,Payment $payment)
+    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order,OrderItemStatus $orderItemStatus, OrderDetail $orderDetail, OrderHistory $orderHistory, GarmentPreparationTime $garmentPreparationTime,MeasurmentTime $measurmentTime,FabricSelling $fabricSelling,FabricSellingItem $fabricSellingItem,Payment $payment,Notification_history $notificationHistory)
     {
         $this->user                   = $user;
         $this->role                   = $role;
@@ -99,6 +103,7 @@ class OrderController extends Controller
         $this->measurmentTime         = $measurmentTime;
         $this->apiMaskedServices      = $apiMaskedServices;
         $this->garmentPreparationTime = $garmentPreparationTime;
+        $this->notificationHistory    = $notificationHistory;
     }
     
     /**
@@ -320,7 +325,10 @@ class OrderController extends Controller
                                                                                     'fabric_collector_status' => 1 ??'',
                                                                                     'item_current_status'     => 2 ??''
                                                                                    ]);
-    
+                    
+                    #Create notification for fabric collector
+                    $this->notificationHistory->sendNotificationToFabricCollector($getOrderDetails->order_id,$getOrderDetails->id);
+
                     return response()->json([
                                                 'status_code'        => $this->success_code,
                                                 'status'             => $this->success,
@@ -560,6 +568,7 @@ class OrderController extends Controller
                                         'qty'              => $orderItem->qty ??'',
                                         'item_qr'          => $orderItem->item_qr ??'',
                                         'delivery_date'    => $orderItem->delivery_date ??'',
+                                        'booking_date'     => $orderItem->booking_date ??'',
                                         'total_amount'     => $orderItem->total_amount ??'',
                                         'images'           => json_decode($orderItem->getInventory->images ??'') ??'',
                                         'fabric_image'     => json_decode($orderItem->fabric_image) ??'', #in case of order created from measurement

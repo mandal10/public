@@ -95,41 +95,48 @@ class Notification_history{
      * @param order id and order item id
      * @return response after creating notification and History
      */
-    public static function ordercreated($orderId,$orderItemId)
+    public static function ordercreated($orderId)
     {
         try{
-            #Create Order Notification For Inventory
-            Notification::create([
-                                    'type'            => 2 ??"",
-                                    'order_id'        => $orderId ??"",
-                                    #'order_item_id'  => $orderItemId ??"",
-                                    'assign_to'       => self::getUserDetails(15)->id ??"",
-                                    'assign_by'       => Auth::guard('api')->user()->id,
-                                    'description'     => "Item having order no" ??'',
-                                ]);
-            
-            #Create Order Notification For Factory Head
-            Notification::create([
-                                    'type'            => 2 ??"",
-                                    'order_id'        => $orderId ??"",
-                                    #'order_item_id'  => $orderItemId ??"",
-                                    'assign_to'       => self::getUserDetails(5)->id ??"",
-                                    'assign_by'       => Auth::guard('api')->user()->id,
-                                    'description'     => "Alert: Low Stock on Fabric (".$inventory->mfid.") action required to replenish inventory"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
-                                ]);
+            $getOrderDetails = OrderDetai::where('order_id',$orderId)->get();
+            if(count($getOrderDetails)){
+                foreach($getOrderDetails as $getOrderDetail){
+                    
+                    #Create Order Notification For Inventory
+                    Notification::create([
+                                            'type'            => 2 ??"",
+                                            'order_id'        => $orderId ??"",
+                                            'order_item_id'   => $getOrderDetails->id ??"",
+                                            'assign_to'       => self::getUserDetails(4)->id ??"", #Inventory Id
+                                            'assign_by'       => Auth::guard('api')->user()->id,
+                                            'description'     => "Payment Received For Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                                        ]);
 
-            #Create Order Notification For Salesman
-            Notification::create([
-                                    'type'            => 2 ??"",
-                                    'order_id'        => $orderId ??"",
-                                    #'order_item_id'  => $orderItemId ??"",
-                                    'assign_to'       => self::getOrderDetails($orderId)->added_by ??"",
-                                    'assign_by'       => Auth::guard('api')->user()->id,
-                                    'description'     => "Alert: Low Stock on Fabric (".$inventory->mfid.") action required to replenish inventory"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
-                                ]);
+                    #Create Order Notification For Salesman
+                    Notification::create([
+                                            'type'            => 2 ??"",
+                                            'order_id'        => $orderId ??"",
+                                            'order_item_id'   => $orderItemId ??"",
+                                            'assign_to'       => self::getUserDetails($getOrderDetails->added_by)->id ??"", #salesman Id
+                                            'assign_by'       => Auth::guard('api')->user()->id,
+                                            'description'     => "Payment Received For Order No Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                                        ]);
+
+                    #Create Order Notification For Factory Head
+                    Notification::create([
+                                            'type'            => 2 ??"",
+                                            'order_id'        => $orderId ??"",
+                                            'order_item_id'   => $orderItemId ??"",
+                                            'assign_to'       => self::getUserDetails(5)->id ??"", #Factory Head Id
+                                            'assign_by'       => Auth::guard('api')->user()->id,
+                                            'description'     => "Payment Received For Order No Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                                        ]);
+                }
+            }
+            
 
         }catch(\Throwable $e){
-            LogServices::createErrorLog("Create order notification and history"); 
+            LogServices::createErrorLog("Create order notification and history".$e->getMessage()); 
         } 
     } 
     
