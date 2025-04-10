@@ -261,6 +261,7 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('get-outstanding',[OrderHistoryController::class,'getOustandingBreakup'])->name('get-outstanding');
     #Advance Customer
     Route::get('/advance-customer', [AdvanceCustomerController::class, 'AdvanceCustomer'])->name('advance-customer');
+    Route::get('advance-customer-order-list/{id}',[AdvanceCustomerController::class,'advanceCustomerOrderList'])->name('advance-customer-order-list');
     Route::get('/advance-customer-details/{id}', [AdvanceCustomerController::class, 'AdvanceCustomerDetails'])->name('advance-customer-details');
     Route::get('/billing-history/{id}', [AdvanceCustomerController::class, 'BillingHistory'])->name('billing-history');
     Route::get('/credit-bill/{id}', [AdvanceCustomerController::class, 'CreditBill'])->name('credit-bill');
