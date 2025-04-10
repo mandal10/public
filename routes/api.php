@@ -146,17 +146,17 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     /*--------------------------------------Get Garment delivery date Routes(Salesman App Api)-----------------------------------*/
     Route::get('get-garment-delivery-date/{garmentId}',[OrderController::class,'getGarmentDeliveryDate']);
 
-    /*-------------------------------------Get Salesman Current Order and Order History Api-----------------------------------*/
+    /*--------------------------------------Get Salesman Current Order and Order History Api-----------------------------------*/
     Route::get('get-current-order/{customerId}',[OrderController::class,'getCurrentOrder']);
     Route::get('get-history-order/{customerId}',[OrderController::class,'getHistoryOrder']);
 
-    /*-----------------------------------Good Return Routes(Inventory App Api)-----------------------------------*/
+    /*--------------------------------------Good Return Routes(Inventory App Api)-----------------------------------*/
     Route::get('good-return-list',[GoodReturnController::class,'index']);
     #Route::post('create-good-return',[GoodReturnController::class,'Store']);
     #Route::get('edit-good-return/{goodReturnId}',[GoodReturnController::class,'edit']);
     #Route::post('update-good-return',[GoodReturnController::class,'update']);
     
-    /*---------------------------------------Good Return New Changes Routes --------------------------------------*/
+    /*--------------------------------------Good Return New Changes Routes --------------------------------------*/
     Route::get('get-vendor-article-list/{vendorId}',[GoodReturnController::class,'getVendorArticles']);
     Route::post('get-article-bill-details',[GoodReturnController::class,'getBillDetailsOfArticle']);
     Route::post('create-good-return',[GoodReturnController::class,'Store']);
