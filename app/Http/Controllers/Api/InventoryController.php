@@ -666,15 +666,17 @@ class InventoryController extends Controller
     public function history(Request $request)
     {
         try {
-            $getInventoryHistoryDetails  = $this->inventoryHistory->where('inventory_id', $request->inventoryId)->latest();
-        
                 $startDate = $request->from;
                 $endDate = $request->to;
                 if(!empty($startDate) && !empty($endDate)){
+                    $getInventoryHistoryDetails  = $this->inventoryHistory->where('inventory_id', $request->inventoryId)->latest();
                     $getInventoryHistoryDetails->where(function($getInventoryHistoryDetails) use ($startDate,$endDate){
                         $getInventoryHistoryDetails->whereDate('created_at', '>=', $startDate)
                                             ->whereDate('created_at', '<=', $endDate);
                     });
+                }else{
+                    #Get today history only
+                    $getInventoryHistoryDetails  = $this->inventoryHistory->where('inventory_id', $request->inventoryId)->whereDate('created_at', Carbon::today())->latest();
                 }
                 $getInventoryHistoryDetails = $getInventoryHistoryDetails->paginate($request->per_page,['*'],'page',$request->page_no);
                 
