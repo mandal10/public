@@ -61,11 +61,11 @@
                             <div class="heading_box" style="align-items: baseline;">
                             
                                 <ul class="nav nav-tabs running_Order_tab_box mt-4" role="tablist">
-                                    <li class="nav-item mr-3">
+                                    <li class="nav-item mr-3" style="cursor: pointer">
                                             <a class="nav-link active" onclick="renderPartialView(this)" id="complete_tab" role="tab">
                                                 Order Credit Bill</a>
                                     </li>
-                                    <li class="nav-item">
+                                    <li class="nav-item" style="cursor: pointer">
                                         <a class="nav-link"  onclick="renderPartialView(this)" id="pending_tab"  role="tab">Fabric Credit Bill</a>
                                     </li>
                                 </ul>

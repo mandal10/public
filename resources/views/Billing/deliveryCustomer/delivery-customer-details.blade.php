@@ -15,7 +15,7 @@
                                 @if(isset($customer) && ($customer->avtar == null || $customer->avtar == ''))
                                 <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
                                 @else
-                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}"  alt="">
+                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}" onclick="imageEnlarge(this.src)" style="cursor: pointer" alt="">
                                 @endif
                                 <div>
                                     <h3>{{isset($customer) ? $customer->name : 'Customer'}}</h3>
@@ -23,6 +23,13 @@
                                     <p>{{isset($customer) ? $customer->contact : 'NA'}}</p>
                                 </div>
                             </div>
+                            <button id="openImageEnlarge" data-toggle="modal" data-target="#imageModal" class="d-none"></button>
+                            <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered modal-lg popup_img">
+                                    <img id="modalImage"  src="" style="max-width: 100%; max-height: 80vh;">
+                                </div>
+                            </div>
+
                             <input type="hidden" name="total_payment_of_order" id="total_payment_of_order" value="{{isset($orderSummary) ? $orderSummary->total_payment : 0}}">
                             <input type="hidden" name="customer_id" id="customer_id" value="{{isset($customer) ? $customer->id : 'NA'}}">
                             <input type="hidden" name="order_slug" id="order_slug" value="{{isset($orderSummary) ? $orderSummary->slug : 'NA'}}" >
@@ -81,7 +88,7 @@
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="billing_order_item_name">
-                                        <h3>Salesperson Name <span>:</span></h3>
+                                        <h3>Salesman Name <span>:</span></h3>
                                         <p>{{isset($orderSummary->salesman) ? $orderSummary->salesman->name : 'NA'}}</p>
                                     </div>
                                 </div>
@@ -267,14 +274,21 @@
                                                             <div class="item_name_box1" style="border-right: none">
                                                                 <label for="">Fabric Images</label>
                                                                 <div class="upload_Garment_img">
-                                                                    @if (isset($item->getInventory->images) && !empty($item->getInventory->images) && (is_array($item->getInventory->images) || is_object($item->getInventory->images)))
+                                                                    @if (isset($item->getInventory->images) && !empty($item->getInventory->images) && (is_array($item->getInventory->images) || Str::isJson($item->getInventory->images)) && ($item->garment_photo != "null"))
                                                                     @foreach (json_decode($item->getInventory->images, true) as $image)
                                                                         <div class="edit_image">
                                                                             <img class="select_image"
                                                                                 src="{{ App\Services\UploadImage::getExistsSignedUrl($image) }}"
-                                                                                alt="Images">
+                                                                                alt="Images" onclick="imageEnlarge(this.src)" style="cursor: pointer">
                                                                         </div>
                                                                     @endforeach
+                                                                    @elseif(isset($item->fabric_image))
+                                                                 
+                                                                    <div class="edit_image">
+                                                                        <img class="select_image"
+                                                                            src="{{ App\Services\UploadImage::getExistsSignedUrl($item->fabric_image) }}"
+                                                                            alt="Images" onclick="imageEnlarge(this.src)" style="cursor: pointer">
+                                                                    </div>
                                                                 @else
                                                                     No Images
                                                                 @endif
@@ -285,14 +299,21 @@
                                                             <div class="item_name_box1" style="border-right: none">
                                                                 <label for="">Garment Photos</label>
                                                                 <div class="upload_Garment_img">
-                                                                    @if (isset($item->garment_photo) && !empty($item->garment_photo) && (is_array($item->garment_photo) || is_object($item->garment_photo)))
+                                                                    @if (isset($item->garment_photo) && !empty($item->garment_photo) && (is_array($item->garment_photo) || Str::isJson($item->garment_photo)) && ($item->garment_photo != "null"))
+                                                               
                                                                     @foreach (json_decode($item->garment_photo, true) as $image)
                                                                         <div class="edit_image">
                                                                             <img class="select_image"
                                                                                 src="{{ App\Services\UploadImage::getExistsSignedUrl($image) }}"
-                                                                                alt="Images">
+                                                                                alt="Images" onclick="imageEnlarge(this.src)" style="cursor: pointer">
                                                                         </div>
                                                                     @endforeach
+                                                                    @elseif(isset($item->fabric_image))
+                                                                    <div class="edit_image">
+                                                                        <img class="select_image"
+                                                                            src="{{ App\Services\UploadImage::getExistsSignedUrl($item->fabric_image) }}"
+                                                                            alt="Images" onclick="imageEnlarge(this.src)" style="cursor: pointer">
+                                                                    </div>
                                                                 @else
                                                                     No Images
                                                                 @endif
@@ -861,4 +882,11 @@
                         });
     }
 </script>
+<script>
+    function imageEnlarge(src)
+    {
+        $("#modalImage").attr("src",src);
+        $("#openImageEnlarge").click();
+    }
+   </script>
 @endsection

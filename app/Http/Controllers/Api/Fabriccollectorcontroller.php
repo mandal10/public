@@ -402,7 +402,7 @@ class Fabriccollectorcontroller extends Controller
             $pageLength = request()->input('page_length', 10);
 
             $today = Carbon::now();
-            if ($search) {
+         //   if ($search) {
                 $query = OrderItemStatus::where('fabric_collector_status', '4')
                 ->join('order_details', 'order_item_statuses.item_id', '=', 'order_details.id') // Join order_details table
                 ->with(['customer', 'ordersdetail', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getUserpatternCutterDetail'])
@@ -410,16 +410,16 @@ class Fabriccollectorcontroller extends Controller
                 ->orderBy('order_item_statuses.updated_at', 'desc')
                 ->select('order_item_statuses.*');
 
-            } else {
-                $query = OrderItemStatus::where('fabric_collector_status', '4')
-                ->whereDate('order_item_statuses.updated_at', $today) // Specify table name
-                ->join('order_details', 'order_item_statuses.item_id', '=', 'order_details.id')
-                ->with(['customer', 'ordersdetail', 'salesman.role', 'item.getInventory', 'item.getGarments', 'item.getUserpatternCutterDetail'])
-                ->orderBy('order_details.delivery_date', 'asc')
-                ->orderBy('order_item_statuses.updated_at', 'desc') // Specify table name
-                ->select('order_item_statuses.*');
+          //  } else {
+                // $query = OrderItemStatus::where('fabric_collector_status', '4')
+                // ->whereDate('order_item_statuses.updated_at', $today) // Specify table name
+                // ->join('order_details', 'order_item_statuses.item_id', '=', 'order_details.id')
+                // ->with(['customer', 'ordersdetail', 'salesman.role', 'item.getInventory', 'item.getGarments', 'item.getUserpatternCutterDetail'])
+                // ->orderBy('order_details.delivery_date', 'asc')
+                // ->orderBy('order_item_statuses.updated_at', 'desc') // Specify table name
+                // ->select('order_item_statuses.*');
 
-            }
+        //    }
 
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
