@@ -221,7 +221,7 @@ class Fabriccollectorcontroller extends Controller
                         'delivery_date' =>  optional($query->item)->delivery_date ?? 'N/A',
                         'embroidery'     => !empty($query->item) && $query->item->embroidery_amount != 0,
                         'body_measurement' => $upper_body,
-                        'lenght' => $length->value,
+                        'lenght' => $length->value ?? 'N/A',
                         'pattern_cutter_list' => $patternCutterList,
                         'next_step' => 2
 
