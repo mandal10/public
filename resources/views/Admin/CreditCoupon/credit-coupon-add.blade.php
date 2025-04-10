@@ -42,7 +42,11 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Credit Amount*</label>
-                                        <input type="number" min="0" oninput="validity.valid||(value='');" value="{{old('credit_amount')}}" name="credit_amount" id="credit_amount" placeholder="Credit Amount">
+                                        <input type="number"
+                                        min="1"
+                                        step="1"
+                                       onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                       title="Numbers only" value="{{old('credit_amount')}}" name="credit_amount" id="credit_amount" placeholder="Credit Amount">
                                         @if ($errors->has('credit_amount'))
                                         <p class="arror_text">{{ $errors->first('credit_amount') }}</p>
                                        @endif

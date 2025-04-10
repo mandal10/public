@@ -24,7 +24,11 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">HSN Code<sup>*<sup></label>
-                                           <input type="number" min="0" oninput="validity.valid||(value='');" name="hsn" id="hsn" value="{{isset($freightHsn) ? $freightHsn->hsn : ''}}" placeholder="HSN Code" required>
+                                           <input type="number"
+                                           min="1"
+                                           step="1"
+                                          onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                          title="Numbers only" name="hsn" id="hsn" value="{{isset($freightHsn) ? $freightHsn->hsn : ''}}" placeholder="HSN Code" required>
                                             @if ($errors->has('hsn'))
                                             <p class="arror_text">{{ $errors->first('hsn') }}</p>
                                         @endif

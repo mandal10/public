@@ -56,7 +56,11 @@
                                         <label for="">Time in minutes (Ex.20,50,80) minutes<sup>*<sup></label>
                                         <div class="filter_date mr-0">
                                             <div class="btnCal-wrp add_coupon_input">
-                                                <input type="number" min="0" oninput="validity.valid||(value='');" name="time" id="time" value="" placeholder="Time in Minutes">
+                                                <input type="number"
+                                                min="1"
+                                                step="1"
+                                               onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                               title="Numbers only" name="time" id="time" value="" placeholder="Time in Minutes">
                                                 @if ($errors->has('time'))
                                                 <p class="arror_text">{{ $errors->first('time') }}</p>
                                             @endif

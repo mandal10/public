@@ -8,7 +8,7 @@
                 <div class="col-md-12">
                     <div class="content-area">
                         <a href="{{ route('all-customer') }}" class="back_arrow">
-                            <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
+                            <img title="Back" src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
                             <div class="billing_customer_img">
@@ -26,16 +26,16 @@
                             <input type="hidden" value="{{isset($customer) ? $customer->slug : ''}}" id="c_slug">
                             <button id="openOutStandingModal" data-toggle="modal" data-target="#Outstanding" class="d-none"></button>
                             <div class="date_filter_box mobile_responsive">
-                                <a class="Outstanding_btn"  onclick="getOuStanding(event,'{{$customer->slug}}','{{route('get-outstanding')}}')">
+                                <a title="View Outstanding Balance" class="Outstanding_btn"  onclick="getOuStanding(event,'{{$customer->slug}}','{{route('get-outstanding')}}')">
                                     Outstanding Bal. : ₹{{number_format(isset($totalOutstandingBalance) ? $totalOutstandingBalance : 0)}}
                                 </a>
-                                <a href="{{ route('billing-history',['id' => $customer->slug]) }}" class="add_btn">
+                                <a title="View Billing History" href="{{ route('billing-history',['id' => $customer->slug]) }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                     Bill History
                                 </a>
 
                                 <div class="dropdown billing_history">
-                                    <button class=" dropdown-toggle" type="button" data-toggle="dropdown">
+                                    <button title="View More Action" class=" dropdown-toggle" type="button" data-toggle="dropdown">
                                         <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
                                     </button>
                                     <div class="dropdown-menu order_history_drop">

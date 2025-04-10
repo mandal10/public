@@ -183,7 +183,11 @@ p {
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Min Level <sup>*</sup></label>
-                                        <input  name="alert_level" id="alert_level" placeholder="Min Level" type="number" min="0" oninput="validity.valid||(value='');"
+                                        <input  name="alert_level" id="alert_level" placeholder="Min Level" type="number"
+                                        min="1"
+                                        step="1"
+                                       onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                       title="Numbers only"
                                             value="{{old('alert_level',isset($inventoryStock) ? $inventoryStock->alert_level : '')}}">
                                             @if ($errors->has('alert_level'))
                                             <p class="arror_text">{{ $errors->first('alert_level') }}</p>
@@ -218,7 +222,11 @@ p {
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Margin ( By Times) <sup>*</sup></label>
-                                        <input type="number" min="0" oninput="validity.valid||(value='');" class="disabled_input" name="margin_by_time" id="margin_by_time" placeholder="Margin By Times"
+                                        <input type="number"
+                                        min="1"
+                                        step="1"
+                                       onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                       title="Numbers only" class="disabled_input" name="margin_by_time" id="margin_by_time" placeholder="Margin By Times"
                                             value="{{ old('margin_by_time',isset($inventory) ? $inventory->margin_by_time : '' )}}" readonly>
                                             @if ($errors->has('margin_by_time'))
                                             <p class="arror_text">{{ $errors->first('margin_by_time') }}</p>
@@ -228,7 +236,11 @@ p {
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Margin ( By Amount ) <sup>*</sup></label>
-                                        <input type="number" min="0" oninput="validity.valid||(value='');" class="disabled_input" name="margin_by_amount" id="margin_by_amount"
+                                        <input type="number"
+                                        min="1"
+                                        step="1"
+                                       onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                       title="Numbers only" class="disabled_input" name="margin_by_amount" id="margin_by_amount"
                                             placeholder="Margin By Amount"
                                             value="{{ old('margin_by_amount', isset($inventory) ? $inventory->margin_by_amount : '')}}" readonly>
                                             @if ($errors->has('margin_by_amount'))

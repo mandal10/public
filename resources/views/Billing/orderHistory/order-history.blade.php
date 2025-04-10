@@ -84,7 +84,7 @@
                             <div class="modal-content">
                                 <div class="modal-header deleteModalHeader">
                                     <h4 class="modal-title">Outstanding Balance</h4>
-                                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                    <button title="Close" type="button" class="close" data-dismiss="modal">&times;</button>
                                 </div>
                                 <div class="modal-body delete_modal_body">
                                     <div class="row">
