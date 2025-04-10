@@ -1274,21 +1274,32 @@ class FactoryHeadController extends Controller
      * @param
      * @return garment count
      */
-    public function getGramentListByOrder()
+    public function getGramentListByOrder(Request $request)
     {
         try{
-            $getItemByGarment = $this->orderItemStatus->selectRaw('order_details.garment_type, COUNT(*) as item_count,garments.name as garment_name,garments.image as image')->join('order_details','order_details.id','=','order_item_statuses.item_id')->join('garments','garments.id','=','order_details.garment_type')->where('order_item_statuses.factory_head_status',3)->whereNull('order_details.assign_to')->groupBy('order_details.garment_type')->get();
-            if(count($getItemByGarment)){
-                
-                   $garmentData = [];
-                   foreach($getItemByGarment as $getOrderItem){
+            $getItemByGarment = $this->orderItemStatus->selectRaw('order_details.garment_type, COUNT(*) as item_count,garments.name as garment_name,garments.image as image,order_details.delivery_date')->join('order_details','order_details.id','=','order_item_statuses.item_id')->join('garments','garments.id','=','order_details.garment_type')->where('order_item_statuses.factory_head_status',3)->whereNull('order_details.assign_to')->groupBy('order_details.garment_type');
+            // if(count($getItemByGarment)){
+
+                    $startDate = $request->from;
+                    $endDate = $request->to;
+                    if(!empty($startDate) && !empty($endDate)){
+                        $getItemByGarment->where(function($getItemByGarment) use ($startDate,$endDate){
+                            $getItemByGarment->whereDate('order_details.delivery_date', '>=', $startDate)
+                                                ->whereDate('order_details.delivery_date', '<=', $endDate);
+                        });
+                    }
+
+                    $getItemByGarment = $getItemByGarment->paginate($request->per_page,['*'],'page',$request->page_no);
+                    
+                    $garmentData = [];
+                    foreach($getItemByGarment as $getOrderItem){
                       
                        $garmentData[] = [
                                             'image'       => $getOrderItem->image ??'',
                                             'garment_name'=> $getOrderItem->garment_name ??'',
                                             'count'       => $getOrderItem->item_count??'',
                                         ];
-                   }
+                    }
 
                    return response()->json([
                                                 'status_code'   => $this->success_code,
@@ -1296,13 +1307,13 @@ class FactoryHeadController extends Controller
                                                 'message'       => 'List Fetched Successfully.', 
                                                 'data'          => $garmentData
                                             ],$this->success_code);
-            }else{
-                return response()->json([
-                                            'status_code'  => $this->error_code,
-                                            'status'       => $this->error,
-                                            'message'      => 'No Data Found.', 
-                                        ],$this->error_code);
-            }
+            // }else{
+            //     return response()->json([
+            //                                 'status_code'  => $this->error_code,
+            //                                 'status'       => $this->error,
+            //                                 'message'      => 'No Data Found.', 
+            //                             ],$this->error_code);
+            // }
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get item order with Garment count between item received by Factory head and until assign to any tailor -".$e->getMessage()); 
             return response()->json([
