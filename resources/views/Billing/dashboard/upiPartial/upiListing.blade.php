@@ -15,7 +15,7 @@
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
-                            <h1>Upi Listing</h1>
+                            <h1>UPI Listing</h1>
                         </div>
                         <div class="row mb-3">
                             <div class="col-md-6 col-lg-4 col-sm-6 col-12 col-xl-3">

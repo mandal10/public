@@ -108,7 +108,7 @@ class DeliveryCustomerController extends Controller
                 {
                     $customersData = DataTables::of($customers)
                     ->editColumn('customer_id',function($row){
-                        return '<a class="user_link" href="'. route('delivery-customer-order-list',['id' => $row->slug]) .'"> '.$row->customer_id.'</a>';
+                        return '<a title="View Delivery Customer Order List" class="user_link" href="'. route('delivery-customer-order-list',['id' => $row->slug]) .'"> '.$row->customer_id.'</a>';
                     })
                     ->addColumn('customer_name',function($row){
                         // return  '<div class="Trial_Image">

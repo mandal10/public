@@ -104,7 +104,7 @@ class AdvanceCustomerController extends Controller
             {
                     $customersData = DataTables::of($customers)
                     ->editColumn('customer_id',function($row){
-                    return '<a class="user_link" href="'. route('advance-customer-order-list',['id' => $row->slug]) .'"> '.$row->customer_id.'</a>';
+                    return '<a title="View Order List" class="user_link" href="'. route('advance-customer-order-list',['id' => $row->slug]) .'"> '.$row->customer_id.'</a>';
                     })
                     ->addColumn('customer_name',function($row){
                     $imageUrl = isset($row->avtar) ? $this->imageBaseurl.$row->avtar : url('/assets/images/profile2.jpg');
@@ -160,7 +160,7 @@ class AdvanceCustomerController extends Controller
             {
                $orderListings =  DataTables::of($orders)
                                     ->editColumn('order_no',function($row){
-                                        return isset($row->order_no) ?  '<a class="user_link" href="'. route('advance-customer-details',['id' => $row->slug]) .'"> '.$row->order_no.'</a>': $row->order_no;
+                                        return isset($row->order_no) ?  '<a title="View Customer Detail" class="user_link" href="'. route('advance-customer-details',['id' => $row->slug]) .'"> '.$row->order_no.'</a>': $row->order_no;
                                     })
                                     ->editColumn('total_payment',function($row){
                                         return isset($row->total_payment) ? " ₹".number_format($row->total_payment) : "---";
@@ -308,7 +308,7 @@ class AdvanceCustomerController extends Controller
                    })
                     ->addColumn ('action',function($row){
                         return  '<div class="table_view_icon">
-                                <a class="view_icon_table"
+                                <a title="Print Bill Detail" class="view_icon_table"
                                     onclick="openBillModal(\''.$row->getOrder->slug.'\')">
                                     <img src="'. url('/assets/images/printer.svg') .'"
                                         alt="view-icon">

@@ -7,7 +7,7 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
-                        <a href="{{ route('delivery-customer') }}" class="back_arrow">
+                        <a title="Back" href="{{ route('delivery-customer') }}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
@@ -40,17 +40,17 @@
                             <button id="openOutStandingModal" data-toggle="modal" data-target="#Outstanding" class="d-none"></button>
 
                             <div class="date_filter_box mobile_responsive">
-                                <a id="Outstanding_btn" class="Outstanding_btn"  onclick="getOuStanding(event,'{{$customer->slug}}','{{route('get-outstanding')}}')">
+                                <a title="View Outstanding Balance" id="Outstanding_btn" class="Outstanding_btn"  onclick="getOuStanding(event,'{{$customer->slug}}','{{route('get-outstanding')}}')">
                                     {{-- Outstanding Bal. : ₹{{isset($orderSummary) ? number_format(($orderSummary->total_payment - $orderSummary->t_paid_amount),2) : 0}} --}}
                                     Outstanding Bal. : ₹{{isset($outstandingbalance) ? number_format($outstandingbalance,2) : 0}}
                                 </a>
-                                <a href="{{ route('billing-history',['id' => $customer->slug]) }}" class="add_btn">
+                                <a title="View Bill History" href="{{ route('billing-history',['id' => $customer->slug]) }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                     Bill History
                                 </a>
 
                                 <div class="dropdown billing_history">
-                                    <button class=" dropdown-toggle" type="button" data-toggle="dropdown">
+                                    <button title="More Action" class=" dropdown-toggle" type="button" data-toggle="dropdown">
                                         <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
                                     </button>
                                     <div class="dropdown-menu order_history_drop">
@@ -123,7 +123,7 @@
                                             <h4>₹{{isset($orderSummary) ? number_format($orderSummary->total_payment , 2) : 'NA'}} </h4>
                                         </div>
                                     </div>
-                                    <a class="view_btn" data-toggle="modal" data-target="#viewBreakup">View Breakup</a>
+                                    <a title="View Breakup Details" class="view_btn" data-toggle="modal" data-target="#viewBreakup">View Breakup</a>
                                 </div>
                             </div>
                             <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4">
@@ -220,7 +220,7 @@
                                     <input type="hidden" name="pending_amount2" id="pending_amount2" value="{{isset($orderSummary->orderDetail) ? $orderSummary->orderDetail->sum('total_amount') : 0}}">
                                     <h3>Total Amount : ₹{{isset($orderSummary->orderDetail) ? number_format($orderSummary->orderDetail->sum('total_amount'),2) : 0}}</h3> 
                                     @endif
-                                    <a data-toggle="modal" data-target="#PayAdvance" class="make_payment_btn">Make
+                                    <a title="Pay for Delivery" data-toggle="modal" data-target="#PayAdvance" class="make_payment_btn">Make
                                         Payment</a>
                                 </div>
                             </div>
@@ -378,7 +378,7 @@
                     <div class="modal-content">
                         <div class="modal-header deleteModalHeader">
                             <h4 class="modal-title">Pay for Delivery</h4>
-                            <button type="button" id="pay_for_delivery_close" class="close" data-dismiss="modal">&times;</button>
+                            <button title="Close" type="button" id="pay_for_delivery_close" class="close" data-dismiss="modal">&times;</button>
                         </div>
                         <div class="modal-body pb-0">
                             <div class="item_name_box">
@@ -440,26 +440,26 @@
                                 <div class="table_main_section mb-0" role="tabpanel">
                                     <div class="row">
                                         <div class="col-md-3 col-sm-3 col-3">
-                                            <div class="payment_box" id="cash_pay" onclick="makeActiveCash(this)">
+                                            <div title="Payment By Cash" class="payment_box" id="cash_pay" onclick="makeActiveCash(this)">
                                                 <img src="{{ url('assets/images/rupee.png') }}" alt="Cash">
                                                 <p>Cash</p>
                                             </div>
                                         </div>
                                         {{-- onclick="makeActive(this,'1')" --}}
                                         <div class="col-md-3 col-sm-3 col-3">
-                                            <div class="payment_box" id="card_pay" onclick="makeActiveCard(this)">
+                                            <div title="Payment By Card" class="payment_box" id="card_pay" onclick="makeActiveCard(this)">
                                                 <img src="{{ url('assets/images/atm-card.png') }}" alt="Card">
                                                 <p>Card</p>
                                             </div>
                                         </div>
                                         <div class="col-md-3 col-sm-3 col-3">
-                                            <div class="payment_box" id="upi_pay" onclick="makeActiveUpi(this)">
+                                            <div title="Payment By UPI" class="payment_box" id="upi_pay" onclick="makeActiveUpi(this)">
                                                 <img src="{{ url('assets/images/upi.png') }}" alt="UPI">
-                                                <p>Upi</p>
+                                                <p>UPI</p>
                                             </div>
                                         </div>
                                         <div class="col-md-3 col-sm-3 col-3">
-                                            <div class="payment_box" id="credit_pay" onclick="makeActiveCoupon(this)">
+                                            <div title="Payment By Credit Coupon" class="payment_box" id="credit_pay" onclick="makeActiveCoupon(this)">
                                                 <img src="{{ url('assets/images/coupon.png') }}" alt="UPI">
                                                 <p>Credit Coupon</p>
                                             </div>
@@ -531,7 +531,7 @@
                                         <button type="button" class="Confirm_btn mr-0" onclick="onclickShow()">Add Partial Payment </button>
                                     </div> --}}
                                     <div class="delete_modal_footer pr-0" id="recieved_payment">
-                                        <button type="button" id="1" onclick="submitAmount(this)" class="Confirm_btn mr-0">Delivered</button>
+                                        <button title="Pay For Delivered" type="button" id="1" onclick="submitAmount(this)" class="Confirm_btn mr-0">Delivered</button>
                                     </div>
                                 </div>
                                 {{-- start of partial --}}
@@ -548,7 +548,7 @@
                     <div class="modal-content">
                         <div class="modal-header deleteModalHeader">
                             <h4 class="modal-title">View Breakup</h4>
-                            <button type="button" id="pay_advance_modal" class="close" data-dismiss="modal">&times;</button>
+                            <button title="Close" type="button" id="pay_advance_modal" class="close" data-dismiss="modal">&times;</button>
                         </div>
                         <div class="modal-body view_breakup_body pb-0">
                             <h1 class="pay_heading">Order Details</h1>
@@ -688,7 +688,7 @@
                 <div class="modal-content">
                     <div class="modal-header deleteModalHeader">
                         <h4 class="modal-title">Outstanding Balance</h4>
-                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        <button title="Close" type="button" class="close" data-dismiss="modal">&times;</button>
                     </div>
                     <div class="modal-body delete_modal_body">
                         <div class="row">
