@@ -26,7 +26,11 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Discounts (in %)* </label>
-                                        <input type="number" min="0" oninput="validity.valid||(value='');" name="discount_percentage" value="{{old('discount_percentage')}}"  id="discount_percentage" placeholder="Discounts" required>
+                                        <input type="number"
+                                        min="1"
+                                        step="1"
+                                       onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                       title="Numbers only" name="discount_percentage" value="{{old('discount_percentage')}}"  id="discount_percentage" placeholder="Discounts" required>
                                         @if ($errors->has('discount_percentage'))
                                         <p class="arror_text">{{ $errors->first('discount_percentage') }}</p>
                                        @endif

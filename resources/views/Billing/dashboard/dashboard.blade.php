@@ -134,7 +134,11 @@
                                 @csrf
                             <div class="input_box">
                                 <label for="">Amount</label>
-                                <input type="number" min="0" oninput="validity.valid||(value='');" name="amount" id="amount" placeholder="Amount" >
+                                <input type="number"
+                                min="1"
+                                step="1"
+                               onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                               title="Numbers only" name="amount" id="amount" placeholder="Amount" >
                                 <p class="arror_text" id="petty_amount"></p>
                             </div>
                             <input type="hidden" id="petty_slug" name="petty_slug" value="">
@@ -177,7 +181,12 @@
                                 @csrf
                             <div class="input_box">
                                 <label for="">Amount</label>
-                                <input type="number" min="0" oninput="validity.valid||(value='');" name="update_amount" id="update_amount" placeholder="Amount" >
+                                <input  type="number"
+                                 min="1"
+                                 step="1"
+                                onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                title="Numbers only"
+                                 name="update_amount" id="update_amount" placeholder="Amount" >
                                 <p class="arror_text" id="update_petty_amount_error"></p>
                             </div>
                             <input type="hidden" id="petty_slug" name="petty_slug" value="">
