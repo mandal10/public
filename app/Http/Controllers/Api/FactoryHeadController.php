@@ -434,6 +434,59 @@ class FactoryHeadController extends Controller
     }
     
     /**
+     * @method Get tailor List with order assign count
+     * @param
+     * @return
+     */
+    public function getTailorListFactoryHead()
+    {
+        try{
+            $tailorLists = $this->tailor->select('id','name','contact','machine_no','balance','avtar')->get();
+            $tailorData = [];
+            if(count($tailorLists)){
+                foreach($tailorLists as $tailorList){
+                    $tailorAssignItemCount = $this->orderDetail->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')
+                                                                ->where('order_details.assign_to',$tailorList->id)
+                                                                ->whereIn('order_item_statuses.factory_head_status',[4,5])
+                                                                ->count();
+                    $tailorData[] = [
+                                        'id'        => $tailorList->id ??'',
+                                        'name'      => $tailorList->name ??'',
+                                        'contact'   => $tailorList->contact ??'',
+                                        'machine_no'=> $tailorList->machine_no ??'',
+                                        'balance'   => $tailorList->balance ??'',
+                                        'avtar'     => $tailorList->avtar ??'',
+                                        'orderCount'=> $tailorAssignItemCount ??'',
+                                    ];
+                }
+                return response()->json([
+                                            'status_code'    => $this->success_code,
+                                            'status'         => $this->success,
+                                            'message'        => 'Tailor List Fetched Successfully.', 
+                                            'tailors'        => $tailorData ??"",
+                                            'totalTailors'   => count($tailorLists)
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'    => $this->error_code,
+                                            'status'         => $this->error,
+                                            'message'        => 'No Tailor Found.', 
+                                            'tailors'        => $tailorData ??"",
+                                            'totalTailors'   => 0 ??''
+                                        ],$this->error_code);
+            }
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get all tailor with assign item count in Factory Head App -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        } 
+    }
+
+    /**
      * @method Get all orders sent to tailors
      * @param  pagination, filter
      * @return response
@@ -441,7 +494,7 @@ class FactoryHeadController extends Controller
     public function getTailorOrder(Request $request)
     {
         try{
-            $getOrderSendToTailors = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status')->whereIn('factory_head_status',[4,5])->latest();
+            $getOrderSendToTailors = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_details.assign_to')->join('order_details','order_details.id','=','order_item_statuses.item_id')->where('assign_to',$request->tailor_id)->whereIn('factory_head_status',[4,5])->latest();
             $search = $request->search ??'';
             if($search){
                 $getOrderSendToTailors->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderSendToTailors) use($search){
