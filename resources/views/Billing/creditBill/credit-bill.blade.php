@@ -224,7 +224,7 @@
                                     <div class="col-md-4 col-sm-4 col-4">
                                         <div class="payment_box" id="upi_pay" onclick="makeActiveUpi(this)">
                                             <img src="{{ url('assets/images/upi.png') }}" alt="UPI">
-                                            <p>Upi</p>
+                                            <p>UPI</p>
                                         </div>
                                     </div>
                                     

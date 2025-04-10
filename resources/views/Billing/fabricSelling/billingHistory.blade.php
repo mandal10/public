@@ -8,7 +8,7 @@
                 <div class="col-md-12">
                     <div class="content-area">
                     
-                        <a href="{{$referer}}" id="back_route" class="back_arrow">
+                        <a title="Back" href="{{$referer}}" id="back_route" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">

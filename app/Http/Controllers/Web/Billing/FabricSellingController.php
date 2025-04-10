@@ -108,10 +108,10 @@ class FabricSellingController extends Controller
                     $imageUrl = isset($row->customer->avtar) ? $this->imageBaseurl.$row->customer->avtar : url('/assets/images/profile2.jpg');
                     return '
                     <div class="Trial_Image">
-                        <a href="#" data-bs-toggle="modal" data-bs-target="#imageModal" onclick="imageEnlarge(\''.$imageUrl.'\')">
+                        <a  href="#" data-bs-toggle="modal" data-bs-target="#imageModal" onclick="imageEnlarge(\''.$imageUrl.'\')">
                             <img class="Design_Image_td" src="'.$imageUrl.'" alt="Customer Image">
                         </a>
-                         <a class="user_link" href="'. route('fabric-selling-details',['id' => $row->slug]) .'">
+                         <a title=" View Fabric Selling Details" class="user_link" href="'. route('fabric-selling-details',['id' => $row->slug]) .'">
                                              '. $row->customer->name ?? 'NA'.'
                                      </a>
                     </div>';
@@ -445,7 +445,7 @@ class FabricSellingController extends Controller
                 })
                 ->addColumn ('action',function($row){
                     return  '<div class="table_view_icon">
-                            <a class="view_icon_table"
+                            <a title="Print Bill Detail" class="view_icon_table"
                                 href="#">
                                 <img src="'. url('/assets/images/printer.svg') .'"
                                     alt="view-icon">
