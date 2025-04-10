@@ -82,59 +82,50 @@ class AdvanceCustomerController extends Controller
     public function AdvanceCustomer(Request $request)
     {
         try{
-            $orders = $this->order->whereHas('customer')->with('orderDetail','salesman','customer')->select('slug','delivery_date','customer_id','added_by','id')->where('advance_payment_status', 0)->orderBy('created_at','DESC'); 
-            if(!$orders)
+            $customers = $this->customer->whereHas('orders', function($query) {
+                $query->where('advance_payment_status', 0);
+            })->with([
+                    'orders' => function($query) {
+                        $query->select('slug', 'delivery_date', 'customer_id', 'added_by'); 
+                    },
+                    'orders.orderDetail', 
+                    'orders.salesman',
+                    'orders.customer'
+                ])->orderBy('created_at', 'DESC') ;
+            if(!$customers)
             {
                 $notification = [
-                    'message'    => 'Data not found',
-                    'alert-type' => 'error'
-                    ];
+                        'message'    => 'Data not found',
+                        'alert-type' => 'error'
+                ];
                 return redirect()->back()->with($notification);
             }
             if($request->ajax())
             {
-                $customersData = DataTables::of($orders)
-                ->editColumn('customer_id',function($row){
-                    return isset($row->customer) ?  '<a class="user_link" href="'. route('advance-customer-details',['id' => $row->slug]) .'"> '.$row->customer->customer_id.'</a>': $row->customer_id;
-                })
-                ->addColumn('customer_name',function($row){
-                    // return  '<div class="Trial_Image">
-                    //             <img class="Design_Image_td"
-                    //                 src="'. (isset($row->customer->avtar) ?  $this->imageBaseurl.$row->customer->avtar : url('/assets/images/profile2.jpg')) .'"
-                    //                 alt="Customer Image">'.$row->customer->name.'
-                    //         </div>';
-
-                    $imageUrl = isset($row->customer->avtar) ? $this->imageBaseurl.$row->customer->avtar : url('/assets/images/profile2.jpg');
+                    $customersData = DataTables::of($customers)
+                    ->editColumn('customer_id',function($row){
+                    return '<a class="user_link" href="'. route('advance-customer-order-list',['id' => $row->slug]) .'"> '.$row->customer_id.'</a>';
+                    })
+                    ->addColumn('customer_name',function($row){
+                    $imageUrl = isset($row->avtar) ? $this->imageBaseurl.$row->avtar : url('/assets/images/profile2.jpg');
                     return '
-                    <div class="Trial_Image">
-                        <a href="#" data-bs-toggle="modal" data-bs-target="#imageModal" onclick="imageEnlarge(\''.$imageUrl.'\')">
-                            <img class="Design_Image_td" src="'.$imageUrl.'" alt="Customer Image">
-                        </a>
-                        '.$row->customer->name.'
-                    </div>';
-                })
-                ->addColumn('salesman_name',function($row){
-                    return isset($row->salesman) ? $row->salesman->name : 'NA';
-                })
-                ->addColumn('customer_contact',function($row){
-                    return isset($row->customer) ? $row->customer->contact : 'NA';
-                })
-                ->addColumn ('action',function($row){
-                    return '<div class="table_view_icon">
-                                <a href="' . route('coupon-edit', ['id' => $row->slug]) . '">
-                                    <img src="' . url('/assets/images/view-icon.svg') . '" alt="edit-icon">
-                                </a>
-                            </div>
-                        ';
-                })
-                ->filterColumn('customer_name', function($query, $keyword) {
-                    $query->whereHas('customer', function($query) use ($keyword) {
-                        $query->whereRaw("name like ?", ["%{$keyword}%"]);
-                    });
-                })
-                ->rawColumns(['action','customer_name','customer_contact','customer_id'])
+                                <div class="Trial_Image">
+                                    <a href="#" data-bs-toggle="modal" data-bs-target="#imageModal" onclick="imageEnlarge(\''.$imageUrl.'\')">
+                                    <img class="Design_Image_td" src="'.$imageUrl.'" alt="Customer Image">
+                                    </a>
+                                    '.$row->name.'
+                                </div>';
+                    })
+                    ->addColumn('salesman_name',function($row){
+                    return isset($row->order->salesman) ? $row->orders->salesman->name : 'NA';
+                    })
+                        ->rawColumns(['customer_name','customer_id','salesman_name'])
+                        ->filterColumn('customer_name', function($query, $keyword) {
+                        $sql = "name like ?";
+                        $query->whereRaw($sql, ["%{$keyword}%"]);
+                    })
                     ->make(true);
-                return $customersData;
+                    return $customersData;
             }
             return view('Billing.advanceCustomer.advance-customer');
         }catch(\Throwable $e)
@@ -147,14 +138,70 @@ class AdvanceCustomerController extends Controller
          return redirect()->back()->with($notification);
         }
     }
+    /**
+     * @method helps to get all orderList of customer (GET)
+     * @param slug
+     * @return 
+     */
+    public function advanceCustomerOrderList($customerSlug,Request $request)
+    {
+        try{
+            $customer = $this->customer->firstWhere('slug',$customerSlug);
+            if(!$customer)
+            {
+                $notification = [
+                    'message'    => 'Data not found',
+                    'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
+            $orders = $this->order->whereHas('customer')->with('salesman','customer')->where(['advance_payment_status' => 0,'customer_id' => $customer->id])->orderBy('created_at','DESC'); 
+            if($request->ajax())
+            {
+               $orderListings =  DataTables::of($orders)
+                                    ->editColumn('order_no',function($row){
+                                        return isset($row->order_no) ?  '<a class="user_link" href="'. route('advance-customer-details',['id' => $row->slug]) .'"> '.$row->order_no.'</a>': $row->order_no;
+                                    })
+                                    ->editColumn('total_payment',function($row){
+                                        return isset($row->total_payment) ? " ₹".number_format($row->total_payment) : "---";
+                                    })
+                                    ->editColumn('status',function($row){
+                                        if($row->status == 0)
+                                        {
+                                            return '<p class="panding_status">Pending</p>';
+                                        }else{
+                                            return '<p class="paid_status">Delivered</p>';
+                                        }
+                                    })
+                                    ->addColumn('added_by',function($row){
+                                                return isset($row->salesman) ? $row->salesman->name : 'NA';
+                                            })
+                                    ->rawColumns(['order_no','status','added_by','total_payment'])
+                                    ->make(true);
+               return $orderListings;
+            }
+            $outstandingbalance =  $this->getOutStandingBalance($customer->slug);
+            // dd($orders->get());
+            return view('Billing.advanceCustomer.customerOrderList')->with(['customer' => $customer,'outstandingbalance' => $outstandingbalance ?? 0]);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller . ' in advanceCustomerOrderList()','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+         return redirect()->back()->with($notification);
+        }
+    }
      /**
      * @method helps to get Customer order detail(GET)
      * @param slug of order
      * @return 
      */
-    public function AdvanceCustomerDetails($orderSlug)
+    public function AdvanceCustomerDetails($orderSlug,Request $request)
     {
         try{
+            $backUrlReferer = $request->header('referer');
             $order = $this->order->with('orderDetail','orderDetail.getInventory','salesman','customer','orderDetail.getGarments')->firstWhere('slug', $orderSlug);   
             if(!$order)
             {
@@ -172,7 +219,7 @@ class AdvanceCustomerController extends Controller
                 $advanceAmount  = ($order->advance_payment ?? 0);
             } 
             $outstandingbalance =  $this->getOutStandingBalance($order->customer->slug);
-            return view('Billing.advanceCustomer.advance-customer-details')->with(['order' => $order,'advanceAmount' => $advanceAmount,'outstandingbalance' => $outstandingbalance ?? 0]);
+            return view('Billing.advanceCustomer.advance-customer-details')->with(['order' => $order,'advanceAmount' => $advanceAmount,'outstandingbalance' => $outstandingbalance ?? 0,'backUrlReferer' => $backUrlReferer]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller . ' in AdvanceCustomerDetails()','MFD_Web');

@@ -195,6 +195,7 @@ class Fabriccollectorcontroller extends Controller
                         $details =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
                     }
                     $length =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
+                  //  dd( $details,$length);
                     if(count($details) > 0){
                         foreach ($details as $da) {
                             $upper_body[$da->key] = $da->value;
@@ -220,7 +221,7 @@ class Fabriccollectorcontroller extends Controller
                         'delivery_date' =>  optional($query->item)->delivery_date ?? 'N/A',
                         'embroidery'     => !empty($query->item) && $query->item->embroidery_amount != 0,
                         'body_measurement' => $upper_body,
-                        'lenght' => $length->value,
+                        'lenght' => $length->value ?? 'N/A',
                         'pattern_cutter_list' => $patternCutterList,
                         'next_step' => 2
 
@@ -322,7 +323,7 @@ class Fabriccollectorcontroller extends Controller
                         'delivery_date' =>  optional($query->item)->delivery_date ?? 'N/A',
                         'embroidery'     => !empty($query->item) && $query->item->embroidery_amount != 0,
                         'body_measurement' => $upper_body,
-                        'lenght' => $length->value,
+                        'lenght' => $length->value ?? 'N/A',
                         'pattern_cutter_list' => $patternCutterList,
                         'next_step' => 3,
                         'assigned_name' => $patternCutter->getUserpatternCutterDetail->name,

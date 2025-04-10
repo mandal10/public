@@ -76,7 +76,7 @@
                        "data": "customer_id"
                    },
                    {
-                       "data": "customer_contact"
+                       "data": "contact"
                    },
                 
                ]
