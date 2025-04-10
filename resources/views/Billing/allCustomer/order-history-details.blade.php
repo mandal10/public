@@ -36,13 +36,8 @@
 
 
                         <div class="date_filter_box mobile_responsive">
-<<<<<<< HEAD
-                            <a class="Outstanding_btn" id="Outstanding_btn">
-                                Outstanding Bal. : ₹{{ isset($outStandingBalance) ? number_format($outStandingBalance) : 0 }}
-=======
                             <a title="View Outstanding Balance " class="Outstanding_btn" id="Outstanding_btn">
                                 Outstanding Bal. : ₹{{ isset($order) ? ($order->advance_payment_status == 1 ? ($order->total_payment - $paidAmount) : number_format($order->total_payment, 2))  : '0' }}
->>>>>>> 07eefaecc7dd676d3a8f72e040bba8b4b3a0ba67
                             </a>
                             <a title="View Bill History" href="{{ route('billing-history',['id' => $order->customer->slug]) }}" class="add_btn">
                                 <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
