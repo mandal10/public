@@ -38,7 +38,7 @@
                             <button id="openOutStandingModal" data-toggle="modal" data-target="#Outstanding" class="d-none"></button>
                             <div class="date_filter_box mobile_responsive">
                                 <a class="Outstanding_btn" id="Outstanding_btn" onclick="getOuStanding(event,'{{$fabricCustomer->customer->slug}}','{{route('get-outstanding')}}')">
-                                    Outstanding Bal. : {{isset($totalOutStanding) ? number_format($totalOutStanding,2) : 0}}
+                                    Outstanding Bal. : ₹{{isset($totalOutStanding) ? number_format($totalOutStanding,2) : 0}}
                                 </a>
                          
                                             <a href="{{ route('billing-history',['id' => $fabricCustomer->customer->slug]) }}" class="add_btn">

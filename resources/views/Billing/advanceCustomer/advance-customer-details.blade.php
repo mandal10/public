@@ -120,6 +120,7 @@
                                         <p>#{{isset($order) ? $order->order_no : 'NA'}}</p>
                                     </div>
                                 </div>
+                               
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="billing_order_item_name">
                                         <h3>Salesman Name <span>:</span></h3>
@@ -130,6 +131,12 @@
                                     <div class="billing_order_item_name">
                                         <h3>Total Item <span>:</span></h3>
                                         <p>{{isset($order->orderDetail) ? sizeof($order->orderDetail) : 'NA'}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="billing_order_item_name">
+                                        <h3>Order Date. <span>:</span></h3>
+                                        <p>{{isset($order) ? date('Y-m-d H:i A',strtotime($order->getRawOriginal('created_at'))) : 'NA'}}</p>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
