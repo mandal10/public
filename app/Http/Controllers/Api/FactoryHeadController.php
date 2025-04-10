@@ -96,7 +96,7 @@ class FactoryHeadController extends Controller
             //                                             ->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')
             //                                             ->with(['getOrder','getGarments','getUserDetails'])->where(['orders.measurment_status'=>1,'orders.advance_payment_status'=>1])
             //                                             ->latest();
-            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status','order_item_statuses.item_current_status')->where('order_item_statuses.factory_head_status',1)->latest();
+            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_item_statuses.quality_status','order_item_statuses.item_current_status','order_details.created_at as order_detail_created_at')->join('order_details','order_details.id','=','order_item_statuses.item_id')->where('order_item_statuses.factory_head_status',1)->latest();
 
             $search = $request->search;
             if($search){
@@ -106,6 +106,16 @@ class FactoryHeadController extends Controller
                                   ->orWhere('customers.contact','like',"%{$search}%");
                 });
             }  
+
+            $startDate = $request->from;
+            $endDate = $request->to;
+            if(!empty($startDate) && !empty($endDate)){
+                $getOrderQuery->where(function($getOrderQuery) use ($startDate,$endDate){
+                    $getOrderQuery->whereDate('order_details.created_at', '>=', $startDate)
+                                        ->whereDate('order_details.created_at', '<=', $endDate);
+                });
+            }
+
             $orderDetails = $getOrderQuery->paginate($request->per_page,['*'],'page',$request->page_no);
             $orderItemDetail = [];
             foreach($orderDetails as $orderlItemsDetail)
@@ -1264,21 +1274,32 @@ class FactoryHeadController extends Controller
      * @param
      * @return garment count
      */
-    public function getGramentListByOrder()
+    public function getGramentListByOrder(Request $request)
     {
         try{
-            $getItemByGarment = $this->orderItemStatus->selectRaw('order_details.garment_type, COUNT(*) as item_count,garments.name as garment_name,garments.image as image')->join('order_details','order_details.id','=','order_item_statuses.item_id')->join('garments','garments.id','=','order_details.garment_type')->where('order_item_statuses.factory_head_status',3)->whereNull('order_details.assign_to')->groupBy('order_details.garment_type')->get();
-            if(count($getItemByGarment)){
-                
-                   $garmentData = [];
-                   foreach($getItemByGarment as $getOrderItem){
+            $getItemByGarment = $this->orderItemStatus->selectRaw('order_details.garment_type, COUNT(*) as item_count,garments.name as garment_name,garments.image as image,order_details.delivery_date')->join('order_details','order_details.id','=','order_item_statuses.item_id')->join('garments','garments.id','=','order_details.garment_type')->where('order_item_statuses.factory_head_status',3)->whereNull('order_details.assign_to')->groupBy('order_details.garment_type');
+            // if(count($getItemByGarment)){
+
+                    $startDate = $request->from;
+                    $endDate = $request->to;
+                    if(!empty($startDate) && !empty($endDate)){
+                        $getItemByGarment->where(function($getItemByGarment) use ($startDate,$endDate){
+                            $getItemByGarment->whereDate('order_details.delivery_date', '>=', $startDate)
+                                                ->whereDate('order_details.delivery_date', '<=', $endDate);
+                        });
+                    }
+
+                    $getItemByGarment = $getItemByGarment->paginate($request->per_page,['*'],'page',$request->page_no);
+                    
+                    $garmentData = [];
+                    foreach($getItemByGarment as $getOrderItem){
                       
                        $garmentData[] = [
                                             'image'       => $getOrderItem->image ??'',
                                             'garment_name'=> $getOrderItem->garment_name ??'',
                                             'count'       => $getOrderItem->item_count??'',
                                         ];
-                   }
+                    }
 
                    return response()->json([
                                                 'status_code'   => $this->success_code,
@@ -1286,13 +1307,13 @@ class FactoryHeadController extends Controller
                                                 'message'       => 'List Fetched Successfully.', 
                                                 'data'          => $garmentData
                                             ],$this->success_code);
-            }else{
-                return response()->json([
-                                            'status_code'  => $this->error_code,
-                                            'status'       => $this->error,
-                                            'message'      => 'No Data Found.', 
-                                        ],$this->error_code);
-            }
+            // }else{
+            //     return response()->json([
+            //                                 'status_code'  => $this->error_code,
+            //                                 'status'       => $this->error,
+            //                                 'message'      => 'No Data Found.', 
+            //                             ],$this->error_code);
+            // }
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get item order with Garment count between item received by Factory head and until assign to any tailor -".$e->getMessage()); 
             return response()->json([
