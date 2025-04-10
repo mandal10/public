@@ -1037,7 +1037,7 @@ class MeasurementController extends Controller
             'customer_id' => [
                 'required',
                 Rule::exists('customers', 'id'),
-                Rule::exists('order_item_statuses', 'customer_id'),
+               // Rule::exists('order_item_statuses', 'customer_id'),
             ],
         ]);
 
