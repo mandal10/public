@@ -1046,8 +1046,9 @@ class MeasurementController extends Controller
         }
         try {
             $updateOrder = Customer::where('id', $request->customer_id)->update(['measurment_status' => '1','is_measurment_done_once'=>'1']);
-            $updateItemStatue = OrderItemStatus::where('customer_id', $request->customer_id)->update(['measurement_status' => '2']);
-            if ($updateOrder && $updateItemStatue) {
+
+          //  $updateItemStatue = OrderItemStatus::where('customer_id', $request->customer_id)->update(['measurement_status' => '2']);
+            if ($updateOrder) {
                 $response =  apiResponse($this->success_code, $this->success, "Measurement upadate forward for next step");
             } else {
                 $response =  apiResponse($this->error_code, $this->error, "Measurement not update please try again");
