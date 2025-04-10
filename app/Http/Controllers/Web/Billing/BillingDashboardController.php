@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Billing;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\AddPettyCash;
+use App\Http\Requests\Web\UpdatePettyCashRequest;
 use Illuminate\Http\Request;
 use App\Models\CreditCoupon;
 use App\Models\Customer;
@@ -102,6 +103,74 @@ class BillingDashboardController extends Controller
         }catch(\Exception $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' addPettyCash() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    /**
+     * @method helps to get petty cash data (GET)
+     * @param 
+     * @return jsonResponse
+     */
+    public function getPettyCashData(Request $request)
+    {
+        try{
+           $pettyCash =  $this->pettyCash->firstWhere('slug',$request->pettySlug);
+           if(!$pettyCash)
+           {
+            $notification = [
+                'alert-type' => "error",
+                'message'    => "Petty Cash Data not found!!"
+            ];
+            return redirect()->back()->with($notification,400);
+           }
+           return response()->json(['pettyCash' => $pettyCash,'status' => true],200);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' getPettyCashData() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    /**
+     * @method helps to update petty cash
+     * @param takes pettySlug
+     * @return response
+     */
+    public function updatePettyCash($pettySlug,UpdatePettyCashRequest $request)
+    {
+        try{
+            $pettyCashIs = $this->pettyCash->firstWhere('slug',$pettySlug);
+            if(!$pettyCashIs)
+            {
+                $notification = [
+                    'alert-type' => "error",
+                    'message'    => "Petty Cash Data not found!!"
+                ];
+                return redirect()->back()->with($notification,400);
+            }
+            $updatePettyCashData = [
+                'amount'       => $request->update_amount ?? $pettyCashIs->amount,
+                'payment_type' => $request->update_payment_method ?? $pettyCashIs->payment_type,
+                'remark'       => $request->update_remarks ?? $pettyCashIs->remark,
+                'updated_by'     => $this->authInfo->getUserId() ?? Auth::user()->id,
+            ];
+           $pettyCashDataUpdated =  $pettyCashIs->update($updatePettyCashData);
+           if($pettyCashDataUpdated)
+           {
+            return response()->json(['success' => "Petty cash updated successfully" ,'status' => true],200);
+           }else{
+               return response()->json(['error' => "Data not saved",'status' => false],400);
+           }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updatePettyCash() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
