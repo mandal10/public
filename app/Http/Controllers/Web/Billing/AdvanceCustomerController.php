@@ -12,6 +12,7 @@ use App\Models\OrderItemStatus;
 use App\Models\Payment;
 use App\Services\AuthInfo;
 use App\Services\LogServices;
+use App\Services\Notification_history;
 use App\Trait\StatusTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -59,20 +60,24 @@ class AdvanceCustomerController extends Controller
     #Bind fabric Selling Model
     protected $fabricSelling;
 
+    #Bind Notification History
+    protected $notificationHistory;
+
     #Dependency Injection 
-    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment,Inventory $inventory,InventoryHistory $inventoryHistory,Notification $notification,FabricSelling $fabricSelling)
+    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment,Inventory $inventory,InventoryHistory $inventoryHistory,Notification $notification,FabricSelling $fabricSelling,Notification_history $notificationHistory)
     {
-        $this->customer         = $customer;
-        $this->logServices      = $logServices;
-        $this->order            = $order;
-        $this->creditCoupon     = $creditCoupon;
-        $this->orderItemStatus  = $orderItemStatus;
-        $this->authInfo         = $authInfo;
-        $this->payment          = $payment;
-        $this->inventory        = $inventory;
-        $this->inventoryHistory = $inventoryHistory;
-        $this->notification     = $notification;
-        $this->fabricSelling    = $fabricSelling;
+        $this->customer            = $customer;
+        $this->logServices         = $logServices;
+        $this->order               = $order;
+        $this->creditCoupon        = $creditCoupon;
+        $this->orderItemStatus     = $orderItemStatus;
+        $this->authInfo            = $authInfo;
+        $this->payment             = $payment;
+        $this->inventory           = $inventory;
+        $this->inventoryHistory    = $inventoryHistory;
+        $this->notification        = $notification;
+        $this->fabricSelling       = $fabricSelling;
+        $this->notificationHistory = $notificationHistory;
     }
     /**
      * @method helps to get All Customers(GET)
@@ -574,6 +579,7 @@ class AdvanceCustomerController extends Controller
                     'description'  => $order1->order_no."-Order Created Successfully." ??'',
              ];
              $this->notification->create($notificationData);
+             $this->notificationHistory->ordercreated($order1->id);
              $outstandingbalance =  $this->getOutStandingBalance($customer->slug);
              DB::commit();
             return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($advanceAmount) ? (int)($advanceAmount) : 0 ,'outstandingbalance' => $outstandingbalance],200);
