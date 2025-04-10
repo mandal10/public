@@ -327,7 +327,7 @@ class OrderController extends Controller
                                                                                    ]);
                     
                     #Create notification for fabric collector
-                    $this->notificationHistory->sendNotificationToFabricCollector($getOrderDetails->order_id,$getOrderDetails->id);
+                    #$this->notificationHistory->sendNotificationToFabricCollector($getOrderDetails->order_id,$getOrderDetails->id);
 
                     return response()->json([
                                                 'status_code'        => $this->success_code,
