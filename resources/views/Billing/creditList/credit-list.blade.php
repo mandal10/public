@@ -33,6 +33,12 @@
                 </div>
             </div>
         </div>
+        <button id="openImageEnlarge" data-toggle="modal" data-target="#imageModal" class="d-none"></button>
+        <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg popup_img">
+                <img id="modalImage"  src="" style="max-width: 100%; max-height: 80vh;">
+            </div>
+        </div>
     </section>
     <script>
         var table;   
@@ -71,4 +77,11 @@
        });
    });
 </script>
+<script>
+    function imageEnlarge(src)
+    {
+        $("#modalImage").attr("src",src);
+        $("#openImageEnlarge").click();
+    }
+   </script>
 @endsection

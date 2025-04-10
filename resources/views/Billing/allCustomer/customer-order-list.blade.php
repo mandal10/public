@@ -15,7 +15,7 @@
                                 @if(isset($customer) && ($customer->avtar == null || $customer->avtar == ''))
                                 <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
                                 @else
-                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}"  alt="">
+                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}" onclick="imageEnlarge(this.src)"  alt="" style="cursor: pointer">
                             @endif
                                 <div>
                                     <h3>{{isset($customer) ? $customer->name : 'Customer'}}</h3>
@@ -55,7 +55,7 @@
                                 <div class="col-md-12">
                                     <div class="table-responsive">
                                         <table class="table data-table">
-                                            <thead class="table_thead">
+                                            <thead class="table_thead table_th_space">
                                                 <tr>
                                                     <th scope="col">#S.NO.</th>
                                                     <th scope="col">Order ID</th>
@@ -79,6 +79,12 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+        <button id="openImageEnlarge" data-toggle="modal" data-target="#imageModal" class="d-none"></button>
+        <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg popup_img">
+                <img id="modalImage"  src="" style="max-width: 100%; max-height: 80vh;">
             </div>
         </div>
           {{-- Outstanding Balance --}}
@@ -188,4 +194,11 @@
    });
 </script>
 <script src="{{asset('assets/js/outstanding.js')}}"></script>
+<script>
+    function imageEnlarge(src)
+    {
+        $("#modalImage").attr("src",src);
+        $("#openImageEnlarge").click();
+    }
+   </script>
 @endsection

@@ -116,7 +116,7 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     Route::get('send-fb-order-for-delivery/{fborderId}',[OrderController::class,'sendFabricSellingOrderForDelivery']);
     
 
-    /*-----------------------------------Get Order Routes(Salesman App    )-----------------------------------*/
+    /*-----------------------------------Get Order Routes(Salesman App)-----------------------------------*/
     Route::get('get-orders',[OrderController::class,'getOrders']);
     Route::get('get-orders-list/{customerId}',[OrderController::class,'getOrdersList']);
     Route::get('get-orders-details/{orderId}',[OrderController::class,'getOrdersDetails']); 

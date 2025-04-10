@@ -17,12 +17,18 @@
                                 @if(isset($fabricCustomer->customer) && ($fabricCustomer->customer->avtar == null || $fabricCustomer->customer->avtar == ''))
                                 <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
                                 @else
-                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($fabricCustomer->customer->avtar)}}"  alt="">
+                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($fabricCustomer->customer->avtar)}}"  onclick="imageEnlarge(this.src)" style="cursor: pointer" alt="">
                             @endif
                                 <div>
                                     <h3>{{isset($fabricCustomer->customer) ? $fabricCustomer->customer->name : 'Customer'}}</h3>
                                     <p>{{isset($fabricCustomer->customer) ? $fabricCustomer->customer->customer_id : 'NA'}}</p>
                                     <p>{{isset($fabricCustomer->customer) ? $fabricCustomer->customer->contact : 'NA'}}</p>
+                                </div>
+                            </div>
+                            <button id="openImageEnlarge" data-toggle="modal" data-target="#imageModal" class="d-none"></button>
+                            <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered modal-lg popup_img">
+                                    <img id="modalImage"  src="" style="max-width: 100%; max-height: 80vh;">
                                 </div>
                             </div>
                             <input type="hidden" name="total_payment_of_order" id="total_payment_of_order" value="{{isset($fabricCustomer) ? $fabricCustomer->total_amount : 0}}">
@@ -194,7 +200,7 @@
                                                                         <div class="edit_image">
                                                                             <img class="select_image"
                                                                                 src="{{ App\Services\UploadImage::getExistsSignedUrl($image) }}"
-                                                                                alt="Images">
+                                                                                alt="Images" onclick="imageEnlarge(this.src)" style="cursor: pointer">
                                                                         </div>
                                                                     @endforeach
                                                                 @else
@@ -429,6 +435,13 @@
             </div>
         </div>
     </section>
+    <script>
+        function imageEnlarge(src)
+        {
+            $("#modalImage").attr("src",src);
+            $("#openImageEnlarge").click();
+        }
+       </script>
     <script>
         //cash
         function makeActiveCash(that)

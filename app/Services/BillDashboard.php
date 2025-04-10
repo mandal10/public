@@ -56,6 +56,9 @@ class BillDashboard
         $pettyCashList =  $this->pettyCash->orderBy('id','DESC');
         if(isset($request->fromDate) && isset($request->toDate))
         {   
+            $request->fromDate =  date('Y-m-d', strtotime($request->fromDate));
+            $request->toDate   =  date('Y-m-d', strtotime($request->toDate));
+            
             session(['fromDate' => $request->fromDate ?? '']);
             session(['toDate'   => $request->toDate ?? '']);
     
@@ -66,7 +69,8 @@ class BillDashboard
             $pettyCashData    = $this->pettyCash->whereDate('created_at','>=',$request->fromDate)
                                                 ->whereDate('created_at','<=',$request->toDate)->get();
               
-        }else{
+        }
+        else{
             session(['fromDate' =>  null]);
             session(['toDate'   =>  null]);
     

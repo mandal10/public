@@ -79,7 +79,7 @@ class CreditListController extends Controller
                     return  '<div class="Trial_Image">
                                 <img class="Design_Image_td"
                                     src="'. (isset($row->avtar) ?  $this->imageBaseurl.$row->avtar : url('/assets/images/profile2.jpg')) .'"
-                                    alt="Customer Image">
+                                    alt="Customer Image" onclick="imageEnlarge(this.src)" style="cursor: pointer">
                                 '.$row->name.'
                             </div>';
                 })

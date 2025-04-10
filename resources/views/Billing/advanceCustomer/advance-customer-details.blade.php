@@ -15,7 +15,7 @@
                                @if(isset($order->customer) && ($order->customer->avtar == null || $order->customer->avtar == ''))
                                 <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
                                 @else
-                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($order->customer->avtar)}}"  alt="">
+                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($order->customer->avtar)}}" onclick="imageEnlarge(this.src)" style="cursor: pointer"  alt="">
                                 @endif
 
                                 <input type="hidden" id="customer_id" value="{{isset($order->customer) ? $order->customer->id : ''}}">
@@ -27,8 +27,14 @@
                                     <p>{{isset($order->customer) ? $order->customer->contact : 'NA'}}</p>
                                 </div>
                             </div>
-                            <button id="openOutStandingModal" data-toggle="modal" data-target="#Outstanding" class="d-none"></button>
+                            <button id="openImageEnlarge" data-toggle="modal" data-target="#imageModal" class="d-none"></button>
+                            <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered modal-lg popup_img">
+                                    <img id="modalImage"  src="" style="max-width: 100%; max-height: 80vh;">
+                                </div>
+                            </div>
 
+                            <button id="openOutStandingModal" data-toggle="modal" data-target="#Outstanding" class="d-none"></button>
                                {{-- Outstanding Balance --}}
                        <div class="modal" id="Outstanding">
                         <div class="modal-dialog modal-dialog-centered">
@@ -297,7 +303,7 @@
                                                                         <div class="edit_image">
                                                                             <img class="select_image"
                                                                                 src="{{ App\Services\UploadImage::getExistsSignedUrl($image) }}"
-                                                                                alt="Images">
+                                                                                alt="Images" onclick="imageEnlarge(this.src)" style="cursor: pointer">
                                                                         </div>
                                                                     @endforeach
                                                                     @elseif(isset($item->fabric_image))
@@ -305,7 +311,7 @@
                                                                     <div class="edit_image">
                                                                         <img class="select_image"
                                                                             src="{{ App\Services\UploadImage::getExistsSignedUrl($item->fabric_image) }}"
-                                                                            alt="Images">
+                                                                            alt="Images" onclick="imageEnlarge(this.src)" style="cursor: pointer">
                                                                     </div>
                                                                 @else
                                                                     No Images
@@ -324,14 +330,14 @@
                                                                         <div class="edit_image">
                                                                             <img class="select_image"
                                                                                 src="{{ App\Services\UploadImage::getExistsSignedUrl($image) }}"
-                                                                                alt="Images">
+                                                                                alt="Images" onclick="imageEnlarge(this.src)" style="cursor: pointer">
                                                                         </div>
                                                                     @endforeach
                                                                     @elseif(isset($item->fabric_image))
                                                                     <div class="edit_image">
                                                                         <img class="select_image"
                                                                             src="{{ App\Services\UploadImage::getExistsSignedUrl($item->fabric_image) }}"
-                                                                            alt="Images">
+                                                                            alt="Images" onclick="imageEnlarge(this.src)" style="cursor: pointer">
                                                                     </div>
                                                                 @else
                                                                     No Images
@@ -668,6 +674,13 @@
                     
       
     </section>
+    <script>
+        function imageEnlarge(src)
+        {
+            $("#modalImage").attr("src",src);
+            $("#openImageEnlarge").click();
+        }
+       </script>
     <script>
         let advanceAmountCashElement   =  document.getElementById("advance_amount_cash");
         let advanceAmountCardElement   =  document.getElementById("advance_amount_card");
