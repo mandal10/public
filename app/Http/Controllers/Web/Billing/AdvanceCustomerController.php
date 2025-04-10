@@ -95,7 +95,7 @@ class AdvanceCustomerController extends Controller
             {
                 $customersData = DataTables::of($orders)
                 ->editColumn('customer_id',function($row){
-                    return isset($row->customer) ?  '<a class="user_link" href="'. route('advance-customer-details',['id' => $row->slug]) .'"> '.$row->customer->customer_id.'</a>': $row->customer_id;
+                    return isset($row->customer) ?  '<a title="View Advance Customer Details" class="user_link" href="'. route('advance-customer-details',['id' => $row->slug]) .'"> '.$row->customer->customer_id.'</a>': $row->customer_id;
                 })
                 ->addColumn('customer_name',function($row){
                     // return  '<div class="Trial_Image">
@@ -261,7 +261,7 @@ class AdvanceCustomerController extends Controller
                    })
                     ->addColumn ('action',function($row){
                         return  '<div class="table_view_icon">
-                                <a class="view_icon_table"
+                                <a title="Print Bill Detail" class="view_icon_table"
                                     onclick="openBillModal(\''.$row->getOrder->slug.'\')">
                                     <img src="'. url('/assets/images/printer.svg') .'"
                                         alt="view-icon">

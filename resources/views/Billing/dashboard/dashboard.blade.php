@@ -25,14 +25,14 @@
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
-                                <button type="button" class="add_btn" onclick="resetFilter(event)" style="background-color: #e11b1b !important">Reset</button>
-                                <button type="button" id="sendDate" class="add_btn ml-2">Submit</button>
+                                <button title="Reset Filter" type="button" class="add_btn" onclick="resetFilter(event)" style="background-color: #e11b1b !important">Reset</button>
+                                <button title="Submit Filter" type="button" id="sendDate" class="add_btn ml-2">Submit</button>
                             </div>
                         </div>
                         <input type="hidden" id="current_date" value="{{date('Y-m-d',strtotime(now()))}}">
                         <div class="row mb-3">
                             <div class="col-md-6 col-lg-4 col-sm-6 col-12">
-                                <a href="{{ route('cash-listing') }}" class="billing_cash_box">
+                                <a title="View Cash Listing" href="{{ route('cash-listing') }}" class="billing_cash_box">
                                     <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Cash</p>
@@ -41,7 +41,7 @@
                                 </a>
                             </div>
                             <div class="col-md-6 col-lg-4 col-sm-6 col-12">
-                                <a href="{{ route('card-listing') }}" class="billing_cash_box billing_card_box">
+                                <a title="View Card Listing" href="{{ route('card-listing') }}" class="billing_cash_box billing_card_box">
                                     <img src="{{ url('/assets/images/card.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Card</p>
@@ -50,10 +50,10 @@
                                 </a>
                             </div>
                             <div class="col-md-6 col-lg-4 col-sm-6 col-12">
-                                <a href="{{route('upi-listing')}}" class="billing_cash_box billing_upi_box">
+                                <a title="View UPI Listing" href="{{route('upi-listing')}}" class="billing_cash_box billing_upi_box">
                                     <img src="{{ url('/assets/images/upi.svg') }}" alt="Cash Icon">
                                     <div>
-                                        <p>Upi</p>
+                                        <p>UPI</p>
                                         <h4 id="upi_payment">₹ {{isset($upiPayment) ? number_format($upiPayment,2) : 0}}</h4>
                                     </div>
                                 </a>
@@ -94,7 +94,7 @@
                         <div class="heading_box">
                             <h1>Petty Cash</h1>
                            <button id="open_petty_cash_modal" data-toggle="modal" data-target="#AddPettyCash" class="d-none"></button>
-                            <a onclick="openPettyModal()"  class="add_btn">+ Add</a>
+                            <a title="Add Today's Petty Cash" onclick="openPettyModal()"  class="add_btn">+ Add</a>
                         </div>
                         <div class="table_main_section">
                             <div class="row">
@@ -141,7 +141,7 @@
                                     <option value="">Please select payment method</option>
                                     <option value="cash">Cash</option>
                                     <option value="card">Card</option>
-                                    <option value="upi">Upi</option>
+                                    <option value="upi">UPI</option>
                                 </select>
                                 <p class="arror_text" id="petty_payment_method"></p>
                             </div>

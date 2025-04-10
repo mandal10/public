@@ -94,7 +94,7 @@ class AllCustomersController extends Controller
             {
                 $customersData = DataTables::of($customers)
                 ->editColumn('customer_id',function($row){
-                    return '<a class="user_link" href="'. route('customer-order-list',['id' => $row->slug]) .'"> '.$row->customer_id.'</a>';
+                    return '<a title="View Customer Order List" class="user_link" href="'. route('customer-order-list',['id' => $row->slug]) .'"> '.$row->customer_id.'</a>';
                 })
                 ->addColumn('customer_name',function($row){
                     // return  '<div class="Trial_Image">
@@ -170,7 +170,7 @@ class AllCustomersController extends Controller
             if ($request->ajax()) {
             $orderData = DataTables::of($orderSummary)
                             ->editColumn('order_no',function($row){
-                                        return '<a class="user_link" href="'.route('order-history-details',['id' => $row->slug]).'">'.$row->order_no.'</a>';
+                                        return '<a title="View Order History Details" class="user_link" href="'.route('order-history-details',['id' => $row->slug]).'">'.$row->order_no.'</a>';
                             })
                             ->editColumn('created_at',function($row){
                                 return date('d-m-Y',strtotime($row->created_at));

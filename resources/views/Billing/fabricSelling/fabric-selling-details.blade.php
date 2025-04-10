@@ -7,7 +7,7 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
-                        <a href="{{ route('fabric-selling') }}" class="back_arrow">
+                        <a title="Back" href="{{ route('fabric-selling') }}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
@@ -37,18 +37,18 @@
 
                             <button id="openOutStandingModal" data-toggle="modal" data-target="#Outstanding" class="d-none"></button>
                             <div class="date_filter_box mobile_responsive">
-                                <a class="Outstanding_btn" id="Outstanding_btn" onclick="getOuStanding(event,'{{$fabricCustomer->customer->slug}}','{{route('get-outstanding')}}')">
+                                <a title="View Outstanding Balance" class="Outstanding_btn" id="Outstanding_btn" onclick="getOuStanding(event,'{{$fabricCustomer->customer->slug}}','{{route('get-outstanding')}}')">
                                     Outstanding Bal. : {{isset($totalOutStanding) ? number_format($totalOutStanding,2) : 0}}
                                 </a>
                          
-                                            <a href="{{ route('billing-history',['id' => $fabricCustomer->customer->slug]) }}" class="add_btn">
+                                            <a title="View Bill History" href="{{ route('billing-history',['id' => $fabricCustomer->customer->slug]) }}" class="add_btn">
                                                 <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                                 Bill History
                                             </a>
                                         
 
                                 <div class="dropdown billing_history">
-                                    <button class=" dropdown-toggle" type="button" data-toggle="dropdown">
+                                    <button title="More Action" class=" dropdown-toggle" type="button" data-toggle="dropdown">
                                         <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
                                     </button>
                                     <div class="dropdown-menu order_history_drop">
@@ -312,7 +312,7 @@
                                         <div class="col-md-3 col-sm-3 col-3">
                                             <div class="payment_box" id="upi_pay" onclick="makeActiveUpi(this)">
                                                 <img src="{{ url('assets/images/upi.png') }}" alt="UPI">
-                                                <p>Upi</p>
+                                                <p>UPI</p>
                                             </div>
                                         </div>
                                         <div class="col-md-3 col-sm-3 col-3">
@@ -396,7 +396,7 @@
                     <div class="modal-content">
                         <div class="modal-header deleteModalHeader">
                             <h4 class="modal-title">Outstanding Balance</h4>
-                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            <button title="Close" type="button" class="close" data-dismiss="modal">&times;</button>
                         </div>
                         <div class="modal-body delete_modal_body">
                             <div class="row">

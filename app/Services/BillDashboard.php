@@ -105,7 +105,7 @@ class BillDashboard
                 return " ₹".$row->amount;
             })
             ->editColumn('payment_type',function($row){
-                return str()->ucfirst($row->payment_type);
+                return str()->ucfirst($row->payment_type)=='Upi'? strtoupper($row->payment_type) : str()->ucfirst($row->payment_type);
             })
             ->with(['cashPayment' => $cashPayment,'cardPayment' => $cardPayment,'upiPayment' => $upiPayment,'totalCredit' => $totalCredit,'totalExpenses' => isset($totalExpenses) ? $totalExpenses : 0,'totalClosingBalance' => isset($totalClosingBalance) ? $totalClosingBalance : 0])
             ->rawColumns(['amount','payment_type'])
