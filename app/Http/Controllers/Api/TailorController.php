@@ -56,7 +56,7 @@ class TailorController extends Controller
     public function index(Request $request)
     {
         try{
-            $tailorQuery = $this->tailor->select('id','name','contact','avtar')->latest();
+            $tailorQuery = $this->tailor->select('id','name','contact','avtar','machine_no')->latest();
             $serachKey = $request->search;
             if($serachKey){
                 $tailorQuery->where(function($tailorQuery) use ($serachKey){
@@ -72,6 +72,7 @@ class TailorController extends Controller
                                         'name'                       => $tailorDetail->name ??'',
                                         'contact'                    => $tailorDetail->contact ??'',
                                         'avtar'                      => $tailorDetail->avtar ??'',
+                                        'machine_no'                 => $tailorDetail->machine_no ??'',
                                       ];
             }
             return response()->json([
@@ -99,7 +100,7 @@ class TailorController extends Controller
     public function view($tailorId)
     {
         try{
-            $tailorDetails = $this->tailor->select('id','name','contact','avtar','adhaar','pan','extra_amount','adhaar_img')->whereId($tailorId)->first();
+            $tailorDetails = $this->tailor->select('id','name','contact','avtar','adhaar','pan','extra_amount','adhaar_img','machine_no')->whereId($tailorId)->first();
             if(!empty($tailorDetails)){
                 $data = [
                             'id'                         => $tailorDetails->id ??'',
@@ -110,6 +111,7 @@ class TailorController extends Controller
                             'pan'                        => $tailorDetails->pan ??'',
                             'extra_amount'               => $tailorDetails->extra_amount ??'',
                             'adhaar_img'                 => $tailorDetails->adhaar_img ??'',
+                            'machine_no'                 => $tailorDetails->machine_no ??'',
                         ];
                 return response()->json([
                                            'status_code'   => $this->success_code,
@@ -152,6 +154,7 @@ class TailorController extends Controller
                                 'extra_amount' => $request->extra_amount ?? 0,
                                 'avtar'        => $request->avtar ??"",
                                 'adhaar_img'   => $request->adhaar_img ??"",
+                                'machine_no'   => $request->machine_no ??"",
                              ];
             $this->tailor->create($tailorDetails);
             return response()->json([
