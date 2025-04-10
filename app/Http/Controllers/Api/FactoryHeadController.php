@@ -123,6 +123,8 @@ class FactoryHeadController extends Controller
                                         'order_by'           => ($orderlItemsDetail->item->getOrder->order_add_from == 1)  ? $orderlItemsDetail->item->getUserDetails->name." | Salesman" : $orderlItemsDetail->item->getUserDetails->name." | Measurment" ??'',
                                         'salesman_contact'   => $orderlItemsDetail->item->getUserDetails->contact ??'',
                                         'current_status'     => $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status) ??'',
+                                        'article_id'         => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getInventory->article_no : '-' ??'',
+                                        'booking_date'       => $orderlItemsDetail->created_at ??'',
                                     ];
             }
             return response()->json([
@@ -196,6 +198,8 @@ class FactoryHeadController extends Controller
                                         'current_status'     =>  $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status) ?? 'Factory Head',
                                         'pattern_cutter'     =>  $orderlItemsDetail->item->getUserpatternCutterDetail->name ?? '-',
                                         'garment_images'     => json_decode($orderlItemsDetail->item->garment_photo) ??'',
+                                        'article_id'         => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getInventory->article_no : '-' ??'',
+                                        'booking_date'       => $orderlItemsDetail->created_at ??'',
                                     ]; 
             }
             
