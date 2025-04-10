@@ -663,38 +663,42 @@ class InventoryController extends Controller
      * @param inventory id
      * @return response
      */
-    public function history($inventoryId)
+    public function history(Request $request)
     {
         try {
-            $getInventoryHistoryDetails  = $this->inventoryHistory->where('inventory_id', $inventoryId)->get();
-            if (count($getInventoryHistoryDetails)) {
+            $getInventoryHistoryDetails  = $this->inventoryHistory->where('inventory_id', $request->inventoryId)->latest();
+        
+                $startDate = $request->from;
+                $endDate = $request->to;
+                if(!empty($startDate) && !empty($endDate)){
+                    $getInventoryHistoryDetails->where(function($getInventoryHistoryDetails) use ($startDate,$endDate){
+                        $getInventoryHistoryDetails->whereDate('created_at', '>=', $startDate)
+                                            ->whereDate('created_at', '<=', $endDate);
+                    });
+                }
+                $getInventoryHistoryDetails = $getInventoryHistoryDetails->paginate($request->per_page,['*'],'page',$request->page_no);
+                
                 $historyDetails = [];
                 foreach ($getInventoryHistoryDetails as $getInventoryHistoryDetail) {
                     $historyDetails[] = [
-                        'id'         => $getInventoryHistoryDetail->id ?? '',
-                        'type'       => ($getInventoryHistoryDetail->type == 1) ? "ADDED" : ($getInventoryHistoryDetail->type == 2 ? "Restock" : ($getInventoryHistoryDetail->type == 3 ? "Dispatched" : ($getInventoryHistoryDetail->type == 4 ? "Good Return" : "Extra Fabric"))),
-                        'in_date'    => $getInventoryHistoryDetail->in_date ?? '',
-                        'out_date'   => $getInventoryHistoryDetail->out_date ?? '',
-                        'qty'        => $getInventoryHistoryDetail->qty ?? '',
-                        'total_qty'  => $getInventoryHistoryDetail->total_qty ?? '',
-                        'amount'     => $getInventoryHistoryDetail->amount ?? '',
-                        'customer_id' => ($getInventoryHistoryDetail->type == 3 && $getInventoryHistoryDetail->customer_id != Null) ? $getInventoryHistoryDetail->getCutomer->customer_id : "-" ?? '',
-                    ];
+                                            'id'         => $getInventoryHistoryDetail->id ?? '',
+                                            'type'       => ($getInventoryHistoryDetail->type == 1) ? "ADDED" : ($getInventoryHistoryDetail->type == 2 ? "Restock" : ($getInventoryHistoryDetail->type == 3 ? "Dispatched" : ($getInventoryHistoryDetail->type == 4 ? "Good Return" : "Extra Fabric"))),
+                                            'in_date'    => $getInventoryHistoryDetail->in_date ?? '',
+                                            'out_date'   => $getInventoryHistoryDetail->out_date ?? '',
+                                            'qty'        => $getInventoryHistoryDetail->qty ?? '',
+                                            'total_qty'  => $getInventoryHistoryDetail->total_qty ?? '',
+                                            'amount'     => $getInventoryHistoryDetail->amount ?? '',
+                                            'customer_id' => ($getInventoryHistoryDetail->type == 3 && $getInventoryHistoryDetail->customer_id != Null) ? $getInventoryHistoryDetail->getCutomer->customer_id : "-" ?? '',
+                                        ];
                 }
 
                 return response()->json([
                                             'status_code'  => $this->success_code,
                                             'status'       => $this->success,
-                                            'message'      => 'Inventory History Fetched Successfully !!',
+                                            'message'      => 'Inventory History Fetched Successfully.',
                                             'data'         => $historyDetails
                                         ], $this->success_code);
-            } else {
-                return response()->json([
-                                            'status_code'  => $this->error_code,
-                                            'status'       => $this->error,
-                                            'message'      => 'Inventory History Not Found !!',
-                                        ], $this->error_code);
-            }
+            
         } catch (\Throwable $e) {
             $this->logServices->createErrorLog("Get Inventory History Function" . $e->getMessage());
             return response()->json([
@@ -749,27 +753,37 @@ class InventoryController extends Controller
     public function inOutTransaction()
     {
         try {
-            $getTodayInventoryHistories = $this->inventoryHistory->whereDate('created_at', Carbon::today())->get();
+            #$getTodayInventoryHistories = $this->inventoryHistory->whereDate('created_at', Carbon::today())->get();
+            $getTodayInventoryHistories = $this->inventoryHistory->get();
             $getTodayInventoryHistories = $getTodayInventoryHistories->unique('inventory_id');
-
-            $inventoryHistory = [];
-            foreach ($getTodayInventoryHistories as $getTodayInventoryHistory) {
-
-                $inventoryHistory[] = [
-                                            'id'           => $getTodayInventoryHistory->id ?? '',
-                                            'inventory_id' => $getTodayInventoryHistory->inventory_id ?? '',
-                                            'mfid'         => $getTodayInventoryHistory->getInventory->mfid ?? '',
-                                            'article_no'   => $getTodayInventoryHistory->getInventory->article_no ?? '',
-                                            'image'        => json_decode($getTodayInventoryHistory->getInventory->images) ?? '',
-                                        ];
+            if(count($getTodayInventoryHistories)){
+                $inventoryHistory = [];
+                foreach ($getTodayInventoryHistories as $getTodayInventoryHistory) {
+    
+                    $inventoryHistory[] = [
+                                                'id'           => $getTodayInventoryHistory->id ?? '',
+                                                'inventory_id' => $getTodayInventoryHistory->inventory_id ?? '',
+                                                'mfid'         => $getTodayInventoryHistory->getInventory->mfid ?? '',
+                                                'article_no'   => $getTodayInventoryHistory->getInventory->article_no ?? '',
+                                                'image'        => json_decode($getTodayInventoryHistory->getInventory->images) ?? '',
+                                            ];
+                }
+    
+                return response()->json([
+                                            'status_code'  => $this->success_code,
+                                            'status'       => $this->success,
+                                            'message'      => 'Inventory History List !!',
+                                            'data'         => $inventoryHistory
+                                        ], $this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'No Inventory History Found !!',
+                                            'data'         => $inventoryHistory
+                                        ], $this->error_code);
             }
-
-            return response()->json([
-                                        'status_code'  => $this->success_code,
-                                        'status'       => $this->success,
-                                        'message'      => 'Today Inventory History List !!',
-                                        'data'         => $inventoryHistory
-                                    ], $this->success_code);
+            
         } catch (\Throwable $e) {
             $this->logServices->createErrorLog("In Out Inventory Transaction  Function" . $e->getMessage());
             return response()->json([
