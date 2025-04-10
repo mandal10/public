@@ -438,12 +438,22 @@ class FactoryHeadController extends Controller
      * @param
      * @return
      */
-    public function getTailorListFactoryHead()
+    public function getTailorListFactoryHead(Request $request)
     {
         try{
-            $tailorLists = $this->tailor->select('id','name','contact','machine_no','balance','avtar')->get();
-            $tailorData = [];
-            if(count($tailorLists)){
+            $tailorLists = $this->tailor->select('id','name','contact','machine_no','balance','avtar')->latest();
+                
+                $search = $request->search ??'';
+                if($search){
+                    $tailorLists->where(function($tailorLists) use($search){
+                            $tailorLists->where('name','like',"%{$search}%")
+                                        ->orWhere('contact','like',"%{$search}%")
+                                        ->orWhere('machine_no','like',"%{$search}%");
+                    });
+                }
+                $tailorLists = $tailorLists->paginate($request->per_page,['*'],'page',$request->page_no);
+
+                $tailorData = [];
                 foreach($tailorLists as $tailorList){
                     $tailorAssignItemCount = $this->orderDetail->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')
                                                                 ->where('order_details.assign_to',$tailorList->id)
@@ -466,15 +476,6 @@ class FactoryHeadController extends Controller
                                             'tailors'        => $tailorData ??"",
                                             'totalTailors'   => count($tailorLists)
                                         ],$this->success_code);
-            }else{
-                return response()->json([
-                                            'status_code'    => $this->error_code,
-                                            'status'         => $this->error,
-                                            'message'        => 'No Tailor Found.', 
-                                            'tailors'        => $tailorData ??"",
-                                            'totalTailors'   => 0 ??''
-                                        ],$this->error_code);
-            }
 
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get all tailor with assign item count in Factory Head App -".$e->getMessage()); 
