@@ -459,37 +459,46 @@ class InventoryController extends Controller
         try {
             $getInventoryDetails = $this->inventory->where('qr_code', $qrcode)->first();
             if (!empty($getInventoryDetails)) {
-                $articleDetails = [
-                    'id'                => $getInventoryDetails->id ?? '',
-                    'vendor_id'         => $getInventoryDetails->vendor_id ?? '',
-                    'article_no'        => $getInventoryDetails->article_no ?? '',
-                    'item_id'           => $getInventoryDetails->item_id ?? '',
-                    'item_name'         => $getInventoryDetails->getItem->name ?? '',
-                    'mfid'              => $getInventoryDetails->mfid ?? '',
-                    'qty'               => $getInventoryDetails->qty ?? '',
-                    'qr_code'           => $getInventoryDetails->qr_code ?? '',
-                    'alert_level'       => $getInventoryDetails->alert_level ?? '',
-                    'alert_status'      => $getInventoryDetails->alert_status ?? 0,
-                    'buying_price'      => $getInventoryDetails->buying_price ?? '',
-                    'selling_price'     => $getInventoryDetails->selling_price ?? '',
-                    'margin_by_time'    => $getInventoryDetails->margin_by_time ?? '',
-                    'margin_by_amount'  => $getInventoryDetails->margin_by_amount ?? '',
-                    'block_no'          => $getInventoryDetails->block_no ?? '',
-                    'article_image'     => json_decode($getInventoryDetails->images) ?? '',
-                    'basePath'          => $this->imageBaseurl ?? '',
-                ];
-                return response()->json([
-                    'status_code'  => $this->success_code,
-                    'status'       => $this->success,
-                    'message'      => 'Article Fetched Successfully !!',
-                    'data'         => $articleDetails
-                ], $this->success_code);
+                if($getInventoryDetails->status == 1){
+                    $articleDetails = [
+                                        'id'                => $getInventoryDetails->id ?? '',
+                                        'vendor_id'         => $getInventoryDetails->vendor_id ?? '',
+                                        'article_no'        => $getInventoryDetails->article_no ?? '',
+                                        'item_id'           => $getInventoryDetails->item_id ?? '',
+                                        'item_name'         => $getInventoryDetails->getItem->name ?? '',
+                                        'mfid'              => $getInventoryDetails->mfid ?? '',
+                                        'qty'               => $getInventoryDetails->qty ?? '',
+                                        'qr_code'           => $getInventoryDetails->qr_code ?? '',
+                                        'alert_level'       => $getInventoryDetails->alert_level ?? '',
+                                        'alert_status'      => $getInventoryDetails->alert_status ?? 0,
+                                        'buying_price'      => $getInventoryDetails->buying_price ?? '',
+                                        'selling_price'     => $getInventoryDetails->selling_price ?? '',
+                                        'margin_by_time'    => $getInventoryDetails->margin_by_time ?? '',
+                                        'margin_by_amount'  => $getInventoryDetails->margin_by_amount ?? '',
+                                        'block_no'          => $getInventoryDetails->block_no ?? '',
+                                        'article_image'     => json_decode($getInventoryDetails->images) ?? '',
+                                        'basePath'          => $this->imageBaseurl ?? '',
+                                    ];
+                    return response()->json([
+                                                'status_code'  => $this->success_code,
+                                                'status'       => $this->success,
+                                                'message'      => 'Article Fetched Successfully !!',
+                                                'data'         => $articleDetails
+                                            ], $this->success_code);
+                }else{
+                    return response()->json([
+                                                'status_code'  => $this->error_code,
+                                                'status'       => $this->error,
+                                                'message'      => 'Article is Deactivated !!',
+                                            ], $this->error_code);
+                }
+                
             } else {
                 return response()->json([
-                    'status_code'  => $this->error_code,
-                    'status'       => $this->error,
-                    'message'      => 'Article Not Found !!',
-                ], $this->error_code);
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Article Not Found !!',
+                                        ], $this->error_code);
             }
         } catch (\Throwable $e) {
             $this->logServices->createErrorLog("Get Restock Article details Function" . $e->getMessage());
