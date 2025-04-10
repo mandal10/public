@@ -98,7 +98,7 @@ class Notification_history{
     public static function ordercreated($orderId)
     {
         try{
-            $getOrderDetails = OrderDetai::where('order_id',$orderId)->get();
+            $getOrderDetails = OrderDetail::where('order_id',$orderId)->get();
             if(count($getOrderDetails)){
                 foreach($getOrderDetails as $getOrderDetail){
                     
