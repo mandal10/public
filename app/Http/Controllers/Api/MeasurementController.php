@@ -226,7 +226,7 @@ class MeasurementController extends Controller
             'user_id' => 'required|exists:users,id',
             // 'order_id' => 'required|exists:orders,id', 
             'item_lenght' => 'required|array',
-            'item_lenght.*' => 'required|numeric',
+            'item_lenght.*' => 'required',
         ]);
 
         if ($validator->fails()) {
