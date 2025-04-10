@@ -281,7 +281,7 @@ class QualityController extends Controller
                     $allMeasuremetDetails = [
                         'body_type' => $body_type,
                         'Body_measurement' => $measurementDetails,
-                        'length' => $length,
+                       'lenght' => $length->value ?? 'N/A',
                         'measurement_image' => $measurementImage,
                         'measuremet_audio' => $measurementaudio
                     ];
