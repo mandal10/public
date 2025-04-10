@@ -320,6 +320,7 @@ Route::get('order-item-histoory',[Fabriccollectorcontroller::class,'getHistoryOr
 // Route::get('order-item-reciving-update',[Fabriccollectorcontroller::class,'recivedOrderList']);
 Route::get('order-item-reciving-update-list/{qr}',[Fabriccollectorcontroller::class,'recivedOrderList']);
 Route::post('patterncutter-assing',[Fabriccollectorcontroller::class,'patternCutterAssign']);
+Route::get('patterncutter-list/{itemid}',[Fabriccollectorcontroller::class,'patternCutterList']);
 
 /*-------------------------------------------------------trims route------------------------------------*/
 Route::get('order-item-trims',[trimsController::class,'punchOrderListTrims']);
