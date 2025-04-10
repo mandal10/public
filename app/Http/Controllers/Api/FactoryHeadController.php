@@ -271,7 +271,7 @@ class FactoryHeadController extends Controller
                                             'garment_video'           => json_decode($getOrderItem->garment_video) ??'',
                                             'garment_audio'           => json_decode($getOrderItem->garment_audio) ??'',
                                             ];
-                            $getTailors = $this->tailor->select('id','name','extra_amount')->where('status',1)->get();
+                            $getTailors = $this->tailor->select('id','name','extra_amount','machine_no')->where('status',1)->get();
                             return response()->json([
                                                         'status_code'   => $this->success_code,
                                                         'status'        => $this->success,

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Run the migrations. 
      */
     public function up(): void
     {
@@ -25,6 +25,7 @@ return new class extends Migration
             $table->string('adhaar_img')->nullable()->index();
             $table->integer('extra_amount')->default(0)->comment('extra bonus amount')->index();
             $table->string('balance')->default(0)->comment('total incentive or extra bonus amount')->index();
+            $table->string('machine_no')->comment('tailor machine_no')->nullable()->index();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
             $table->integer('deleted_by')->nullable()->index();
