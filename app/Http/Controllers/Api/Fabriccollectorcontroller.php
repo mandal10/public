@@ -460,6 +460,7 @@ class Fabriccollectorcontroller extends Controller
                         'fabric_image'   => $imageUrl ?? 'N/A',
                         'order_by'       => ($orderStatus->ordersdetail->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
                         'assigned_pattern_cutter' => optional($orderStatus->item->getUserpatternCutterDetail)->name ?? 'N/A',
+                        'order_id'=>optional($orderStatus)->order_id,
                         'reassign_pattern_cutter' => ($orderStatus->pattern_cutter_status == 1 || $orderStatus->pattern_cutter_status == 2)
                     ];
                 });
