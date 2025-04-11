@@ -15,7 +15,7 @@
                                 @if(isset($customer) && ($customer->avtar == null || $customer->avtar == ''))
                                 <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
                                 @else
-                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}"  alt="">
+                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}"  alt="" style="cursor:pointer;" onclick="imageEnlarge(this.src)">
                                 @endif
                                 <div>
                                     <h3>{{isset($customer) ? $customer->name : 'Customer'}}</h3>
@@ -49,6 +49,16 @@
                                 </div>
                             </div>
                         </div>
+
+                             {{-- image enlarge --}}
+                             <button id="openImageEnlarge" data-toggle="modal" data-target="#imageModal" class="d-none"></button>
+                             <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+                                 <div class="modal-dialog modal-dialog-centered modal-lg popup_img">
+                                     <img id="modalImage"  src="" style="max-width: 100%; max-height: 80vh;">
+                                 </div>
+                             </div>
+     
+
                         <input type="hidden" name="total_payment_of_orders" id="total_payment_of_orders" value="{{isset($customer) ? (int)$customer->total_order_pay_amount : 0 }}">
                         <input type="hidden" name='pending_pay' id="pending_pay" value="">
                         <input type="hidden" name='fabric_pending_pay' id="fabric_pending_pay" value="">
@@ -520,4 +530,11 @@
                     });
         }
 </script>
+<script>
+    function imageEnlarge(src)
+    {
+        $("#modalImage").attr("src",src);
+        $("#openImageEnlarge").click();
+    }
+   </script>
 @endsection
