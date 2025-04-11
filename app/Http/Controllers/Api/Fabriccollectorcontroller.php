@@ -304,6 +304,8 @@ class Fabriccollectorcontroller extends Controller
                         foreach ($details as $da) {
                             $upper_body[$da->key] = $da->value;
                         }
+                    }else{
+                        $upper_body = "";
                     }
                     $data = [
                         'order_id' => $query->order_id,
