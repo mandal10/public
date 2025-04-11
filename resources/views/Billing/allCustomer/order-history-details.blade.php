@@ -27,6 +27,51 @@
                                 </div>
                         </div>
 
+                             {{-- Outstanding Balance --}}
+      <button id="openOutStandingModal" data-toggle="modal" data-target="#Outstanding" class="d-none"></button>
+      <div class="modal" id="Outstanding">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header deleteModalHeader">
+                    <h4 class="modal-title">Outstanding Balance</h4>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body delete_modal_body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="Outstanding_heading">
+                                <h3>Outstanding Balance</h3>
+                                <p id="t_outStand">1,00,000</p>
+                            </div>
+
+                        </div>
+                        <div class="col-md-6 col-lg-6">
+                            <div class="billing_cash_box btn_right">
+                                <div style="display: flex;align-aitems:center;">
+                                    <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
+                                    <div>
+                                        <p>Current Amount</p>
+                                        <h4 id="runningDues">₹15000</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-lg-6">
+                            <div class="billing_cash_box billing_outstanding_box">
+                                <img src="{{ url('/assets/images/outstanding.svg') }}" alt="Cash Icon">
+                                <div>
+                                    <p>Credit Amount</p>
+                                    <h4 id="deliveredDues">₹85000</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+                        {{-- image enlarge --}}
                         <button id="openImageEnlarge" data-toggle="modal" data-target="#imageModal" class="d-none"></button>
                         <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
                             <div class="modal-dialog modal-dialog-centered modal-lg popup_img">
@@ -36,7 +81,7 @@
 
 
                         <div class="date_filter_box mobile_responsive">
-                            <a title="View Outstanding Balance " class="Outstanding_btn" id="Outstanding_btn">
+                            <a title="View Outstanding Balance " class="Outstanding_btn" id="Outstanding_btn" onclick="getOuStanding(event,'{{$order->customer->slug}}','{{route('get-outstanding')}}')">
                                 Outstanding Bal. : ₹{{isset($outStandingBalance) ? number_format($outStandingBalance) : 0 }}
                             </a>
                             <a title="View Bill History" href="{{ route('billing-history',['id' => $order->customer->slug]) }}" class="add_btn">
@@ -799,8 +844,11 @@
             </div>
         </div>
     </div>
+
+ 
    
 </section>
+<script src="{{asset('assets/js/outstanding.js')}}"></script>
 <script>
     function submitAmount(that)
     {
@@ -924,4 +972,5 @@
         $("#openImageEnlarge").click();
     }
    </script>
+
 @endsection
