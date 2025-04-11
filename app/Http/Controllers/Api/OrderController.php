@@ -188,20 +188,30 @@ class OrderController extends Controller
     public function getSalesmanCustomerOrder(Request $request,$salesmanId)
     {
         try{
-            $orderQuery = $this->order->join('customers','orders.customer_id','=','customers.id')
-                                      ->select('orders.id as orders_id','orders.customer_id as customer_id','orders.added_by as orders_added_by','orders.created_at as created_at','orders.order_add_from')
-                                      ->where([
-                                                'orders.added_by'                   => $salesmanId,
-                                                'orders.advance_payment_status'     => 1,
-                                                'customers.is_measurment_done_once' => 1,
-                                                'orders.order_add_from'             => 1,
-                                                'orders.status'                     => 0,#0 means pending order
-                                              ])->latest();
+            // $orderQuery = $this->order->join('customers','orders.customer_id','=','customers.id')
+            //                           ->select('orders.id as orders_id','orders.customer_id as customer_id','orders.added_by as orders_added_by','orders.created_at as created_at','orders.order_add_from')
+            //                           ->where([
+            //                                     'orders.added_by'                   => $salesmanId,
+            //                                     'orders.advance_payment_status'     => 1,
+            //                                     'customers.is_measurment_done_once' => 1,
+            //                                     'orders.order_add_from'             => 1,
+            //                                     'orders.status'                     => 0,#0 means pending order
+            //                                   ])->latest();
+
+            $orderQuery = $this->orderItemStatus->join('order_details','order_details.id','=','order_item_statuses.item_id')
+                                              ->join('customers','customers.id','=','order_item_statuses.customer_id')
+                                              ->whereIn('order_item_statuses.inventory_status',[1,2,3])
+                                              ->where('order_details.added_by', $salesmanId)
+                                              ->groupBy('order_details.order_id')
+                                              ->select('order_item_statuses.*')
+                                              ->latest('order_details.created_at');
+
             $searchKey = $request->search;
             if($searchKey){
                 $orderQuery->where(function($orderQuery) use ($searchKey){
                     $orderQuery->where('customers.customer_id','like',"%{$searchKey}%")
-                    ->orWhere('customers.name','like',"%{$searchKey}%");
+                              ->orWhere('customers.contact','like',"%{$searchKey}%")
+                              ->orWhere('customers.name','like',"%{$searchKey}%");
                 });
             }
             
@@ -211,10 +221,10 @@ class OrderController extends Controller
             foreach($getOrders as $getOrder){
 
                 $customerOrderData[] = [
-                                            'id'            =>$getOrder->orders_id ??'',
-                                            'name'          =>$getOrder->getCustomer->name ??'',
-                                            'customer_id'   =>$getOrder->getCustomer->customer_id ??'',
-                                            'avtar'          =>$getOrder->getCustomer->avtar ??'',
+                                            'id'            =>$getOrder->order_id ??'',
+                                            'name'          =>$getOrder->customer->name ??'',
+                                            'customer_id'   =>$getOrder->customer->customer_id ??'',
+                                            'avtar'          =>$getOrder->customer->avtar ??'',
                                             'created_at'    =>Carbon::parse($getOrder->getRawOriginal('created_at'))->diffForHumans(['options'=>Carbon::ONE_DAY_WORDS]),
                                        ];
             }
@@ -1690,12 +1700,21 @@ class OrderController extends Controller
     public function getSalesmanCustomerDeliveredOrder(Request $request,$salesmanId)
     {
         try{
-            $orderQuery = $this->order->join('customers','orders.customer_id','=','customers.id')
-                                      ->select('orders.id as orders_id','orders.customer_id as customer_id','orders.added_by as orders_added_by','orders.created_at as created_at','orders.order_add_from')
-                                      ->where([
-                                                'orders.added_by'                   => $salesmanId,
-                                                'orders.status'                     => 1,#0 means pending order, 1 for delivered
-                                              ])->latest();
+            // $orderQuery = $this->order->join('customers','orders.customer_id','=','customers.id')
+            //                           ->select('orders.id as orders_id','orders.customer_id as customer_id','orders.added_by as orders_added_by','orders.created_at as created_at','orders.order_add_from')
+            //                           ->where([
+            //                                     'orders.added_by'                   => $salesmanId,
+            //                                     'orders.status'                     => 1,#0 means pending order, 1 for delivered
+            //                                   ])->latest();
+
+            $orderQuery = $this->orderItemStatus->join('order_details','order_details.id','=','order_item_statuses.item_id')
+                                              ->join('customers','customers.id','=','order_item_statuses.customer_id')
+                                              ->where('order_item_statuses.inventory_status',4)
+                                              ->where('order_details.added_by', $salesmanId)
+                                              ->groupBy('order_details.order_id')
+                                              ->select('order_item_statuses.*')
+                                              ->latest('order_details.created_at');
+
             $searchKey = $request->search;
             if($searchKey){
                 $orderQuery->where(function($orderQuery) use ($searchKey){
@@ -1710,10 +1729,10 @@ class OrderController extends Controller
             foreach($getOrders as $getOrder){
 
                 $customerOrderData[] = [
-                                            'id'            =>$getOrder->orders_id ??'',
-                                            'name'          =>$getOrder->getCustomer->name ??'',
-                                            'customer_id'   =>$getOrder->getCustomer->customer_id ??'',
-                                            'avtar'          =>$getOrder->getCustomer->avtar ??'',
+                                            'id'            =>$getOrder->order_id ??'',
+                                            'name'          =>$getOrder->customer->name ??'',
+                                            'customer_id'   =>$getOrder->customer->customer_id ??'',
+                                            'avtar'          =>$getOrder->customer->avtar ??'',
                                             'created_at'    =>Carbon::parse($getOrder->getRawOriginal('created_at'))->diffForHumans(['options'=>Carbon::ONE_DAY_WORDS]),
                                        ];
             }
@@ -1744,7 +1763,7 @@ class OrderController extends Controller
         try{
             $getOrderDetails = $this->orderDetail->where('order_id',$orderId)->get();
             if(count($getOrderDetails)){
-                $getOrders = $this->order->where(['id'=>$orderId,'status'=>1])->first();
+                $getOrders = $this->order->where('id',$orderId)->first();
                 if(!empty($getOrders)){
                     $customerData =[
                                         'name'         => $getOrders->getCustomer->name??'',
