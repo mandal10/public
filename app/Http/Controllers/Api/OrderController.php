@@ -127,24 +127,28 @@ class OrderController extends Controller
             $users = $usersQuery->paginate($request->per_page,['*'],'page',$request->page_no);
             $userData= [];
             foreach($users as $user){
+
+                $newOrderCount = $this->orderItemStatus->join('order_details','order_details.id','=','order_item_statuses.item_id')
+                                                        ->join('customers','customers.id','=','order_item_statuses.customer_id')
+                                                        ->whereIn('order_item_statuses.inventory_status',[1,2,3])
+                                                        ->where([
+                                                                        'order_details.added_by' => $user->id,
+                                                                        'customers.is_measurment_done_once' => 1,
+                                                            ])->groupBy('order_details.order_id')
+                                                            ->count();
+
                 $orderCount = $this->order->where('added_by',$user->id)->count(); 
                 $latestOrder = $this->order->where('added_by',$user->id)->latest()->first();
-                // $newOrderCount1 = $this->order->where([
-                //                                         'added_by'              =>$user->id,
-                //                                         'advance_payment_status'=>1,
-                //                                         'measurment_status'     =>1,
-                //                                         'status'                =>0,
-                //                                         'order_add_from'        =>1
-                //                                       ])->count(); 
-                $newOrderCount = $this->order->join('customers','orders.customer_id','=','customers.id')
-                                        ->where([
-                                                    'orders.added_by'                   => $user->id,
-                                                    'orders.advance_payment_status'     => 1,
-                                                    'customers.is_measurment_done_once' => 1,
-                                                    'orders.order_add_from'             => 1,
-                                                    'orders.status'                     => 0,#0 means pending order 1 for delivedred
-                                                ])->count();
-                if(!empty($latestOrder)){
+
+                // $newOrderCount = $this->order->join('customers','orders.customer_id','=','customers.id')
+                //                         ->where([
+                //                                     'orders.added_by'                   => $user->id,
+                //                                     'orders.advance_payment_status'     => 1,
+                //                                     'customers.is_measurment_done_once' => 1,
+                //                                     'orders.order_add_from'             => 1,
+                //                                     'orders.status'                     => 0,#0 means pending order 1 for delivedred
+                //                                 ])->count();
+                if(!empty($newOrderCount)){
 
                     $userData[] = [
                                     'id'            => $user->id ??'',

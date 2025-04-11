@@ -54,7 +54,8 @@ class CustomerController extends Controller
             if($serachKey){
                 $customerQuery->where(function($customerQuery) use ($serachKey){
                     $customerQuery->where('name','like',"%{$serachKey}%")
-                    ->orWhere('customer_id','like',"%{$serachKey}%");
+                                  ->orWhere('contact','like',"%{$serachKey}%")
+                                  ->orWhere('customer_id','like',"%{$serachKey}%");
                 });
             }
             $customerDetails = $customerQuery->paginate($request->per_page,['*'],'page',$request->page_no);
