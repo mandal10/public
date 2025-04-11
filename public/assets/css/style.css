@@ -1531,6 +1531,10 @@ a.dt-button span {
     opacity: 0;
 }
 
+#DataTables_Table_0_filter input {
+
+    padding: 5px 15px !important;
+}
 .btnCal-click::-webkit-inner-spin-button {
     -webkit-appearance: none;
 }
