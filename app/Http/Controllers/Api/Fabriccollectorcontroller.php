@@ -201,7 +201,7 @@ class Fabriccollectorcontroller extends Controller
                             $upper_body[$da->key] = $da->value;
                         }
                     }else{
-                        $upper_body = (array) $upper_body;
+                        $upper_body = "";
                     }
                     $data = [
                         'order_id' => $query->order_id,
