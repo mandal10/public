@@ -203,6 +203,7 @@ class OrderController extends Controller
                                               ->whereIn('order_item_statuses.inventory_status',[1,2,3])
                                               ->where('order_details.added_by', $salesmanId)
                                               ->groupBy('order_details.order_id')
+                                              ->select('order_item_statuses.*')
                                               ->latest('order_details.created_at');
 
             $searchKey = $request->search;
@@ -220,7 +221,7 @@ class OrderController extends Controller
             foreach($getOrders as $getOrder){
 
                 $customerOrderData[] = [
-                                            'id'            =>$getOrder->orders_id ??'',
+                                            'id'            =>$getOrder->order_id ??'',
                                             'name'          =>$getOrder->customer->name ??'',
                                             'customer_id'   =>$getOrder->customer->customer_id ??'',
                                             'avtar'          =>$getOrder->customer->avtar ??'',
@@ -1699,12 +1700,21 @@ class OrderController extends Controller
     public function getSalesmanCustomerDeliveredOrder(Request $request,$salesmanId)
     {
         try{
-            $orderQuery = $this->order->join('customers','orders.customer_id','=','customers.id')
-                                      ->select('orders.id as orders_id','orders.customer_id as customer_id','orders.added_by as orders_added_by','orders.created_at as created_at','orders.order_add_from')
-                                      ->where([
-                                                'orders.added_by'                   => $salesmanId,
-                                                'orders.status'                     => 1,#0 means pending order, 1 for delivered
-                                              ])->latest();
+            // $orderQuery = $this->order->join('customers','orders.customer_id','=','customers.id')
+            //                           ->select('orders.id as orders_id','orders.customer_id as customer_id','orders.added_by as orders_added_by','orders.created_at as created_at','orders.order_add_from')
+            //                           ->where([
+            //                                     'orders.added_by'                   => $salesmanId,
+            //                                     'orders.status'                     => 1,#0 means pending order, 1 for delivered
+            //                                   ])->latest();
+
+            $orderQuery = $this->orderItemStatus->join('order_details','order_details.id','=','order_item_statuses.item_id')
+                                              ->join('customers','customers.id','=','order_item_statuses.customer_id')
+                                              ->where('order_item_statuses.inventory_status',4)
+                                              ->where('order_details.added_by', $salesmanId)
+                                              ->groupBy('order_details.order_id')
+                                              ->select('order_item_statuses.*')
+                                              ->latest('order_details.created_at');
+
             $searchKey = $request->search;
             if($searchKey){
                 $orderQuery->where(function($orderQuery) use ($searchKey){
@@ -1719,7 +1729,7 @@ class OrderController extends Controller
             foreach($getOrders as $getOrder){
 
                 $customerOrderData[] = [
-                                            'id'            =>$getOrder->orders_id ??'',
+                                            'id'            =>$getOrder->order_id ??'',
                                             'name'          =>$getOrder->getCustomer->name ??'',
                                             'customer_id'   =>$getOrder->getCustomer->customer_id ??'',
                                             'avtar'          =>$getOrder->getCustomer->avtar ??'',
