@@ -1763,7 +1763,7 @@ class OrderController extends Controller
         try{
             $getOrderDetails = $this->orderDetail->where('order_id',$orderId)->get();
             if(count($getOrderDetails)){
-                $getOrders = $this->order->where(['id'=>$orderId,'status'=>1])->first();
+                $getOrders = $this->order->where('id',$orderId)->first();
                 if(!empty($getOrders)){
                     $customerData =[
                                         'name'         => $getOrders->getCustomer->name??'',
