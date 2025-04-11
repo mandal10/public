@@ -201,16 +201,15 @@ class OrderController extends Controller
             $orderQuery = $this->orderItemStatus->join('order_details','order_details.id','=','order_item_statuses.item_id')
                                               ->join('customers','customers.id','=','order_item_statuses.customer_id')
                                               ->whereIn('order_item_statuses.inventory_status',[1,2,3])
-                                              ->where([
-                                                        'order_details.added_by' => $salesmanId,
-                                                      ])->groupBy('order_details.order_id')
-                                                          ->latest('order_details.created_at');
+                                              ->where('order_details.added_by', $salesmanId)
+                                              ->groupBy('order_details.order_id')
+                                              ->latest('order_details.created_at');
 
             $searchKey = $request->search;
             if($searchKey){
                 $orderQuery->where(function($orderQuery) use ($searchKey){
                     $orderQuery->where('customers.customer_id','like',"%{$searchKey}%")
-                              ->orWhere('customers.contact','like',"%{$searchKey}%");
+                              ->orWhere('customers.contact','like',"%{$searchKey}%")
                               ->orWhere('customers.name','like',"%{$searchKey}%");
                 });
             }
