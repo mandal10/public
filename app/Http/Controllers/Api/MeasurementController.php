@@ -313,7 +313,7 @@ class MeasurementController extends Controller
             // 'order_id' => 'required|integer|exists:orders,id', 
             'user_id' => 'required|integer|exists:users,id',
             'body_details' => 'required|array',
-            'body_details.*' => 'required|numeric',
+            'body_details.*' => 'required',
         ]);
 
         // If validation fails, return the first error message
@@ -396,7 +396,7 @@ class MeasurementController extends Controller
             // 'order_id' => 'required|exists:orders,id',  
             'user_id' => 'required|exists:users,id',  
             'body_details' => 'required|array',  
-            'body_details.*' => 'required|numeric',
+            'body_details.*' => 'required',
         ]);
         if ($validator->fails()) {
             $firstError = $validator->errors()->first();  
