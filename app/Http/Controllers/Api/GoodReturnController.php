@@ -428,6 +428,9 @@ class GoodReturnController extends Controller
     {
         try{
             DB::beginTransaction();
+            $getFyYear = $this->getFinancialYear();
+            $getBillCount = $this->goodReturn->where('invoice_fy',$getFyYear)->count();
+
             $billDetail =   [
                                 'slug'                  => $this->slugServices->smallSlug() ??'',
                                 'vendor_id'             => $request->vendor_id ??'',
@@ -445,6 +448,8 @@ class GoodReturnController extends Controller
                                 'packing'               => $request->packing ?? 0,
                                 'other_charges'         => $request->other_charges ?? 0,
                                 'net_amount'            => $request->net_amount ??'',
+                                'invoice_number'        => $getBillCount + 1 ?? 0,
+                                'invoice_fy'            => $getFyYear ?? '',
                                 'added_by'              => $this->apiMaskedServices->userId() ??'',
                           ];
             $goodReturnData = $this->goodReturn->create($billDetail);
@@ -857,7 +862,7 @@ class GoodReturnController extends Controller
      */
     public function getGenerateGRBill($goodReturnId)
     {
-        try{
+        try{ 
             $getGoodReturns = $this->goodReturn->whereId($goodReturnId)->first();
             if(!empty($getGoodReturns)){
                 $getGoodReturnDetails = $getGoodReturns->goodReturnDetail()->get();
@@ -906,6 +911,7 @@ class GoodReturnController extends Controller
                                             'message'            => 'Good Return Bill.', 
                                             'data'               => $data,
                                             'billDetails'        => $billDetail,
+                                            
                                         ],$this->success_code);   
             }else{
                 return response()->json([
@@ -916,6 +922,35 @@ class GoodReturnController extends Controller
             }
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Good return Bill details list ".$e->getMessage().'-'.$e->getLine()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    public function getFinancialYear(){
+        try{    
+                #Get current month
+                $currentMonth = Carbon::now()->month; 
+
+                #If the current month is before April, the financial year started last year
+                if ($currentMonth < 4) {
+                    #Subtract a year
+                    $financialYearStart = Carbon::now()->subYear()->format('Y');  
+                    #Current year as the end
+                    $financialYearEnd = Carbon::now()->format('Y');  
+                } else {
+                    #Current year as the start
+                    $financialYearStart = Carbon::now()->format('Y');  
+                    #Add one year
+                    $financialYearEnd = Carbon::now()->addYear()->format('Y'); 
+                }
+                return $financialYearStart.'-'.$financialYearEnd;
+
+        }catch(){
+            $this->logServices->createErrorLog("Get Financial Year for Bill - ".$e->getMessage().'-'.$e->getLine()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
