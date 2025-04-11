@@ -1730,9 +1730,9 @@ class OrderController extends Controller
 
                 $customerOrderData[] = [
                                             'id'            =>$getOrder->order_id ??'',
-                                            'name'          =>$getOrder->getCustomer->name ??'',
-                                            'customer_id'   =>$getOrder->getCustomer->customer_id ??'',
-                                            'avtar'          =>$getOrder->getCustomer->avtar ??'',
+                                            'name'          =>$getOrder->customer->name ??'',
+                                            'customer_id'   =>$getOrder->customer->customer_id ??'',
+                                            'avtar'          =>$getOrder->customer->avtar ??'',
                                             'created_at'    =>Carbon::parse($getOrder->getRawOriginal('created_at'))->diffForHumans(['options'=>Carbon::ONE_DAY_WORDS]),
                                        ];
             }
