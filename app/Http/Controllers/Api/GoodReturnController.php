@@ -448,7 +448,7 @@ class GoodReturnController extends Controller
                                 'packing'               => $request->packing ?? 0,
                                 'other_charges'         => $request->other_charges ?? 0,
                                 'net_amount'            => $request->net_amount ??'',
-                                'invoice_number'        => $getBillCount + 1 ?? 0,
+                                'invoice_number'        => $getBillCount + 1 ?? '',
                                 'invoice_fy'            => $getFyYear ?? '',
                                 'added_by'              => $this->apiMaskedServices->userId() ??'',
                           ];
