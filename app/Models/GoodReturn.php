@@ -15,6 +15,7 @@ class GoodReturn extends Model
 
     protected $fillable = [
                             'slug',
+                            'gr_number',
                             'vendor_id',
                             'transport_id',
                             'e_way_bill',
@@ -65,6 +66,16 @@ class GoodReturn extends Model
     {
        return $this->hasMany(GoodReturnDetails::class,'good_return_id','id');
     } 
+
+    /**
+     * @method Get transporter Details
+     * @param
+     * @return detail
+     */
+    public function getTransport():BelongsTo
+    {
+        return $this->belongsTo(Transport::class, 'transport_id');
+    }
 }
 
 

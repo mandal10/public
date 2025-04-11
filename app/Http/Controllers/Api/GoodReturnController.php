@@ -428,9 +428,13 @@ class GoodReturnController extends Controller
     {
         try{
             DB::beginTransaction();
+            $getFyYear = $this->getFinancialYear();
+            $getBillCount = $this->goodReturn->where('invoice_fy',$getFyYear)->count();
+
             $billDetail =   [
                                 'slug'                  => $this->slugServices->smallSlug() ??'',
                                 'vendor_id'             => $request->vendor_id ??'',
+                                'gr_number'             => $request->gr_number ??'',
                                 'transport_id'          => $request->transport_id ??'',
                                 'e_way_bill'            => $request->e_way_bill ??'',
                                 'vendor_state'          => $request->vendor_state ??'',
@@ -444,6 +448,8 @@ class GoodReturnController extends Controller
                                 'packing'               => $request->packing ?? 0,
                                 'other_charges'         => $request->other_charges ?? 0,
                                 'net_amount'            => $request->net_amount ??'',
+                                'invoice_number'        => $getBillCount + 1 ?? '',
+                                'invoice_fy'            => $getFyYear ?? '',
                                 'added_by'              => $this->apiMaskedServices->userId() ??'',
                           ];
             $goodReturnData = $this->goodReturn->create($billDetail);
@@ -554,6 +560,8 @@ class GoodReturnController extends Controller
 
                 $goodReturnData = [
                                     'id'                     => $getGoodReturns->id ??'',
+                                    'gr_number'              => $getGoodReturns->gr_number ??'',
+                                    'vendor_name'            => $getGoodReturns->getVendor->company_name ??'',
                                     'vendor_id'              => $getGoodReturns->vendor_id ??'',
                                     'transport_id'           => $getGoodReturns->transport_id ??'',
                                     'e_way_bill'             => $getGoodReturns->e_way_bill ??'',
@@ -626,6 +634,7 @@ class GoodReturnController extends Controller
                 
                 $billDetail =   [
                                     'vendor_id'             => $request->vendor_id ??'',
+                                    'gr_number'             => $request->gr_number ??'',
                                     'transport_id'          => $request->transport_id ??'',
                                     'e_way_bill'            => $request->e_way_bill ??'',
                                     'vendor_state'          => $request->vendor_state ??'',
@@ -839,6 +848,110 @@ class GoodReturnController extends Controller
             }
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Delete Good Return Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Generate Good return bill
+     * @param Good return id
+     * @return response
+     */
+    public function getGenerateGRBill($goodReturnId)
+    {
+        try{ 
+            $getGoodReturns = $this->goodReturn->whereId($goodReturnId)->first();
+            if(!empty($getGoodReturns)){
+                $getGoodReturnDetails = $getGoodReturns->goodReturnDetail()->get();
+                $data = [];
+                $total_qty = 0;
+                foreach($getGoodReturnDetails as $getGoodReturnDetail){
+                    $total_qty = $total_qty + $getGoodReturnDetail->qty ?? 0;
+                    $data[] = [
+                                'id'                     =>$getGoodReturnDetail->id ??'',
+                                'article_no'             =>$getGoodReturnDetail->article_no ??'',
+                                'hsn_code'               =>$getGoodReturnDetail->hsn_code ??'',
+                                'qty'                    =>$getGoodReturnDetail->qty ??'',
+                                'buying_price'           =>$getGoodReturnDetail->buying_price ??'',
+                                'sub_total_amount'       =>$getGoodReturnDetail->sub_total_amount ??'',
+                                'discount'               =>$getGoodReturnDetail->discount ??'',
+                                'amount_after_discount'  =>$getGoodReturnDetail->amount_after_discount ??'',
+                                'gst'                    =>$getGoodReturnDetail->sgst + $getGoodReturnDetail->cgst ??'',
+                                'tax_amount'             =>$getGoodReturnDetail->tax_amount ??'',
+                                'total_amount'           =>$getGoodReturnDetail->total_amount ??'',
+                              ];
+                }
+
+                $billDetail = [
+                                'id'                       =>  $getGoodReturns->id ??'',
+                                'vendor_id'                =>  $getGoodReturns->id ??'',
+                                'vendor_company_name'      =>  $getGoodReturns->getVendor->company_name ??'',
+                                'vendor_account_head_name' =>  $getGoodReturns->getVendor->account_head_name ??'',
+                                'vendor_contact'           =>  $getGoodReturns->getVendor->contact_no ??'',
+                                'vendor_gstin'             =>  $getGoodReturns->getVendor->gstin ??'',
+                                'vendor_address'           =>  $getGoodReturns->getVendor->address ??'',
+                                'vendor_state'             =>  $getGoodReturns->getVendor->state ??'',
+                                'vendor_gst_state'         =>  $getGoodReturns->getVendor->gst_state ??'',
+                                'invoice_number'           =>  $getGoodReturns->invoice_number .'/'. $getGoodReturns->invoice_fy ??'',
+                                'invoice_date'             =>  Carbon::parse($getGoodReturns->created_at)->format('d-m-y') ??"",
+                                'transporter'              =>  $getGoodReturns->getTransport->name ??'',
+                                'gr_number'                =>  $getGoodReturns->gr_number ??'',
+                                'e_way_bill'               =>  $getGoodReturns->e_way_bill ??'',
+                                'total_qty'                =>  $total_qty ??'',
+                                'net_amount'               =>  $getGoodReturns->net_amount ??'',
+                                'tax_amount'               =>  $getGoodReturns->tax_amount ??'',
+                                'freight_outward'          =>  $getGoodReturns->freight_outward ??'',
+                              ];
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Good Return Bill.', 
+                                            'data'               => $data,
+                                            'billDetails'        => $billDetail,
+                                            
+                                        ],$this->success_code);   
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Good Return Not Found !!', 
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Good return Bill details list ".$e->getMessage().'-'.$e->getLine()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    public function getFinancialYear(){
+        try{    
+                #Get current month
+                $currentMonth = Carbon::now()->month; 
+
+                #If the current month is before April, the financial year started last year
+                if ($currentMonth < 4) {
+                    #Subtract a year
+                    $financialYearStart = Carbon::now()->subYear()->format('Y');  
+                    #Current year as the end
+                    $financialYearEnd = Carbon::now()->format('Y');  
+                } else {
+                    #Current year as the start
+                    $financialYearStart = Carbon::now()->format('Y');  
+                    #Add one year
+                    $financialYearEnd = Carbon::now()->addYear()->format('Y'); 
+                }
+                return $financialYearStart.'-'.$financialYearEnd;
+
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Financial Year for Bill - ".$e->getMessage().'-'.$e->getLine()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
                                         'status'       => $this->error,
