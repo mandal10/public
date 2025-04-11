@@ -106,7 +106,7 @@ class Notification_history{
                     Notification::create([
                                             'type'            => 2 ??"",
                                             'order_id'        => $orderId ??"",
-                                            'order_item_id'   => $getOrderDetails->id ??"",
+                                            'order_item_id'   => $getOrderDetail->id ??"",
                                             'assign_to'       => self::getUserDetails(4)->id ??"", #Inventory Id
                                             'assign_by'       => Auth::guard('api')->user()->id,
                                             'description'     => "Payment Received For Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
