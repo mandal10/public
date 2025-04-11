@@ -460,7 +460,7 @@ class QualityController extends Controller
             } else {
                 $relativePathAudio = null;
             }
-            if (count($imageUrl) > 0) {
+            if (isset($imageUrl) && count($imageUrl) > 0) {
                 $photoPaths = [];
                 $photoPaths = implode(',', array_map(function ($imu) {
                     return ltrim(parse_url($imu, PHP_URL_PATH), '/');

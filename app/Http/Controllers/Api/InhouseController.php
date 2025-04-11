@@ -175,7 +175,7 @@ class InhouseController extends Controller
                     'garment_img' => $garmentPhoto,
                     'block_assign' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? true : false,
                     'block_no' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? $checkStatus->ordersdetail->inhouse_order_block_no : '',
-                    'reciving_date' => optional($checkStatus)->inhouse_receiving_date  ?? 'N/A',
+                    'reciving_date' => optional($checkStatus)->inhouse_receiving_date  ?? now(),
 
                 ];
                 if ($checkStatus->inhouse_status == '1') {
