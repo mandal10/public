@@ -949,7 +949,7 @@ class GoodReturnController extends Controller
                 }
                 return $financialYearStart.'-'.$financialYearEnd;
 
-        }catch(){
+        }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Financial Year for Bill - ".$e->getMessage().'-'.$e->getLine()); 
             return response()->json([
                                         'status_code'  => $this->error_code,
