@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('good_returns', function (Blueprint $table) {
             $table->id();
             $table->string('slug')->nullable()->index();
+            $table->string('gr_number')->nullable()->index();
             $table->integer('vendor_id')->nullable()->index();
             $table->integer('transport_id')->nullable()->index();
             $table->string('e_way_bill')->nullable()->index();
