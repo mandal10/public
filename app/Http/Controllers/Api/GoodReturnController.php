@@ -561,6 +561,7 @@ class GoodReturnController extends Controller
                 $goodReturnData = [
                                     'id'                     => $getGoodReturns->id ??'',
                                     'gr_number'              => $getGoodReturns->gr_number ??'',
+                                    'vendor_name'            => $getGoodReturns->getVendor->company_name ??'',
                                     'vendor_id'              => $getGoodReturns->vendor_id ??'',
                                     'transport_id'           => $getGoodReturns->transport_id ??'',
                                     'e_way_bill'             => $getGoodReturns->e_way_bill ??'',
