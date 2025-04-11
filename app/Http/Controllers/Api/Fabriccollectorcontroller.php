@@ -119,7 +119,7 @@ class Fabriccollectorcontroller extends Controller
             if ($checkStatus) {
                 if ($checkStatus->fabric_collector_status == '1') {
                     $data = ['next_step' => 1];
-                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['fabric_collector_status' => 2, "item_current_status" => 3]);
+                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['fabric_collector_status' => 2,'inventory_status'=> 4, "item_current_status" => 3]);
                     if ($updateRecive) {
                         return apiResponse(
                             $this->success_code,
