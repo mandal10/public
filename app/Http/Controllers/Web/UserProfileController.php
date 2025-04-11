@@ -291,7 +291,7 @@ class UserProfileController extends Controller
                 'contact'     => $request->contact ?? $getUser->contact,
                 'avtar'       => $avtar,
                 'username'    => $request->username ?? $getUser->username,
-                'password'    => Hash::make($request->password) ?? $getUser->password,
+                'password'    => isset($request->password) ? Hash::make($request->password) :  $getUser->password,
                 'role_id'     => $request->role ?? $getUser->role_id,
                 'name'        => $request->name ?? $getUser->name,
                 'email'       => $request->email ?? $getUser->email,
