@@ -295,7 +295,7 @@ class VendorController extends Controller
     public function getVendorList()
     {
         try{
-            $vendors = $this->vendor->select('id','company_name','gstin','state','status')->latest()->get();
+            $vendors = $this->vendor->select('id','company_name','gstin','state','status')->where('status',1)->latest()->get();
             $vendorDetails = [];
             foreach($vendors as $vendor)
             {
