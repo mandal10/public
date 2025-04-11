@@ -51,7 +51,11 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Stitching Price - Customer</label>
-                                        <input type="number" min="0" oninput="validity.valid||(value='');"" name="customer_stiching_price" id="customer_stiching_price"
+                                        <input type="number"
+                                        min="1"
+                                        step="1"
+                                       onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                       title="Numbers only" name="customer_stiching_price" id="customer_stiching_price"
                                             placeholder="Stitching Price Customer">
                                         @if ($errors->has('customer_stiching_price'))
                                             <p class="arror_text">{{ $errors->first('customer_stiching_price') }}</p>
@@ -62,7 +66,11 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Stitching Price - Tailor</label>
-                                        <input type="number" min="0" oninput="validity.valid||(value='');" name="tailor_stiching_price" id="tailor_stiching_price"
+                                        <input type="number"
+                                        min="1"
+                                        step="1"
+                                       onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                       title="Numbers only" name="tailor_stiching_price" id="tailor_stiching_price"
                                             placeholder="Stitching Price Tailor">
                                         @if ($errors->has('tailor_stiching_price'))
                                             <p class="arror_text">{{ $errors->first('tailor_stiching_price') }}</p>

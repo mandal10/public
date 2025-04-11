@@ -66,7 +66,7 @@
 
                     <div class="content-area">
                     
-                        <a href="{{$referer}}" id="back_route" class="back_arrow">
+                        <a title="Back" href="{{$referer}}" id="back_route" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
@@ -74,7 +74,7 @@
                                 @if(isset($customer) && ($customer->avtar == null || $customer->avtar == ''))
                                 <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
                                 @else
-                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}"  alt="">
+                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}"  alt="" style="cursor:pointer;" onclick="imageEnlarge(this.src)">
                             @endif
                                 <div>
                                     <h3 id="c_name"></h3>
@@ -84,15 +84,15 @@
                             </div>
                             <button id="openOutStandingModal" data-toggle="modal" data-target="#Outstanding" class="d-none"></button>
                             <div class="date_filter_box mobile_responsive"> 
-                                <a class="Outstanding_btn" id="outstanding_bal"  onclick="getOuStanding(event,'{{$customer->slug}}','{{route('get-outstanding')}}')">
+                                <a title="View Outstanding Balance" class="Outstanding_btn" id="outstanding_bal"  onclick="getOuStanding(event,'{{$customer->slug}}','{{route('get-outstanding')}}')">
                                     Outstanding Bal. : ₹{{number_format(isset($totalOutstandingBalance) ? $totalOutstandingBalance : 0)}}
                                 </a>
-                                <a href="{{ route('billing-history',['id' => $slug]) }}" class="add_btn">
+                                <a title="View Bill History" href="{{ route('billing-history',['id' => $slug]) }}" class="add_btn">
                                     <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                     Bill History
                                 </a>
                                 <div class="dropdown billing_history">
-                                    <button class=" dropdown-toggle" type="button" data-toggle="dropdown">
+                                    <button title="More Action" class=" dropdown-toggle" type="button" data-toggle="dropdown">
                                         <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
                                     </button>
                                     <div class="dropdown-menu order_history_drop">
@@ -107,6 +107,14 @@
                             </div>
                         </div>
 
+                          {{-- image enlarge --}}
+                          <button id="openImageEnlarge" data-toggle="modal" data-target="#imageModal" class="d-none"></button>
+                          <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+                              <div class="modal-dialog modal-dialog-centered modal-lg popup_img">
+                                  <img id="modalImage"  src="" style="max-width: 100%; max-height: 80vh;">
+                              </div>
+                          </div>
+  
      
 
                         <div class="">
@@ -161,7 +169,7 @@
                     <div class="modal-content">
                         <div class="modal-header deleteModalHeader">
                             <h4 class="modal-title">Bill Detail</h4>
-                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            <button title="Close" title="Close" type="button" class="close" data-dismiss="modal">&times;</button>
                         </div>
                         <div class="modal-body delete_modal_body">
                             <div class="input_box mb-0">
@@ -186,7 +194,7 @@
                 <div class="modal-content">
                     <div class="modal-header deleteModalHeader">
                         <h4 class="modal-title">Outstanding Balance</h4>
-                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        <button title="Close" type="button" class="close" data-dismiss="modal">&times;</button>
                     </div>
                     <div class="modal-body delete_modal_body">
                         <div class="row">
@@ -322,5 +330,12 @@
     }
 </script>
 <script src="{{asset('assets/js/outstanding.js')}}"></script>
+<script>
+    function imageEnlarge(src)
+    {
+        $("#modalImage").attr("src",src);
+        $("#openImageEnlarge").click();
+    }
+   </script>
 
 @endsection

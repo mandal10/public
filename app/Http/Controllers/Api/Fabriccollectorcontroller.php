@@ -190,16 +190,19 @@ class Fabriccollectorcontroller extends Controller
                     $audioUrl = isset($firstAudio) ? getS3urls($firstAudio) : null;
 
                     if ($query->item->getGarments->body_type == 'UB') {
-                        $details =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '2')->select('key', 'value')->get();
+                        $details =  MeasurmentDetail::where('customer_id', 8343)->where('measurement_type', '2')->select('key', 'value')->get();
                     } elseif ($query->item->getGarments->body_type == 'LB') {
                         $details =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
                     }
                     $length =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
-                    if(count($details) > 0){
+                    //  dd( $details,$length);
+                    if (count($details) > 0) {
                         foreach ($details as $da) {
                             $upper_body[$da->key] = $da->value;
                         }
-                    } 
+                    }else{
+                        $upper_body = "";
+                    }
                     $data = [
                         'order_id' => $query->order_id,
                         'fabric_id' => optional($query->item->getInventory)->article_no,
@@ -220,7 +223,7 @@ class Fabriccollectorcontroller extends Controller
                         'delivery_date' =>  optional($query->item)->delivery_date ?? 'N/A',
                         'embroidery'     => !empty($query->item) && $query->item->embroidery_amount != 0,
                         'body_measurement' => $upper_body,
-                        'lenght' => $length->value,
+                        'lenght' => $length->value ?? 'N/A',
                         'pattern_cutter_list' => $patternCutterList,
                         'next_step' => 2
 
@@ -297,11 +300,11 @@ class Fabriccollectorcontroller extends Controller
                         $details =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
                     }
                     $length =  MeasurmentDetail::where('customer_id', $checkStatus->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
-                    if(count($details) > 0){
+                    if (count($details) > 0) {
                         foreach ($details as $da) {
                             $upper_body[$da->key] = $da->value;
                         }
-                    } 
+                    }
                     $data = [
                         'order_id' => $query->order_id,
                         'fabric_id' => optional($query->item->getInventory)->article_no,
@@ -322,7 +325,7 @@ class Fabriccollectorcontroller extends Controller
                         'delivery_date' =>  optional($query->item)->delivery_date ?? 'N/A',
                         'embroidery'     => !empty($query->item) && $query->item->embroidery_amount != 0,
                         'body_measurement' => $upper_body,
-                        'lenght' => $length->value,
+                        'lenght' => $length->value ?? 'N/A',
                         'pattern_cutter_list' => $patternCutterList,
                         'next_step' => 3,
                         'assigned_name' => $patternCutter->getUserpatternCutterDetail->name,
@@ -402,24 +405,24 @@ class Fabriccollectorcontroller extends Controller
             $pageLength = request()->input('page_length', 10);
 
             $today = Carbon::now();
-         //   if ($search) {
-                $query = OrderItemStatus::where('fabric_collector_status', '4')
+            //   if ($search) {
+            $query = OrderItemStatus::where('fabric_collector_status', '4')
                 ->join('order_details', 'order_item_statuses.item_id', '=', 'order_details.id') // Join order_details table
-                ->with(['customer', 'ordersdetail', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getUserpatternCutterDetail'])
+                ->with(['customer', 'ordersdetail', 'salesman.role', 'item.getInventory', 'item.getGarments', 'item.getUserpatternCutterDetail'])
                 ->orderBy('order_details.delivery_date', 'asc') // Correct column reference
                 ->orderBy('order_item_statuses.updated_at', 'desc')
                 ->select('order_item_statuses.*');
 
-          //  } else {
-                // $query = OrderItemStatus::where('fabric_collector_status', '4')
-                // ->whereDate('order_item_statuses.updated_at', $today) // Specify table name
-                // ->join('order_details', 'order_item_statuses.item_id', '=', 'order_details.id')
-                // ->with(['customer', 'ordersdetail', 'salesman.role', 'item.getInventory', 'item.getGarments', 'item.getUserpatternCutterDetail'])
-                // ->orderBy('order_details.delivery_date', 'asc')
-                // ->orderBy('order_item_statuses.updated_at', 'desc') // Specify table name
-                // ->select('order_item_statuses.*');
+            //  } else {
+            // $query = OrderItemStatus::where('fabric_collector_status', '4')
+            // ->whereDate('order_item_statuses.updated_at', $today) // Specify table name
+            // ->join('order_details', 'order_item_statuses.item_id', '=', 'order_details.id')
+            // ->with(['customer', 'ordersdetail', 'salesman.role', 'item.getInventory', 'item.getGarments', 'item.getUserpatternCutterDetail'])
+            // ->orderBy('order_details.delivery_date', 'asc')
+            // ->orderBy('order_item_statuses.updated_at', 'desc') // Specify table name
+            // ->select('order_item_statuses.*');
 
-        //    }
+            //    }
 
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
@@ -459,6 +462,8 @@ class Fabriccollectorcontroller extends Controller
                         'fabric_image'   => $imageUrl ?? 'N/A',
                         'order_by'       => ($orderStatus->ordersdetail->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
                         'assigned_pattern_cutter' => optional($orderStatus->item->getUserpatternCutterDetail)->name ?? 'N/A',
+                        'order_id'=>optional($orderStatus)->order_id,
+                        'reassign_pattern_cutter' => ($orderStatus->pattern_cutter_status == 1 || $orderStatus->pattern_cutter_status == 2)
                     ];
                 });
                 $responseData = [
@@ -482,6 +487,33 @@ class Fabriccollectorcontroller extends Controller
             $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
         }
         Log::channel('Fabric_Collector')->info(" getHistoryOrder Response: " . json_encode($response));
+        return $response;
+    }
+    public function patternCutterList($id)
+    {
+        try {
+            $patternCutter = OrderDetail::where('id', $id)->with('getUserpatternCutterDetail')
+                ->select('pattern_cutter_assign_to')
+                ->first();
+
+            $patternCutterList = User::where('role_id', 6)
+                ->leftJoin('order_details', 'users.id', '=', 'order_details.pattern_cutter_assign_to')
+                ->select('users.id', 'users.name', DB::raw('COUNT(order_details.id) as assigned_orders'))
+                ->groupBy('users.id', 'users.name');
+            if ($patternCutter && $patternCutter->pattern_cutter_assign_to) {
+                $patternCutterList->where('users.id', '!=', $patternCutter->pattern_cutter_assign_to);
+            }
+            $patternCutterList = $patternCutterList->get()->toArray();
+            if (count($patternCutterList) > 0) {
+                $response = apiResponse($this->success_code, $this->success, "Fetch data successfully",  $patternCutterList);
+            } else {
+                $response = apiResponse($this->error_code, $this->error, "No data found", []);
+            }
+        } catch (\Exception $e) {
+            Log::channel('Exception')->info("patternCutterList FUNCTION EXCEPTION : " . $e->getMessage());
+            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+        }
+        Log::channel('Fabric_Collector')->info(" patternCutterList Response: " . json_encode($response));
         return $response;
     }
 }

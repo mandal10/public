@@ -243,6 +243,7 @@ class UserProfileController extends Controller
                 'avtar'       => $avtar,
                 'role_id'     => $request->role,
                 'slug'        => str()->random(6),
+                'status'      => 1,
                 'name'        => $request->name ?? null,
                 'email'       => $request->email ?? null,
             ];

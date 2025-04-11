@@ -42,7 +42,11 @@
                                         <label for="">No. of garment per day<sup>*</sup></label>
                                         <div class="filter_date mr-0">
                                             <div class="btnCal-wrp add_coupon_input">
-                                                <input type="number" min="0" oninput="validity.valid||(value='');" name="total_garment" id="total_garment" value="{{isset($garmentPrep) ? $garmentPrep->total_garment : ''}}" placeholder="No. of Items per day">
+                                                <input type="number"
+                                                min="1"
+                                                step="1"
+                                               onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                               title="Numbers only" name="total_garment" id="total_garment" value="{{isset($garmentPrep) ? $garmentPrep->total_garment : ''}}" placeholder="No. of Items per day">
                                                 @if ($errors->has('total_garment'))
                                                     <p class="arror_text">{{ $errors->first('total_garment') }}</p>
                                                 @endif

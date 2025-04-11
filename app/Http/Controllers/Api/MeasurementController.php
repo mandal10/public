@@ -226,7 +226,7 @@ class MeasurementController extends Controller
             'user_id' => 'required|exists:users,id',
             // 'order_id' => 'required|exists:orders,id', 
             'item_lenght' => 'required|array',
-            'item_lenght.*' => 'required|numeric',
+            'item_lenght.*' => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -313,7 +313,7 @@ class MeasurementController extends Controller
             // 'order_id' => 'required|integer|exists:orders,id', 
             'user_id' => 'required|integer|exists:users,id',
             'body_details' => 'required|array',
-            'body_details.*' => 'required|numeric',
+            'body_details.*' => 'required',
         ]);
 
         // If validation fails, return the first error message
@@ -396,7 +396,7 @@ class MeasurementController extends Controller
             // 'order_id' => 'required|exists:orders,id',  
             'user_id' => 'required|exists:users,id',  
             'body_details' => 'required|array',  
-            'body_details.*' => 'required|numeric',
+            'body_details.*' => 'required',
         ]);
         if ($validator->fails()) {
             $firstError = $validator->errors()->first();  
@@ -1037,7 +1037,7 @@ class MeasurementController extends Controller
             'customer_id' => [
                 'required',
                 Rule::exists('customers', 'id'),
-                Rule::exists('order_item_statuses', 'customer_id'),
+               // Rule::exists('order_item_statuses', 'customer_id'),
             ],
         ]);
 
@@ -1046,8 +1046,9 @@ class MeasurementController extends Controller
         }
         try {
             $updateOrder = Customer::where('id', $request->customer_id)->update(['measurment_status' => '1','is_measurment_done_once'=>'1']);
-            $updateItemStatue = OrderItemStatus::where('customer_id', $request->customer_id)->update(['measurement_status' => '2']);
-            if ($updateOrder && $updateItemStatue) {
+
+          //  $updateItemStatue = OrderItemStatus::where('customer_id', $request->customer_id)->update(['measurement_status' => '2']);
+            if ($updateOrder) {
                 $response =  apiResponse($this->success_code, $this->success, "Measurement upadate forward for next step");
             } else {
                 $response =  apiResponse($this->error_code, $this->error, "Measurement not update please try again");

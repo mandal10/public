@@ -1711,7 +1711,7 @@ p.delivery {
 .billing_outstanding_box {
     background-color: #defeff;
     border-bottom: 2px solid #57d3d9;
-    cursor: pointer;
+    /* cursor: pointer; */
 }
 
 .billing_cash_box img {
@@ -1751,7 +1751,7 @@ div#loader {
     display: inline-block;
     width: 90px;
     text-align: center;
-    cursor: pointer;
+    /* cursor: pointer; */
 }
 
 .paid_status {
@@ -1763,7 +1763,7 @@ div#loader {
     margin: 0;
     display: inline-block;
     width: 90px;
-    cursor: pointer;
+    /* cursor: pointer; */
     text-align: center;
 }
 

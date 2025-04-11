@@ -102,13 +102,21 @@ class BillDashboard
        {
             $pettyData = DataTables::of($pettyCashLists)
             ->editColumn('amount',function($row){
-                return " ₹".$row->amount;
+                return " ₹".number_format($row->amount,2);
             })
             ->editColumn('payment_type',function($row){
-                return str()->ucfirst($row->payment_type);
+                return str()->ucfirst($row->payment_type)=='Upi'? strtoupper($row->payment_type) : str()->ucfirst($row->payment_type);
+            })
+            ->addColumn('action',function($row){
+                return '<div class="table_view_icon">
+                                <a onclick="getPettyCash(\''.$row->slug.'\')">
+                                    <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                </a>
+                            </div>
+                        ';
             })
             ->with(['cashPayment' => $cashPayment,'cardPayment' => $cardPayment,'upiPayment' => $upiPayment,'totalCredit' => $totalCredit,'totalExpenses' => isset($totalExpenses) ? $totalExpenses : 0,'totalClosingBalance' => isset($totalClosingBalance) ? $totalClosingBalance : 0])
-            ->rawColumns(['amount','payment_type'])
+            ->rawColumns(['amount','payment_type','action'])
             ->make(true);
             return $pettyData;
        }

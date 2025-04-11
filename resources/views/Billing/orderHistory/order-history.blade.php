@@ -15,7 +15,7 @@
                                 @if(isset($customer) && ($customer->avtar == null || $customer->avtar == ''))
                                 <img src="{{ asset('assets\images\user-img.png') }}" alt="user-icon" />
                                 @else
-                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}"  alt="">
+                                <img src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}"  alt="" style="cursor:pointer;" onclick="imageEnlarge(this.src)">
                             @endif
                                 <div>
                                     <h3>{{isset($customer) ? $customer->name : 'Customer'}}</h3>
@@ -48,6 +48,15 @@
                                 </div>
                             </div>
                         </div>
+
+                             {{-- image enlarge --}}
+                             <button id="openImageEnlarge" data-toggle="modal" data-target="#imageModal" class="d-none"></button>
+                             <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+                                 <div class="modal-dialog modal-dialog-centered modal-lg popup_img">
+                                     <img id="modalImage"  src="" style="max-width: 100%; max-height: 80vh;">
+                                 </div>
+                             </div>
+     
 
                         <div class="table_main_section mt-5">
                             <div class="row">
@@ -84,7 +93,7 @@
                             <div class="modal-content">
                                 <div class="modal-header deleteModalHeader">
                                     <h4 class="modal-title">Outstanding Balance</h4>
-                                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                    <button title="Close" type="button" class="close" data-dismiss="modal">&times;</button>
                                 </div>
                                 <div class="modal-body delete_modal_body">
                                     <div class="row">
@@ -177,5 +186,12 @@
        });
    });
 </script>
+<script>
+    function imageEnlarge(src)
+    {
+        $("#modalImage").attr("src",src);
+        $("#openImageEnlarge").click();
+    }
+   </script>
 <script src="{{asset('assets/js/outstanding.js')}}"></script>
 @endsection

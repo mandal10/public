@@ -8,7 +8,7 @@
             <div class="col-md-12">
                 <div class="content-area">
                     <a href="{{ isset($backUrlReferer) ? $backUrlReferer : '#' }}" class="back_arrow">
-                        <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
+                        <img title="Back" src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                     </a>
                     <input type="hidden" name="order_slug" id="order_slug" value="{{isset($order) ? $order->slug : ''}}">
                     <input type="hidden" name='customer_id' id="customer_id" value="{{isset($order->customer) ? $order->customer->id : ''}}">
@@ -27,6 +27,51 @@
                                 </div>
                         </div>
 
+                             {{-- Outstanding Balance --}}
+      <button id="openOutStandingModal" data-toggle="modal" data-target="#Outstanding" class="d-none"></button>
+      <div class="modal" id="Outstanding">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header deleteModalHeader">
+                    <h4 class="modal-title">Outstanding Balance</h4>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body delete_modal_body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="Outstanding_heading">
+                                <h3>Outstanding Balance</h3>
+                                <p id="t_outStand">1,00,000</p>
+                            </div>
+
+                        </div>
+                        <div class="col-md-6 col-lg-6">
+                            <div class="billing_cash_box btn_right">
+                                <div style="display: flex;align-aitems:center;">
+                                    <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
+                                    <div>
+                                        <p>Current Amount</p>
+                                        <h4 id="runningDues">₹15000</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-lg-6">
+                            <div class="billing_cash_box billing_outstanding_box">
+                                <img src="{{ url('/assets/images/outstanding.svg') }}" alt="Cash Icon">
+                                <div>
+                                    <p>Credit Amount</p>
+                                    <h4 id="deliveredDues">₹85000</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+                        {{-- image enlarge --}}
                         <button id="openImageEnlarge" data-toggle="modal" data-target="#imageModal" class="d-none"></button>
                         <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
                             <div class="modal-dialog modal-dialog-centered modal-lg popup_img">
@@ -36,15 +81,15 @@
 
 
                         <div class="date_filter_box mobile_responsive">
-                            <a class="Outstanding_btn" id="Outstanding_btn">
-                                Outstanding Bal. : ₹{{ isset($order) ? ($order->advance_payment_status == 1 ? ($order->total_payment - $paidAmount) : number_format($order->total_payment, 2))  : '0' }}
+                            <a title="View Outstanding Balance " class="Outstanding_btn" id="Outstanding_btn" onclick="getOuStanding(event,'{{$order->customer->slug}}','{{route('get-outstanding')}}')">
+                                Outstanding Bal. : ₹{{isset($outStandingBalance) ? number_format($outStandingBalance) : 0 }}
                             </a>
-                            <a href="{{ route('billing-history',['id' => $order->customer->slug]) }}" class="add_btn">
+                            <a title="View Bill History" href="{{ route('billing-history',['id' => $order->customer->slug]) }}" class="add_btn">
                                 <img src="{{ url('/assets/images/history-icon1.svg') }}" alt="history icon">
                                 Bill History
                             </a>
                             <div class="dropdown billing_history">
-                                <button class=" dropdown-toggle" type="button" data-toggle="dropdown">
+                                <button title="View More Action" class=" dropdown-toggle" type="button" data-toggle="dropdown">
                                     <img src="{{ url('assets/images/three-dots.svg') }}" alt="">
                                 </button>
                                 <div class="dropdown-menu order_history_drop">
@@ -117,7 +162,7 @@
                                         <h4>₹{{isset($order) ? number_format($order->total_payment , 2) : 'NA'}} </h4>
                                     </div>
                                 </div>
-                                <a class="view_btn" data-toggle="modal" data-target="#viewBreakup">View Breakup</a>
+                                <a title="View Breakup Details" class="view_btn" data-toggle="modal" data-target="#viewBreakup">View Breakup</a>
                             </div>
                         </div>
                         @if(isset($order) &&  $order->advance_payment_status == 1 && isset($paidAmount) && $paidAmount < $order->total_payment) 
@@ -131,7 +176,7 @@
                                         <h4 id="advancePaid">₹{{isset($order) ? $order->advance_payment : '0'}}</h4>
                                     </div>
                                 </div>
-                                <a class="view_btn" data-toggle="modal" data-target="#PayAdvance"
+                                <a title="Pay Advance Again" class="view_btn" data-toggle="modal" data-target="#PayAdvance"
                                     style="background-color: #44A53B;">Advance Again</a>
                             </div>
                         </div>
@@ -526,7 +571,7 @@
             <div class="modal-content">
                 <div class="modal-header deleteModalHeader">
                     <h4 class="modal-title">Pay Advance Again</h4>
-                    <button type="button" id="close_pay_modal" class="close" data-dismiss="modal">&times;</button>
+                    <button title="Close" type="button" id="close_pay_modal" class="close" data-dismiss="modal">&times;</button>
                 </div>
                 <div class="modal-body pb-0">
                     <div class="item_name_box">
@@ -587,22 +632,22 @@
                         <div class="table_main_section mb-0" role="tabpanel">
                             <div class="row">
                                 <div class="col-md-4 col-sm-4 col-4">
-                                    <div class="payment_box" id="cash_pay" onclick="makeActiveCash(this)">
+                                    <div title="Payment By Cash" class="payment_box" id="cash_pay" onclick="makeActiveCash(this)">
                                         <img src="{{ url('assets/images/rupee.png') }}" alt="Cash">
                                         <p>Cash</p>
                                     </div>
                                 </div>
                                 {{-- onclick="makeActive(this,'1')" --}}
                                 <div class="col-md-4 col-sm-4 col-4">
-                                    <div class="payment_box" id="card_pay" onclick="makeActiveCard(this)">
+                                    <div title="Payment By Card" class="payment_box" id="card_pay" onclick="makeActiveCard(this)">
                                         <img src="{{ url('assets/images/atm-card.png') }}" alt="Card">
                                         <p>Card</p>
                                     </div>
                                 </div>
                                 <div class="col-md-4 col-sm-4 col-4">
-                                    <div class="payment_box" id="upi_pay" onclick="makeActiveUpi(this)">
+                                    <div title="Payment By UPI" class="payment_box" id="upi_pay" onclick="makeActiveUpi(this)">
                                         <img src="{{ url('assets/images/upi.png') }}" alt="UPI">
-                                        <p>Upi</p>
+                                        <p>UPI</p>
                                     </div>
                                 </div>
                                 
@@ -610,7 +655,11 @@
                                     
                                     <div class="input_box input_width">
                                         <label for="">Cash Amount</label>
-                                        <input type="number" min="0" oninput="validity.valid||(value='');" name="cash_amount" id="cash_amount"  id="customerName"
+                                        <input type="number"
+                                        min="1"
+                                        step="1"
+                                       onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                       title="Numbers only" name="cash_amount" id="cash_amount"  id="customerName"
                                             placeholder="Advance Amount">
                                          
                                     </div>
@@ -618,7 +667,11 @@
                                 <div class="col-lg-12 col-md-12 col-sm-12 mt-3" id="advance_amount_card" style="display: none;">
                                     <div class="input_box input_width">
                                         <label for="">Credit Card Amount</label>
-                                        <input type="number" min="0" oninput="validity.valid||(value='');"  name="card_amount" id="card_amount"  id="customerName"
+                                        <input type="number"
+                                        min="1"
+                                        step="1"
+                                       onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                       title="Numbers only"  name="card_amount" id="card_amount"  id="customerName"
                                             placeholder="Advance Amount" >
                                       
                                     </div>
@@ -626,7 +679,11 @@
                                 <div class="col-lg-12 col-md-12 col-sm-12 mt-3" id="advance_amount_upi" style="display: none;">
                                     <div class="input_box input_width">
                                         <label for="">Upi Amount</label>
-                                        <input type="number" min="0" oninput="validity.valid||(value='');"  name="upi_amount" id="upi_amount"  id="customerName"
+                                        <input type="number"
+                                        min="1"
+                                        step="1"
+                                       onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+                                       title="Numbers only"  name="upi_amount" id="upi_amount"  id="customerName"
                                             placeholder="Advance Amount" >
                                  
                                     </div>
@@ -638,7 +695,7 @@
                         </div>
                         <div class="add_partial_btn" >
                             <div class="delete_modal_footer pr-0" id="recieved_payment">
-                                <button type="button" id="1" onclick="submitAmount(this)" class="Confirm_btn mr-0">Received</button>
+                                <button title="Payment Received" type="button" id="1" onclick="submitAmount(this)" class="Confirm_btn mr-0">Received</button>
                             </div>
                         </div>
                         {{-- start of partial --}}
@@ -654,7 +711,7 @@
             <div class="modal-content">
                 <div class="modal-header deleteModalHeader">
                     <h4 class="modal-title">View Breakup</h4>
-                    <button type="button" id="pay_advance_modal" class="close" data-dismiss="modal">&times;</button>
+                    <button title="Close" type="button" id="pay_advance_modal" class="close" data-dismiss="modal">&times;</button>
                 </div>
                 <div class="modal-body view_breakup_body pb-0">
                     <h1 class="pay_heading">Order Details</h1>
@@ -787,8 +844,11 @@
             </div>
         </div>
     </div>
+
+ 
    
 </section>
+<script src="{{asset('assets/js/outstanding.js')}}"></script>
 <script>
     function submitAmount(that)
     {
@@ -912,4 +972,5 @@
         $("#openImageEnlarge").click();
     }
    </script>
+
 @endsection
