@@ -265,7 +265,9 @@ class QualityController extends Controller
                         foreach ($details as $da) {
                             $upper_body[$da->key] = $da->value;
                         }
-                    } 
+                    } else{
+                        $upper_body = "";
+                    }
                     $img =  Measurment::where('customer_id', $checkStatus->customer_id)->where('value', '3')->select('file')->get();
                     if (!$img->isEmpty()) {
                         foreach ($img as $image) {
