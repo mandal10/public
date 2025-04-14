@@ -188,6 +188,9 @@ class DeliveryCustomerController extends Controller
                 ->editColumn('created_at',function($row){
                         return date('d-m-Y',strtotime($row->created_at));
                 })
+                ->editColumn('delivery_date',function($row){
+                    return date('d-m-Y',strtotime($row->delivery_date));
+            })
                 ->editColumn('added_by',function($row){
                         return isset($row->salesman) ? $row->salesman->name : 'NA';
                 })
@@ -205,7 +208,7 @@ class DeliveryCustomerController extends Controller
                         return '<p class="paid_status">Pending</p>';
                     }
                 })
-                ->rawColumns(['order_no','created_at','added_by','pending_amount','status'])
+                ->rawColumns(['order_no','created_at','added_by','pending_amount','status','delivery_date'])
                 ->make(true);
                     return $orderData;
                     }

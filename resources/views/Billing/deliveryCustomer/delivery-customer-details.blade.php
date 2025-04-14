@@ -30,6 +30,50 @@
                                 </div>
                             </div>
 
+                               {{-- Outstanding Balance --}}
+          <div class="modal" id="Outstanding">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header deleteModalHeader">
+                        <h4 class="modal-title">Outstanding Balance</h4>
+                        <button title="Close" type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+                    <div class="modal-body delete_modal_body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="Outstanding_heading">
+                                    <h3>Outstanding Balance</h3>
+                                    <p id="t_outStand">1,00,000</p>
+                                </div>
+
+                            </div>
+                            <div class="col-md-6 col-lg-6">
+                                <div class="billing_cash_box btn_right">
+                                    <div style="display: flex;align-aitems:center;">
+                                        <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
+                                        <div>
+                                            <p>Current Amount</p>
+                                            <h4 id="runningDues">₹15000</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-lg-6">
+                                <div class="billing_cash_box billing_outstanding_box">
+                                    <img src="{{ url('/assets/images/outstanding.svg') }}" alt="Cash Icon">
+                                    <div>
+                                        <p>Credit Amount</p>
+                                        <h4 id="deliveredDues">₹85000</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
                             <input type="hidden" name="total_payment_of_order" id="total_payment_of_order" value="{{isset($orderSummary) ? $orderSummary->total_payment : 0}}">
                             <input type="hidden" name="customer_id" id="customer_id" value="{{isset($customer) ? $customer->id : 'NA'}}">
                             <input type="hidden" name="order_slug" id="order_slug" value="{{isset($orderSummary) ? $orderSummary->slug : 'NA'}}" >
@@ -101,7 +145,7 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="billing_order_item_name">
                                         <h3>Delivery Date <span>:</span></h3>
-                                        <p class="text_color_green">{{isset($orderSummary) ? $orderSummary->delivery_date : 'NA'}}</p>
+                                        <p class="text_color_green">{{isset($orderSummary) ? date('d-m-Y',strtotime($orderSummary->delivery_date)) : 'NA'}}</p>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -587,7 +631,7 @@
                                     <div class="col-md-4 col-sm-4 col-6">
                                         <div class="item_name_box1 mr_btn">
                                             <p class="item_name">Order Delivery Date</p>
-                                            <span class="item_Shirt" id="paid_advance">{{isset($orderSummary) ? $orderSummary->delivery_date : ''}}</span>
+                                            <span class="item_Shirt" id="paid_advance">{{isset($orderSummary) ? date('d-m-Y',strtotime($orderSummary->delivery_date)) : ''}}</span>
                                         </div>
                                     </div>
                                    
@@ -621,7 +665,7 @@
                                         <div class="col-md-4 col-sm-4 col-6">
                                             <div class="item_name_box1 mr_btn">
                                                 <p class="item_name">Quantity</p>
-                                                <p class="item_Shirt">₹{{ isset($item) ?   $item->qty : '0' }}</p>
+                                                <p class="item_Shirt">{{ isset($item) ?   $item->qty : '0' }}</p>
                                             </div>
                                         </div>
                                         <div class="col-md-4 col-sm-4 col-6">
@@ -639,7 +683,7 @@
                                         <div class="col-md-4 col-sm-4 col-6 mt-2">
                                             <div class="item_name_box1 mr_btn">
                                                 <p class="item_name">Delivery Date</p>
-                                                <span class="item_Shirt" id="paid_advance">{{ isset($item) ?  $item->delivery_date : '' }}</span>
+                                                <span class="item_Shirt" id="paid_advance">{{ isset($item) ?  date('d-m-Y',strtotime($item->delivery_date)) : '' }}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -682,49 +726,7 @@
                 </div>
             </div>
 
-          {{-- Outstanding Balance --}}
-          <div class="modal" id="Outstanding">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header deleteModalHeader">
-                        <h4 class="modal-title">Outstanding Balance</h4>
-                        <button title="Close" type="button" class="close" data-dismiss="modal">&times;</button>
-                    </div>
-                    <div class="modal-body delete_modal_body">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="Outstanding_heading">
-                                    <h3>Outstanding Balance</h3>
-                                    <p id="t_outStand">1,00,000</p>
-                                </div>
-
-                            </div>
-                            <div class="col-md-6 col-lg-6">
-                                <div class="billing_cash_box btn_right">
-                                    <div style="display: flex;align-aitems:center;">
-                                        <img src="{{ url('/assets/images/money.svg') }}" alt="Cash Icon">
-                                        <div>
-                                            <p>Current Amount</p>
-                                            <h4 id="runningDues">₹15000</h4>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6 col-lg-6">
-                                <div class="billing_cash_box billing_outstanding_box">
-                                    <img src="{{ url('/assets/images/outstanding.svg') }}" alt="Cash Icon">
-                                    <div>
-                                        <p>Credit Amount</p>
-                                        <h4 id="deliveredDues">₹85000</h4>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+       
         </div>
     </section>
     <script src="{{asset('assets/js/outstanding.js')}}"></script>
