@@ -66,8 +66,6 @@ class TailorController extends Controller
                     });
                 });
             }
-            $tailors = $tailorQuery->get();
-            dd($tailors);
             $tailorDetails = $tailorQuery->paginate($request->per_page,['*'],'page',$request->page_no);
             $tailorDetailList = [];
             foreach($tailorDetails as $tailorDetail)
