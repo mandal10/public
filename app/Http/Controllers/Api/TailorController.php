@@ -56,8 +56,9 @@ class TailorController extends Controller
     public function index(Request $request)
     {
         try{
-            $tailorQuery = $this->tailor->with('getItemDetail')->select('id','name','contact','avtar','machine_no')->latest();
+            $tailorQuery = $this->tailor->with('getItemDetail')->select('id','name','contact','avtar','machine_no')->get();
             $serachKey = $request->search;
+            dd($tailorQuery);
             if($serachKey){
                 $tailorQuery->where(function($tailorQuery) use ($serachKey){
                     $tailorQuery->where('name','like',"%{$serachKey}%")
