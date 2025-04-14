@@ -883,8 +883,6 @@ class OrderController extends Controller
                 $query->where('status', 1)->where('role_id', 3);
             })
             ->groupBy('tailor_id')->get();
-            // $allActiveTrailer = $this->user->where('role_id',3)->where('status',1)->select('id')->get();
-            dd($getAllTailorsTakingMeasurements);
             #store tailor details
             $tailorDetails = [];
             if(count($getAllTailorsTakingMeasurements)){
