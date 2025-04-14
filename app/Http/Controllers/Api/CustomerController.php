@@ -116,6 +116,7 @@ class CustomerController extends Controller
                                         'status'        => $this->success,
                                         'message'       => 'Customer Created Successfully !!', 
                                         'customer_id'   => $getCustomer->id ??'',
+                                        'show_customer_id'   => $getCustomer->customer_id ??'',
                                     ],$this->success_code);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Create Customer Function".$e->getMessage()); 
