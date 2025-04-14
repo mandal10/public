@@ -149,7 +149,7 @@ class QualityController extends Controller
                     $allMeasuremetDetails = [];
 
                     $query = OrderItemStatus::where('item_qr', $qr)
-                        ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments', 'item.getTrailer'])->first();
+                        ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments', 'item.getTrailer','item.getUserpatternCutterDetail'])->first();
 
                     ////**************************fabric img**********//////
                     // $images = optional($query->item->getInventory)->images ?? '[]';
@@ -241,12 +241,14 @@ class QualityController extends Controller
                         'item_id'        => optional($query->item)->id ?? 'N/A',
                         'order_id' => optional($query->item)->order_id ?? 'N/A',
                         'order_no' => optional($query->item->getOrder)->order_no ?? 'N/A',
+                        'patternCutter_name' => optional($query->item->getUserpatternCutterDetail)->name ?? 'N/A',
                     ];
                     $garmentInformation = [
                         // 'fabric_image' => $fabricImage,
                         'garment_photo' => $garmentPhoto,
                         'garment_vedio' => $garmentVedio,
                         'garment_audio' => $audioUrl,
+                    
                         // 'button_no' => optional($query->item)->buttons  ?? 'N/A',
                         // 'good_quality' => $query->item->quality == '1' ? true : false
 
