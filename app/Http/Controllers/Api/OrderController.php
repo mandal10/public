@@ -880,6 +880,7 @@ class OrderController extends Controller
     {
         try{
             $getAllTailorsTakingMeasurements = $this->measurmentTime->select('tailor_id')->groupBy('tailor_id')->get();
+            dd($getAllTailorsTakingMeasurements);
             #store tailor details
             $tailorDetails = [];
             if(count($getAllTailorsTakingMeasurements)){
