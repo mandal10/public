@@ -878,9 +878,13 @@ class OrderController extends Controller
     public function fetchTailorAvailabilityForMeasurment()
     {
         try{
-            $getAllTailorsTakingMeasurements = $this->measurmentTime->select('tailor_id')->groupBy('tailor_id')->get();
-            $allActiveTrailer = $this->user->where('role_id',3)->where('status',1)->select('id')->get();
-            dd($allActiveTrailer);
+            $getAllTailorsTakingMeasurements = $this->measurmentTime->select('tailor_id')
+            ->whereHas('getUserDetail', function ($query) {
+                $query->where('status', 1)->where('role_id', 3);
+            })
+            ->groupBy('tailor_id')->get();
+            // $allActiveTrailer = $this->user->where('role_id',3)->where('status',1)->select('id')->get();
+            dd($getAllTailorsTakingMeasurements);
             #store tailor details
             $tailorDetails = [];
             if(count($getAllTailorsTakingMeasurements)){
