@@ -247,9 +247,6 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/admin-upi-listing-advance-partial',[BillingReportController::class,'partialAdvanceUpiListing'])->name('admin-upi-listing-advance-partial');
     Route::get('admin-upi-listing-delivery-partial',[BillingReportController::class,'partialDeliveryUpiListing'])->name('admin-upi-listing-delivery-partial');
     Route::get('admin-upi-listing-credit-partial',[BillingReportController::class,'partialCreditUpiListing'])->name('admin-upi-listing-credit-partial');
-
-
-
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(function () {
