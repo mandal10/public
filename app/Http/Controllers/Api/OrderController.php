@@ -879,7 +879,7 @@ class OrderController extends Controller
     {
         try{
             $getAllTailorsTakingMeasurements = $this->measurmentTime->select('tailor_id')->groupBy('tailor_id')->get();
-            $allActiveTrailer = $this->user->where('role_id',1)->where('status',1)->select('id')->get();
+            $allActiveTrailer = $this->user->where('role_id',3)->where('status',1)->select('id')->get();
             dd($allActiveTrailer);
             #store tailor details
             $tailorDetails = [];
