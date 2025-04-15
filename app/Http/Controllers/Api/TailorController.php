@@ -304,9 +304,9 @@ class TailorController extends Controller
                     $getTransactionsQuery->where('order_details.garment_type',$garment);
                 });
             }
-             
+            dd( $getTransactionsQuery->get());
             $transactionDetails = $getTransactionsQuery->paginate($request->per_page,['*'],'page',$request->page_no);
-            dd( $transactionDetails);
+           
             $tailorTransactionList = [];
             foreach($transactionDetails as $transactionDetail)
             {
