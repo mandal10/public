@@ -1133,7 +1133,7 @@ class InhouseController extends Controller
     }
     public function inhouseCustomerOrderDetails(Request $request)
     {
-        Log::channel('Inhouse')->info(" deliveryOrderdetails Request: " . json_encode($request->all()));
+        Log::channel('Inhouse')->info(" inhouseCustomerOrderDetails Request: " . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
             'customer_id' => 'required|exists:customers,id',
             'order_id' => 'required|exists:orders,id',
@@ -1239,10 +1239,10 @@ class InhouseController extends Controller
             ];
             $response = apiResponse($this->success_code, $this->success, "Get order list successfully", $data);
         } catch (\Exception $e) {
-            Log::channel('Exception')->info("deliveryOrderdetails FUNCTION EXCEPTION : " . $e->getMessage());
+            Log::channel('Exception')->info("inhouseCustomerOrderDetails FUNCTION EXCEPTION : " . $e->getMessage());
             $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
         }
-        Log::channel('Inhouse')->info(" deliveryOrderdetails Response: " . json_encode($response));
+        Log::channel('Inhouse')->info(" inhouseCustomerOrderDetails Response: " . json_encode($response));
         return $response;
     }
 }
