@@ -27,7 +27,7 @@ use App\Http\Controllers\Web\OrderController;
 use App\Http\Controllers\Web\ReportsControllers\AlterationDelayedController;
 use App\Http\Controllers\Web\ReportsControllers\BillingReportController;
 use App\Http\Controllers\Web\ReportsControllers\DelayedOrdersController;
-use App\Http\Controllers\Web\REportsControllers\FactoryHeadReportController;
+use App\Http\Controllers\Web\ReportsControllers\FactoryHeadReportController;
 use App\Http\Controllers\Web\ReportsControllers\GarmentReportController;
 use App\Http\Controllers\Web\ReportsControllers\InhouseReportController;
 use App\Http\Controllers\Web\ReportsControllers\InventoryReportController;
