@@ -140,7 +140,7 @@
                             <div class="col-lg-4 col-md-6 col-sm-6">
                                 <div class="billing_order_item_name">
                                     <h3>Delivery Date <span>:</span></h3>
-                                    <p class="text_color_green">{{isset($order) ? $order->delivery_date : 'NA'}}</p>
+                                    <p class="text_color_green">{{isset($order) ? date('d-m-Y',strtotime($order->delivery_date))  : 'NA'}}</p>
                                 </div>
                             </div>
                             <div class="col-lg-4 col-md-6 col-sm-6">

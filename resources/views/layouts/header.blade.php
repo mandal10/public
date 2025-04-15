@@ -22,11 +22,11 @@
             <div class="container-fluid">
                 <div class="row">
                     <div class="col-md-6 col-sm-6 col-6">
-                        <div class="header_search_box">
+                        {{-- <div class="header_search_box">
                             <input type="search" id="search" name="search" placeholder="Search">
                             <img class="input_search" src="{{ url('/assets/images/search-icon.svg') }}"
                                 alt="search-icon">
-                        </div>
+                        </div> --}}
                     </div>
                     <div class="col-md-6 col-sm-6 col-6 text-right">
                         <div class="header_right_box">

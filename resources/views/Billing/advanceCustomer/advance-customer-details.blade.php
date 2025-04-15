@@ -136,13 +136,13 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="billing_order_item_name">
                                         <h3>Order Date. <span>:</span></h3>
-                                        <p>{{isset($order) ? date('Y-m-d H:i A',strtotime($order->getRawOriginal('created_at'))) : 'NA'}}</p>
+                                        <p>{{isset($order) ? date('d-m-Y H:i A',strtotime($order->getRawOriginal('created_at'))) : 'NA'}}</p>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="billing_order_item_name">
                                         <h3 class="text_color_green">Delivery Date <span>:</span></h3>
-                                        <p class="text_color_green">{{isset($order) ? $order->delivery_date : 'NA'}}</p>
+                                        <p class="text_color_green">{{isset($order) ? date('d-m-Y',strtotime($order->delivery_date))  : 'NA'}}</p>
                                     </div>
                                 </div>
                             </div>
