@@ -11,6 +11,7 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\Role;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 use PhpParser\Node\Expr\Throw_;
 use Throwable;
 
@@ -175,15 +176,49 @@ class Notification_history{
                                             'assign_by'       => Auth::guard('api')->user()->id,
                                             'description'     => "Payment Received For Order No Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                         ]);
+
+                    OrderHistory::create([
+                                            'order_id'      => $orderId ?? '',
+                                            'item_id'       => $getOrderDetail->id ?? '',
+                                            'user_id'       => self::getUserByRoleName("Billing")->id,
+                                            'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                            'description'   => "Advance Payment Done For Order No.-(".self::getOrderDetails($orderId)->order_no."), Item Id-(".$getOrderDetail->id."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                        ]);
                 }
             }
-            
-
         }catch(\Throwable $e){
             LogServices::createErrorLog("Create order notification and history".$e->getMessage()); 
         } 
     } 
     
+    /**
+     * @method Order created by salesman
+     * @param orderId,SalesmanId
+     * @return response
+     */
+    public static function orderCreatedBySalesman($orderId,$addedBy)
+    {
+        try{
+            OrderHistory::create([
+                            'order_id'      => $orderId ?? '',
+                            'user_id'       => Auth::guard('api')->user()->id,
+                            'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                            'description'   => "Order No.-(".self::getOrderDetails($orderId)->order_no.") Created By Salesman (".self::getUserDetailsById($addedBy)->name.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+            ]);
+            return response()->json([
+                'message' => 'Order history created successfully',
+                'status'  => "success"
+            ],200);
+        }catch(Throwable $e)
+        {
+            Log::channel('MFD_Api')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine()."In Notification_history class");
+            return response()->json([
+                                                'message' => 'An error occurred: ' . $e->getMessage(),
+                                                'alert-type' => 'error'
+                                            ], 400);
+        }
+    }
+
     /**
      * @method On Generate qr by inventory send notification to Fabric collector
      * @param order id and order item id
