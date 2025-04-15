@@ -280,7 +280,7 @@ class TailorController extends Controller
     public function transaction(Request $request)
     {
         try{
-            $getTransactionsQuery = $this->incentive->select('incentives.id','incentives.order_detail_id','incentives.comment','incentives.amount','incentives.transaction_type','incentives.created_at')->where(['type'=>1,'beneficiary_id'=>$request->tailor_id])->latest();
+            $getTransactionsQuery = $this->incentive->select('incentives.id','incentives.order_detail_id','incentives.comment','incentives.amount','incentives.transaction_type','incentives.created_at','incentives.tailor_article_amount')->where(['type'=>1,'beneficiary_id'=>$request->tailor_id])->latest();
          
             $startDate = $request->from;
             $endDate = $request->to;
