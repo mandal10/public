@@ -316,6 +316,7 @@ class TailorController extends Controller
                                             'amount'            => $transactionDetail->amount ??'',
                                             'transaction_type'  => $transactionDetail->transaction_type  ??'',
                                             'date'              => $transactionDetail->created_at ??'', #Carbon::parse($transactionDetail->created_at)->format('Y-m-d') ??'',
+                                            'extra_amount'      =>$transactionDetail->tailor_article_amount 
                                          ];
             }
             $tailorDetails = $this->tailor->select('id','balance')->whereId($request->tailor_id)->first();
