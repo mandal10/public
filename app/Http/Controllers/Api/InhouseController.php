@@ -801,6 +801,7 @@ class InhouseController extends Controller
             $query = Order::whereNotNull('customer_id')->with('customer')
                 ->select('customer_id') // Fetch only customer_id for unique records
                 ->distinct()
+                ->where('status','0')
                 ->where('delivery_date', '<', now());
 
             if ($search) {
