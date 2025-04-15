@@ -306,10 +306,11 @@ class TailorController extends Controller
             }
              
             $transactionDetails = $getTransactionsQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+            dd( $transactionDetails);
             $tailorTransactionList = [];
             foreach($transactionDetails as $transactionDetail)
             {
-                dd($transactionDetail);
+                
               $tailorTransactionList[] = [
                                             'id'                => $transactionDetail->id ??'',
                                             'comment'           => $transactionDetail->comment ??'',
