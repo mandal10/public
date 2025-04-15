@@ -280,7 +280,7 @@ class TailorController extends Controller
     public function transaction(Request $request)
     {
         try{
-            $getTransactionsQuery = $this->incentive->select('incentives.id','incentives.order_detail_id','incentives.comment','incentives.amount','incentives.transaction_type','incentives.created_at','incentives.tailor_article_amount')->where(['type'=>1,'beneficiary_id'=>$request->tailor_id])->latest();
+            $getTransactionsQuery = $this->incentive->select('incentives.id','incentives.order_detail_id','incentives.comment','incentives.amount','incentives.transaction_type','incentives.created_at','incentives.tailor_article_amount','incentives.tailor_extra_amount')->where(['type'=>1,'beneficiary_id'=>$request->tailor_id])->latest();
          
             $startDate = $request->from;
             $endDate = $request->to;
@@ -319,7 +319,8 @@ class TailorController extends Controller
                                             'amount'            => $transactionDetail->amount ??'',
                                             'transaction_type'  => $transactionDetail->transaction_type  ??'',
                                             'date'              => $transactionDetail->created_at ??'', #Carbon::parse($transactionDetail->created_at)->format('Y-m-d') ??'',
-                                            'extra_amount'      =>$transactionDetail->tailor_article_amount 
+                                            'artical_extra_amount'      =>$transactionDetail->tailor_article_amount ,
+                                            'tailer_extra_amount'      =>$transactionDetail->tailor_extra_amount 
                                          ];
             }
             $tailorDetails = $this->tailor->select('id','balance')->whereId($request->tailor_id)->first();
