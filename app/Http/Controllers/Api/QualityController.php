@@ -512,18 +512,47 @@ class QualityController extends Controller
             return apiResponse($this->error_code, $this->error, $validator->errors()->first());
         }
         try {
-            //  $orderUpdate = OrderDetail::where('id', $request->item_id)->where('order_id', $request->order_id)->update(['pattern_cutter_assign_to' => $request->assign_to]);
-            $orderitemStatus = OrderItemStatus::where('item_id', $request->item_id)->where('order_id', $request->order_id)->update(['quality_status' => 3, 'inhouse_status' => 1]);
-            if ($orderitemStatus) {
-                $response =  apiResponse(
-                    $this->success_code,
-                    $this->success,
-                    "Item Assigned to Inhouse",
-
-                );
+            $audioUrl = $request->audio_url;
+            $imageUrl = $request->image_url;
+            if ($audioUrl) {
+                $parsedUrlAudio = parse_url($audioUrl, PHP_URL_PATH); // Extracts only the path
+                $relativePathAudio = ltrim($parsedUrlAudio, '/');
             } else {
+                $relativePathAudio = null;
+            }
+            if (isset($imageUrl) && count($imageUrl) > 0) {
+                $photoPaths = [];
+                $photoPaths = implode(',', array_map(function ($imu) {
+                    return ltrim(parse_url($imu, PHP_URL_PATH), '/');
+                }, $imageUrl));
+                $photoArray = explode(',', $photoPaths);
+                $photoArray =  json_encode($photoArray, JSON_UNESCAPED_SLASHES);
+            } else {
+                $photoArray = null;
+            }
+            $update = OrderDetail::where('id', $request->item_id)->update([
+                "qc_images" => $photoArray ?? null,
+                "qc_audio" =>  $relativePathAudio ?? null,
+            ]);
+            //  $orderUpdate = OrderDetail::where('id', $request->item_id)->where('order_id', $request->order_id)->update(['pattern_cutter_assign_to' => $request->assign_to]);
+            if ($update) {
+                $orderitemStatus = OrderItemStatus::where('item_id', $request->item_id)->where('order_id', $request->order_id)->update(['quality_status' => 3, 'inhouse_status' => 1]);
+
+                if ($orderitemStatus) {
+                    $response =  apiResponse(
+                        $this->success_code,
+                        $this->success,
+                        "Item Assigned to Inhouse",
+    
+                    );
+                } else {
+                    $response = apiResponse($this->error_code, $this->error, "Item not  Assigned to Inhouse  successfully");
+                }
+            }else {
                 $response = apiResponse($this->error_code, $this->error, "Item not  Assigned to Inhouse  successfully");
             }
+           
+            
         } catch (\Exception $e) {
             Log::channel('Exception')->info("inhouseAssign FUNCTION EXCEPTION : " . $e->getMessage());
             $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);

@@ -59,11 +59,11 @@ class TailorController extends Controller
             $tailorQuery = $this->tailor->with('getItemDetail')->select('id','name','contact','avtar','machine_no')->latest();
             $serachKey = $request->search;
             if($serachKey){
-                $tailorQuery->where(function($tailorQuery) use ($serachKey){
-                    $tailorQuery->where('name','like',"%{$serachKey}%")
-                    ->orWhereHas('getItemDetail', function ($q) use ($serachKey) {
-                        $q->where('artical_no', 'like', "%{$serachKey}%");
-                    });
+                $tailorQuery->where(function ($query) use ($serachKey) {
+                    $query->where('name', 'like', "%{$serachKey}%")
+                          ->orWhereHas('getItemDetail', function ($q) use ($serachKey) {
+                              $q->where('artical_no', 'like', "%{$serachKey}%");
+                          });
                 });
             }
             $tailorDetails = $tailorQuery->paginate($request->per_page,['*'],'page',$request->page_no);
@@ -280,7 +280,8 @@ class TailorController extends Controller
     public function transaction(Request $request)
     {
         try{
-            $getTransactionsQuery = $this->incentive->select('incentives.id','incentives.order_detail_id','incentives.comment','incentives.amount','incentives.transaction_type','incentives.created_at')->where(['type'=>1,'beneficiary_id'=>$request->tailor_id])->latest();
+            $getTransactionsQuery = $this->incentive->select('incentives.id','incentives.order_detail_id','incentives.comment','incentives.amount','incentives.transaction_type','incentives.created_at','incentives.tailor_article_amount','incentives.tailor_extra_amount')->where(['type'=>1,'beneficiary_id'=>$request->tailor_id])->latest();
+         
             $startDate = $request->from;
             $endDate = $request->to;
             if(!empty($startDate) && !empty($endDate)){
@@ -303,11 +304,13 @@ class TailorController extends Controller
                     $getTransactionsQuery->where('order_details.garment_type',$garment);
                 });
             }
-             
+            // dd( $getTransactionsQuery->get());
             $transactionDetails = $getTransactionsQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+           
             $tailorTransactionList = [];
             foreach($transactionDetails as $transactionDetail)
             {
+                
               $tailorTransactionList[] = [
                                             'id'                => $transactionDetail->id ??'',
                                             'comment'           => $transactionDetail->comment ??'',
@@ -316,6 +319,8 @@ class TailorController extends Controller
                                             'amount'            => $transactionDetail->amount ??'',
                                             'transaction_type'  => $transactionDetail->transaction_type  ??'',
                                             'date'              => $transactionDetail->created_at ??'', #Carbon::parse($transactionDetail->created_at)->format('Y-m-d') ??'',
+                                            'artical_extra_amount'      =>$transactionDetail->tailor_article_amount ,
+                                            'tailer_extra_amount'      =>$transactionDetail->tailor_extra_amount 
                                          ];
             }
             $tailorDetails = $this->tailor->select('id','balance')->whereId($request->tailor_id)->first();
