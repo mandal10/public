@@ -242,6 +242,7 @@ class QualityController extends Controller
                         'order_id' => optional($query->item)->order_id ?? 'N/A',
                         'order_no' => optional($query->item->getOrder)->order_no ?? 'N/A',
                         'patternCutter_name' => optional($query->item->getUserpatternCutterDetail)->name ?? 'N/A',
+                        'garment_icon'     => isset($query->item->getGarments->image) ? getS3urls($query->item->getGarments->image):'N/A',
                     ];
                     $garmentInformation = [
                         // 'fabric_image' => $fabricImage,
