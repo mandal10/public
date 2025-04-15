@@ -1089,4 +1089,48 @@ class InhouseController extends Controller
         Log::channel('Inhouse')->info(" orderSentToDelivery Response: " . json_encode($response));
         return $response;
     }
+
+    public function inhouseCustomerOrderList(Request $request)
+    {
+        Log::channel('Inhouse')->info(" inhouseCustomerOrderList Request: " . json_encode($request->all()));
+        $validator = Validator::make($request->all(), [
+            'customer_id' => 'required',
+
+        ]);
+        if ($validator->fails()) {
+            return apiResponse($this->error_code, $this->error, $validator->errors()->first());
+        }
+        try {
+            $ordrdetails = [];
+            $customerId = $request->customer_id;
+            // $orderIds = OrderItemStatus::where('customer_id', $customerId)
+            //     ->whereIn('inhouse_status', [4, 5])
+            //     ->pluck('order_id')
+            //     ->toArray();
+            $orderAllDetails = Order::where('customer_id', $$customerId)->with('orderItemStatus')->orderBy('id', 'DESC')->get();
+            if (!$orderAllDetails->isEmpty()) {
+                foreach ($orderAllDetails as $ordr) {
+                    $itemReciveToInhouseCount = $ordr->orderItemStatus->whereIn('inhouse_status', [2,3,4,5,6,7,8,9])->count();
+                    $itemLeftForReciveToInhouseCount = $ordr->orderItemStatus->where('inhouse_status', [0,1])->count();
+                    $ordrdetails[] = [
+                        'order_id' => $ordr->id,
+                        'order_no' => $ordr->order_no,
+                        'total_item' => $ordr->total_item,
+                        'booking_date' => $ordr->created_at,
+                        'delivery_date' => $ordr->delivery_date,
+                        'left_items_for_receive' =>$itemLeftForReciveToInhouseCount,
+                        'items_received' =>$itemReciveToInhouseCount,
+                    ];
+                }
+                $response = apiResponse($this->success_code, $this->success, "Get order list successfully", $ordrdetails);
+            } else {
+                $response = apiResponse($this->success_code, $this->success, "No order list find for this customer");
+            }
+        } catch (\Exception $e) {
+            Log::channel('Exception')->info("inhouseCustomerOrderList FUNCTION EXCEPTION : " . $e->getMessage());
+            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+        }
+        Log::channel('Inhouse')->info(" inhouseCustomerOrderList Response: " . json_encode($response));
+        return $response;
+    }
 }

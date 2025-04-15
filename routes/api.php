@@ -361,6 +361,7 @@ Route::get('order-from-delivery',[InhouseController::class,'deliveryOrderList'])
 Route::post('order-list-delivery-details',[InhouseController::class,'deliveryOrderIdList']);
 Route::post('order-delivery-details',[InhouseController::class,'deliveryOrderdetails']);
 Route::post('order-conform-from-delivery/{qr}',[InhouseController::class,'deliveryOrderConform']);
+Route::post('inhouse-customer-order-list',[InhouseController::class,'inhouseCustomerOrderList']);
 
 /****** added by mukesh two routes */
 // Route::post('qc-add-audio',[trimsController::class,'qcAddAudio'])->name('qc-add-audio');
