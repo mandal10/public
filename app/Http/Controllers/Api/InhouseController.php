@@ -819,6 +819,7 @@ class InhouseController extends Controller
                 // Get delayed order count for each customer
                 $orderCounts = Order::whereIn('customer_id', $delayedCustomers->pluck('customer_id')->filter())
                     ->where('delivery_date', '<', now()) // Ensure only delayed orders are counted
+                    ->where('status','0')
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
                     ->pluck('order_count', 'customer_id');
