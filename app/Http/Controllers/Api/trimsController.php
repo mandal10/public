@@ -144,7 +144,7 @@ class TrimsController extends Controller
                     $garmentVedios = [];
     
                     $query = OrderItemStatus::where('item_qr', $qr)
-                        ->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
+                        ->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getUserpatternCutterDetail'])->first();
                     $images = optional($query->item->getInventory)->images ?? '[]';
                     $imagesArray = is_string($images) ? json_decode($images, true) : $images;
     
@@ -236,7 +236,8 @@ class TrimsController extends Controller
                         'garment_vedio' => $garmentVedios,
                         'garment_audio' => $audioUrl,
                         'button_no' => optional($query->item)->buttons  ?? 'N/A',
-                        'good_quality' => $query->item->good_quality == '1' ? true : false
+                        'good_quality' => $query->item->good_quality == '1' ? true : false,
+                        'pattern_cuttor'=>optional($query->item->getUserpatternCutterDetail)->name ?? 'N/A',
     
                     ];
     

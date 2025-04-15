@@ -111,8 +111,8 @@ class FactoryHeadController extends Controller
             $endDate = $request->to;
             if(!empty($startDate) && !empty($endDate)){
                 $getOrderQuery->where(function($getOrderQuery) use ($startDate,$endDate){
-                    $getOrderQuery->whereDate('order_details.created_at', '>=', $startDate)
-                                        ->whereDate('order_details.created_at', '<=', $endDate);
+                    $getOrderQuery->whereDate('order_details.delivery_date', '>=', $startDate)
+                                        ->whereDate('order_details.delivery_date', '<=', $endDate);
                 });
             }
 
@@ -270,6 +270,8 @@ class FactoryHeadController extends Controller
                                             'article_stiching_amount' => $getOrderItem->stitching_amount ??'',
                                             'extra_amount'            => $getOrderItem->extra_amount ??'',
                                             'tailor_stiching_amount'  => $getOrderItem->getGarments->tailor_stiching_price ??'',
+                                            'pattern_cutter'          => $getOrderItem->getUserpatternCutterDetail->name ?? '-',
+                                            'item-name'               => $getOrderItem->item_name ?? ''
                                         ];
 
                             $garmentDetail =[
