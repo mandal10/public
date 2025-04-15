@@ -68,7 +68,6 @@ class TailorController extends Controller
             }
             $tailorDetails = $tailorQuery->paginate($request->per_page,['*'],'page',$request->page_no);
             $tailorDetailList = [];
-            dd($tailorDetails);
             foreach($tailorDetails as $tailorDetail)
             {
               $tailorDetailList[] = [
