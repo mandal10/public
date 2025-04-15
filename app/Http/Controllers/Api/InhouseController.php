@@ -1112,6 +1112,7 @@ class InhouseController extends Controller
                 foreach ($orderAllDetails as $ordr) {
                     $itemReciveToInhouseCount = $ordr->orderItemStatus->whereIn('inhouse_status', [2,3,4,5,6,7,8,9])->count();
                     $itemLeftForReciveToInhouseCount = $ordr->orderItemStatus->whereIn('inhouse_status', [0,1])->count();
+                    dd($itemReciveToInhouseCount,$itemLeftForReciveToInhouseCount);
                     $ordrdetails[] = [
                         'order_id' => $ordr->id,
                         'order_no' => $ordr->order_no,
