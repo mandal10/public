@@ -281,7 +281,7 @@ class TailorController extends Controller
     {
         try{
             $getTransactionsQuery = $this->incentive->select('incentives.id','incentives.order_detail_id','incentives.comment','incentives.amount','incentives.transaction_type','incentives.created_at')->where(['type'=>1,'beneficiary_id'=>$request->tailor_id])->latest();
-            dd($getTransactionsQuery);
+         
             $startDate = $request->from;
             $endDate = $request->to;
             if(!empty($startDate) && !empty($endDate)){
@@ -309,6 +309,7 @@ class TailorController extends Controller
             $tailorTransactionList = [];
             foreach($transactionDetails as $transactionDetail)
             {
+                dd($transactionDetail);
               $tailorTransactionList[] = [
                                             'id'                => $transactionDetail->id ??'',
                                             'comment'           => $transactionDetail->comment ??'',
