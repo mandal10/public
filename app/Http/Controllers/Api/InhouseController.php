@@ -943,6 +943,7 @@ class InhouseController extends Controller
                     'customer_contact' => $order->customer->contact,
                     'booking_date' => $order->created_at,
                     'delivery_date' => $order->delivery_date,
+                    'plateform_no' => $order->inhouse_order_block_no,
                     'garments' => $garmentCounts,
 
                 ];
