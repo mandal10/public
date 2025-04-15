@@ -181,6 +181,10 @@ class AllCustomersController extends Controller
                             ->editColumn('delivery_payment',function($row){
                                 return $row->t_delivery_paid_amount ?? 0;
                             })
+                            ->editColumn('delivery_date',function($row)
+                            {
+                                return date('d-m-Y',strtotime($row->delivery_date));
+                            })
                             ->editColumn('credit_payment',function($row){
                                 return $row->t_credit_paid_amount ?? 0;
                             })
@@ -198,7 +202,7 @@ class AllCustomersController extends Controller
                                     return '<p class="panding_status">Pending</p>';
                                 }
                             })
-                    ->rawColumns(['order_no','created_at','added_by','pending_amount','status','advance_payment'])
+                    ->rawColumns(['order_no','created_at','added_by','pending_amount','status','advance_payment','delivery_date'])
                     ->make(true);
                return $orderData;
             }

@@ -178,10 +178,16 @@ class AdvanceCustomerController extends Controller
                                             return '<p class="paid_status">Delivered</p>';
                                         }
                                     })
+                                    ->editColumn('created_at',function($row){
+                                        return date('d-m-Y',strtotime($row->created_at));
+                                    })
+                                    ->editColumn('delivery_date',function($row){
+                                        return date('d-m-Y',strtotime($row->delivery_date));
+                                    })
                                     ->addColumn('added_by',function($row){
                                                 return isset($row->salesman) ? $row->salesman->name : 'NA';
                                             })
-                                    ->rawColumns(['order_no','status','added_by','total_payment'])
+                                    ->rawColumns(['order_no','status','added_by','total_payment','created_at','delivery_date'])
                                     ->make(true);
                return $orderListings;
             }
@@ -743,6 +749,12 @@ class AdvanceCustomerController extends Controller
                                  ->addColumn('pending',function($row){
                                     return ($row->total_payment - $row->t_paid_amount) ?? 0;
                                  })
+                                 ->editColumn('delivery_date',function($row){
+                                    return date('d-m-Y',strtotime($row->delivery_date));
+                                 })
+                                 ->editColumn('created_at',function($row){
+                                    return date('d-m-Y',strtotime($row->created_at));
+                                 })
                                  ->addColumn('action',function($row){
                                     return  '<div class="table_view_icon">
                                                     <a onclick="openPayModal('.addslashes($row->order_no).','.addslashes($row->total_payment).','.addslashes($row->t_paid_amount).','.addslashes($row->advance_payment).',\''.$row->slug.'\',\''.$row->salesman->name.'\')"
@@ -754,7 +766,7 @@ class AdvanceCustomerController extends Controller
                                                     </a>
                                             </div>';
                                  })
-                                 ->rawColumns(['pending','action'])
+                                 ->rawColumns(['pending','action','delivery_date','created_at'])
                                  ->make(true);
                 return $orderListData;
             }
@@ -917,7 +929,6 @@ class AdvanceCustomerController extends Controller
     public function fabricCreditBill(Request $request,$customerSlug)
     {
         try{
-
             $customer = $this->customer->withSum('fabricOrders as total_order_pay_amount','total_amount')
                                         ->withSum(['getPayments as t_paid_amount' => function($query){
                                             $query->whereNotNull('fabric_selling_order_id');
@@ -953,7 +964,7 @@ class AdvanceCustomerController extends Controller
                                     return ($row->total_amount - $row->t_paid_amount) ?? 0;
                                  })
                                  ->editColumn('created_at',function($row){
-                                    return date('Y-m-d',strtotime($row->created_at));
+                                    return date('d-m-Y',strtotime($row->created_at));
                                  })
                                  ->addColumn('action',function($row){
                                     return  '<div class="table_view_icon">

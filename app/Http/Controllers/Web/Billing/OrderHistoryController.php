@@ -97,6 +97,9 @@ class OrderHistoryController extends Controller
                             ->editColumn('added_by',function($row){
                                 return isset($row->salesman) ? $row->salesman->name : 'NA';
                             })
+                            ->editColumn('delivery_date',function($row){
+                                return date('d-m-Y',strtotime($row->delivery_date));
+                            })
                             ->editColumn('pending_amount',function($row){
                                 return $row->total_payment - $row->advance_payment;
                             })
@@ -108,7 +111,7 @@ class OrderHistoryController extends Controller
                                     return '<p class="panding_status">Pending</p>';
                                 }
                             })
-                    ->rawColumns(['order_no','created_at','added_by','pending_amount','status'])
+                    ->rawColumns(['order_no','created_at','added_by','pending_amount','status','delivery_date'])
                     ->make(true);
                return $orderData;
             }
