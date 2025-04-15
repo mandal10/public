@@ -176,6 +176,12 @@ class InhouseReportController extends Controller
                                    ->where('status', 0)
                                    ->havingRaw('total_item = orderDetailCount');
 
+            if(isset($request->fromDate) && isset($request->toDate))
+            {
+                $nonExpireOrders = $nonExpireOrders->whereDate('delivery_date','>=',$request->fromDate)
+                                                ->whereDate('delivery_date','<=',$request->toDate);
+            }
+
             if($request->ajax())
             {
                $nonExpireOrder =  DataTables::of($nonExpireOrders)
@@ -249,6 +255,12 @@ class InhouseReportController extends Controller
                     $q->expiryItems();
             }])
            ->where('status', 0);
+           if(isset($request->fromDate) && isset($request->toDate))
+           {
+               $expireOrders = $expireOrders->whereDate('delivery_date','>=',$request->fromDate)
+                                                ->whereDate('delivery_date','<=',$request->toDate);
+           }
+              
            if($request->ajax())
            {
               $ExpireOrder =  DataTables::of($expireOrders)

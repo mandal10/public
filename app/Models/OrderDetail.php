@@ -191,9 +191,4 @@ class OrderDetail extends Model
     {
         return $this->hasMany(OrderHistory::class,'item_id','id');
     }
-
-
-
-   
-    
 }

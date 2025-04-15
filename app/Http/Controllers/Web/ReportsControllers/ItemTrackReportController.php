@@ -44,7 +44,7 @@ class ItemTrackReportController extends Controller
     public function ItemTrackReport(Request $request)
     {
         try{
-            $allOrders =  $this->order::with('getCustomer','getPayments','orderDetail','salesman')
+            $allOrders =  $this->order->whereHas('getCustomer')->with('getCustomer','getPayments','orderDetail','salesman')
                                                ->withSum('getPayments as t_paid_amount' ,'paid_amount')->orderBy('created_at','DESC');
             if(isset($request->toDate) && isset($request->fromDate))
             {

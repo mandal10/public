@@ -126,10 +126,19 @@ class SalesmanReportController extends Controller
                            ->addColumn('customer_id',function($row){
                              return isset($row->customer) ? $row->customer->customer_id : 'NA';
                            })
+                           ->editColumn('advance_payment',function($row){
+                             return isset($row->advance_payment) ? " ₹".number_format($row->advance_payment) : '---';
+                           })
+                           ->editColumn('total_payment',function($row){
+                            return isset($row->total_payment) ? " ₹".number_format($row->total_payment) : '---';
+                          })
                            ->addColumn('customer_name',function($row){
                              return isset($row->customer) ? $row->customer->name : 'NA';
                            })
-                           ->rawColumns(['created_at','customer_id','customer_name'])
+                           ->addColumn('delivery_date',function($row){
+                            return isset($row->delivery_date) ? date('d-m-Y',strtotime($row->delivery_date)) : 'NA';
+                          })
+                           ->rawColumns(['created_at','customer_id','customer_name','advance_payment','delivery_date','total_payment'])
                            ->make(true);
                 return $allOrder;
             }
@@ -226,15 +235,18 @@ class SalesmanReportController extends Controller
                 return isset($row->customer) ? $row->customer->customer_id : 'NA';
               })
               ->addColumn('amount',function($row){
-                  return isset($row->getIncentive) ? (($row->getIncentive->transaction_type == 1) ? '<td class="text_green_td">'.$row->getIncentive->amount.'</td>' : 0)  : 0;
+                  return isset($row->getIncentive) ? (($row->getIncentive->transaction_type == 1) ? '<td class="text_green_td">'." ₹".number_format($row->getIncentive->amount).'</td>' : 0)  : 0;
               })
               ->editColumn('advance_payment',function($row){
-                return isset($row->advance_payment) ? $row->advance_payment : '---';
+                return isset($row->advance_payment) ? " ₹".number_format($row->advance_payment) : '---';
+              })
+              ->editColumn('total_payment',function($row){
+                return isset($row->total_payment) ? " ₹".number_format($row->total_payment) : '---';
               })
               ->addColumn('status',function($row){
                 return isset($row->getIncentive) && $row->getIncentive->status == 0 ? '<p class="td_status">Pending</p>' : '<p class="paid_status">Paid</p>';
               })
-              ->rawColumns(['customer_id','status','customer_id','amount','advance_payment'])
+              ->rawColumns(['customer_id','status','customer_id','amount','advance_payment','total_payment'])
                               ->make(true);
               return $relateOrders;
            }
