@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Models\Role;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\Garments;
 use App\Models\Customer;
 use App\Models\OrderDetail;
 use App\Models\OrderHistory;
@@ -35,6 +36,9 @@ class OrderController extends Controller
     #Bind model user
     protected $user;
     
+    #Bind the Model Garments
+    protected $garments;
+
     #Bind model Role
     protected $role;
 
@@ -85,10 +89,11 @@ class OrderController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order,OrderItemStatus $orderItemStatus, OrderDetail $orderDetail, OrderHistory $orderHistory, GarmentPreparationTime $garmentPreparationTime,MeasurmentTime $measurmentTime,FabricSelling $fabricSelling,FabricSellingItem $fabricSellingItem,Payment $payment,Notification_history $notificationHistory)
+    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order,OrderItemStatus $orderItemStatus, OrderDetail $orderDetail, OrderHistory $orderHistory, GarmentPreparationTime $garmentPreparationTime,MeasurmentTime $measurmentTime,FabricSelling $fabricSelling,FabricSellingItem $fabricSellingItem,Payment $payment,Notification_history $notificationHistory,Garments $garments)
     {
         $this->user                   = $user;
         $this->role                   = $role;
+        $this->garments               = $garments;
         $this->order                  = $order;
         $this->inventory              = $inventory;
         $this->customer               = $customer;
