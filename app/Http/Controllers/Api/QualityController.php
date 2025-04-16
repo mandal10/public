@@ -44,7 +44,7 @@ class QualityController extends Controller
 
             // Build query with conditions
             $query = OrderItemStatus::whereIn('quality_status', [1, 2, 3])
-                ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments', 'item.getTrailer'])->orderBy('updated_at', 'desc');
+                ->with(['customer', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments', 'item.getTrailer','item.getUserpatternCutterDetail'])->orderBy('updated_at', 'desc');
 
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
@@ -86,6 +86,7 @@ class QualityController extends Controller
                         'delivery_date' => optional($orderStatus->ordersdetail)->delivery_date,
                         'delivery_date'  => optional($orderStatus->item)->delivery_date ?? 'N/A',
                         'mf_id'          => optional($orderStatus->item)->mfid ?? 'N/A',
+                        'patternCutter_name' => optional($orderStatus->item->getUserpatternCutterDetail)->name ?? 'N/A',
                         // 'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                         // 'fabric_image'   => $imageUrl ?? 'N/A',
                         'order_by'       => ($orderStatus->ordersdetail->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',

@@ -113,6 +113,10 @@
                 audioPlayer.play();
                 that.classList.remove('play');
                 that.classList.add('pause');
+                setTimeout((audioPlayer) => {
+                    stopNoteAfterHearing(that)
+                }, audioPlayer.duration * 1000);
+                
             }else if(that.className == "pause")
             {
                 var audioPlayer =  document.getElementById(playId);
@@ -122,6 +126,11 @@
             }else{
                 return false;
             }
+        }
+        function stopNoteAfterHearing(that)
+        {   
+                that.classList.remove('pause');
+                that.classList.add('play');
         }
     </script>
     <script>
