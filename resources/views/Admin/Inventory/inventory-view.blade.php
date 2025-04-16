@@ -108,7 +108,7 @@
                                         @if (isset($inventory->images) && !empty($inventory->images))
                                         @foreach(json_decode($inventory->images, true) as $item)
                                             <div class="edit_image">
-                                                <img class="select_image" src="{{App\Services\UploadImage::getExistsSignedUrl($item)}}" alt="Images">
+                                                <img class="select_image" src="{{App\Services\UploadImage::getExistsSignedUrl($item)}}" alt="Images" onclick="imageEnlarge(this.src)" style="cursor: pointer">
                                             </div>
                                         @endforeach
                                     @else
@@ -123,5 +123,18 @@
                 </div>
             </div>
         </div>
+        <button id="openImageEnlarge" data-toggle="modal" data-target="#imageModal" class="d-none"></button>
+        <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg popup_img">
+                <img id="modalImage"  src="" style="max-width: 100%; max-height: 80vh;">
+            </div>
+        </div>
     </section>
+    <script>
+        function imageEnlarge(src)
+        {
+            $("#modalImage").attr("src",src);
+            $("#openImageEnlarge").click();
+        }
+       </script>
 @endsection

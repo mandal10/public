@@ -195,7 +195,10 @@ class InhouseReportController extends Controller
                     return isset($row->getCustomer) ? $row->getCustomer->contact : 'NA';
                  })
                  ->editColumn('created_at',function($row){
-                    return date('Y-m-d',strtotime($row->created_at));
+                    return date('d-m-Y',strtotime($row->created_at));
+                 })
+                 ->editColumn('delivery_date',function($row){
+                    return date('d-m-Y',strtotime($row->delivery_date));
                  })
                  ->addColumn('added_by',function($row){
                     return isset($row->salesman) ? $row->salesman->name : 'NA';
@@ -223,7 +226,7 @@ class InhouseReportController extends Controller
                                 </a>
                             </div>';
                  })
-                 ->rawColumns(['customer_id','customer_name','customer_contact','created_at','added_by','paid_amount','due_amount','action','status'])
+                 ->rawColumns(['customer_id','delivery_date','customer_name','customer_contact','created_at','added_by','paid_amount','due_amount','action','status'])
                    ->make('true');
                return $nonExpireOrder;
             }
@@ -274,7 +277,10 @@ class InhouseReportController extends Controller
                    return isset($row->getCustomer) ? $row->getCustomer->contact : 'NA';
                 })
                 ->editColumn('created_at',function($row){
-                   return date('Y-m-d',strtotime($row->created_at));
+                   return date('d-m-Y',strtotime($row->created_at));
+                })
+                ->editColumn('delivery_date',function($row){
+                   return date('d-m-Y',strtotime($row->delivery_date));
                 })
                 ->addColumn('added_by',function($row){
                    return isset($row->salesman) ? $row->salesman->name : 'NA';
@@ -302,7 +308,7 @@ class InhouseReportController extends Controller
                                 </a>
                             </div>';
                 })
-                ->rawColumns(['customer_id','customer_name','customer_contact','created_at','added_by','paid_amount','due_amount','action','status'])
+                ->rawColumns(['customer_id','delivery_date','customer_name','customer_contact','created_at','added_by','paid_amount','due_amount','action','status'])
                   ->make('true');
               return $ExpireOrder;
            }

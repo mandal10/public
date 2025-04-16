@@ -367,7 +367,7 @@
                                                                                 @foreach (json_decode($item->garment_photo, true) as $image)
                                                                                     <div class="edit_image">
                                                                                         <img class="select_image"
-                                                                                            src="{{ App\Services\UploadImage::getExistsSignedUrl($image) }}"
+                                                                                            src="{{ App\Services\UploadImage::getExistsSignedUrl($image) }}" onclick="imageEnlarge(this.src)" style="cursor: pointer"
                                                                                             alt="Images">
                                                                                     </div>
                                                                                 @endforeach
@@ -409,6 +409,12 @@
                 </div>
             </div>
         </div>
+        <button id="openImageEnlarge" data-toggle="modal" data-target="#imageModal" class="d-none"></button>
+        <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg popup_img">
+                <img id="modalImage"  src="" style="max-width: 100%; max-height: 80vh;">
+            </div>
+        </div>
         {{-- added --}}
         <button data-toggle="modal" data-target="#orderDeleteModal" id="callModal" style="display:none;"></button>
         <div class="modal" id="orderDeleteModal">
@@ -436,6 +442,13 @@
             </div>
         </div>
     </section>
+    <script>
+        function imageEnlarge(src)
+        {
+            $("#modalImage").attr("src",src);
+            $("#openImageEnlarge").click();
+        }
+       </script>
     <script>
         function showModalWithQR(src, id) {
             $("#qr_img").attr('src', src);

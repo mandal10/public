@@ -37,6 +37,12 @@
                 </div>
             </div>
         </div>
+        <button id="openImageEnlarge" data-toggle="modal" data-target="#imageModal" class="d-none"></button>
+        <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg popup_img">
+                <img id="modalImage"  src="" style="max-width: 100%; max-height: 80vh;">
+            </div>
+        </div>
     </section>
     <script>
         var table;
@@ -67,9 +73,9 @@
                         "data": "avtar",
                         "render": function(data, type, row, meta) {
                             if(data){
-                                return '<div class="td_Customer_image"><img src="'+data+'" alt="image"></div>';
+                                return '<div class="td_Customer_image"><img src="'+data+'" onclick="imageEnlarge(this.src)" style="cursor: pointer" alt="image"></div>';
                             }else{
-                                return '<div class="td_Customer_image"><img src="{{ asset('/assets/images/profile.jpg') }}" alt="Customer Image"></div>';
+                                return '<div class="td_Customer_image"><img src="{{ asset('/assets/images/profile.jpg') }}" onclick="imageEnlarge(this.src)" style="cursor: pointer"  alt="Customer Image"></div>';
                             }
                         }
                     },
@@ -92,4 +98,11 @@
            });
        });
    </script>
+    <script>
+        function imageEnlarge(src)
+        {
+            $("#modalImage").attr("src",src);
+            $("#openImageEnlarge").click();
+        }
+       </script>
 @endsection

@@ -19,7 +19,7 @@
                                         @if(isset($item) && ($item->image == null || $item->image == ''))
                                         <img  src="{{asset('assets\images\user-img.png')}}"  alt="">
                                         @else
-                                        <img src="{{isset($item) ? App\Services\UploadImage::getExistsSignedUrl($item->image) : url('/assets/images/profile.jpg') }} "alt="Profile Image">
+                                        <img src="{{isset($item) ? App\Services\UploadImage::getExistsSignedUrl($item->image) : url('/assets/images/profile.jpg') }} "alt="Profile Image" onclick="imageEnlarge(this.src)" style="cursor: pointer" >
                                         @endif
                                     </div>
                                 </div>
@@ -54,7 +54,7 @@
                                             @if(isset($item) && ($item->image == null || $item->image == ''))
                                             <img class="signed_url" src="{{asset('assets\images\user-img.png')}}" style="height: 50px;width:50px;" alt="">
                                             @else
-                                            <img class="signed_url"  src="{{App\Services\UploadImage::getExistsSignedUrl($item->image)}}" style="height: 50px;width:50px;" alt="">
+                                            <img class="signed_url"  src="{{App\Services\UploadImage::getExistsSignedUrl($item->image)}}" style="height: 50px;width:50px;cursor:pointer;" alt="" onclick="imageEnlarge(this.src)" >
                                             @endif
                                             @if ($errors->has('profile'))
                                             <p class="arror_text">{{ $errors->first('profile') }}</p>
@@ -76,7 +76,20 @@
                 </div>
             </div>
         </div>
+        <button id="openImageEnlarge" data-toggle="modal" data-target="#imageModal" class="d-none"></button>
+        <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg popup_img">
+                <img id="modalImage"  src="" style="max-width: 100%; max-height: 80vh;">
+            </div>
+        </div>
     </section>
+    <script>
+        function imageEnlarge(src)
+        {
+            $("#modalImage").attr("src",src);
+            $("#openImageEnlarge").click();
+        }
+       </script>
     <script type="text/javascript" charset="utf-8">
         function preview(that) {
          $("#frame").css("display", "block");
