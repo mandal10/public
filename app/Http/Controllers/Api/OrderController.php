@@ -1669,10 +1669,10 @@ class OrderController extends Controller
 
                     $deliveredOrderCount = $this->orderItemStatus->join('order_details','order_details.id','=','order_item_statuses.item_id')
                                                                 ->join('customers','customers.id','=','order_item_statuses.customer_id')
+                                                                ->select('order_item_statuses.*','order_details.*')
                                                                 ->where('order_item_statuses.inventory_status',4)
                                                                 ->where('order_details.added_by', $user->id)
                                                                 ->groupBy('order_details.order_id')
-                                                                ->select('order_item_statuses.*','order_details.*')
                                                                 ->count();
                     if($deliveredOrderCount > 0){
                         $userData[] = [
