@@ -333,12 +333,13 @@ class OrderController extends Controller
                                      
                     #Update order details
                     $this->orderDetail->whereId($orderItemId)->update($qrCodeDetails);
-                    $this->orderItemStatus->where('item_id',$orderItemId)->update([
-                                                                                    'item_qr'                 => $getQrCode ??'',
-                                                                                    'inventory_status'        => 3 ??'',
-                                                                                    'fabric_collector_status' => 1 ??'',
-                                                                                    'item_current_status'     => 2 ??''
-                                                                                   ]);
+                    $getItemStatus = $this->orderItemStatus->where('item_id',$orderItemId)->first();
+                    $getItemStatus->update([
+                                                'item_qr'                 => $getQrCode ??'',
+                                                'inventory_status'        => 3 ??'',
+                                                'fabric_collector_status' => 1 ??'',
+                                                'item_current_status'     => 2 ??''
+                                            ]);
                     
                     #Create notification for fabric collector
                     #$this->notificationHistory->sendNotificationToFabricCollector($getOrderDetails->order_id,$getOrderDetails->id);
@@ -355,6 +356,7 @@ class OrderController extends Controller
                                                 'item_qr'            => $qrCodeDetails['item_qr'] ??'',
                                                 'order_item_id'      => $getOrderDetails->id ?? "",
                                                 'delivery_date'      => $getOrderDetails->delivery_date ??'',
+                                                'current_status'     => $this->apiMaskedServices->getOrderStaus($getItemStatus->item_current_status) ??'',
                                             ],$this->success_code);
                 }else{
                     return response()->json([
