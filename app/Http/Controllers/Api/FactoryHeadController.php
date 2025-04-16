@@ -1430,13 +1430,22 @@ class FactoryHeadController extends Controller
 
     /**
      * @method Get item by garment Type
-     * @param
+     * @param 
      * @return
      */
     public function getOrderItemByGramentType(Request $request)
     {
         try{
-            $getOrderQuery = $this->orderDetail->where('garment_type',$request->garment_id)->latest();
+            $getOrderQuery = $this->orderDetail->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')->where('order_details.garment_type',$request->garment_id)->where('order_item_statuses.factory_head_status','<=','3')->latest('order_details.created_at');
+            
+            $search = $request->search; 
+            if($search){
+                $getOrderQuery->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderQuery) use($search){
+                    $getOrderQuery->where('customers.name','like',"%{$search}%")
+                                  ->orWhere('customers.customer_id','like',"%{$search}%")
+                                  ->orWhere('customers.contact','like',"%{$search}%");
+                });
+            }  
 
             $orderDetails = $getOrderQuery->paginate($request->per_page,['*'],'page',$request->page_no);
             $orderItemDetail = [];

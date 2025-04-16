@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Models\Role;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\Garments;
 use App\Models\Customer;
 use App\Models\OrderDetail;
 use App\Models\OrderHistory;
@@ -35,6 +36,9 @@ class OrderController extends Controller
     #Bind model user
     protected $user;
     
+    #Bind the Model Garments
+    protected $garments;
+
     #Bind model Role
     protected $role;
 
@@ -85,10 +89,11 @@ class OrderController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order,OrderItemStatus $orderItemStatus, OrderDetail $orderDetail, OrderHistory $orderHistory, GarmentPreparationTime $garmentPreparationTime,MeasurmentTime $measurmentTime,FabricSelling $fabricSelling,FabricSellingItem $fabricSellingItem,Payment $payment,Notification_history $notificationHistory)
+    public function __construct(LogServices $logServices,Inventory $inventory, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices, User $user, Role $role, Customer $customer, Order $order,OrderItemStatus $orderItemStatus, OrderDetail $orderDetail, OrderHistory $orderHistory, GarmentPreparationTime $garmentPreparationTime,MeasurmentTime $measurmentTime,FabricSelling $fabricSelling,FabricSellingItem $fabricSellingItem,Payment $payment,Notification_history $notificationHistory,Garments $garments)
     {
         $this->user                   = $user;
         $this->role                   = $role;
+        $this->garments               = $garments;
         $this->order                  = $order;
         $this->inventory              = $inventory;
         $this->customer               = $customer;
@@ -669,10 +674,12 @@ class OrderController extends Controller
                     }else{
                         $item_delivery_date = $getFinalDeliveryDate;
                     }
-
+                    #Get garment details
+                    $getGarmentDetail = $this->garments->whereId($item['garment_type'])->first();
                     $customerOrderItem = [
                                             'slug'                  => $this->slugServices->mediumSlug() ??"",
                                             'order_id'              => $getOrderDetails->id ??'', 
+                                            'item_no'               => substr($getGarmentDetail->name,0,2)."_".str_pad($this->orderDetail->count()+1, 4, '0', STR_PAD_LEFT) ??"",
                                             'vendor_id'             => $item['vendor_id'] ??'', 
                                             'inventory_id'          => $item['inventory_id'] ??'', 
                                             'artical_no'            => $item['artical_no'] ??'', 
@@ -742,10 +749,14 @@ class OrderController extends Controller
                     }else{
                         $item_delivery_date = $getFinalDeliveryDate;
                     }
-
+                    
+                    #Get garment details
+                    $getGarmentDetail = $this->garments->whereId($item['garment_type'])->first();
+                    
                     $customerOrderItem = [
                                             'slug'                  => $this->slugServices->mediumSlug() ??"",
                                             'order_id'              => $getOrderDetails->id ??'', 
+                                            'item_no'               => substr($getGarmentDetail->name,0,2)."_".str_pad($this->orderDetail->count()+1, 4, '0', STR_PAD_LEFT) ??"",
                                             'garment_type'          => $item['garment_type'] ??'', 
                                             'qty'                   => $item['qty'] ?? 0,   
                                             'stitching_amount'      => $item['stitching_amount'] ?? 0, 
@@ -800,7 +811,7 @@ class OrderController extends Controller
                                         'id'            => $getOrderDetails->id ??'',   
                                     ],$this->success_code);
         }catch(\Throwable $e){
-            $this->logServices->createErrorLog("Get Order details Salesman & Measurment App Function".$e->getMessage()); 
+            $this->logServices->createErrorLog("Get Order details Salesman & Measurment App Function".$e->getMessage().'---'.$e->getLine()); 
             DB::rollBack();
             return response()->json([
                                         'status_code'  => $this->error_code,
