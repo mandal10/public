@@ -1660,12 +1660,21 @@ class OrderController extends Controller
                 $userData= [];
                 foreach($users as $user){
                     $orderCount = $this->order->where('added_by',$user->id)->count(); 
+
+                    // $deliveredOrderCount = $this->orderItemStatus->join('order_details','order_details.id','=','order_item_statuses.item_id')
+                    //                                     ->join('customers','customers.id','=','order_item_statuses.customer_id')
+                    //                                     ->where(['order_item_statuses.inventory_status'=>4,'order_details.added_by'=>$user->id])
+                    //                                     ->groupBy('order_details.order_id')
+                    //                                     ->count();
+
                     $deliveredOrderCount = $this->orderItemStatus->join('order_details','order_details.id','=','order_item_statuses.item_id')
-                                                        ->join('customers','customers.id','=','order_item_statuses.customer_id')
-                                                        ->where(['order_item_statuses.inventory_status'=>4,'order_details.added_by'=>$user->id])
-                                                        ->groupBy('order_details.order_id')
-                                                        ->count();
-                    if($deliveredOrderCount > 0){
+                                                                ->join('customers','customers.id','=','order_item_statuses.customer_id')
+                                                                ->where('order_item_statuses.inventory_status',4)
+                                                                ->where('order_details.added_by', $user->id)
+                                                                ->groupBy('order_details.order_id')
+                                                                ->select('order_item_statuses.*')
+                                                                ->latest('order_details.created_at');
+                    if(count($deliveredOrderCount) > 0){
                         $userData[] = [
                                         'id'                       => $user->id ??'',
                                         'name'                     => $user->name ??'',
