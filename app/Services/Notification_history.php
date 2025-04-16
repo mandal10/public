@@ -1,6 +1,7 @@
 <?php 
 namespace App\Services;
 
+use App\Models\Customer;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Notification;
 use App\Models\OrderHistory;
@@ -8,7 +9,10 @@ use App\Models\User;
 use App\Services\LogServices;
 use App\Models\Order;
 use App\Models\OrderDetail;
+use App\Models\Role;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class Notification_history{
   
@@ -58,7 +62,7 @@ class Notification_history{
     public static function getOrderDetails($orderId)
     {
         try{
-            $getOrderDetails = Order::select('id','order_no','order_add_from','artical_no','added_by')->whereId($orderId)->first();
+            $getOrderDetails = Order::select('id','order_no','order_add_from','artical_no','added_by','customer_id')->whereId($orderId)->first();
             if(!empty($getOrderDetails)){
                 return $getOrderDetails;
             }else{
@@ -88,7 +92,47 @@ class Notification_history{
         } 
     }
 
+    /**
+     * @method helps to get role id By role name
+     * @param roleName
+     * @return userInfo
+     */
+    public static function getUserByRoleName($roleName)
+    {
+        try{
+            $roleId  = Role::whereRaw('LOWER(name) = ?', [$roleName])->value('id');
+            if(!$roleId)
+            {
+                LogServices::createErrorLog("Fabric role id not found in Notification_history class's getUserByRoleName()");
+            }
+            $user   = User::firstWhere('role_id',$roleId);
+            return $user;
+        }catch(Throwable $e)
+        {
+            LogServices::createErrorLog("While getting user via roleName in Notification_history class's getUserByRoleName()");
+        }
+    }
+ 
 
+    /**
+     * @method helps to get customer info
+     * @param customerId
+     * @return customerDetail
+     */
+    public static function getCustomerDetail($customerId)
+    {
+        try{
+            $customer = Customer::firstWhere('id',$customerId);
+            if(!$customer)
+            {
+                LogServices::createErrorLog("Customer Not Found In Notification_history Class"); 
+            }
+            return $customer;
+        }catch(Throwable $e)
+        {
+            LogServices::createErrorLog("Get Customer Detail In Notification_history Class");
+        }
+    }
 
     /**
      * @method order created and advance payment done
@@ -131,15 +175,41 @@ class Notification_history{
                                             'assign_by'       => Auth::guard('api')->user()->id,
                                             'description'     => "Payment Received For Order No Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                         ]);
+
+                    OrderHistory::create([
+                                            'order_id'      => $orderId ?? '',
+                                            'item_id'       => $getOrderDetail->id ?? '',
+                                            'user_id'       => self::getUserByRoleName("Billing")->id,
+                                            'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                            'description'   => "Advance Payment Done For Order No.-(".self::getOrderDetails($orderId)->order_no."), Item Id-(".$getOrderDetail->id."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                        ]);
                 }
             }
-            
-
         }catch(\Throwable $e){
             LogServices::createErrorLog("Create order notification and history".$e->getMessage()); 
         } 
     } 
     
+    /**
+     * @method Order created by salesman
+     * @param orderId,SalesmanId
+     * @return response
+     */
+    public static function orderCreatedBySalesman($orderId,$addedBy)
+    {
+        try{
+            OrderHistory::create([
+                            'order_id'      => $orderId ?? '',
+                            'user_id'       => Auth::guard('api')->user()->id,
+                            'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                            'description'   => "Order No.-(".self::getOrderDetails($orderId)->order_no.") Created By Salesman (".self::getUserDetailsById($addedBy)->name.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+            ]);
+        }catch(Throwable $e)
+        {
+            Log::channel('MFD_Api')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine()."In Notification_history class");
+        }
+    }
+
     /**
      * @method On Generate qr by inventory send notification to Fabric collector
      * @param order id and order item id
@@ -157,6 +227,15 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Qr Code Generated By Inventory Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+
+                OrderHistory::create([
+                                    'order_id'      => $orderId ?? '',
+                                    'item_id'       => $orderItemId ?? '',
+                                    'user_id'       => Auth::guard('api')->user()->id,
+                                    'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                    'description'   => "Qr Code Generated By Inventory For Order No.-(".self::getOrderDetails($orderId)->order_no."), Item Id-(".$orderItemId."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+
+                ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Qr Code Generated by inventory send notification to Fabric collector"); 
         } 
@@ -179,6 +258,16 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Item Received By Fabric Collector(".self::getUserDetails(15)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+
+              
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Recieved By Fabric Collector Of Order No.-(".self::getOrderDetails($orderId)->order_no.") , Article No.-(".self::getOrderDetails($orderId)->artical_no.") , Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                            
+                    ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Qr Code Generated by inventory send notification to Fabric collector"); 
         } 
@@ -201,6 +290,15 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Item Assign to Pattern Cuter(".self::getUserDetailsById(self::getOrderItemDetails($orderItemId)->pattern_cutter_assign_to)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Assigned to Pattern Cutter (".self::getUserDetailsById(self::getOrderItemDetails($orderItemId)->pattern_cutter_assign_to)->name.") By Fabric Collector (".self::getUserDetails(Auth::guard('api')->user()->id)->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                
+                    ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Item Assign To Pattern Cuter"); 
         } 
@@ -223,6 +321,14 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Item Received By Pattern Cuter(".self::getUserDetailsById(self::getOrderItemDetails($orderItemId)->pattern_cutter_assign_to)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Recieved By Pattern Cutter (".self::getUserDetailsById(self::getOrderItemDetails($orderItemId)->pattern_cutter_assign_to)->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+            
+                    ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Item Received By Pattern Cuter"); 
         } 
@@ -245,6 +351,15 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Item Assign By (".self::getUserDetailsById(self::getOrderItemDetails($orderItemId)->pattern_cutter_assign_to)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Assigned to Trim (".self::getUserDetailsById(self::getOrderItemDetails($orderItemId)->trim_assign_to)->name.") By Pattern Cutter(".self::getUserDetailsById(self::getOrderItemDetails($orderItemId)->pattern_cutter_assign_to)->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                            
+                    ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Item Assign To Trim By Pattern Cuter"); 
         } 
@@ -267,6 +382,14 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Item Received By Trim(".self::getUserDetails(9)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Recieved By Trim (".self::getUserDetailsById(self::getOrderItemDetails($orderItemId)->trim_assign_to)->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+        
+                    ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Item Received By Trim"); 
         } 
@@ -289,6 +412,16 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Item Assign By (".self::getUserDetails(9)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Assigned to Factory Head (".self::getUserByRoleName("Factory head")->name.") By Trim (".self::getUserDetailsById(self::getOrderItemDetails($orderItemId)->trim_assign_to)->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                                 
+                    ]);
+
         }catch(\Throwable $e){
             LogServices::createErrorLog("Item Assign To Factory Head By Trim"); 
         } 
@@ -311,6 +444,14 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Item Received By Factory Head(".self::getUserDetails(6)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Recieved By Factory Head (".self::getUserByRoleName("Factory head")->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+            
+                    ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Item Received By Factory Head"); 
         } 
@@ -333,6 +474,14 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Item Assign By (".self::getUserDetails(6)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Assigned To QualityCheck (".self::getUserByRoleName("Quality check")->name.") By Factory Head (".self::getUserByRoleName("Factory head")->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+              
+                    ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Item Assign To QC By Factory Head"); 
         } 
@@ -355,6 +504,14 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Item Received By Quality Check(".self::getUserDetails(16)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Recieved By QualityCheck (".self::getUserByRoleName("Quality check")->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                
+                    ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Item Received By Quality Check"); 
         } 
@@ -378,6 +535,15 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Item Re-Assign By Quality Check(".self::getUserDetails(16)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") ReAssigned To Factory Head (".self::getUserByRoleName("Factory head")->name.") By QualityCheck (".self::getUserByRoleName("Quality check")->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                    
+                    ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Item Re-Assign To Factory Head By Quality Check"); 
         } 
@@ -401,6 +567,15 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Item Assign By Quality Check(".self::getUserDetails(16)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Assigned To Inhouse (".self::getUserByRoleName("Inhouse")->name.") By QualityCheck (".self::getUserByRoleName("Quality check")->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+
+                    ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Item Assign To Inhouse By Quality Check"); 
         } 
@@ -424,6 +599,15 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Item Received By Inhouse(".self::getUserDetails(7)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Recieved By Inhouse (".self::getUserByRoleName("Inhouse")->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                          
+                    ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Item Received By Inhouse"); 
         } 
@@ -447,6 +631,15 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Requested for trail By (".self::getUserDetails(8)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+                    
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Requested For Trial By (".self::getUserByRoleName("Trial")->name.") To Inhouse (".self::getUserByRoleName("Inhouse")->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                
+                   ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Requested for trail By Trail"); 
         } 
@@ -469,6 +662,15 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Request approved by Inhouse(".self::getUserDetails(7)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Requested For Trial By (".self::getUserByRoleName("Trial")->name.") Has Been Approved By Inhouse (".self::getUserByRoleName("Inhouse")->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+
+                   ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Request Approved By Inhouse"); 
         } 
@@ -491,6 +693,15 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Item Received By Trail(".self::getUserDetails(8)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Recieved By Trial (".self::getUserByRoleName("Trial")->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+             
+                   ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Item Received By Trail"); 
         } 
@@ -513,6 +724,15 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Alterman assign By Trail(".self::getUserDetails(8)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Assigned To Alter Man (".self::getUserDetailsById(self::getOrderItemDetails($orderItemId)->altration_assign_to).") By Trial (".self::getUserByRoleName("Trial")->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+
+                   ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Alterman Assign By Trail"); 
         } 
@@ -535,6 +755,14 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Price Set By Factory Head(".self::getUserDetails(5)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Alteration Price of Item (".$orderItemId.") Set By Factory Head (".self::getUserByRoleName("Factory head")->name.") For this Alter Man (".self::getUserDetailsById(self::getOrderItemDetails($orderItemId)->altration_assign_to).") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                             
+                   ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Price Set By Factory head For Alter"); 
         } 
@@ -557,12 +785,19 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Assign For Delivery By Trail(".self::getUserDetails(8)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Assined for Delivery By Trial (".self::getUserByRoleName("Trial")->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                          
+                   ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Assign For Delivery By Trail Send Notification To Delivery"); 
         } 
     }
     
-
     /**
      * @method Item Received By Delivery Send Notification To Trail
      * @param order id and order item id
@@ -580,6 +815,15 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Item Received By Delivery(".self::getUserDetails(12)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Assined for Delivery (".self::getUserByRoleName("Delivery")->name.") By Trial (".self::getUserByRoleName("Trial")->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+        
+                   ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Item Received By Delivery"); 
         } 
@@ -602,6 +846,15 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Requested By Delivery (".self::getUserDetails(12)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Requested for Delivery By (".self::getUserByRoleName("Delivery")->name.") To Inhouse (".self::getUserByRoleName("Inhouse")->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+
+                   ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Requested By Delivery Send Notification To Inhouse"); 
         } 
@@ -624,6 +877,14 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Request approved by Inhouse(".self::getUserDetails(7)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Requested for Delivery Has Been Approved By (".self::getUserByRoleName("Inhouse")->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                   ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Requested approved By Inhouse Send Notification To Delivery"); 
         } 
@@ -646,9 +907,80 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Item Received By Delivery(".self::getUserDetails(12)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Recieved By Delivery (".self::getUserByRoleName("Delivery")->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+          
+                   ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Item Received By Delivery Send Notification To Inhouse"); 
         } 
+    }
+
+    /**
+     * @method Items sent for billing by delivery man
+     * @param orderid,itemid
+     * @return response
+     */
+    public static function itemSentForBillingByDeliveryMan($orderId,$orderItemId)
+    {
+        try{
+            OrderHistory::create([
+                        'order_id'      => $orderId ?? '',
+                        'item_id'       => $orderItemId ?? '',
+                        'user_id'       => Auth::guard('api')->user()->id,
+                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                        'description'   => "Item (".$orderItemId.") Sent For Billing (".self::getUserByRoleName("Billing")->name.") By Delivery Man (".self::getUserByRoleName("Delivery")->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                ]);
+        }catch(\Throwable $e)
+        {
+            Log::channel('MFD_Api')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine()."In Notification_history class -- itemSentForBillingByDeliveryMan()");
+        }
+    }
+    /**
+     * @method Billing of sent items by delivery man completed
+     * @param orderid,itemid
+     * @return response
+     */
+    public static function billingCompletedOfItemsSentByDeliveryMan($orderId,$orderItemId)
+    {
+        try{
+            OrderHistory::create([
+                        'order_id'      => $orderId ?? '',
+                        'item_id'       => $orderItemId ?? '',
+                        'user_id'       => Auth::guard('api')->user()->id,
+                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                        'description'   => "Biiling For Item (".$orderItemId.") Completed Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                ]);
+        }catch(\Throwable $e)
+        {
+            Log::channel('MFD_Api')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine()."In Notification_history class -- billingCompletedOfItemsSentByDeliveryMan()");
+        }
+    }
+
+    /**
+     * @method Delivery completed of billing items
+     * @param orderid,itemid
+     * @return response
+     */
+    public static function deliveryCompletedOfBillingItems($orderId,$orderItemId)
+    {
+        try{
+            OrderHistory::create([
+                        'order_id'      => $orderId ?? '',
+                        'item_id'       => $orderItemId ?? '',
+                        'user_id'       => Auth::guard('api')->user()->id,
+                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                        'description'   => "Delivery Completed For Item (".$orderItemId.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                ]);
+        }catch(\Throwable $e)
+        {
+            Log::channel('MFD_Api')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine()."In Notification_history class -- deliveryCompletedOfBillingItems()");
+        }
     }
 
     /**     
@@ -668,6 +1000,53 @@ class Notification_history{
                                         'assign_by'       => Auth::guard('api')->user()->id,
                                         'description'     => "Item Delivered By -(".self::getUserDetails(12)->name.") Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")" ." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                     ]);
+
+                OrderHistory::create([
+                                        'order_id'      => $orderId ?? '',
+                                        'item_id'       => $orderItemId ?? '',
+                                        'user_id'       => Auth::guard('api')->user()->id,
+                                        'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                        'description'   => "Item (".$orderItemId.") Delivered By (".self::getUserByRoleName("Delivery")->name.") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                   ]);
+        }catch(\Throwable $e){
+            LogServices::createErrorLog("Item Delivered Send Notification To Salesman"); 
+        } 
+    }
+
+    /**     
+     * @method Factory Head assigns item to tailor
+     * @param order id and order item id
+     * @return response creating History
+     */
+    public static function factoryHeadAssignItemsToTailor($orderId,$orderItemId)
+    { 
+        try{
+                OrderHistory::create([
+                                    'order_id'      => $orderId ?? '',
+                                    'item_id'       => $orderItemId ?? '',
+                                    'user_id'       => Auth::guard('api')->user()->id,
+                                    'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                    'description'   => "Factory Head (".self::getUserByRoleName("Factory head")->name.") Assigned Item (".$orderItemId.") To Tailor (".self::getUserDetailsById(self::getOrderItemDetails($orderItemId)->assign_to).") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                   ]);
+        }catch(\Throwable $e){
+            LogServices::createErrorLog("Item Delivered Send Notification To Salesman"); 
+        } 
+    }
+        /**     
+     * @method Factory Head recieves item from tailor
+     * @param order id and order item id
+     * @return response creating History
+     */
+    public static function factoryHeadRecievedItemsFromTailor($orderId,$orderItemId)
+    { 
+        try{
+                OrderHistory::create([
+                                    'order_id'      => $orderId ?? '',
+                                    'item_id'       => $orderItemId ?? '',
+                                    'user_id'       => Auth::guard('api')->user()->id,
+                                    'customer_id'   => self::getOrderDetails($orderId)->customer_id,
+                                    'description'   => "Factory Head (".self::getUserByRoleName("Factory head")->name.") Recieved Item (".$orderItemId.") From Tailor (".self::getUserDetailsById(self::getOrderItemDetails($orderItemId)->assign_to).") Of Order No.-(".self::getOrderDetails($orderId)->order_no."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                   ]);
         }catch(\Throwable $e){
             LogServices::createErrorLog("Item Delivered Send Notification To Salesman"); 
         } 
