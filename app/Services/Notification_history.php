@@ -160,7 +160,7 @@ class Notification_history{
                     Notification::create([
                                             'type'            => 2 ??"",
                                             'order_id'        => $orderId ??"",
-                                            'order_item_id'   => $orderItemId ??"",
+                                            'order_item_id'   => $getOrderDetail->id ??"",
                                             'assign_to'       => self::getUserDetails($getOrderDetails->added_by)->id ??"", #salesman Id
                                             'assign_by'       => Auth::guard('api')->user()->id,
                                             'description'     => "Payment Received For Order No Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
@@ -170,7 +170,7 @@ class Notification_history{
                     Notification::create([
                                             'type'            => 2 ??"",
                                             'order_id'        => $orderId ??"",
-                                            'order_item_id'   => $orderItemId ??"",
+                                            'order_item_id'   => $getOrderDetail->id ??"",
                                             'assign_to'       => self::getUserDetails(5)->id ??"", #Factory Head Id
                                             'assign_by'       => Auth::guard('api')->user()->id,
                                             'description'     => "Payment Received For Order No Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
