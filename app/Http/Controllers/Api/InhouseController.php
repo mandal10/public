@@ -959,7 +959,7 @@ class InhouseController extends Controller
                 4 => 'Pattern Cutter',
                 5 => 'Trims',
                 6 => 'Factory Head',
-                7 => 'QC',
+                7 => 'Quality Check',
                 8 => 'Inhouse',
                 9 => 'Trial',
                 10 => 'Alteration',
