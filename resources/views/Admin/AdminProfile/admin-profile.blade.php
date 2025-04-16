@@ -8,7 +8,7 @@
                 <div class="col-md-12">
                     <div class="content-area">
                         <h1>Profile</h1>
-                        <form action="{{route('update-user-profile')}}" id="user-profile" method="post" enctype="multipart/form-data" id="user-profile">
+                        <form  @if(Auth::user()->id == 1) action="{{route('update-admin-profile')}}" @else action="{{route('update-user-profile')}}" @endif id="user-profile" method="post" enctype="multipart/form-data" id="user-profile">
                             @csrf
                             <div class="row">
                                 <div class="col-md-12">

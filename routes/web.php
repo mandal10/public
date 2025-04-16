@@ -46,8 +46,8 @@ Route::get('/logout',[LoginController::class,'logout'])->name('logout');
 
 Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
-    Route::get('/profile', [AdminController::class, 'AdminProfile'])->name('profile');
-    Route::post('/update-user-profile',[UserProfileController::class,'updateUserProfile'])->name('update-user-profile');
+    Route::get('/profile', [AdminController::class, 'AdminProfile'])->name('admin-profile');
+    Route::post('/update-user-profile',[UserProfileController::class,'updateUserProfile'])->name('update-admin-profile');
 
     #Vendor
     Route::get('/vendor', [VendorController::class, 'vendor'])->name('vendor');
