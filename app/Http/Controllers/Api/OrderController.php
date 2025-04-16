@@ -1673,7 +1673,7 @@ class OrderController extends Controller
                                                                 ->where('order_details.added_by', $user->id)
                                                                 ->groupBy('order_details.order_id')
                                                                 ->select('order_item_statuses.*')
-                                                                ->latest('order_details.created_at');
+                                                                ->latest('order_details.created_at')->get();
                     if(count($deliveredOrderCount) > 0){
                         $userData[] = [
                                         'id'                       => $user->id ??'',
