@@ -1436,7 +1436,7 @@ class FactoryHeadController extends Controller
     public function getOrderItemByGramentType(Request $request)
     {
         try{
-            $getOrderQuery = $this->orderDetail->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')->where('garment_type',$request->garment_id)->latest('order_details.created_at');
+            $getOrderQuery = $this->orderDetail->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')->where('order_details.garment_type',$request->garment_id)->where('order_item_statuses.factory_head_status','<=','3')->latest('order_details.created_at');
             
             $search = $request->search; 
             if($search){
