@@ -675,7 +675,7 @@ class OrderController extends Controller
                         $item_delivery_date = $getFinalDeliveryDate;
                     }
                     #Get garment details
-                    $getGarmentDetail = $this->garment->whereId($item['garment_type'])->first();
+                    $getGarmentDetail = $this->garments->whereId($item['garment_type'])->first();
                     $customerOrderItem = [
                                             'slug'                  => $this->slugServices->mediumSlug() ??"",
                                             'order_id'              => $getOrderDetails->id ??'', 
@@ -751,7 +751,7 @@ class OrderController extends Controller
                     }
                     
                     #Get garment details
-                    $getGarmentDetail = $this->garment->whereId($item['garment_type'])->first();
+                    $getGarmentDetail = $this->garments->whereId($item['garment_type'])->first();
                     
                     $customerOrderItem = [
                                             'slug'                  => $this->slugServices->mediumSlug() ??"",
@@ -811,7 +811,7 @@ class OrderController extends Controller
                                         'id'            => $getOrderDetails->id ??'',   
                                     ],$this->success_code);
         }catch(\Throwable $e){
-            $this->logServices->createErrorLog("Get Order details Salesman & Measurment App Function".$e->getMessage()); 
+            $this->logServices->createErrorLog("Get Order details Salesman & Measurment App Function".$e->getMessage().'---'.$e->getLine()); 
             DB::rollBack();
             return response()->json([
                                         'status_code'  => $this->error_code,
