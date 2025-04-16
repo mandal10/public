@@ -68,7 +68,7 @@ class FabricSellingController extends Controller
                     return '
                     <div class="Trial_Image">
                         <a href="#" data-bs-toggle="modal" data-bs-target="#imageModal" onclick="imageEnlarge(\''.$imageUrl.'\')">
-                            <img class="Design_Image_td" src="'.$imageUrl.'" alt="Customer Image">
+                            <img class="Design_Image_td" src="'.$imageUrl.'" alt="Customer Image" onclick="imageEnlarge(this.src)" style="cursor: pointer">
                         </a>
                     '. $row->customer->name ?? 'NA'.'
                     </div>';
@@ -199,13 +199,14 @@ class FabricSellingController extends Controller
                                                 <img src="'. url('/assets/images/printer.svg') .'"
                                                     alt="view-icon">
                                             </a>
-                                            <a class="view_icon_table"
-                                                href="#">
-                                                <img src="'. url('/assets/images/view-icon.svg') .'"
-                                                    alt="view-icon">
-                                            </a>
+                                           
                                     </div>';
                                 })
+                            //     <a class="view_icon_table"
+                            //     href="#">
+                            //     <img src="'. url('/assets/images/view-icon.svg') .'"
+                            //         alt="view-icon">
+                            // </a>
                                 ->rawColumns(['total_item','total_amount','payment_type','created_at','action','fabric_selling_order_id'])
                                 ->make(true);
                             return $billData;

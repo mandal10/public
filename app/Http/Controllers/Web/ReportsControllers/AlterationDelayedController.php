@@ -71,7 +71,7 @@ class AlterationDelayedController extends Controller
                                                 $html = '<div class="Trial_Image">';
                                                 if (isset($row->alteration_images) && !empty($row->alteration_images) && (is_array($row->alteration_images) || str()->isJson($row->alteration_images)) && ($row->alteration_images != "null")) {
                                                     foreach (json_decode($row->alteration_images, true) as $image) {
-                                                        $html .= '<img class="Design_Image_td" src="'. $this->imageBaseurl.$image .'" alt="Design Image">';
+                                                        $html .= '<img class="Design_Image_td" src="'. $this->imageBaseurl.$image .'" alt="Design Image" onclick="imageEnlarge(this.src)" style="cursor: pointer" >';
                                                             }
                                                         } else {
                                                             $html .= 'No Images';
