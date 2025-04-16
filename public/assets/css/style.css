@@ -1526,6 +1526,9 @@ a.dt-button span {
     width: 100% !important;
     height: 38px !important;
 }
+.cur_set{
+    cursor: pointer !important;
+}
 
 .btnCal-click::-webkit-calendar-picker-indicator {
     opacity: 0;
