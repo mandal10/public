@@ -53,9 +53,9 @@ class EnquiryController extends Controller
                   })
                   ->editColumn('status', function($row) {
                     if ($row->status == 0) {
-                        return '<p class="panding_status" onclick="changeStatus(\''.$row->slug.'\')">Pending</p>';
+                        return '<p class="panding_status cur_set"  onclick="changeStatus(\''.$row->slug.'\')">Pending</p>';
                     } else {
-                        return '<p class="paid_status" onclick="changeStatus(\''.$row->slug.'\')">Paid</p>';
+                        return '<p class="paid_status cur_set" onclick="changeStatus(\''.$row->slug.'\')">Paid</p>';
                     }
                 })
                 ->editColumn('enq_photo', function($row) {
@@ -76,6 +76,9 @@ class EnquiryController extends Controller
                         return "No Images";
                     }                    
                 })
+                ->editColumn('created_at', function($row) {
+                    return date('d-m-Y', strtotime($row->created_at));
+                })
                 ->editColumn('enq_audio',function($row){
                     if (isset($row->enq_audio) && !empty($row->enq_audio)) {
                         $audios = json_decode($row->enq_audio, true);
@@ -85,7 +88,7 @@ class EnquiryController extends Controller
                             foreach ($audios as $index => $item) {
                                 $audioHtml .= '<audio id="track'.$index.'"><source src="' . $this->imageBaseurl . $item . '" type="audio/mpeg" /></audio>';
                                 $audioHtml .= '<div id="player-container">
-                                                                     <div onclick="playAudio(\''.$index.'\',this)" class="play" style="color:white;">.</div>
+                                                                     <div onclick="playAudio(\''.$index.'\',this)" class="play" style="color:white;cursor:pointer !important;">.</div>
                                                                  </div>';
                             }
                             $audioHtml .= '</div>';
@@ -96,7 +99,7 @@ class EnquiryController extends Controller
                         return "No Voice Notes";
                     }   
                 })
-                ->rawColumns(['user_name','user_role','status','enq_photo','enq_audio'])
+                ->rawColumns(['user_name','user_role','status','enq_photo','enq_audio','created_at'])
                     ->make(true);
                     return $enquiryData;
                 }
