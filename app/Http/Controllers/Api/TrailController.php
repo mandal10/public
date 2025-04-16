@@ -376,16 +376,16 @@ class TrailController extends Controller
                     #Get order item status details
                     $orderDetailStatus = $this->orderItemStatus->where('order_id',$getOrderList->order_id)->get();
                     $orderItemDetail = [];
-                    foreach($orderDetailStatus as $orderDetailStatu){
+                    foreach($orderDetailStatus as $orderDetailStatusDetail){
                         $orderItemDetail[] = [
-                                               'id'                 =>  $orderDetailStatu->id ??'',
-                                               'item_name'          => ($orderDetailStatu->item->inventory_id) ? $orderDetailStatu->item->getGarments->name.' | '. $orderDetailStatu->item->getInventory->article_no : $orderDetailStatu->item->getGarments->name ??'',
-                                               'tailor_name'        => $orderDetailStatu->item->getTailor->name ??'',
-                                               'mfid'               => ($orderDetailStatu->item->inventory_id) ? $orderDetailStatu->item->getInventory->mfid : '-' ??'',
-                                               'garment_photo'      => json_decode($orderDetailStatu->item->garment_photo) ?? "",
-                                               'garment_video'      => json_decode($orderDetailStatu->item->garment_video) ?? "",
-                                               'fabric_image'       => json_decode($orderDetailStatu->item->fabric_image) ?? "",
-                                               'received_status'    => ($orderDetailStatu->trail_status == 3) ? 1 :0 ?? "",
+                                               'id'                 =>  $orderDetailStatusDetail->id ??'',
+                                               'item_name'          => ($orderDetailStatusDetail->item->inventory_id) ? $orderDetailStatusDetail->item->getGarments->name.' | '. $orderDetailStatusDetail->item->getInventory->article_no : $orderDetailStatusDetail->item->getGarments->name ??'',
+                                               'tailor_name'        => $orderDetailStatusDetail->item->getTailor->name ??'',
+                                               'mfid'               => ($orderDetailStatusDetail->item->inventory_id) ? $orderDetailStatusDetail->item->getInventory->mfid : '-' ??'',
+                                               'garment_photo'      => json_decode($orderDetailStatusDetail->item->garment_photo) ?? "",
+                                               'garment_video'      => json_decode($orderDetailStatusDetail->item->garment_video) ?? "",
+                                               'fabric_image'       => ($orderDetailStatusDetail->item->inventory_id)? json_decode($orderDetailStatusDetail->item->getInventory->images):json_decode($orderDetailStatusDetail->item->fabric_image) ?? "",
+                                               'received_status'    => ($orderDetailStatusDetail->trail_status == 3) ? 1 :0 ?? "",
                                              ];
                     }
 
