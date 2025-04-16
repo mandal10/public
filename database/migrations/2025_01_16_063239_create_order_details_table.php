@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('order_details', function (Blueprint $table) {
             $table->id();
             $table->string('slug')->nullable()->index();
+            $table->string('item_no')->nullable()->index();
             $table->integer('order_id')->nullable()->index();
             $table->integer('vendor_id')->nullable()->index();
             $table->bigInteger('inventory_id')->nullable();

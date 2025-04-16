@@ -1796,6 +1796,7 @@ class OrderController extends Controller
                                         'customer_id'          => $getOrderDetail->getOrder->customer->customer_id ??'',
                                         'embroidery'           => ($getOrderDetail->embroidery_amount > 0) ? 1 : 0,
                                         'delivery_date'        => $getOrderDetail->delivery_date ??'',
+                                        'current_status'       => $this->apiMaskedServices->getOrderStaus($getOrderDetail->getOrderDetailStatus->item_current_status) ??'',
                                     ];
                     }
                     return response()->json([
