@@ -229,7 +229,7 @@ class OrderController extends Controller
                                             'id'            =>$getOrder->order_id ??'',
                                             'name'          =>$getOrder->customer->name ??'',
                                             'customer_id'   =>$getOrder->customer->customer_id ??'',
-                                            'avtar'          =>$getOrder->customer->avtar ??'',
+                                            'avtar'         =>$getOrder->customer->avtar ??'',
                                             'created_at'    =>Carbon::parse($getOrder->getRawOriginal('created_at'))->diffForHumans(['options'=>Carbon::ONE_DAY_WORDS]),
                                        ];
             }
@@ -287,6 +287,7 @@ class OrderController extends Controller
                                     'customer_id'          => $getOrderDetail->getOrder->customer->customer_id ??'',
                                     'embroidery'           => ($getOrderDetail->embroidery_amount > 0) ? 1 : 0,
                                     'delivery_date'        => $getOrderDetail->delivery_date ??'',
+                                    'item_no'              => $getOrderDetail->item_no ??'',
                                   ];
                 }
                 return response()->json([
@@ -595,6 +596,7 @@ class OrderController extends Controller
                                         'fabric_image'     => json_decode($orderItem->fabric_image) ??'', #in case of order created from measurement
                                         'garment_image'    => json_decode($orderItem->garment_photo) ??'',
                                         'fabric_out_status' => ($getOrderDetails->order_type == 1)? "False" : "True" ??'',
+                                        'item_no'            => $orderItem->item_no ??'',
                                    ];
             }
             return response()->json([
@@ -1156,7 +1158,7 @@ class OrderController extends Controller
                                     'total_items'        =>  $getCurrentOrder->total_items ??'',
                                     'pending_items'      =>  $getCurrentOrder->pending_items ??'',
                                     'total_amount'       =>  $getCurrentOrder->total_payment ?? '',
-                                    'paid_amount'        => $getTotalPayment->sum('paid_amount') ?? '',
+                                    'paid_amount'        =>  $getTotalPayment->sum('paid_amount') ?? '',
                                   ];
             }
             return response()->json([
@@ -1800,6 +1802,7 @@ class OrderController extends Controller
                                         'order_item_id'        => $getOrderDetail->id ??'',
                                         'article_image'        => json_decode($getOrderDetail->getInventory->images ??'') ??'',
                                         'item_name'            => $getOrderDetail->getGarments->name ??'',
+                                        'item_no'              => $getOrderDetail->item_no ??'',
                                         'article_no'           => $getOrderDetail->getInventory->article_no ??'',
                                         'mfid'                 => $getOrderDetail->getInventory->mfid ??'',
                                         'qty'                  => $getOrderDetail->getInventory->qty ??'',

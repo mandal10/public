@@ -1446,6 +1446,15 @@ class FactoryHeadController extends Controller
                                   ->orWhere('customers.contact','like',"%{$search}%");
                 });
             }  
+            
+            $startDate = $request->from;
+            $endDate = $request->to;
+            if(!empty($startDate) && !empty($endDate)){
+                $getOrderQuery->where(function($getOrderQuery) use ($startDate,$endDate){
+                    $getOrderQuery->whereDate('order_details.delivery_date', '>=', $startDate)
+                                        ->whereDate('order_details.delivery_date', '<=', $endDate);
+                });
+            }
 
             $orderDetails = $getOrderQuery->paginate($request->per_page,['*'],'page',$request->page_no);
             $orderItemDetail = [];
