@@ -801,6 +801,7 @@ class InhouseController extends Controller
             $query = Order::whereNotNull('customer_id')->with('customer')
                 ->select('customer_id') // Fetch only customer_id for unique records
                 ->distinct()
+                ->where('status','0')
                 ->where('delivery_date', '<', now());
 
             if ($search) {
@@ -818,6 +819,7 @@ class InhouseController extends Controller
                 // Get delayed order count for each customer
                 $orderCounts = Order::whereIn('customer_id', $delayedCustomers->pluck('customer_id')->filter())
                     ->where('delivery_date', '<', now()) // Ensure only delayed orders are counted
+                    ->where('status','0')
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
                     ->pluck('order_count', 'customer_id');
