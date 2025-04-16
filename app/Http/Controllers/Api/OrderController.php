@@ -675,7 +675,7 @@ class OrderController extends Controller
                         $item_delivery_date = $getFinalDeliveryDate;
                     }
                     #Get garment details
-                    $getGarmentDetail = $this->garment->whereId($item['garment_type'])->first();
+                    $getGarmentDetail = $this->garments->whereId($item['garment_type'])->first();
                     $customerOrderItem = [
                                             'slug'                  => $this->slugServices->mediumSlug() ??"",
                                             'order_id'              => $getOrderDetails->id ??'', 
@@ -751,7 +751,7 @@ class OrderController extends Controller
                     }
                     
                     #Get garment details
-                    $getGarmentDetail = $this->garment->whereId($item['garment_type'])->first();
+                    $getGarmentDetail = $this->garments->whereId($item['garment_type'])->first();
                     
                     $customerOrderItem = [
                                             'slug'                  => $this->slugServices->mediumSlug() ??"",
