@@ -65,7 +65,7 @@ class EnquiryController extends Controller
                         if(sizeof($images) > 0)
                         {
                             foreach ($images as $item) {
-                                $imageHtml .= '<img class="Design_Image_td" src="' . $this->imageBaseurl . $item . '" alt="Design Image">';
+                                $imageHtml .= '<img class="Design_Image_td" src="' . $this->imageBaseurl . $item . '" alt="Design Image" onclick="imageEnlarge(this.src)" style="cursor: pointer" >';
                             }
                             $imageHtml .= '</div>';
                             return $imageHtml;

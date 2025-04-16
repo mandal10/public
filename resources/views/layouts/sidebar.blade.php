@@ -178,7 +178,7 @@
                         <div id="settingsDrop" class="collapse" aria-labelledby="Settings" data-parent="#faq">
                             <div class="card-body sidebar_drop_body">
                                 <li class="">
-                                    <a href="{{ route('transport') }}" id="settingListing1"
+                                    <a href="{{ route('transport') }}" id="settingListing8"
                                         class=" {{ route::is('transport') || route::is('add-transport') || route::is('edit-transport') ? ' active' : '' }}">
                                      Transport
                                     </a>
@@ -349,7 +349,7 @@ function checkUrl()
                                  "reportListing10","reportListing11","reportListing12",
                                  "settingListing1","settingListing2","settingListing3",
                                  "settingListing4","settingListing5","settingListing6",
-                                 "settingListing7"
+                                 "settingListing7","settingListing8"
                              ];
         
         const result = arrayOfReports.some(element => {

@@ -117,7 +117,7 @@ class FactoryHeadReportController extends Controller
                                                     $html = '<div class="Trial_Image">';
                                                     if (isset($row->garment_photo) && !empty($row->garment_photo) && (is_array($row->garment_photo) || str()->isJson($row->garment_photo)) && ($row->garment_photo != "null")) {
                                                         foreach (json_decode($row->garment_photo, true) as $image) {
-                                                            $html .= '<img class="Design_Image_td" src="'. $this->imageBaseurl.$image .'" alt="Design Image">';
+                                                            $html .= '<img class="Design_Image_td" src="'. $this->imageBaseurl.$image .'" alt="Design Image" onclick="imageEnlarge(this.src)" style="cursor: pointer" >';
                                                                 }
                                                             } else {
                                                                 $html .= 'No Images';
