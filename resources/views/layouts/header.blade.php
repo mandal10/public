@@ -58,7 +58,7 @@
                                         </div>
                                     </div>
                                     <div class="profile_logout_btn">
-                                        <a class="dropdown-item Profile_bor" href="{{ route('profile') }}">Profile</a>
+                                        <a class="dropdown-item Profile_bor" @if(Auth::user()->id == 1) href="{{ route('admin-profile') }}" @else href="{{ route('profile') }}" @endif>Profile</a>
                                         <a class="dropdown-item" href="{{ route('logout') }}">Logout</a>
                                     </div>
                                 </div>
