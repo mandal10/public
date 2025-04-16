@@ -673,6 +673,7 @@ class OrderController extends Controller
                     $customerOrderItem = [
                                             'slug'                  => $this->slugServices->mediumSlug() ??"",
                                             'order_id'              => $getOrderDetails->id ??'', 
+                                            'item_no'               => substr($this->garment->whereId($item['garment_type'])->first()->name,0,2)."_".str_pad($this->orderDetail->count()+1, 4, '0', STR_PAD_LEFT) ??"",
                                             'vendor_id'             => $item['vendor_id'] ??'', 
                                             'inventory_id'          => $item['inventory_id'] ??'', 
                                             'artical_no'            => $item['artical_no'] ??'', 
