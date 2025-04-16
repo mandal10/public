@@ -1379,4 +1379,99 @@ class FactoryHeadController extends Controller
                                     ],$this->error_code);
         }
     }
+
+    /**
+     * @method Get item order with Garment count untill received by factory head
+     * @param
+     * @return garment count
+     */
+    public function getFactoryHeadAllGramentListByOrder(Request $request)
+    {
+        try{
+            $getItemByGarment = $this->orderItemStatus->selectRaw('order_details.garment_type, COUNT(*) as item_count,garments.name as garment_name,garments.image as image,order_details.delivery_date,garments.id')->join('order_details','order_details.id','=','order_item_statuses.item_id')->join('garments','garments.id','=','order_details.garment_type')->where('order_item_statuses.factory_head_status','<=','3')->whereNull('order_details.assign_to')->groupBy('order_details.garment_type');
+        
+                    $startDate = $request->from;
+                    $endDate = $request->to;
+                    if(!empty($startDate) && !empty($endDate)){
+                        $getItemByGarment->where(function($getItemByGarment) use ($startDate,$endDate){
+                            $getItemByGarment->whereDate('order_details.delivery_date', '>=', $startDate)
+                                                ->whereDate('order_details.delivery_date', '<=', $endDate);
+                        });
+                    }
+
+                    $getItemByGarment = $getItemByGarment->paginate($request->per_page,['*'],'page',$request->page_no);
+                    
+                    $garmentData = [];
+                    foreach($getItemByGarment as $getOrderItem){
+                      
+                       $garmentData[] = [
+                                            'id'          => $getOrderItem->id ??'',
+                                            'image'       => $getOrderItem->image ??'',
+                                            'garment_name'=> $getOrderItem->garment_name ??'',
+                                            'count'       => $getOrderItem->item_count??'',
+                                        ];
+                    }
+
+                   return response()->json([
+                                                'status_code'   => $this->success_code,
+                                                'status'        => $this->success,
+                                                'message'       => 'List Fetched Successfully.', 
+                                                'data'          => $garmentData
+                                            ],$this->success_code);
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get item order with Garment count between item received by Factory head and until assign to any tailor -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
+    /**
+     * @method Get item by garment Type
+     * @param
+     * @return
+     */
+    public function getOrderItemByGramentType(Request $request)
+    {
+        try{
+            $getOrderQuery = $this->orderDetail->where('garment_type',$request->garment_id)->latest();
+
+            $orderDetails = $getOrderQuery->paginate($request->per_page,['*'],'page',$request->page_no);
+            $orderItemDetail = [];
+            foreach($orderDetails as $orderlItemsDetail)
+            {
+                $orderItemDetail[] = [
+                                        'id'                 => $orderlItemsDetail->getOrderDetailStatus->id ??'',
+                                        'order_id'           => $orderlItemsDetail->order_id ??'',
+                                        'order_no'           => $orderlItemsDetail->getOrder->order_no ??'',
+                                        'item_name'          =>  $orderlItemsDetail->getGarments->name ??'',
+                                        'customer_no'        => $orderlItemsDetail->getOrder->getCustomer->customer_id ??'',
+                                        'embroidery'         => ($orderlItemsDetail->embroidery_amount == 0) ? "No" : "Yes" ??'',
+                                        'mfid'               => ($orderlItemsDetail->inventory_id) ? $orderlItemsDetail->getInventory->mfid : '-' ??'',
+                                        'delivery_date'      => $orderlItemsDetail->delivery_date ??'',
+                                        'order_by'           => ($orderlItemsDetail->getOrder->order_add_from == 1)  ? $orderlItemsDetail->getUserDetails->name." | Salesman" : $orderlItemsDetail->getUserDetails->name." | Measurment" ??'',
+                                        'salesman_contact'   => $orderlItemsDetail->getUserDetails->contact ??'',
+                                        'current_status'     => $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->getOrderDetailStatus->item_current_status) ??'',
+                                        'article_id'         => ($orderlItemsDetail->inventory_id) ? $orderlItemsDetail->getInventory->article_no : '-' ??'',
+                                        'booking_date'       => $orderlItemsDetail->booking_date ??'',
+                                    ];
+            }
+            return response()->json([
+                                        'status_code'   => $this->success_code,
+                                        'status'        => $this->success,
+                                        'message'       => 'Order Item Fetched Successfully.', 
+                                        'data'          => $orderItemDetail,
+                                    ],$this->success_code); 
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get order item by Garment type in factory head all orders -".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
+
 }  
