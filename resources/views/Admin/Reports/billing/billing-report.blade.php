@@ -13,22 +13,23 @@
                                 <h3>Filter</h3>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="fromDate"
-                                        id="fromDate" placeholder="Form Date" value="{{date('d-m-Y',strtotime(now()))}}">
+                                        <input type="date" class="btnCal-click" name="fromDate"
+                                        id="fromDate" placeholder="Form Date" value="{{date('Y-m-d',strtotime(now()))}}">
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="toDate"
-                                          id="toDate" placeholder="To Date" value="{{date('d-m-Y',strtotime(now()))}}">
+                                        <input  class="btnCal-click" type="date" name="toDate"
+                                          id="toDate" placeholder="To Date" value="{{date('Y-m-d',strtotime(now()))}}">
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
-                                <button type="button" class="add_btn" onclick="resetFilter(event)" style="background-color: #e11b1b !important">Reset</button>
-                                <button type="button" id="sendDate" class="add_btn ml-2">Submit</button>
+                                <button title="Reset Filter" type="button" class="add_btn" onclick="resetFilter(event)" style="background-color: #e11b1b !important">Reset</button>
+                                <button title="Submit Filter" type="button" id="sendDate" class="add_btn ml-2">Submit</button>
                             </div>
                         </div>
+                        <input type="hidden" id="current_date" value="{{date('Y-m-d',strtotime(now()))}}">
                         <div class="row mb-4">
                             <div class="col-md-4 col-lg-4">
                                 <a href="{{ route('billing-report-cash-listing') }}" class="billing_cash_box">
@@ -196,9 +197,10 @@
 <script>
     function resetFilter(e)
     {
+        const currentDate = $("#current_date").val();
         e.preventDefault();
-        $("#toDate").val('');
-        $("#fromDate").val('');
+        $("#toDate").val(currentDate);
+        $("#fromDate").val(currentDate);
         $("#sendDate").click();
         return true;
     }

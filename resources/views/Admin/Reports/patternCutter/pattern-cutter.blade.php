@@ -14,11 +14,11 @@
                                     <li class="nav-item mr-3">
                                         {{-- <a class="nav-link active" data-toggle="tab" href="#CompleteTab" id="complete_tab" role="tab">
                                             Complete</a> --}}
-                                            <a class="nav-link active" onclick="renderPartialView(this)" id="complete_tab" role="tab">
+                                            <a class="nav-link active" style="cursor: pointer;" onclick="renderPartialView(this)" id="complete_tab" role="tab">
                                                 Complete</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a class="nav-link"  onclick="renderPartialView(this)" id="pending_tab"  role="tab">Pending</a>
+                                        <a class="nav-link" style="cursor: pointer;"  onclick="renderPartialView(this)" id="pending_tab"  role="tab">Pending</a>
                                     </li>
                                 </ul>
                             </div>
@@ -39,6 +39,7 @@
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
+                                <button title="Reset Filter" type="button" class="add_btn" onclick="resetFilter(event)" style="background-color: #e11b1b !important;margin-right:2px;">Reset</button>
                                 <button type="button" id="sendDate" class="add_btn">Submit</button>
                             </div>
                         </div>

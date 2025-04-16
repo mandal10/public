@@ -16,19 +16,20 @@
                                 <h3>Filter</h3>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="date"
-                                            id="date" placeholder="Form Date">
+                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="fromDate"
+                                        id="fromDate" placeholder="Form Date">
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
-                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="date"
-                                            id="date" placeholder="To Date">
+                                        <input onfocus="(type='date')" class="btnCal-click" type="text" name="toDate"
+                                          id="toDate" placeholder="To Date">
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
-                                <button type="button" class="add_btn">Submit</button>
+                                <button title="Reset Filter" type="button" class="add_btn" onclick="resetFilter(event)" style="background-color: #e11b1b !important;margin-right:2px;">Reset</button>
+                                <button type="button" id="sendDate" class="add_btn">Submit</button>
                             </div>
                         </div>
 
@@ -140,4 +141,5 @@
            });
         });
    </script>
+  
 @endsection

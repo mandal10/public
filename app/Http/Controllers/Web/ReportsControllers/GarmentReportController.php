@@ -70,7 +70,7 @@ class GarmentReportController extends Controller
                     return $deliveredCount ?? 0;
                 })
                 ->addColumn('amount',function($row){
-                    return isset($row->itemDetail) ? $row->itemDetail->sum('total_amount') : 0;
+                    return isset($row->itemDetail) ? " ₹".number_format($row->itemDetail->sum('total_amount')) : 0;
                 })
                 ->rawColumns(['total_garment','inhouse','delivered','amount'])
                             ->make('true');

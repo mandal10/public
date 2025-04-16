@@ -14,11 +14,11 @@
                                     <li class="nav-item">
                                         {{-- <a class="nav-link active"  onclick="renderPartialView(this)" data-toggle="tab" href="#Non-ExpiryTab" role="tab">
                                             Non-Expiry Delivery</a> --}}
-                                            <a class="nav-link active"  onclick="renderPartialView(this)" id="non_expiry"  role="tab">
+                                            <a class="nav-link active" style="cursor: pointer;"  onclick="renderPartialView(this)" id="non_expiry"  role="tab">
                                                 Non-Expiry Delivery</a>
                                     </li>
                                     <li class="nav-item ">
-                                        <a class="nav-link"  onclick="renderPartialView(this)" id="expiry" role="tab">Expiry
+                                        <a class="nav-link" style="cursor: pointer;" onclick="renderPartialView(this)" id="expiry" role="tab">Expiry
                                             Delivery</a>
                                     </li>
                                 </ul>
@@ -39,6 +39,7 @@
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
+                                <button title="Reset Filter" type="button" class="add_btn" onclick="resetFilter(event)" style="background-color: #e11b1b !important;margin-right:2px;">Reset</button>
                                 <button type="button" id="sendDate" class="add_btn">Submit</button>
                             </div>
                         </div>

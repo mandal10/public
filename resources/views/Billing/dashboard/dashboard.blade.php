@@ -434,7 +434,6 @@
     {
         const currentDate = $("#current_date").val();
         e.preventDefault();
-        console.log(currentDate);
         $("#toDate").val(currentDate);
         $("#fromDate").val(currentDate);
         $("#sendDate").click();
