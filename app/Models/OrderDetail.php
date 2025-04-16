@@ -17,6 +17,7 @@ class OrderDetail extends Model
 
     protected $fillable= [
                            'slug',
+                           'item_no',
                            'order_id',
                            'vendor_id',
                            'item_name',
