@@ -166,7 +166,7 @@ class trailerController extends Controller
             $allMeasuremetDetails = [
                 'body_type' => $body_type,
                 'Body_measurement' => $measurementDetails,
-                'lenght' => $length->value ?? 'N/A',
+                'length' => $length->value ?? 'N/A',
                 'measurement_image' => $measurementImage,
                 'measuremet_audio' => $measurementaudio
             ];
@@ -202,4 +202,7 @@ class trailerController extends Controller
     //     }
     //     return $url;
     // }
+    public function allInformationForPapaji($Qr){
+
+    }
 }
