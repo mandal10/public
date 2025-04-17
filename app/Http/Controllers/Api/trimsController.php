@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\OrderItemStatus;
 use App\Models\User;
 use App\Models\OrderDetail;
+use App\Services\Notification_history;
 use App\Services\UploadImage;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -28,11 +29,13 @@ class TrimsController extends Controller
     use StatusTrait;
     protected $logServices;
     protected $apiMaskedServices;
+    protected $notificationHistoryServices;
 
-    public function __construct(LogServices $logServices, ApiMaskedServices $apiMaskedServices)
+    public function __construct(LogServices $logServices, ApiMaskedServices $apiMaskedServices,Notification_history $notificationHistoryServices)
     {
         $this->logServices        = $logServices;
         $this->apiMaskedServices  = $apiMaskedServices;
+        $this->notificationHistoryServices = $notificationHistoryServices;
     }
     public function punchOrderListTrims()
     {
@@ -125,6 +128,9 @@ class TrimsController extends Controller
                     $data = ['next_step' => 1];
                     $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['trims_status' => 2,'pattern_cutter_status' => 4, "item_current_status" => 5]);
                     if ($updateRecive) {
+                        #create notification and history when order recieved by trims given by pattern cutter
+                       $this->notificationHistoryServices->receivedByTrim($checkStatus->order_id,$checkStatus->item_id);
+
                         return apiResponse(
                             $this->success_code,
                             $this->success,
@@ -299,6 +305,9 @@ class TrimsController extends Controller
         try {
             $orderitemStatus = OrderItemStatus::where('item_id', $request->item_id)->where('order_id', $request->order_id)->update(['trims_status' => 3, 'factory_head_status' => 2]);
             if ($orderitemStatus) {
+                #Create notification and history when item assigned to factory head
+                $this->notificationHistoryServices->assignToFactoryHead($request->order_id,$request->item_id);
+
                 $response =  apiResponse(
                     $this->success_code,
                     $this->success,
