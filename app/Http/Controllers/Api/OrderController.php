@@ -1732,13 +1732,13 @@ class OrderController extends Controller
             //                                     'orders.status'                     => 1,#0 means pending order, 1 for delivered
             //                                   ])->latest();
 
-            $orderQuery = $this->orderItemStatus->join('order_details','order_details.id','=','order_item_statuses.item_id')
-                                              ->join('customers','customers.id','=','order_item_statuses.customer_id')
-                                              ->where('order_item_statuses.inventory_status',4)
-                                              ->where('order_details.added_by', $salesmanId)
-                                              ->groupBy('order_details.order_id')
-                                              ->select('order_item_statuses.*')
-                                              ->latest('order_details.created_at');
+            $orderQuery = $this->orderItemStatus->select('order_item_statuses.*')
+                                                ->join('order_details','order_details.id','=','order_item_statuses.item_id')
+                                                ->join('customers','customers.id','=','order_item_statuses.customer_id')
+                                                ->where('order_item_statuses.inventory_status',4)
+                                                ->where('order_details.added_by', $salesmanId)
+                                                ->groupBy('order_details.order_id')
+                                                ->latest('order_details.created_at');
 
             $searchKey = $request->search;
             if($searchKey){

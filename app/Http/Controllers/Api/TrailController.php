@@ -593,7 +593,7 @@ class TrailController extends Controller
     public function getItemListSendForDelivery(Request $request)
     {
         try{
-            $getItemSendForDeliveryQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id')->whereIn('trail_status',[6,7])->latest();
+            $getItemSendForDeliveryQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id')->whereIn('trail_status',[6])->latest();
                 $serachKey = $request->search;
                 if($serachKey){
                     $getItemSendForDeliveryQuery->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getItemSendForDeliveryQuery)  use($serachKey){
