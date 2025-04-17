@@ -147,7 +147,6 @@ class trailerController extends Controller
                 $body_type = 'Lower Body';
             }
             $length =  MeasurmentDetail::where('customer_id', $query->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
-            dd($length->value);
             foreach ($details as $da) {
                 $measurementDetails[$da->key] = $da->value;
             }
