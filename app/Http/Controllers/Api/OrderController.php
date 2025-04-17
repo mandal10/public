@@ -1686,14 +1686,14 @@ class OrderController extends Controller
                                                                 ->where('order_item_statuses.inventory_status',4)
                                                                 ->where('order_details.added_by', $user->id)
                                                                 ->groupBy('order_item_statuses.order_id')
-                                                                ->count();
-                    if($deliveredOrderCount > 0){
+                                                                ->get();
+                    if(count($deliveredOrderCount) > 0){
                         $userData[] = [
                                         'id'                       => $user->id ??'',
                                         'name'                     => $user->name ??'',
                                         'avtar'                    => $user->avtar ??'',
                                         'total_salesman_orders'    => $orderCount ??'',
-                                        'delivered_order'          => $deliveredOrderCount ??'',
+                                        'delivered_order'          => count($deliveredOrderCount) ??'',
                                       ];
                     }
 
