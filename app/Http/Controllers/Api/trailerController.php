@@ -154,7 +154,7 @@ class trailerController extends Controller
             $img =  Measurment::where('customer_id', $query->customer_id)->where('value', '3')->select('file')->get();
             foreach ($img as $image) {
                 if (isset($image->file)) {
-                    $measurementImage[] =   $this->getS3urls($image->file);
+                    $measurementImage[] =  getS3urls($image->file);
                 }
             }
             $audio =  Measurment::where('customer_id', $query->customer_id)->where('value', '4')->select('file')->first();
