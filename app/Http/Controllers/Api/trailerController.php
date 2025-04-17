@@ -49,6 +49,7 @@ class trailerController extends Controller
 
             //**************************fabric img**********//////
             $images = optional($query->item->getInventory)->images ?? '[]';
+            dd($images);
             $imagesArray = is_string($images) ? json_decode($images, true) : $images;
 
             if (json_last_error() !== JSON_ERROR_NONE) {
@@ -139,6 +140,7 @@ class trailerController extends Controller
                 // 'good_quality' => $query->item->quality == '1' ? true : false
 
             ];
+            dd($garmentInformation);
             if ($query->item->getGarments->body_type == 'UB') {
                 $details =  MeasurmentDetail::where('customer_id', $query->customer_id)->where('measurement_type', '2')->select('key', 'value')->get();
                 $body_type = 'Upper Body';
