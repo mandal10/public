@@ -86,6 +86,7 @@ class InhouseController extends Controller
                         'order_by'       => ($orderStatus->item->getOrder->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
                         'order_date' => optional($orderStatus->item)->created_at ?? 'N/A',
                         'outsidefabric' => $orderStatus->ordersdetail->order_add_from  == '1' ? false : true,
+                        'item_no'        => optional($orderStatus->item)->item_no ?? 'N/A',
                     ];
                 });
                 $responseData = [
@@ -176,6 +177,7 @@ class InhouseController extends Controller
                     'block_assign' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? true : false,
                     'block_no' => isset($checkStatus->ordersdetail->inhouse_order_block_no) ? $checkStatus->ordersdetail->inhouse_order_block_no : '',
                     'reciving_date' => optional($checkStatus)->inhouse_receiving_date  ?? now(),
+                    'item_no'        => optional($checkStatus->item)->item_no ?? 'N/A',
 
                 ];
                 if ($checkStatus->inhouse_status == '1') {
@@ -476,7 +478,8 @@ class InhouseController extends Controller
                     'approve_status' => $itemdata->inhouse_status == 5 ? true : false,
                     'garment_photo' => $garmentPhoto,
                     'febric_photo' => $fabricImage,
-                    'garment_audio' => $audioUrl
+                    'garment_audio' => $audioUrl,
+                    'item_no'        => optional($itemdata->item)->item_no ?? 'N/A',
 
                 ];
             }
@@ -741,7 +744,8 @@ class InhouseController extends Controller
                     'approve_status' => $itemdata->inhouse_status == 8 ? true : false,
                     'garment_photo' => $garmentPhoto,
                     'febric_photo' => $fabricImage,
-                    'garment_audio' => $audioUrl
+                    'garment_audio' => $audioUrl,
+                    'item_no'        => optional($itemdata->item)->item_no ?? 'N/A',
 
                 ];
             }
@@ -1019,7 +1023,8 @@ class InhouseController extends Controller
                     'current_status' => $statusLabels[$itemdata->item_current_status] ?? 'Unknown Status',
                     'garment_photo' => $garmentPhoto,
                     'febric_photo' => $fabricImage,
-                    'garment_audio' => $audioUrl
+                    'garment_audio' => $audioUrl,
+                    'item_no'        => optional($itemdata->item)->item_no ?? 'N/A'
 
                 ];
             }
@@ -1232,7 +1237,8 @@ class InhouseController extends Controller
                     'approve_status' => $itemdata->inhouse_status == 8 ? true : false,
                     'garment_photo' => $garmentPhoto,
                     'febric_photo' => $fabricImage,
-                    'garment_audio' => $audioUrl
+                    'garment_audio' => $audioUrl,
+                    'item_no'        => optional($itemdata->item)->item_no ?? 'N/A',
 
                 ];
             }
