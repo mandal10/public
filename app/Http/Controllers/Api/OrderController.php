@@ -1854,4 +1854,28 @@ class OrderController extends Controller
         }
     }
 
+    /**
+     * @method Get order item history
+     * @param order item id
+     * @return history List
+     */
+    public function gerOrderHistory($orderItemId)
+    {
+        try{
+            $getOrderHistory = $this->orderHistory->where('item_id',$orderItemId)->latest();
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Order Fetched successfully.', 
+                                        'data'               => $getOrderHistory,
+                                    ],$this->success_code); 
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Order Item History List Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }
