@@ -58,7 +58,7 @@ class trailerController extends Controller
             $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
             if (isset($allImage)) {
                 foreach ($allImage as $img) {
-                    $fabricImage[] =  isset($img) ? $this->getS3urls($img) : null;
+                    $fabricImage[] =  isset($img) ? getS3urls($img) : null;
                 }
             }
             /// ******************************** customer photo **************************************///////
@@ -73,7 +73,7 @@ class trailerController extends Controller
             $customerAllImage = is_array($customerImagesArray) && !empty($customerImagesArray) ? $customerImagesArray : null;
             if (isset($customerAllImage)) {
                 foreach ($customerAllImage as $img) {
-                    $customerPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                    $customerPhoto[] =  isset($img) ? getS3urls($img) : null;
                 }
             }
 
@@ -90,7 +90,7 @@ class trailerController extends Controller
             $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
             if (isset($garmentAllImage)) {
                 foreach ($garmentAllImage as $img) {
-                    $garmentPhoto[] =  isset($img) ? $this->getS3urls($img) : null;
+                    $garmentPhoto[] =  isset($img) ? getS3urls($img) : null;
                 }
             }
             //garment vedio *******************************************
@@ -105,7 +105,7 @@ class trailerController extends Controller
             $garmentAllVedio = is_array($GarmentvedioArray) && !empty($GarmentvedioArray) ? $GarmentvedioArray : null;
             if (isset($garmentAllVedio)) {
                 foreach ($garmentAllVedio as $img) {
-                    $garmentVedios[] =  isset($img) ? $this->getS3urls($img) : null;
+                    $garmentVedios[] =  isset($img) ? getS3urls($img) : null;
                 }
             }
 
@@ -118,7 +118,7 @@ class trailerController extends Controller
             }
 
             $firstAudio = is_array($audioArray) && !empty($audioArray) ? $audioArray[0] : null;
-            $audioUrl = isset($firstAudio) ? $this->getS3urls($firstAudio) : null;
+            $audioUrl = isset($firstAudio) ? getS3urls($firstAudio) : null;
             $generalInformation = [
                 'salesman_name'  => optional($query->salesman)->name ?? 'N/A',
                 'salesman_number'  => optional($query->salesman)->contact ?? 'N/A',
@@ -159,7 +159,7 @@ class trailerController extends Controller
             }
             $audio =  Measurment::where('customer_id', $query->customer_id)->where('value', '4')->select('file')->first();
             if (isset($audio->file)) {
-                $measurementaudio = $this->getS3urls($audio->file);
+                $measurementaudio = getS3urls($audio->file);
             } else {
                 $measurementaudio = null;
             }
@@ -193,13 +193,13 @@ class trailerController extends Controller
         Log::channel('Trims')->info(" trailerData Response: " . json_encode($response));
         return $response;
     }
-    public function getS3urls($file)
-    {
-        if (isset($file)) {
-            $url = Storage::disk('s3')->url($file);
-        } else {
-            $url = null;
-        }
-        return $url;
-    }
+    // public function getS3urls($file)
+    // {
+    //     if (isset($file)) {
+    //         $url = Storage::disk('s3')->url($file);
+    //     } else {
+    //         $url = null;
+    //     }
+    //     return $url;
+    // }
 }
