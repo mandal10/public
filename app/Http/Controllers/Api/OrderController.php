@@ -1681,20 +1681,19 @@ class OrderController extends Controller
                     //                                     ->groupBy('order_details.order_id')
                     //                                     ->count();
 
-                    $deliveredOrderCount = $this->orderItemStatus->join('order_details','order_details.id','=','order_item_statuses.item_id')
-                                                                ->join('customers','customers.id','=','order_item_statuses.customer_id')
-                                                                ->select('order_item_statuses.*','order_details.*')
+                    $deliveredOrderCount = $this->orderItemStatus->select('order_item_statuses.*','order_details.*')
+                                                                ->join('order_details','order_details.id','=','order_item_statuses.item_id')
                                                                 ->where('order_item_statuses.inventory_status',4)
                                                                 ->where('order_details.added_by', $user->id)
-                                                                ->groupBy('order_details.order_id')
-                                                                ->count();
-                    if($deliveredOrderCount > 0){
+                                                                ->groupBy('order_item_statuses.order_id')
+                                                                ->get();
+                    if(count($deliveredOrderCount) > 0){
                         $userData[] = [
                                         'id'                       => $user->id ??'',
                                         'name'                     => $user->name ??'',
                                         'avtar'                    => $user->avtar ??'',
                                         'total_salesman_orders'    => $orderCount ??'',
-                                        'delivered_order'          => $deliveredOrderCount ??'',
+                                        'delivered_order'          => count($deliveredOrderCount) ??'',
                                       ];
                     }
 
@@ -1738,7 +1737,7 @@ class OrderController extends Controller
                                                 ->join('customers','customers.id','=','order_item_statuses.customer_id')
                                                 ->where('order_item_statuses.inventory_status',4)
                                                 ->where('order_details.added_by', $salesmanId)
-                                                ->groupBy('order_details.order_id')
+                                                ->groupBy('order_item_statuses.order_id')
                                                 ->latest('order_details.created_at');
 
             $searchKey = $request->search;
@@ -1855,4 +1854,28 @@ class OrderController extends Controller
         }
     }
 
+    /**
+     * @method Get order item history
+     * @param order item id
+     * @return history List
+     */
+    public function gerOrderHistory($orderItemId)
+    {
+        try{
+            $getOrderHistory = $this->orderHistory->select('id','order_id','item_id','description','created_at')->where('item_id',$orderItemId)->orderBy('created_at','desc')->get();
+            return response()->json([
+                                        'status_code'        => $this->success_code,
+                                        'status'             => $this->success,
+                                        'message'            => 'Order Fetched successfully.', 
+                                        'data'               => $getOrderHistory,
+                                    ],$this->success_code); 
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Order Item History List Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }

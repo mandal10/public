@@ -277,7 +277,7 @@ class TrailController extends Controller
                                     ],$this->success_code);
 
 
-        }catch(\Throwable $e){
+        }catch(\Throwable $e){ 
             $this->logServices->createErrorLog("Get order item from inhouse requested for trail -".$e->getMessage()); 
             return response()->json([
                                         'status_code'  => $this->error_code,

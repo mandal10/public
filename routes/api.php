@@ -137,6 +137,9 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     /*--------------------Assign order to  Tailor for taking measurment Routes(Salesman App Api)-------------------------*/
     Route::post('assign-tailor-for-measurment',[OrderController::class,'assignTailorForMeasurment']);
     
+    /*--------------------Get Order Item History List(History Api)-------------------------*/
+    Route::get('get-order-item-history/{orderItemId}',[OrderController::class,'gerOrderHistory']);
+
     
     #Route::get('update-Order-Status/{orderId}',[OrderController::class,'updateOrderStatus']);
     
@@ -350,6 +353,7 @@ Route::post('qc-image-upload',[QualityController::class,'uploadFcImage']);
 
 //*---------------------------------------------------------triler routes */
 Route::get('get-data-for-trailer/{qr}',[trailerController::class,'trailerData']);
+Route::get('get-data-for-general/{qr}',[trailerController::class,'allInformationForPapaji']);
 //**------------------------------------------------------- trims route */
 Route::get('get-data-for-alteration/{qr}',[AlterationController::class,'alterationData']);
 //***--------------------------------inhouse  routes-------------------------------- */
