@@ -89,6 +89,7 @@ class TrimsController extends Controller
                         'fabric_image'   => $imageUrl ?? 'N/A',
                        'order_by'       => ($orderStatus->ordersdetail->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
                        'pattern_cuttor'=>optional($orderStatus->item->getUserpatternCutterDetail)->name ?? 'N/A',
+                       'item_no'        => optional($orderStatus->item)->item_no ?? 'N/A',
                     ];
                 });
                 $responseData = [
@@ -248,7 +249,8 @@ class TrimsController extends Controller
                         'mf_id'          => optional($query->item)->mfid ?? 'N/A',
                         'salseman_informaton' => $selsManInformation,
                         'garment_information' => $garmentInformation,
-                        'next_step' => 2
+                        'next_step' => 2,
+                        'item_no'        => optional($query->item)->item_no ?? 'N/A',
     
     
                     ];
@@ -366,6 +368,7 @@ class TrimsController extends Controller
                     'fabric_image'   => $imageUrl ?? 'N/A',
                     'pattern_cuttor'=>optional($orderStatus->item->getUserpatternCutterDetail)->name ?? 'N/A',
                     'order_by'       => ($orderStatus->ordersdetail->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
+                    'item_no'        => optional($orderStatus->item)->item_no ?? 'N/A',
                 ];
             });
             $responseData = [
