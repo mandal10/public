@@ -1737,7 +1737,7 @@ class OrderController extends Controller
                                                 ->join('customers','customers.id','=','order_item_statuses.customer_id')
                                                 ->where('order_item_statuses.inventory_status',4)
                                                 ->where('order_details.added_by', $salesmanId)
-                                                ->groupBy('order_details.order_id')
+                                                //->groupBy('order_details.order_id')
                                                 ->latest('order_details.created_at');
 
             $searchKey = $request->search;
