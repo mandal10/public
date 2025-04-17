@@ -135,6 +135,7 @@ class FactoryHeadController extends Controller
                                         'current_status'     => $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status) ??'',
                                         'article_id'         => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getInventory->article_no : '-' ??'',
                                         'booking_date'       => $orderlItemsDetail->created_at ??'',
+                                        'item_no'            => $orderlItemsDetail->item->item_no ??'',
                                     ];
             }
             return response()->json([
@@ -210,6 +211,7 @@ class FactoryHeadController extends Controller
                                         'garment_images'     => json_decode($orderlItemsDetail->item->garment_photo) ??'',
                                         'article_id'         => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getInventory->article_no : '-' ??'',
                                         'booking_date'       => $orderlItemsDetail->created_at ??'',
+                                        'item_no'            => $orderlItemsDetail->item->item_no ??'',
                                     ]; 
             }
             
@@ -271,7 +273,8 @@ class FactoryHeadController extends Controller
                                             'extra_amount'            => $getOrderItem->extra_amount ??'',
                                             'tailor_stiching_amount'  => $getOrderItem->getGarments->tailor_stiching_price ??'',
                                             'pattern_cutter'          => $getOrderItem->getUserpatternCutterDetail->name ?? '-',
-                                            'item_name'               => $getOrderItem->getGarments->name ?? ''
+                                            'item_name'               => $getOrderItem->getGarments->name ?? '',
+                                            'item_no'                 => $getOrderItem->item->item_no ??'',
                                         ];
 
                             $garmentDetail =[
@@ -528,7 +531,8 @@ class FactoryHeadController extends Controller
                                         'garment_images'        => json_decode($getOrderSendToTailor->item->garment_photo) ??'',
                                         'audio'                 => json_decode($getOrderSendToTailor->item->garment_audio) ??'',
                                         'receive_status'        => ($getOrderSendToTailor->factory_head_status == 5) ? 1 : 0 ??'', #1 means received and 0 means not received from tailor
-                                     ]; 
+                                        'item_no'               => $getOrderSendToTailor->item->item_no ??'',
+                                    ]; 
             }
          
             return response()->json([
@@ -795,6 +799,7 @@ class FactoryHeadController extends Controller
                                         'audio'                 => json_decode($getOrderSendToTailor->item->garment_audio) ??'',
                                         'receive_status'        => ($getOrderSendToTailor->quality_status == 7 || $getOrderSendToTailor->quality_status == 13) ? 1 : 0 ??'', #1 means qc received and 0 means qc not received from Factory Head
                                         'current_status'        =>  $this->apiMaskedServices->getOrderStaus($getOrderSendToTailor->item_current_status) ??'Quality Check',
+                                        'item_no'               => $getOrderSendToTailor->item->item_no ??'',
                                     ]; 
             }
          
@@ -852,6 +857,7 @@ class FactoryHeadController extends Controller
                                         'audio'                 => json_decode($getOrderSendToTailor->item->garment_audio) ??'',
                                         'receive_status'        => ($getOrderSendToTailor->factory_head_status == 9) ? 1 : 0 ??'', #1 means Factory head received and 0 means Fh not received from qc
                                         'current_status'        =>  $this->apiMaskedServices->getOrderStaus($getOrderSendToTailor->item_current_status)?? '',
+                                        'item_no'               => $getOrderSendToTailor->item->item_no ??'',
                                     ]; 
             }
          
@@ -908,6 +914,7 @@ class FactoryHeadController extends Controller
                                         'audio'                 => json_decode($getOrderSendToTailor->item->garment_audio) ??'',
                                         'receive_status'        => ($getOrderSendToTailor->quality_status == 11) ? 1 : 0 ??'', #1 means Factory head received and 0 means Fh not received from qc
                                         'current_status'        =>  $this->apiMaskedServices->getOrderStaus($getOrderSendToTailor->item_current_status)?? '',
+                                        'item_no'               => $getOrderSendToTailor->item->item_no ??'',
                                     ]; 
             }
          
@@ -1003,6 +1010,7 @@ class FactoryHeadController extends Controller
                                         'alteration_audio'   => json_decode($getItemDetails->alteration_audio) ?? "",
                                         'trial_audio'        => json_decode($getItemDetails->trial_audio) ?? "",
                                         'trail_image'        => json_decode($getItemDetails->trial_images) ?? "",
+                                        'item_no'            => $getItemDetails->item_no ??'',
                                     ];
 
                 return response()->json([
@@ -1059,6 +1067,7 @@ class FactoryHeadController extends Controller
                                         'tailor_name'        => $getItemDetails->getTailor->name ?? "",
                                         'out_fabric'         => ($getItemDetails->inventory_id) ? "Yes" : "No" ?? "",
                                         'delivery_date'      => $getItemDetails->delivery_date ?? "",
+                                        'item_no'            => $getItemDetails->item_no ??'',
                                       ];
                 $measurmentInformation;
                 if(!empty($getItemDetails->getOrder->customer_id)){
