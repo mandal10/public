@@ -21,6 +21,7 @@ use App\Models\MeasurmentDetail;
 use DB;
 use App\Models\AlterationHistory;
 use App\Http\Requests\Api\AddAdvanceAltermanPayment;
+use App\Services\Notification_history;
 
 class FactoryHeadController extends Controller
 {
@@ -62,25 +63,29 @@ class FactoryHeadController extends Controller
     #Bind Model AterationHistory 
     protected $alterationHistory;
 
+    #Bind notification and history services
+    protected $notificationHistoryServices;
+
     /**
      * @method
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, Order $order,Tailor $tailor, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,Incentive $incentive,SlugServices $slugServices,Measurment $measurment,MeasurmentDetail $measurmentDetail,AlterationHistory $alterationHistory,User $user)
+    public function __construct(LogServices $logServices, Order $order,Tailor $tailor, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,Incentive $incentive,SlugServices $slugServices,Measurment $measurment,MeasurmentDetail $measurmentDetail,AlterationHistory $alterationHistory,User $user,Notification_history $notificationHistoryServices)
     {
-        $this->user                 = $user;
-        $this->order                = $order;
-        $this->tailor               = $tailor;
-        $this->logServices          = $logServices;
-        $this->incentive            = $incentive;
-        $this->orderDetail          = $orderDetail;
-        $this->measurment           = $measurment;
-        $this->slugServices         = $slugServices;
-        $this->orderItemStatus      = $orderItemStatus;
-        $this->measurmentDetail     = $measurmentDetail;
-        $this->apiMaskedServices    = $apiMaskedServices;
-        $this->alterationHistory    = $alterationHistory;
+        $this->user                        = $user;
+        $this->order                       = $order;
+        $this->tailor                      = $tailor;
+        $this->logServices                 = $logServices;
+        $this->incentive                   = $incentive;
+        $this->orderDetail                 = $orderDetail;
+        $this->measurment                  = $measurment;
+        $this->slugServices                = $slugServices;
+        $this->orderItemStatus             = $orderItemStatus;
+        $this->measurmentDetail            = $measurmentDetail;
+        $this->apiMaskedServices           = $apiMaskedServices;
+        $this->alterationHistory           = $alterationHistory;
+        $this->notificationHistoryServices = $notificationHistoryServices;
     }
     
     /**
@@ -250,6 +255,9 @@ class FactoryHeadController extends Controller
                                      ];
                     $getOrderItemStatus->update($updateDetails);
                     $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>6]);
+                                    
+                    #Create notification and history when item received from trims
+                    $this->notificationHistoryServices->receivedByFactoryHead($getOrderItemStatus->order_id,$getOrderItemStatus->item_id);
 
                     return response()->json([
                                                 'status_code'   => $this->success_code,
@@ -730,6 +738,8 @@ class FactoryHeadController extends Controller
                                                                                             'factory_head_status' => 6 ??'',
                                                                                             'quality_status'      => 1 ??'',
                                                                                     ]);
+                    # Create notification and history when item assigned to qc 
+                    // $this->notificationHistoryServices->assignToQualityCheck();
 
                     return response()->json([
                                                 'status_code'    => $this->success_code,

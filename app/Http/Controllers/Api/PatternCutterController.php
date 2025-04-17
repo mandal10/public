@@ -149,7 +149,7 @@ class PatternCutterController extends Controller
                     $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>4]);
                     
                     #Create notification for fabric collector item received
-                    #$this->notificationHistory->receivedByPatternCutter($getOrderItemStatus->order_id,$getOrderItemStatus->item_id);
+                    $this->notificationHistory->receivedByPatternCutter($getOrderItemStatus->order_id,$getOrderItemStatus->item_id);
 
                     return response()->json([
                                                 'status_code'   => $this->success_code,
@@ -250,7 +250,7 @@ class PatternCutterController extends Controller
                 $getOrderItemStatus->update($updateDetails);
                 
                 #Create notification to trim assign by pattern cutter
-                #$this->notificationHistory->assignToTrim($getOrderItemStatus->order_id,$getOrderItemStatus->item_id);
+                $this->notificationHistory->assignToTrim($getOrderItemStatus->order_id,$getOrderItemStatus->item_id);
 
                 return response()->json([
                                             'status_code'   => $this->success_code,
