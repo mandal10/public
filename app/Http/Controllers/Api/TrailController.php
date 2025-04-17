@@ -613,7 +613,7 @@ class TrailController extends Controller
                                         'mfid'               => ($getItemSendForDelivery->item->inventory_id) ? $getItemSendForDelivery->item->getInventory->mfid : '-' ??'',
                                         'garment_photo'      => json_decode($getItemSendForDelivery->item->garment_photo) ?? "",
                                         'garment_video'      => json_decode($getItemSendForDelivery->item->garment_video) ?? "",
-                                        'fabric_image'       => json_decode($getItemSendForDelivery->item->fabric_image) ?? "",
+                                        'fabric_image'       => ($getItemSendForDelivery->item->inventory_id)?json_decode($getItemSendForDelivery->item->getInventory->images):json_decode($getItemSendForDelivery->item->fabric_image) ?? "",
                                         'received_status'    => ($getItemSendForDelivery->trail_status == 7) ? 1 :0 ?? "",
                                         'item_no'            => $getItemSendForDelivery->item->item_no ??'',
                                      ];
