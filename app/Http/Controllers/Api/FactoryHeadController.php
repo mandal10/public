@@ -1460,7 +1460,7 @@ class FactoryHeadController extends Controller
             $orderItemDetail = [];
             foreach($orderDetails as $orderItemsDetail)
             {
-                $this->logServices->createErrorLog("Get order item by Garment type in factory head all orders -".$orderItemsDetail->getOrderDetailStatus->item_current_status.'-'.$this->apiMaskedServices->getOrderStaus($orderItemsDetail->getOrderDetailStatus->item_current_status)); 
+                $this->logServices->createErrorLog("Get order item by Garment type -".$e->getMessage().'==='.$orderItemsDetail->getOrderDetailStatus->item_current_status.'--'.$this->apiMaskedServices->getOrderStaus($orderItemsDetail->getOrderDetailStatus->item_current_status)); 
                 $orderItemDetail[] = [   
                                         'id'                 => $orderItemsDetail->getOrderDetailStatus->id ??'',
                                         'order_id'           => $orderItemsDetail->order_id ??'',
@@ -1472,11 +1472,11 @@ class FactoryHeadController extends Controller
                                         'delivery_date'      => $orderItemsDetail->delivery_date ??'',
                                         'order_by'           => ($orderItemsDetail->getOrder->order_add_from == 1)  ? $orderItemsDetail->getUserDetails->name." | Salesman" : $orderItemsDetail->getUserDetails->name." | Measurment" ??'',
                                         'salesman_contact'   => $orderItemsDetail->getUserDetails->contact ??'',
-                                        #'current_status'     => $this->apiMaskedServices->getOrderStaus($orderItemsDetail->getOrderDetailStatus->item_current_status) ??'',
+                                        'current_status'     => $this->apiMaskedServices->getOrderStaus($orderItemsDetail->getOrderDetailStatus->item_current_status) ??'',
                                         'article_id'         => ($orderItemsDetail->inventory_id) ? $orderItemsDetail->getInventory->article_no : '-' ??'',
                                         'booking_date'       => $orderItemsDetail->booking_date ??'',
                                         'item_no'            => $orderItemsDetail->item_no ??'',
-                                    ];
+                                     ];
             }
             return response()->json([
                                         'status_code'   => $this->success_code,
