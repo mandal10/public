@@ -1436,7 +1436,7 @@ class FactoryHeadController extends Controller
     public function getOrderItemByGramentType(Request $request)
     {
         try{
-            $getOrderQuery = $this->orderDetail->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')->where('order_details.garment_type',$request->garment_id)->where('order_item_statuses.factory_head_status','<=','3')->latest('order_details.created_at');
+            $getOrderQuery = $this->orderDetail->select('order_details.*','order_item_statuses.*')->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')->where('order_details.garment_type',$request->garment_id)->where('order_item_statuses.factory_head_status','<=','3')->latest('order_details.created_at');
             
             $search = $request->search; 
             if($search){
@@ -1458,9 +1458,9 @@ class FactoryHeadController extends Controller
 
             $orderDetails = $getOrderQuery->paginate($request->per_page,['*'],'page',$request->page_no);
             $orderItemDetail = [];
-            $this->logServices->createErrorLog(" -".$orderDetails); 
             foreach($orderDetails as $orderItemsDetail)
             {
+                $this->logServices->createErrorLog("-".$orderItemsDetail); 
                 $orderItemDetail[] = [   
                                         'id'                 => $orderItemsDetail->getOrderDetailStatus->id ??'',
                                         'order_id'           => $orderItemsDetail->order_id ??'',
