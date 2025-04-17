@@ -120,13 +120,15 @@ class AlterationController extends Controller
                 'salesman_number'  => optional($query->salesman)->contact ?? 'N/A',
                 'trail_man'=> optional($query->item->allterationassingby)->name ?? 'N/A',
                 'trail_man_contact'=> optional($query->item->allterationassingby)->contact ?? 'N/A',
-                'customer_id'    => optional($query->customer)->customer_id ?? 'N/A',
-                'customer_name'  => optional($query->customer)->name ?? 'N/A',
+                // 'customer_id'    => optional($query->customer)->customer_id ?? 'N/A',
+                // 'customer_name'  => optional($query->customer)->name ?? 'N/A',
                 // 'customer_photo' => $customerPhoto,
                 'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
                 'item_id'        => optional($query->item)->id ?? 'N/A',
                 'order_id' => optional($query->item)->order_id ?? 'N/A',
-                'order_no' => optional($query->item)->order_no ?? 'N/A',
+                'order_no' => optional($query->item->getOrder)->order_no ?? 'N/A',
+                'item_no'        => optional($query->item)->item_no ?? 'N/A',
+
             ];
             $garmentInformation = [
                  'fabric_image' => $fabricImage,
