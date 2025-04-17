@@ -579,13 +579,13 @@ class AdvanceCustomerController extends Controller
                  $advanceAmount  = $initialPayment->sum('paid_amount');
              }
              #Create Notification for order create after payment done
-             $notificationData = [
-                    'type'         => 2,
-                    'order_id'     => $order1->id,
-                    'description'  => $order1->order_no."-Order Created Successfully." ??'',
-             ];
+            //  $notificationData = [
+            //         'type'         => 2,
+            //         'order_id'     => $order1->id,
+            //         'description'  => $order1->order_no."-Order Created Successfully." ??'',
+            //  ];
             //  $this->notification->create($notificationData);
-             $this->notificationHistory->ordercreated($order1->id);
+             $this->notificationHistory->ordercreated($order1->id,$order1->added_by);
              $outstandingbalance =  $this->getOutStandingBalance($customer->slug);
              DB::commit();
             return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($advanceAmount) ? (int)($advanceAmount) : 0 ,'outstandingbalance' => $outstandingbalance],200);

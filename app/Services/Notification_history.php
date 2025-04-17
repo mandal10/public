@@ -62,7 +62,7 @@ class Notification_history{
     public static function getOrderDetails($orderId)
     {
         try{
-            $getOrderDetails = Order::select('id','order_no','order_add_from','artical_no','added_by','customer_id')->whereId($orderId)->first();
+            $getOrderDetails = Order::whereId($orderId)->select('id', 'order_no', 'order_add_from', 'added_by', 'customer_id', 'created_at')->first();
             if(!empty($getOrderDetails)){
                 return $getOrderDetails;
             }else{
@@ -139,21 +139,22 @@ class Notification_history{
      * @param order id and order item id
      * @return response after creating notification and History
      */
-    public static function ordercreated($orderId)
+    public static function ordercreated($orderId,$salesmanId)
     {
         try{
             $getOrderDetails = OrderDetail::where('order_id',$orderId)->get();
-            if(count($getOrderDetails)){
+            if(count($getOrderDetails) > 0){
                 foreach($getOrderDetails as $getOrderDetail){
-                    
+                    $orderDetails = self::getOrderDetails($getOrderDetail->order_id);
+                  
                     #Create Order Notification For Inventory
                     Notification::create([
                                             'type'            => 2 ??"",
                                             'order_id'        => $orderId ??"",
                                             'order_item_id'   => $getOrderDetail->id ??"",
                                             'assign_to'       => self::getUserDetails(4)->id ??"", #Inventory Id
-                                            'assign_by'       => Auth::guard('api')->user()->id,
-                                            'description'     => "Payment Received For Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                                            'assign_by'       => $salesmanId,
+                                            'description'     => "Payment Received For Order No.-(".$orderDetails->order_no.") Article No (".$getOrderDetail->artical_no.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                         ]);
 
                     #Create Order Notification For Salesman
@@ -161,9 +162,9 @@ class Notification_history{
                                             'type'            => 2 ??"",
                                             'order_id'        => $orderId ??"",
                                             'order_item_id'   => $getOrderDetail->id ??"",
-                                            'assign_to'       => self::getUserDetails($getOrderDetails->added_by)->id ??"", #salesman Id
-                                            'assign_by'       => Auth::guard('api')->user()->id,
-                                            'description'     => "Payment Received For Order No Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                                            'assign_to'       => $salesmanId ??"", #salesman Id
+                                            'assign_by'       => self::getUserByRoleName("Billing")->id, //billing person name
+                                            'description'     => "Payment Received For Order No.-(".$orderDetails->order_no.") Article No (".$getOrderDetail->artical_no.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                         ]);
 
                     #Create Order Notification For Factory Head
@@ -172,21 +173,21 @@ class Notification_history{
                                             'order_id'        => $orderId ??"",
                                             'order_item_id'   => $getOrderDetail->id ??"",
                                             'assign_to'       => self::getUserDetails(5)->id ??"", #Factory Head Id
-                                            'assign_by'       => Auth::guard('api')->user()->id,
-                                            'description'     => "Payment Received For Order No Order No.-(".self::getOrderDetails($orderId)->order_no.") Article No (".self::getOrderDetails($orderId)->artical_no.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                                            'assign_by'       => $salesmanId,
+                                            'description'     => "Payment Received For Order No.-(".$orderDetails->order_no.") Article No (".$getOrderDetail->artical_no.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                                         ]);
 
                     OrderHistory::create([
                                             'order_id'      => $orderId ?? '',
                                             'item_id'       => $getOrderDetail->id ?? '',
                                             'user_id'       => self::getUserByRoleName("Billing")->id,
-                                            'customer_id'   => self::getOrderDetails($orderId)->customer_id,
-                                            'description'   => "Advance Payment Done For Order No.-(".self::getOrderDetails($orderId)->order_no."), Item Id-(".$getOrderDetail->id."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                                            'customer_id'   => self::getOrderDetails($getOrderDetail->order_id)->customer_id,
+                                            'description'   => "Advance Payment Done For Order No.-(".$orderDetails->order_no."), Item Id-(".$getOrderDetail->item_no."), Article No.-(".$getOrderDetail->artical_no."), Customer Id-(".self::getCustomerDetail($orderDetails->customer_id)->customer_id.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                         ]);
                 }
             }
         }catch(\Throwable $e){
-            LogServices::createErrorLog("Create order notification and history".$e->getMessage()); 
+            LogServices::createErrorLog("Create order notification and history".$e->getMessage() .'At Line :'.$e->getLine()." In Notification_history class"); 
         } 
     } 
     
@@ -233,7 +234,7 @@ class Notification_history{
                                     'item_id'       => $orderItemId ?? '',
                                     'user_id'       => Auth::guard('api')->user()->id,
                                     'customer_id'   => self::getOrderDetails($orderId)->customer_id,
-                                    'description'   => "Qr Code Generated By Inventory For Order No.-(".self::getOrderDetails($orderId)->order_no."), Item Id-(".$orderItemId."), Article No.-(".self::getOrderDetails($orderId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id).")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                                    'description'   => "Qr Code Generated By Inventory For Order No.-(".self::getOrderDetails($orderId)->order_no."), Item Id-(".self::getOrderItemDetails($orderItemId)->item_no."), Article No.-(".self::getOrderItemDetails($orderItemId)->artical_no."), Customer Id-(".self::getCustomerDetail(self::getOrderDetails($orderId)->customer_id)->customer_id.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
 
                 ]);
         }catch(\Throwable $e){
