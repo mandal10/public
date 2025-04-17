@@ -122,8 +122,8 @@ class trailerController extends Controller
             $generalInformation = [
                 'salesman_name'  => optional($query->salesman)->name ?? 'N/A',
                 'salesman_number'  => optional($query->salesman)->contact ?? 'N/A',
-                // 'customer_id'    => optional($query->customer)->customer_id ?? 'N/A',
-                // 'customer_name'  => optional($query->customer)->name ?? 'N/A',
+                'customer_id'    => optional($query->customer)->customer_id ?? 'N/A',
+                'customer_name'  => optional($query->customer)->name ?? 'N/A',
                 // 'customer_photo' => $customerPhoto,
                 'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
                 'item_id'        => optional($query->item)->id ?? 'N/A',

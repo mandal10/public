@@ -191,14 +191,14 @@ class AlterationController extends Controller
         Log::channel('Trims')->info(" alterationData Response: " . json_encode($response));
         return $response;
         }
-    public function getS3urls($file)
-    {
-        if (isset($file)) {
-            $url = Storage::disk('s3')->url($file);
-        } else {
-            $url = null;
-        }
-        return $url;
-    }
+    // public function getS3urls($file)
+    // {
+    //     if (isset($file)) {
+    //         $url = Storage::disk('s3')->url($file);
+    //     } else {
+    //         $url = null;
+    //     }
+    //     return $url;
+    // }
     
 }
