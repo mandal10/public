@@ -33,9 +33,10 @@ class trailerController extends Controller
         $this->logServices        = $logServices;
         $this->apiMaskedServices  = $apiMaskedServices;
     }
-    public function trailerData($qr){
-        try{
-        $customerPhoto = [];
+    public function trailerData($qr)
+    {
+        try {
+            $customerPhoto = [];
             $fabricImage = [];
             $garmentPhoto = [];
             $garmentVedios = [];
@@ -132,7 +133,7 @@ class trailerController extends Controller
                 'item_no'        => optional($query->item)->item_no ?? 'N/A',
             ];
             $garmentInformation = [
-                 'fabric_image' => $fabricImage,
+                'fabric_image' => $fabricImage,
                 'garment_photo' => $garmentPhoto,
                 'garment_vedio' => $garmentVedios,
                 'garment_audio' => $audioUrl,
@@ -176,7 +177,7 @@ class trailerController extends Controller
                 'mf_id'          => optional($query->item)->mfid ?? 'N/A',
                 'salseman_informaton' => $generalInformation,
                 'garment_information' => $garmentInformation,
-                'measurement_information'=>$allMeasuremetDetails,
+                'measurement_information' => $allMeasuremetDetails,
 
 
             ];
@@ -202,7 +203,210 @@ class trailerController extends Controller
     //     }
     //     return $url;
     // }
-    public function allInformationForPapaji($Qr){
+    public function allInformationForPapaji($qr)
+    {
+        try {
+            $customerPhoto = [];
+            $fabricImage = [];
+            $garmentPhoto = [];
+            $garmentVedios = [];
+            $measurementDetails = [];
+            $measurementImage = [];
+            $allMeasuremetDetails = [];
+            $trailPhoto = [];
 
+
+            $query = OrderItemStatus::where('item_qr', $qr)
+                ->with(['customer.getmeasurementManDetails', 'item.getOrder', 'salesman.role', 'item.getInventory', 'item.getGarments', 'item.getUserpatternCutterDetail', 'item.getTrailer', 'item.getAltrationAssignTo'])->first();
+
+            //**************************fabric img**********//////
+            $images = optional($query->item->getInventory)->images ?? '[]';
+            $imagesArray = is_string($images) ? json_decode($images, true) : $images;
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $imagesArray = [];
+            }
+
+            $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
+            if (isset($allImage)) {
+                foreach ($allImage as $img) {
+                    $fabricImage[] =  isset($img) ? getS3urls($img) : null;
+                }
+            }
+            /// ******************************** customer photo **************************************///////
+
+            $customeImage = optional($query->customer)->physique_image ?? '[]';
+            $customerImagesArray = is_string($customeImage) ? json_decode($customeImage, true) : $customeImage;
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $customerImagesArray = [];
+            }
+
+            $customerAllImage = is_array($customerImagesArray) && !empty($customerImagesArray) ? $customerImagesArray : null;
+            if (isset($customerAllImage)) {
+                foreach ($customerAllImage as $img) {
+                    $customerPhoto[] =  isset($img) ? getS3urls($img) : null;
+                }
+            }
+
+            ///************* garment phot0 */
+
+
+            $garmentImages = optional($query->item)->garment_photo ?? '[]';
+            $GarmentImagesArray = is_string($garmentImages) ? json_decode($garmentImages, true) : $garmentImages;
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $GarmentImagesArray = [];
+            }
+
+            $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
+            if (isset($garmentAllImage)) {
+                foreach ($garmentAllImage as $img) {
+                    $garmentPhoto[] =  isset($img) ? getS3urls($img) : null;
+                }
+            }
+            //garment vedio *******************************************
+
+            $garmentVedio = optional($query->item)->garment_video ?? '[]';
+            $GarmentvedioArray = is_string($garmentVedio) ? json_decode($garmentVedio, true) : $garmentVedio;
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $GarmentvedioArray = [];
+            }
+
+            $garmentAllVedio = is_array($GarmentvedioArray) && !empty($GarmentvedioArray) ? $GarmentvedioArray : null;
+            if (isset($garmentAllVedio)) {
+                foreach ($garmentAllVedio as $img) {
+                    $garmentVedios[] =  isset($img) ? getS3urls($img) : null;
+                }
+            }
+
+            //// garment audio**************************
+            $audio = optional($query->item)->garment_audio ?? '[]';
+            $audioArray = is_string($audio) ? json_decode($audio, true) : $audio;
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $audioArray = [];
+            }
+
+            $firstAudio = is_array($audioArray) && !empty($audioArray) ? $audioArray[0] : null;
+            $audioUrl = isset($firstAudio) ? getS3urls($firstAudio) : null;
+
+            ////////// trail photo //////////////////////////////////
+            $trailImages = optional($query->item)->trial_images ?? '[]';
+            $GarmentImagesArray = is_string($trailImages) ? json_decode($trailImages, true) : $trailImages;
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $GarmentImagesArray = [];
+            }
+
+            $garmentAllImage = is_array($GarmentImagesArray) && !empty($GarmentImagesArray) ? $GarmentImagesArray : null;
+            if (isset($garmentAllImage)) {
+                foreach ($garmentAllImage as $img) {
+                    $trailPhoto[] =  isset($img) ? getS3urls($img) : null;
+                }
+            }
+
+
+            //// trail audio**************************
+            $audio = optional($query->item)->trial_audio ?? null;
+            if (isset($audio)) {
+                $audioUrl = isset($audio) ? getS3urls($audio) : null;
+            } else {
+                $audioUrl = null;
+            }
+
+            // all measurement information ?????????????????????????
+            if ($query->item->getGarments->body_type == 'UB') {
+                $details =  MeasurmentDetail::where('customer_id', $query->customer_id)->where('measurement_type', '2')->select('key', 'value')->get();
+                $body_type = 'Upper Body';
+            } elseif ($query->item->getGarments->body_type == 'LB') {
+                $details =  MeasurmentDetail::where('customer_id ', $query->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
+                $body_type = 'Lower Body';
+            }
+            $length =  MeasurmentDetail::where('customer_id', $query->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
+            foreach ($details as $da) {
+                $measurementDetails[$da->key] = $da->value;
+            }
+            $img =  Measurment::where('customer_id', $query->customer_id)->where('value', '3')->select('file')->get();
+            foreach ($img as $image) {
+                if (isset($image->file)) {
+                    $measurementImage[] =  getS3urls($image->file);
+                }
+            }
+            $audio =  Measurment::where('customer_id', $query->customer_id)->where('value', '4')->select('file')->first();
+            if (isset($audio->file)) {
+                $measurementaudio = getS3urls($audio->file);
+            } else {
+                $measurementaudio = null;
+            }
+
+            $customerInformation = [
+
+                'customer_id'    => optional($query->customer)->customer_id ?? 'N/A',
+                'customer_name'  => optional($query->customer)->name ?? 'N/A',
+                'customer_city'  => optional($query->customer)->city ?? 'N/A',
+                'customer_mob'  => optional($query->customer)->contact ?? 'N/A',
+                'customer_photo' => $customerPhoto,
+
+
+            ];
+            $assignedPersonName = [
+                'salesman_name'  => optional($query->salesman)->name ?? 'N/A',
+                'salesman_number'  => optional($query->salesman)->contact ?? 'N/A',
+                'measurement_name'  => optional($query->customer->getmeasurementManDetails)->name ?? 'N/A',
+                'pattern_cutter_name'  => optional($query->item->getUserpatternCutterDetail)->name ?? 'N/A',
+                'tailor_name'  => optional($query->item->getTrailer)->name ?? 'N/A',
+                'alterman_name'  => optional($query->item->getAltrationAssignTo)->name ?? 'N/A',
+            ];
+            $garmentInformation = [
+                'fabric_image' => $fabricImage,
+                'garment_photo' => $garmentPhoto,
+                'garment_vedio' => $garmentVedios,
+                'garment_audio' => $audioUrl,
+                'button_no' => optional($query->item)->buttons  ?? 'N/A',
+                'good_quality' => $query->item->quality == '1' ? true : false,
+                'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
+                'item_id'        => optional($query->item)->id ?? 'N/A',
+                'order_id' => optional($query->item)->order_id ?? 'N/A',
+                'order_no' => optional($query->item->getOrder)->order_no ?? 'N/A',
+                'item_no'        => optional($query->item)->item_no ?? 'N/A',
+                'delivery_date'        => optional($query->item)->delivery_date  ?? 'N/A',
+                'order_date'        => optional($query->item)->created_at ?? 'N/A',
+                'mf_id'          => optional($query->item)->mfid ?? 'N/A',
+
+            ];
+
+            $alterationInformation = [
+                'audio' => $audioUrl,
+                'photo' => $trailPhoto
+            ];
+            
+            $allMeasuremetDetails = [
+                'body_type' => $body_type,
+                'Body_measurement' => $measurementDetails,
+                'length' => $length->value ?? 'N/A',
+                'measurement_image' => $measurementImage,
+                'measuremet_audio' => $measurementaudio
+            ];
+            $data = [  
+                'customer_informaton' => $customerInformation,
+                'assigned_persons' => $assignedPersonName,
+                'garment_information'=>$garmentInformation,
+                'alteration_information'=>$alterationInformation,
+                'measurement_information' => $allMeasuremetDetails,
+            ];
+            $response =  apiResponse(
+                $this->success_code,
+                $this->success,
+                "Data retrieved successfully",
+                $data
+            );
+        } catch (\Exception $e) {
+            Log::channel('Exception')->info("allInformationForPapaji FUNCTION EXCEPTION : " . $e->getMessage());
+            $response = apiResponse($this->error_code, $this->error, "Somthing went wrong", []);
+        }
+        Log::channel('Trims')->info(" allInformationForPapaji Response: " . json_encode($response));
+        return $response;
     }
 }
