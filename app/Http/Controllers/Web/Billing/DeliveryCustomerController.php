@@ -13,6 +13,7 @@ use App\Models\OrderItemStatus;
 use App\Models\Payment;
 use App\Services\AuthInfo;
 use App\Services\LogServices;
+use App\Services\Notification_history;
 use App\Trait\StatusTrait;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -53,19 +54,23 @@ class DeliveryCustomerController extends Controller
     #Bind order Detail Model
     protected $orderDetail;
 
+    #Bind Notification and history services
+    protected $notificationHistoryServices;
+
     public function __construct(LogServices $logServices,Customer $customer,Order $order,
                                         CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,
-                                        Payment $payment,OrderDetail $orderDetail
+                                        Payment $payment,OrderDetail $orderDetail,Notification_history $notificationHistoryServices,
                                     )
     {
-        $this->customer        = $customer;
-        $this->logServices     = $logServices;
-        $this->order           = $order;
-        $this->creditCoupon    = $creditCoupon;
-        $this->orderItemStatus = $orderItemStatus;
-        $this->authInfo        = $authInfo;
-        $this->payment         = $payment;
-        $this->orderDetail     = $orderDetail;
+        $this->customer                    = $customer;
+        $this->logServices                 = $logServices;
+        $this->order                       = $order;
+        $this->creditCoupon                = $creditCoupon;
+        $this->orderItemStatus             = $orderItemStatus;
+        $this->authInfo                    = $authInfo;
+        $this->payment                     = $payment;
+        $this->orderDetail                 = $orderDetail;
+        $this->notificationHistoryServices = $notificationHistoryServices;
     }
     /**
      * @method helps to get the list of those customer whose orders are marked for Delivery(GET)
@@ -414,6 +419,8 @@ class DeliveryCustomerController extends Controller
                     {
                         $this->orderItemStatus->where(['order_id'=> $order1->id,'item_id' => $id])->update(['billing_status' => 2,'delivery_status' => 6,'item_current_status' => 13]);
                     }
+                    #create notification and history when billing of items done
+                    $this->notificationHistoryServices->billingCompletedOfItemsSentByDeliveryMan($firstOrderDetail->order_id,$firstOrderDetail->id);
                 }
             }
                 #ensuring all item has been delivered or not
@@ -434,7 +441,7 @@ class DeliveryCustomerController extends Controller
                 }
                 $outstandingbalance =  isset($customer) ? $this->getOutStandingBalance($order1->customer->slug) : 0;
                 DB::commit();
-            return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($latestPaidAmount) ? (int)($latestPaidAmount) : 0,'actualPaidAmount' => isset($advanceAmount) ? $advanceAmount : 0 ,'outstandingbalance' => $outstandingbalance],200);
+            return response()->json(['status' => true,'data_saved' => true, 'success' => "Payment recieved successfully",'totalAmountPaid' => isset($latestPaidAmount) ? (int)($latestPaidAmount) : 0,'actualPaidAmount' => isset($advanceAmount) ? $advanceAmount : 0 ,'outstandingbalance' => $outstandingbalance],200);
 
         }catch(\Throwable $e)
         {

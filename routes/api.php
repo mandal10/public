@@ -353,6 +353,7 @@ Route::post('qc-image-upload',[QualityController::class,'uploadFcImage']);
 
 //*---------------------------------------------------------triler routes */
 Route::get('get-data-for-trailer/{qr}',[trailerController::class,'trailerData']);
+Route::get('get-data-for-general/{qr}',[trailerController::class,'allInformationForPapaji']);
 //**------------------------------------------------------- trims route */
 Route::get('get-data-for-alteration/{qr}',[AlterationController::class,'alterationData']);
 //***--------------------------------inhouse  routes-------------------------------- */

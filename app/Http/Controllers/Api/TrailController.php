@@ -17,6 +17,7 @@ use App\Models\Customer;
 use App\Models\User;
 use App\Models\AlterationHistory;
 use App\Models\Incentive;
+use App\Services\Notification_history;
 
 class TrailController extends Controller
 {
@@ -52,23 +53,27 @@ class TrailController extends Controller
     #Bind Model AterationHistory 
     protected $alterationHistory;
 
+    #Bind Notification and History Service
+    protected $notificationHistoryServices;
+
     /**
      * @method defining default constructor for controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, Order $order, Customer $customer, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices,User $user,AlterationHistory $alterationHistory,Incentive $incentive)
+    public function __construct(LogServices $logServices, Order $order, Customer $customer, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,SlugServices $slugServices,User $user,AlterationHistory $alterationHistory,Incentive $incentive,Notification_history $notificationHistoryServices)
     {
-        $this->user                 = $user;
-        $this->order                = $order;
-        $this->customer             = $customer;
-        $this->incentive            = $incentive;
-        $this->logServices          = $logServices;
-        $this->orderDetail          = $orderDetail;
-        $this->slugServices         = $slugServices;
-        $this->orderItemStatus      = $orderItemStatus;
-        $this->apiMaskedServices    = $apiMaskedServices;
-        $this->alterationHistory    = $alterationHistory;
+        $this->user                        = $user;
+        $this->order                       = $order;
+        $this->customer                    = $customer;
+        $this->incentive                   = $incentive;
+        $this->logServices                 = $logServices;
+        $this->orderDetail                 = $orderDetail;
+        $this->slugServices                = $slugServices;
+        $this->orderItemStatus             = $orderItemStatus;
+        $this->apiMaskedServices           = $apiMaskedServices;
+        $this->alterationHistory           = $alterationHistory;
+        $this->notificationHistoryServices = $notificationHistoryServices;
     }
     
     /**
@@ -235,7 +240,7 @@ class TrailController extends Controller
     public function itemTrialRequest(Request $request)
     {
         try{
-            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id')->where('trail_status',1)->latest();
+            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id')->where('trail_status',1)->latest();
             $search = $request->search;
             if($search){
                 $getOrderQuery->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderQuery) use($search){
@@ -259,6 +264,8 @@ class TrailController extends Controller
                                         'garment_video'      => json_decode($orderlItemsDetail->item->garment_video) ?? "",
                                         'garment_audio'      => json_decode($orderlItemsDetail->item->garment_audio) ?? "",
                                     ];
+                #Create notification and History of those items which are requested from trial to Inhouse
+                $this->notificationHistoryServices->requestedByTrail($orderlItemsDetail->order_id,$orderlItemsDetail->item_id);
             }
             return response()->json([
                                         'status_code'        => $this->success_code,
@@ -431,6 +438,10 @@ class TrailController extends Controller
                                             'trail_status'        =>3,
                                             'item_current_status' =>9
                                         ]);
+                    
+                    #Create notification and history when trial recieves confirm items by inhouse
+                    $this->notificationHistoryServices->receivedByTrail($getItemDetails->order_id,$getItemDetails->item_id);
+
                     return response()->json([
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
@@ -562,6 +573,9 @@ class TrailController extends Controller
             $getItemDetails = $this->orderItemStatus->whereId($itemStatusId)->whereIn('trail_status',[3,5])->first();
             if(!empty($getItemDetails)){
                 $getItemDetails->update(['trail_status' => 6,'delivery_status' => 4]);
+                
+                #create notification and history when trail assigns item for delivery
+                $this->notificationHistoryServices->assignForDeliveryByTrail($getItemDetails->order_id,$getItemDetails->item_id);
                 return response()->json([
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
@@ -880,6 +894,10 @@ class TrailController extends Controller
                                                         'alteration_images'              => $request->alteration_audio ?? Null,
                                                         'alteration_audio'               => $request->alteration_audio ?? Null,
                                                      ]);
+                    
+                    #create notification and history when trial assigns item to alter man
+                    $this->notificationHistoryServices->assignAltermandByTrail($getOrderDetail->order_id,$getOrderDetail->id);
+
                     return response()->json([
                                             'status_code'        => $this->success_code,
                                             'status'             => $this->success,
