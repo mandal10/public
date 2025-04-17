@@ -240,6 +240,7 @@ class DeliveryController extends Controller
                     'garment_photo' => $garmentPhoto,
                     'current_status' => $statusLabels[$itemdata->item_current_status] ?? 'Unknown Status',
                     'febric_photo' => $fabricImage,
+                    'item_no'        => optional($itemdata->item)->item_no ?? 'N/A',
 
                 ];
             }
@@ -513,6 +514,7 @@ class DeliveryController extends Controller
                     'steaching_amount'       => optional($itemdata->item)->stitching_amount,
                     'fev_quantity'       => optional($itemdata->item)->qty,
                     'total_amount'       => optional($itemdata->item)->total_amount,
+                    'item_no'        => optional($itemdata->item)->item_no ?? 'N/A',
 
                 ];
             }
@@ -822,7 +824,8 @@ class DeliveryController extends Controller
                     'fev_quantity'       => optional($itemdata->item)->qty,
                     'total_amount'       => optional($itemdata->item)->total_amount,
                     'billing_completed' => $itemdata->billing_status == 2,
-                    'pull_back_button' => $itemdata->billing_status == 1
+                    'pull_back_button' => $itemdata->billing_status == 1,
+                    'item_no'        => optional($itemdata->item)->item_no ?? 'N/A',
 
                 ];
             }
@@ -961,6 +964,7 @@ class DeliveryController extends Controller
                     'garment_photo' => $garmentPhoto,
                     'current_status' => $statusLabels[$itemdata->item_current_status] ?? 'Unknown Status',
                     'febric_photo' => $fabricImage,
+                    'item_no'        => optional($itemdata->item)->item_no ?? 'N/A',
 
                 ];
             }

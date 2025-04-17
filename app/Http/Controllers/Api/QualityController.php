@@ -91,6 +91,7 @@ class QualityController extends Controller
                         // 'fabric_image'   => $imageUrl ?? 'N/A',
                         'order_by'       => ($orderStatus->ordersdetail->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
                        // 'reassign_order' => $orderStatus->quality_status == '5' ? false : true,
+                       'item_no'        => optional($orderStatus->item)->item_no ?? 'N/A',
                     ];
                 });
                 $responseData = [
@@ -244,6 +245,7 @@ class QualityController extends Controller
                         'order_no' => optional($query->item->getOrder)->order_no ?? 'N/A',
                         'patternCutter_name' => optional($query->item->getUserpatternCutterDetail)->name ?? 'N/A',
                         'garment_icon'     => isset($query->item->getGarments->image) ? getS3urls($query->item->getGarments->image):'N/A',
+                        'item_no'        => optional($query->item)->item_no ?? 'N/A',
                     ];
                     $garmentInformation = [
                         // 'fabric_image' => $fabricImage,
@@ -615,6 +617,7 @@ class QualityController extends Controller
                         // 'embroidery'     => !empty($orderStatus->item) && $orderStatus->item->embroidery_amount != 0,
                         // 'fabric_image'   => $imageUrl ?? 'N/A',
                         'order_by'       => ($orderStatus->ordersdetail->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
+                        'item_no'        => optional($orderStatus->item)->item_no ?? 'N/A',
                     ];
                 });
                 $responseData = [
@@ -754,6 +757,7 @@ class QualityController extends Controller
                         'item_id'        => optional($query->item)->id ?? 'N/A',
                         'order_id' => optional($query->item)->order_id ?? 'N/A',
                         'order_no' => optional($query->ordersdetail)->order_no ?? 'N/A',
+                        'item_no'        => optional($query->item)->item_no ?? 'N/A',
                     ];
                     $garmentInformation = [
                         // 'fabric_image' => $fabricImage,
