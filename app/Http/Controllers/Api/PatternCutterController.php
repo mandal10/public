@@ -89,6 +89,7 @@ class PatternCutterController extends Controller
                                         'id'                 => $orderlItemsDetail->id ??'',
                                         'order_id'           => $orderlItemsDetail->order_id ??'',
                                         'item_id'            => $orderlItemsDetail->item_id ??'',
+                                        'item_no'            => $orderlItemsDetail->item->item_no ??'',
                                         'images'             => ($orderlItemsDetail->item->inventory_id) ? json_decode($orderlItemsDetail->item->getInventory->images) : json_decode($orderlItemsDetail->item->fabric_image) ??'',
                                         'item_name'          => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getGarments->name: $orderlItemsDetail->item->getGarments->name ??'',
                                         'customer_no'        => $orderlItemsDetail->customer->customer_id ??'',
