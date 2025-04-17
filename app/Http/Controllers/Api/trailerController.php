@@ -129,6 +129,7 @@ class trailerController extends Controller
                 'item_id'        => optional($query->item)->id ?? 'N/A',
                 'order_id' => optional($query->item)->order_id ?? 'N/A',
                 'order_no' => optional($query->item->getOrder)->order_no ?? 'N/A',
+                'item_no'        => optional($$query->item)->item_no ?? 'N/A',
             ];
             $garmentInformation = [
                  'fabric_image' => $fabricImage,
@@ -147,7 +148,6 @@ class trailerController extends Controller
                 $body_type = 'Lower Body';
             }
             $length =  MeasurmentDetail::where('customer_id', $query->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
-            dd($length);
             foreach ($details as $da) {
                 $measurementDetails[$da->key] = $da->value;
             }
