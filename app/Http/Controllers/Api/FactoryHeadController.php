@@ -1460,7 +1460,7 @@ class FactoryHeadController extends Controller
             $orderItemDetail = [];
             foreach($orderDetails as $orderItemsDetail)
             {
-                $this->logServices->createErrorLog($orderItemsDetail->getOrderDetailStatus->id); 
+                $this->logServices->createErrorLog($orderItemsDetail->order_id,$orderItemsDetail->getOrder->order_no,$orderItemsDetail->getOrderDetailStatus->id); 
                 $this->logServices->createErrorLog($this->apiMaskedServices->getOrderStaus($orderItemsDetail->getOrderDetailStatus->item_current_status)); 
                 $orderItemDetail[] = [   
                                         'id'                 => $orderItemsDetail->getOrderDetailStatus->id ??'',
