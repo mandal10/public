@@ -1862,7 +1862,7 @@ class OrderController extends Controller
     public function gerOrderHistory($orderItemId)
     {
         try{
-            $getOrderHistory = $this->orderHistory->where('item_id',$orderItemId)->latest();
+            $getOrderHistory = $this->orderHistory->select('id','order_id','item_id','description','created_at')->where('item_id',$orderItemId)->orderBy('created_at','desc')->get();
             return response()->json([
                                         'status_code'        => $this->success_code,
                                         'status'             => $this->success,
