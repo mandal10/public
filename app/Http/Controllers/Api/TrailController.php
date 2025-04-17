@@ -593,7 +593,7 @@ class TrailController extends Controller
     public function getItemListSendForDelivery(Request $request)
     {
         try{
-            $getItemSendForDeliveryQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id')->whereIn('trail_status',[6,7])->latest();
+            $getItemSendForDeliveryQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id')->whereIn('trail_status',[6])->latest();
                 $serachKey = $request->search;
                 if($serachKey){
                     $getItemSendForDeliveryQuery->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getItemSendForDeliveryQuery)  use($serachKey){
@@ -613,7 +613,7 @@ class TrailController extends Controller
                                         'mfid'               => ($getItemSendForDelivery->item->inventory_id) ? $getItemSendForDelivery->item->getInventory->mfid : '-' ??'',
                                         'garment_photo'      => json_decode($getItemSendForDelivery->item->garment_photo) ?? "",
                                         'garment_video'      => json_decode($getItemSendForDelivery->item->garment_video) ?? "",
-                                        'fabric_image'       => json_decode($getItemSendForDelivery->item->fabric_image) ?? "",
+                                        'fabric_image'       => ($getItemSendForDelivery->item->inventory_id)?json_decode($getItemSendForDelivery->item->getInventory->images):json_decode($getItemSendForDelivery->item->fabric_image) ?? "",
                                         'received_status'    => ($getItemSendForDelivery->trail_status == 7) ? 1 :0 ?? "",
                                         'item_no'            => $getItemSendForDelivery->item->item_no ??'',
                                      ];
