@@ -1441,8 +1441,7 @@ class FactoryHeadController extends Controller
             $search = $request->search; 
             if($search){
                 $getOrderQuery->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderQuery) use($search){
-                    $getOrderQuery->whereNotNull('order_item_statuses.customer_id')
-                                  ->where('customers.name','like',"%{$search}%")
+                    $getOrderQuery->where('customers.name','like',"%{$search}%")
                                   ->orWhere('customers.customer_id','like',"%{$search}%")
                                   ->orWhere('customers.contact','like',"%{$search}%");
                 });
@@ -1472,7 +1471,7 @@ class FactoryHeadController extends Controller
                                         'delivery_date'      => $orderItemsDetail->delivery_date ??'',
                                         'order_by'           => ($orderItemsDetail->getOrder->order_add_from == 1)  ? $orderItemsDetail->getUserDetails->name." | Salesman" : $orderItemsDetail->getUserDetails->name." | Measurment" ??'',
                                         'salesman_contact'   => $orderItemsDetail->getUserDetails->contact ??'',
-                                        'current_status'     => $this->apiMaskedServices->getOrderStaus($orderItemsDetail->getOrderDetailStatus->item_current_status) ??'',
+                                        #'current_status'     => $this->apiMaskedServices->getOrderStaus($orderItemsDetail->getOrderDetailStatus->item_current_status) ??'',
                                         'article_id'         => ($orderItemsDetail->inventory_id) ? $orderItemsDetail->getInventory->article_no : '-' ??'',
                                         'booking_date'       => $orderItemsDetail->booking_date ??'',
                                         'item_no'            => $orderItemsDetail->item_no ??'',
