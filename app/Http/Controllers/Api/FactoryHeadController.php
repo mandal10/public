@@ -1441,7 +1441,8 @@ class FactoryHeadController extends Controller
             $search = $request->search; 
             if($search){
                 $getOrderQuery->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderQuery) use($search){
-                    $getOrderQuery->whereNotNull('order_item_statuses.customer_id')->where('customers.name','like',"%{$search}%")
+                    $getOrderQuery->whereNotNull('order_item_statuses.customer_id')
+                                  ->where('customers.name','like',"%{$search}%")
                                   ->orWhere('customers.customer_id','like',"%{$search}%")
                                   ->orWhere('customers.contact','like',"%{$search}%");
                 });
