@@ -130,7 +130,7 @@ class AlterationController extends Controller
             ];
             $garmentInformation = [
                  'fabric_image' => $fabricImage,
-                // 'garment_photo' => $garmentPhoto,
+               // 'garment_photo' => $garmentPhoto,
                 // 'garment_vedio' => $garmentAllVedio,
                 // 'button_no' => optional($query->item)->buttons  ?? 'N/A',
                 // 'good_quality' => $query->item->quality == '1' ? true : false
@@ -164,7 +164,7 @@ class AlterationController extends Controller
             $allMeasuremetDetails = [
                 'body_type' => $body_type,
                 'Body_measurement' => $measurementDetails,
-                'lenght' => $length->value ?? 'N/A',
+                'length' => $length->value ?? 'N/A',
                 'measurement_image' => $measurementImage,
                 'measuremet_audio' => $measurementaudio
             ];
