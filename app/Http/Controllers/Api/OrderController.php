@@ -1732,7 +1732,7 @@ class OrderController extends Controller
             //                                     'orders.status'                     => 1,#0 means pending order, 1 for delivered
             //                                   ])->latest();
 
-            $orderQuery = $this->orderItemStatus->select('order_item_statuses.*','order_details.*')
+            $orderQuery = $this->orderItemStatus->select('order_item_statuses.*')
                                                 ->join('order_details','order_details.id','=','order_item_statuses.item_id')
                                                 ->join('customers','customers.id','=','order_item_statuses.customer_id')
                                                 ->where('order_item_statuses.inventory_status',4)
