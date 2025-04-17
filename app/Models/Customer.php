@@ -76,6 +76,8 @@ class Customer extends Model
     {
         return $this->belongsTo(User::class,'measurment_assign_by','id');
     }
+
+
     
     public function getmeasurementManDetails():BelongsTo
     {
