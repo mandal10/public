@@ -82,6 +82,7 @@ class Fabriccollectorcontroller extends Controller
                         'item_received'  => $orderStatus->fabric_collector_status == '1' ? false : true,
                         'item_name'      => optional($orderStatus->item->getGarments)->name ?? 'N/A',
                         'item_id'        => optional($orderStatus->item)->id ?? 'N/A',
+                        'item_no'        => optional($orderStatus->item)->item_no ?? 'N/A',
                         'salesman_name'  => optional($orderStatus->salesman)->name ?? 'N/A',
                         'role'  => optional($orderStatus->salesman->role)->name ?? 'N/A',
                         'customer_id'    => optional($orderStatus->customer)->customer_id ?? 'N/A',
@@ -95,12 +96,11 @@ class Fabriccollectorcontroller extends Controller
                     ];
                 });
                 $responseData = [
-                    'item_data' => $data, // Correct way to get paginated items
+                    'item_data' => $data, 
                     'current_page' => $fabricCollecterRequestData->currentPage(),
                     'total_pages' => $fabricCollecterRequestData->lastPage(),
                     'per_page' => $fabricCollecterRequestData->perPage()
                 ];
-                // Return API response
                 $response =  apiResponse(
                     $this->success_code,
                     $this->success,
@@ -231,7 +231,8 @@ class Fabriccollectorcontroller extends Controller
                         'body_measurement' => $upper_body,
                         'lenght' => $length->value ?? 'N/A',
                         'pattern_cutter_list' => $patternCutterList,
-                        'next_step' => 2
+                        'next_step' => 2,
+                        'item_no'        => optional($query->item)->item_no ?? 'N/A',
 
                     ];
                     #Added for creating notification and history
@@ -340,6 +341,7 @@ class Fabriccollectorcontroller extends Controller
                         'pattern_cutter_list' => $patternCutterList,
                         'next_step' => 3,
                         'assigned_name' => $patternCutter->getUserpatternCutterDetail->name,
+                        'item_no'        => optional($query->item)->item_no ?? 'N/A',
 
                     ];
                     $response =  apiResponse(
@@ -477,7 +479,8 @@ class Fabriccollectorcontroller extends Controller
                         'order_by'       => ($orderStatus->ordersdetail->order_add_from == 1) ? "Salesman " : "Measurment"  ?? 'N/A',
                         'assigned_pattern_cutter' => optional($orderStatus->item->getUserpatternCutterDetail)->name ?? 'N/A',
                         'order_id'=>optional($orderStatus)->order_id,
-                        'reassign_pattern_cutter' => ($orderStatus->pattern_cutter_status == 1 || $orderStatus->pattern_cutter_status == 2)
+                        'reassign_pattern_cutter' => ($orderStatus->pattern_cutter_status == 1 || $orderStatus->pattern_cutter_status == 2),
+                        'item_no'        => optional($orderStatus->item)->item_no ?? 'N/A',
                     ];
                 });
                 $responseData = [

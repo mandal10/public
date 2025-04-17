@@ -182,7 +182,7 @@ class Notification_history{
                                             'item_id'       => $getOrderDetail->id ?? '',
                                             'user_id'       => self::getUserByRoleName("Billing")->id,
                                             'customer_id'   => self::getOrderDetails($getOrderDetail->order_id)->customer_id,
-                                            'description'   => "Advance Payment Done For Order No.-(".$orderDetails->order_no."), Item Id-(".$getOrderDetail->item_no."), Article No.-(".$getOrderDetail->artical_no."), Customer Id-(".self::getCustomerDetail($orderDetails->customer_id)->customer_id.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
+                                            'description'   => "Advance Payment Done For Order No.(".$orderDetails->order_no."), Item Id.(".$getOrderDetail->item_no."), Article No.(".$getOrderDetail->artical_no."), Customer Id (".self::getCustomerDetail($orderDetails->customer_id)->customer_id.")"." at ". Carbon::now()->format('Y-m-d h:i A'). '.' ??'',
                         ]);
                 }
             }
@@ -243,7 +243,7 @@ class Notification_history{
 
     /**
      * @method On Item Received By Fabric collector Send Notification To Inventory
-     * @param order id and order item id
+     * @param order id and order item id 
      * @return response after creating notification and History
      */
     public static function receivedByFabricCollector($orderId,$orderItemId)

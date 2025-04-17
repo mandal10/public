@@ -186,6 +186,7 @@ class TrailController extends Controller
                 $getOrderItems [] = [
                                         'id'                           => $orderItem->id??'',
                                         'item_name'                    => ($orderItem->inventory_id) ? $orderItem->getGarments->name.' | '. $orderItem->getInventory->article_no : $orderItem->getGarments->name ??'',
+                                        'item_no'                      => $orderItem->item_no ??'',
                                         'mfid'                         => $orderItem->getInventory->mfid??'',
                                         'out_fabric'                   => ($orderItem->inventory_id)? "No" : "Yes" ??'',
                                         'embroidery'                   => ($orderItem->embroidery_amount >0 )?"Yes":"No"??'',
@@ -251,6 +252,7 @@ class TrailController extends Controller
                                         'id'                 => $orderlItemsDetail->id ??'',
                                         'order_id'           => $orderlItemsDetail->order_id ??'',
                                         'item_name'          => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getGarments->name.' | '. $orderlItemsDetail->item->getInventory->article_no : $orderlItemsDetail->item->getGarments->name ??'',
+                                        'item_no'            => $orderlItemsDetail->item->item_no ??'',
                                         'customer_no'        => $orderlItemsDetail->customer->customer_id ??'',
                                         'mfid'               => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getInventory->mfid : '-' ??'',
                                         'garment_photo'      => json_decode($orderlItemsDetail->item->garment_photo) ?? "",
@@ -386,6 +388,7 @@ class TrailController extends Controller
                                                'garment_video'      => json_decode($orderDetailStatusDetail->item->garment_video) ?? "",
                                                'fabric_image'       => ($orderDetailStatusDetail->item->inventory_id)? json_decode($orderDetailStatusDetail->item->getInventory->images):json_decode($orderDetailStatusDetail->item->fabric_image) ?? "",
                                                'received_status'    => ($orderDetailStatusDetail->trail_status == 3) ? 1 :0 ?? "",
+                                               'item_no'            => $orderDetailStatusDetail->item->item_no ??'',
                                              ];
                     }
 
@@ -487,6 +490,7 @@ class TrailController extends Controller
                                             'fabric_image'       => ($getItemDetails->item->inventory_id)? json_decode($getItemDetails->item->getInventory->images) : json_decode($getItemDetails->item->fabric_image) ?? "",
                                             'delivery_date'      => $getItemDetails->item->delivery_date ?? "",
                                             #'received_status'    => ($getItemDetails->trail_status == 2) ? 1 :0 ?? "",
+                                            'item_no'            => $getItemDetails->item->item_no ??'',
                                         ];
                     return response()->json([
                                                 'status_code'        => $this->success_code,
@@ -611,6 +615,7 @@ class TrailController extends Controller
                                         'garment_video'      => json_decode($getItemSendForDelivery->item->garment_video) ?? "",
                                         'fabric_image'       => json_decode($getItemSendForDelivery->item->fabric_image) ?? "",
                                         'received_status'    => ($getItemSendForDelivery->trail_status == 7) ? 1 :0 ?? "",
+                                        'item_no'            => $getItemSendForDelivery->item->item_no ??'',
                                      ];
             }
            
@@ -698,6 +703,7 @@ class TrailController extends Controller
                                 'alteration_assign_to' => $altrationItem->item->getAltrationAssignTo->name ?? '',
                                 'customer_name'        => $altrationItem->ordersdetail->customer->name.' | '.$altrationItem->ordersdetail->customer->customer_id ?? '',
                                 'received_status'      => ($altrationItem->trail_status == 5)? "1" :"0" ??'',
+                                'item_no'              => $altrationItem->item->item_no ??'',
                             ];      
                 });
                 return response()->json([
@@ -736,6 +742,7 @@ class TrailController extends Controller
                                             'garment_photo'      => json_decode($getItemDetails->item->garment_photo) ?? "",
                                             'garment_video'      => json_decode($getItemDetails->item->garment_video) ?? "",
                                             'fabric_image'       => json_decode($getItemDetails->item->fabric_image) ?? "",
+                                            'item_no'            => $getItemDetails->item->item_no ??'',
                                         ];
                         $getAlterMan = $this->user->where('role_id',11)->get();
                         $altermanData = [];
