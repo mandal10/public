@@ -1436,7 +1436,7 @@ class FactoryHeadController extends Controller
     public function getOrderItemByGramentType(Request $request)
     {
         try{
-            $getOrderQuery = $this->orderDetail->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')->where('order_details.garment_type',$request->garment_id)->where('order_item_statuses.factory_head_status','<=','3')->latest('order_details.created_at');
+            $getOrderQuery = $this->orderDetail->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')->where('order_details.garment_type',$request->garment_id)->whereNotNull('order_item_statuses.customer_id')->where('order_item_statuses.factory_head_status','<=','3')->latest('order_details.created_at');
             
             $search = $request->search; 
             if($search){
@@ -1458,22 +1458,23 @@ class FactoryHeadController extends Controller
 
             $orderDetails = $getOrderQuery->paginate($request->per_page,['*'],'page',$request->page_no);
             $orderItemDetail = [];
-            foreach($orderDetails as $orderlItemsDetail)
+            foreach($orderDetails as $orderItemsDetail)
             {
-                $orderItemDetail[] = [
-                                        'id'                 => $orderlItemsDetail->getOrderDetailStatus->id ??'',
-                                        'order_id'           => $orderlItemsDetail->order_id ??'',
-                                        'order_no'           => $orderlItemsDetail->getOrder->order_no ??'',
-                                        'item_name'          =>  $orderlItemsDetail->getGarments->name ??'',
-                                        'customer_no'        => $orderlItemsDetail->getOrder->getCustomer->customer_id ??'',
-                                        'embroidery'         => ($orderlItemsDetail->embroidery_amount == 0) ? "No" : "Yes" ??'',
-                                        'mfid'               => ($orderlItemsDetail->inventory_id) ? $orderlItemsDetail->getInventory->mfid : '-' ??'',
-                                        'delivery_date'      => $orderlItemsDetail->delivery_date ??'',
-                                        'order_by'           => ($orderlItemsDetail->getOrder->order_add_from == 1)  ? $orderlItemsDetail->getUserDetails->name." | Salesman" : $orderlItemsDetail->getUserDetails->name." | Measurment" ??'',
-                                        'salesman_contact'   => $orderlItemsDetail->getUserDetails->contact ??'',
-                                        'current_status'     => $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->getOrderDetailStatus->item_current_status) ??'',
-                                        'article_id'         => ($orderlItemsDetail->inventory_id) ? $orderlItemsDetail->getInventory->article_no : '-' ??'',
-                                        'booking_date'       => $orderlItemsDetail->booking_date ??'',
+                $orderItemDetail[] = [   
+                                        'id'                 => $orderItemsDetail->getOrderDetailStatus->id ??'',
+                                        'order_id'           => $orderItemsDetail->order_id ??'',
+                                        'order_no'           => $orderItemsDetail->getOrder->order_no ??'',
+                                        'item_name'          => $orderItemsDetail->getGarments->name ??'',
+                                        'customer_no'        => $orderItemsDetail->getOrder->getCustomer->customer_id ??'',
+                                        'embroidery'         => ($orderItemsDetail->embroidery_amount == 0) ? "No" : "Yes" ??'',
+                                        'mfid'               => ($orderItemsDetail->inventory_id) ? $orderItemsDetail->getInventory->mfid : '-' ??'',
+                                        'delivery_date'      => $orderItemsDetail->delivery_date ??'',
+                                        'order_by'           => ($orderItemsDetail->getOrder->order_add_from == 1)  ? $orderItemsDetail->getUserDetails->name." | Salesman" : $orderItemsDetail->getUserDetails->name." | Measurment" ??'',
+                                        'salesman_contact'   => $orderItemsDetail->getUserDetails->contact ??'',
+                                        'current_status'     => $this->apiMaskedServices->getOrderStaus($orderItemsDetail->getOrderDetailStatus->item_current_status) ??'',
+                                        'article_id'         => ($orderItemsDetail->inventory_id) ? $orderItemsDetail->getInventory->article_no : '-' ??'',
+                                        'booking_date'       => $orderItemsDetail->booking_date ??'',
+                                        'item_no'            => $orderItemsDetail->item_no ??'',
                                     ];
             }
             return response()->json([
