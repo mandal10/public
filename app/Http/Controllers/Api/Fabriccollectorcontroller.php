@@ -13,11 +13,13 @@ use App\Models\Order;
 use App\Models\Customer;
 use App\Models\Measurment;
 use App\Models\MeasurmentDetail;
+use App\Models\Notification;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
 use App\Models\OrderItemStatus;
 use App\Models\User;
 use App\Models\OrderDetail;
+use App\Services\Notification_history;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -28,10 +30,14 @@ class Fabriccollectorcontroller extends Controller
     protected $logServices;
     protected $apiMaskedServices;
 
-    public function __construct(LogServices $logServices, ApiMaskedServices $apiMaskedServices)
+    #Bind Notification History 
+    protected $notificationHistoryServices;
+
+    public function __construct(LogServices $logServices, ApiMaskedServices $apiMaskedServices,Notification_history $notificationHistoryServices)
     {
-        $this->logServices        = $logServices;
-        $this->apiMaskedServices  = $apiMaskedServices;
+        $this->logServices                 = $logServices;
+        $this->apiMaskedServices           = $apiMaskedServices;
+        $this->notificationHistoryServices = $notificationHistoryServices;
     }
     public function punchOrderList()
     {
@@ -228,6 +234,9 @@ class Fabriccollectorcontroller extends Controller
                         'next_step' => 2
 
                     ];
+                    #Added for creating notification and history
+                    $this->notificationHistoryServices->receivedByFabricCollector($query->order_id,($query->item)->id);
+                    
                     $response =  apiResponse(
                         $this->success_code,
                         $this->success,
@@ -383,6 +392,9 @@ class Fabriccollectorcontroller extends Controller
             $orderUpdate = OrderDetail::where('id', $request->item_id)->where('order_id', $request->order_id)->update(['pattern_cutter_assign_to' => $request->assign_to]);
             $orderitemStatus = OrderItemStatus::where('item_id', $request->item_id)->where('order_id', $request->order_id)->update(['fabric_collector_status' => 3, 'pattern_cutter_status' => 1]);
             if ($orderUpdate && $orderitemStatus) {
+
+                $this->notificationHistoryServices->assignToPatternCutter($request->order_id,$request->item_id);
+                
                 $response =  apiResponse(
                     $this->success_code,
                     $this->success,
