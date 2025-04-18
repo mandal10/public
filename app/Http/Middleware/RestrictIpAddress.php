@@ -17,6 +17,7 @@ class RestrictIpAddress
      protected $allowedIps = [
         '123.456.789.000', 
         '111.222.333.444',  
+        '182.77.61.22',
     ];
     public function handle(Request $request, Closure $next): Response
     {
