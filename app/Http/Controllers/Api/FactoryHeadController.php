@@ -420,6 +420,9 @@ class FactoryHeadController extends Controller
                 #Update factory head status to asign tailor
                 $this->orderItemStatus->where('item_id',$request->item_id)->update(['factory_head_status'=>4]);
 
+                #create orderHistory when factory Head assigns item to tailor
+                $this->notificationHistoryServices->factoryHeadAssignItemsToTailor($getOrderItem->order_id,$getOrderItem->id);
+
                 return response()->json([
                                            'status_code'    => $this->success_code,
                                            'status'         => $this->success,
@@ -618,6 +621,9 @@ class FactoryHeadController extends Controller
 
                         DB::commit();
 
+                        #create orderHistory when item received from tailor
+                        $this->notificationHistoryServices->factoryHeadRecievedItemsFromTailor($getOrderItemDetail->order_id,$getOrderItemDetail->id);
+
                         return response()->json([
                                                     'status_code'   => $this->success_code,
                                                     'status'        => $this->success,
@@ -733,13 +739,19 @@ class FactoryHeadController extends Controller
     {
         try{
                 if($type == 1){
+                    # Create notification and history when item assigned to qc 
+                     $allOrders = $this->orderItemStatus->where('factory_head_status',5)->get();
+
+                     if(isset($allOrders) && sizeof($allOrders) > 0){
+                         foreach($allOrders as $order){
+                             $this->notificationHistoryServices->assignToQualityCheck($order->order_id,$order->item_id);
+                         }
+                     }
                     #Update item status send request to qc from factory head(Assign all received item from tailor assign to Qc)
                     $this->orderItemStatus->where('factory_head_status',5)->update([
                                                                                             'factory_head_status' => 6 ??'',
                                                                                             'quality_status'      => 1 ??'',
                                                                                     ]);
-                    # Create notification and history when item assigned to qc 
-                    // $this->notificationHistoryServices->assignToQualityCheck();
 
                     return response()->json([
                                                 'status_code'    => $this->success_code,
@@ -1151,7 +1163,9 @@ class FactoryHeadController extends Controller
                                                 ])->update([
                                                              'altration_amount'=>$request->amount ?? 0,
                                                             ]);
-                
+                #create notification and history when factory head set price for alteration man
+                $this->notificationHistoryServices->priceSetByFactoryHead($getItemDetails->id,$getItemDetails->order_id);
+
                 return response()->json([
                                             'status_code'  => $this->success_code,
                                             'status'       => $this->success,

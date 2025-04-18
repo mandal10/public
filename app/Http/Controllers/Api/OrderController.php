@@ -1854,4 +1854,38 @@ class OrderController extends Controller
         }
     }
 
+    /**
+     * @method Get order item history
+     * @param order item id
+     * @return history List
+     */
+    public function gerOrderHistory($itemQrCode)
+    {
+        try{
+            $getOrderDetails = $this->orderDetail->select('id')->where('item_qr',$itemQrCode)->first();   
+            if(!empty($getOrderDetails)){
+                $getOrderHistory = $this->orderHistory->select('id','order_id','item_id','description','created_at')->where('item_id',$getOrderDetails->id)->orderBy('created_at','desc')->get();
+                return response()->json([
+                                            'status_code'        => $this->success_code,
+                                            'status'             => $this->success,
+                                            'message'            => 'Order Fetched successfully.', 
+                                            'data'               => $getOrderHistory,
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'  => $this->error_code,
+                                            'status'       => $this->error,
+                                            'message'      => 'Order Item History Not Found', 
+                                        ],$this->error_code); 
+            }               
+             
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Order Item History List Function".$e->getMessage()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }

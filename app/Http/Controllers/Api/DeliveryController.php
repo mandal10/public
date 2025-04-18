@@ -23,17 +23,20 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Models\FabricSelling;
 use App\Models\FabricSellingItem;
+use App\Services\Notification_history;
 
 class DeliveryController extends Controller
 {
     use StatusTrait;
     protected $logServices;
     protected $apiMaskedServices;
+    protected $notificationHistoryServices;
 
-    public function __construct(LogServices $logServices, ApiMaskedServices $apiMaskedServices)
+    public function __construct(LogServices $logServices, ApiMaskedServices $apiMaskedServices,Notification_history $notificationHistoryServices)
     {
-        $this->logServices        = $logServices;
-        $this->apiMaskedServices  = $apiMaskedServices;
+        $this->logServices                 = $logServices;
+        $this->apiMaskedServices           = $apiMaskedServices;
+        $this->notificationHistoryServices = $notificationHistoryServices;
     }
     public function customerListDelivery()
     {
@@ -273,6 +276,9 @@ class DeliveryController extends Controller
             $itemId = $request->item_id;
             $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '2', 'inhouse_status' => '7']);
             if ($update) {
+                #create notification and history when delivery man request for items to inhouse
+                $this->notificationHistoryServices->requestedByDelivery($orderId,$itemId);
+
                 $response =  apiResponse($this->success_code, $this->success, "Order request send successfully");
             } else {
                 $response = apiResponse($this->error_code, $this->error, "Order request not send successfully please try again");
@@ -547,6 +553,10 @@ class DeliveryController extends Controller
                 if ($checkStatus->delivery_status == '1' || $checkStatus->delivery_status == '2' || $checkStatus->delivery_status == '3' || $checkStatus->delivery_status == '4') {
                     $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11]);
                     if ($updateRecive) {
+
+                        #create notification and history when delivery man recieves item 
+                        $this->notificationHistoryServices->receivedByDelivery($checkStatus->order_id,$checkStatus->item_id);
+
                         $response = apiResponse(
                             $this->success_code,
                             $this->success,
@@ -589,6 +599,9 @@ class DeliveryController extends Controller
             $itemId = $request->item_id;
             $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '5', "item_current_status" => 12, 'billing_status' => 1]);
             if ($update) {
+                #Create notofication and history when item are sent for billing by delivery
+                $this->notificationHistoryServices->itemSentForBillingByDeliveryMan($orderId,$itemId);
+
                 $response =  apiResponse($this->success_code, $this->success, "Order send for billing successfully");
             } else {
                 $response = apiResponse($this->error_code, $this->error, "Order  not send for billing  successfully please try again");
@@ -1206,6 +1219,9 @@ class DeliveryController extends Controller
          //   $orderId = $request->order_id;
             $update =   OrderItemStatus::where('item_id', $itemId)->update(['delivery_status' => 7, 'item_current_status' => 13]);
             if ($update) {
+                $orderDetailInfo = OrderDetail::firstWhere('id', $itemId);
+                #create history when delivery completes of billed items
+                $this->notificationHistoryServices->onDeliveredNotifySalesman($orderDetailInfo->order_id,$orderDetailInfo->id);
                 // $totalCount = OrderItemStatus::where('order_id', $orderId)->count();
                 // $sevenCount = OrderItemStatus::where('order_id', $orderId)
                 //     ->where('delivery_status', 7)

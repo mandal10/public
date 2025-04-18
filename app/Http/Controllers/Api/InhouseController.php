@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\OrderItemStatus;
 use App\Models\User;
 use App\Models\OrderDetail;
+use App\Services\Notification_history;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -27,11 +28,13 @@ class InhouseController extends Controller
     use StatusTrait;
     protected $logServices;
     protected $apiMaskedServices;
+    protected $notificationHistoryServices;
 
-    public function __construct(LogServices $logServices, ApiMaskedServices $apiMaskedServices)
+    public function __construct(LogServices $logServices, ApiMaskedServices $apiMaskedServices,Notification_history $notificationHistoryServices)
     {
-        $this->logServices        = $logServices;
-        $this->apiMaskedServices  = $apiMaskedServices;
+        $this->logServices                 = $logServices;
+        $this->apiMaskedServices           = $apiMaskedServices;
+        $this->notificationHistoryServices = $notificationHistoryServices;
     }
     public function punchOrderListInhouse()
     {
@@ -184,6 +187,9 @@ class InhouseController extends Controller
                     $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, 'quality_status' => 4, "item_current_status" => 8, 'inhouse_receiving_date' => now()]);
 
                     if ($updateRecive) {
+                        #Create Notification History when item recieved by inhouse which was assigned by qc
+                        $this->notificationHistoryServices->receivedByInhouse($checkStatus->order_id,$checkStatus->item_id);
+
                         $response =  apiResponse(
                             $this->success_code,
                             $this->success,
@@ -513,6 +519,9 @@ class InhouseController extends Controller
                     'trail_status' => 2
                 ]);
                 if ($update) {
+                    #Create Notification and History when Inhouse approves request of trial
+                    $this->notificationHistoryServices->requestedApprovedByInhouse($item->order_id,$item->item_id);
+
                     $response = apiResponse($this->success_code, $this->success, "Order Approve successfully");
                 } else {
                     $response = apiResponse($this->error_code, $this->error, "Order not  approve successfully please try again");
@@ -779,6 +788,9 @@ class InhouseController extends Controller
                     'delivery_status' => 2
                 ]);
                 if ($update) {
+                    #Create notification and history when inhouse approves request of relivery man
+                    $this->notificationHistoryServices->requestSendByDeliveryApprovedByInhouse($item->order_id,$item->item_id);
+
                     $response = apiResponse($this->success_code, $this->success, "Order Approve successfully");
                 } else {
                     $response = apiResponse($this->error_code, $this->error, "Order not  approve successfully please try again");

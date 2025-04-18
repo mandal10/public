@@ -137,6 +137,9 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1','ip.restrict'
     /*--------------------Assign order to  Tailor for taking measurment Routes(Salesman App Api)-------------------------*/
     Route::post('assign-tailor-for-measurment',[OrderController::class,'assignTailorForMeasurment']);
     
+    /*--------------------Get Order Item History List(History Api)-------------------------*/
+    Route::get('get-order-item-history/{itemQrCode}',[OrderController::class,'gerOrderHistory']);
+
     
     #Route::get('update-Order-Status/{orderId}',[OrderController::class,'updateOrderStatus']);
     

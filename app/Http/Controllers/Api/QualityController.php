@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\OrderItemStatus;
 use App\Models\User;
 use App\Models\OrderDetail;
+use App\Services\Notification_history;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -29,12 +30,14 @@ class QualityController extends Controller
     use StatusTrait;
     protected $logServices;
     protected $apiMaskedServices;
+    protected $notificationHistoryServices;
 
-    public function __construct(LogServices $logServices, ApiMaskedServices $apiMaskedServices)
+    public function __construct(LogServices $logServices, ApiMaskedServices $apiMaskedServices,Notification_history $notificationHistoryServices)
     {
         $this->logServices        = $logServices;
         $this->apiMaskedServices  = $apiMaskedServices;
-    }
+        $this->notificationHistoryServices = $notificationHistoryServices;
+    }   
     public function punchOrderListQuality()
     {
         try {
@@ -128,6 +131,9 @@ class QualityController extends Controller
                     $data = ['next_step' => 1];
                     $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['quality_status' => 2, "factory_head_status" => 7, "item_current_status" => 7]);
                     if ($updateRecive) {
+                        #Create notification and history when qc recieves item
+                        $this->notificationHistoryServices->receivedByQualityCheck($checkStatus->order_id,$checkStatus->item_id);
+
                         return apiResponse(
                             $this->success_code,
                             $this->success,
@@ -485,6 +491,9 @@ class QualityController extends Controller
             if ($update) {
                 $orderitemStatus = OrderItemStatus::where('item_id', $request->item_id)->where('order_id', $request->order_id)->update(['quality_status' => 5]);
                 if ($orderitemStatus) {
+                    #created notification and history when qc reassign item to factory head
+                    $this->notificationHistoryServices->reassignToFactoryHeadByQualityCheck($request->order_id,$request->item_id);
+
                     $response =  apiResponse(
                         $this->success_code,
                         $this->success,
@@ -542,6 +551,9 @@ class QualityController extends Controller
                 $orderitemStatus = OrderItemStatus::where('item_id', $request->item_id)->where('order_id', $request->order_id)->update(['quality_status' => 3, 'inhouse_status' => 1]);
 
                 if ($orderitemStatus) {
+                    #Create notification and history when Qc assigns item to inhouse
+                    $this->notificationHistoryServices->assignToInhouse($request->order_id,$request->item_id);
+                    
                     $response =  apiResponse(
                         $this->success_code,
                         $this->success,
