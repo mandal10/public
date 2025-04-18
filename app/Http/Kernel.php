@@ -65,5 +65,6 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'authenticateApi'=>\App\Http\Middleware\AuthenticateApi::class,
         'role' => \App\Http\Middleware\RoleCheck::class,
+        'ip.restrict' => \App\Http\Middleware\RestrictIpAddress::class,
     ];
 }
