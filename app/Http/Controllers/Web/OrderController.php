@@ -98,6 +98,9 @@ class OrderController extends Controller
                     ->addColumn('customer_contact',function($row){
                         return  isset($row->getCustomer) ? $row->getCustomer->contact : '---';
                     })
+                    ->editColumn('customer_id',function($row){
+                        return  isset($row->getCustomer) ? $row->getCustomer->customer_id : '---';
+                    })
                     ->addColumn('due_amount',function($row){
                         $dueAmount = ($row->total_payment - $row->t_paid_amount) ?? $row->total_payment;
                         return $dueAmount ?? 0;
@@ -126,7 +129,7 @@ class OrderController extends Controller
                                     </div>';
                         }
                     })
-                    ->rawColumns(['due_amount','action','customer_contact','customer_name'])
+                    ->rawColumns(['due_amount','action','customer_contact','customer_name','customer_id'])
                     ->make(true);
                 return $order;
             }
@@ -314,7 +317,7 @@ class OrderController extends Controller
 
                 $orderDetails            = $this->orderDetail->with('getGarments.lengthMeasurement')->where(['order_id' => $order->id])->get();
                 $measurements            = $this->measurement->with('measurementDetail')
-                                                                                    ->where('order_id', $order->id)
+                                                                                    ->where('customer_id', $order->customer_id)
                                                                                     ->whereIn('measurment_type', [1, 2, 3])
                                                                                     ->get()
                                                                                     ->groupBy('measurment_type'); 

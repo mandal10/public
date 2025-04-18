@@ -34,10 +34,10 @@ class Measurment extends Model
     {
         return $this->hasMany(MeasurmentDetail::class,'measurment_id','id');
     }
-                         public function details()
-{
-    return $this->hasMany(MeasurmentDetail::class, 'measurment_id');
-}
+    public function details()
+    {
+        return $this->hasMany(MeasurmentDetail::class, 'measurment_id');
+    }
 }
 
 

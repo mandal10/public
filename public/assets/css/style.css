@@ -1159,8 +1159,14 @@ i.fas.fa-pencil-alt {
 .upper_size_box {
     display: flex;
     align-items: center;
-    width: 85px;
+    /* width: 85px; */
     justify-content: space-between;
+    gap: 7px;
+}
+.div_enhance{
+    border: solid 1px lightgrey;
+    margin-top: 12px;
+    border-radius: 10px;
 }
 
 .upper_size_box .size_name {
@@ -1170,6 +1176,8 @@ i.fas.fa-pencil-alt {
     margin: 0;
     line-height: 19px;
     padding-left: 0px;
+    width: 35px;
+
 }
 
 .upper_size_box .size_no {
@@ -1180,7 +1188,12 @@ i.fas.fa-pencil-alt {
     line-height: 20px;
     border: 1px solid #cbcbcb;
     border-radius: 5px;
-    padding: 3px 8px;
+    padding: 8px;
+    min-width: 95px;
+    align-items: center;
+    justify-content: center;
+    display: flex
+;
 }
 
 .Upper_body_Measurement_box .item_name_box {
@@ -1957,8 +1970,8 @@ div#swal2-content {
 
 .input_measurement {
     margin-left: 0px;
-    width: 45px;
-    min-width: 45px;
+    /* width: 45px; */
+    min-width: 95px;
 }
 
 .input_measurement input {

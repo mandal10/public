@@ -20,9 +20,22 @@
         }
 
         .QR_img{
-            width: 100%;
+            width: 50%;
             height: auto;
         }
+        .info-row {
+                display: flex;
+                margin-bottom: 5px;
+            }
+        
+            .info-row .label {
+                width: 150px; /* Fixed width for consistent alignment */
+                font-weight: bold;
+            }
+        
+            .info-row .value {
+                flex: 1;
+            }
 
 
         @media screen {
@@ -79,14 +92,14 @@
                                         <label for="">Delivery Date</label>
                                         <input type="text" name="deliveryDate" id="deliveryDate"
                                             placeholder="Delivery Date" class="disabled_input"
-                                            value="{{ isset($order) ? $order->delivery_date : '' }}">
+                                            value="{{ isset($order) ? $order->delivery_date : '' }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Booking Date</label>
                                         <input type="text" name="bookingDate" id="bookingDate" placeholder="Booking Date"
-                                            class="disabled_input" value="{{ isset($order) ? date('d-m-Y',strtotime($order->created_at )) : '' }}">
+                                            class="disabled_input" value="{{ isset($order) ? date('d-m-Y',strtotime($order->created_at )) : '' }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -94,7 +107,7 @@
                                         <label for="">Stitching Price</label>
                                         <input type="text" name="stitching" id="stitching" placeholder="Stitching Price"
                                             class="disabled_input"
-                                            value="{{ isset($order) ? $order->t_stiching_price : '' }}">
+                                            value="{{ isset($order) ? $order->t_stiching_price : '' }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -102,7 +115,7 @@
                                         <label for="">Advance Amount</label>
                                         <input type="text" name="advance" id="advance" placeholder="Advance Amount"
                                             class="disabled_input"
-                                            value="{{ isset($order) ? $order->advance_payment : '' }}">
+                                            value="{{ isset($order) ? $order->advance_payment : '' }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -110,18 +123,18 @@
                                         <label for="">Extra Amount</label>
                                         <input type="text" name="extra" id="extra" placeholder="Extra Amount"
                                             class="disabled_input"
-                                            value="{{ isset($order) ? $order->t_extra_amount : '' }}">
+                                            value="{{ isset($order) ? $order->t_extra_amount : '' }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Total Amount</label>
                                         <input type="text" name="total" id="total" placeholder="Total Amount"
-                                            class="disabled_input" value="{{ isset($order) ? $order->total_payment : '' }}">
+                                            class="disabled_input" value="{{ isset($order) ? $order->total_payment : '' }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-md-12">
-                                    <div class="Upper_body_Measurement_box">
+                                    <div class="Upper_body_Measurement_box" id="print_ub_section">
                                         <p>Upper body Measurement</p>
                                         <div class="item_name_box">
                                             <div class="upper_size_box">
@@ -133,8 +146,8 @@
                                                 <p class="size_no">{{isset($upperBodymeasurement['SL']) ? $upperBodymeasurement['SL'] : '00'}}</p>
                                             </div>
                                             <div class="upper_size_box">
-                                                <p class="size_name">S. SL</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['S.SL']) ? $upperBodymeasurement['S.SL'] : '00'}}</p>
+                                                <p class="size_name">S.SL</p>
+                                                <p class="size_no">{{isset($upperBodymeasurement['SSL']) ? $upperBodymeasurement['SSL'] : '00'}}</p>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">SH</p>
@@ -192,9 +205,10 @@
                                                 <p class="size_name">E</p>
                                                 <p class="size_no">{{isset($upperBodymeasurement['E']) ? $upperBodymeasurement['E'] : '00'}}</p>
                                             </div>
+                                            <button type="button" id="print_ub" class="Confirm_btn">Print UB</button>
                                         </div>
                                     </div>
-                                    <div class="Upper_body_Measurement_box">
+                                    <div class="Upper_body_Measurement_box" id="print_lb_section">
                                         <p>Lower body Measurement</p>
                                         <div class="item_name_box">
                                             <div class="upper_size_box">
@@ -233,7 +247,7 @@
                                                 <p class="size_name">K</p>
                                                 <p class="size_no">{{isset($lowerBodymeasurement['K']) ? $lowerBodymeasurement['K'] : '00'}}</p>
                                             </div>
-
+                                            <button type="button" id="print_lb" class="Confirm_btn">Print LB</button>
                                         </div>
                                     </div>
                                 </div>
@@ -263,7 +277,7 @@
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Item name</p>
                                                                     <p class="item_Shirt">
-                                                                        {{ isset($item) ? $item->getGarments->name : '' }}</p>
+                                                                        {{ isset($item->getGarments) ? $item->getGarments->name : '' }}</p>
                                                                 </div>
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Fabric ID</p>
@@ -285,13 +299,13 @@
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Delivery Date</p>
                                                                     <p class="item_Shirt">
-                                                                        {{ isset($item) ? $item->delivery_date : '' }}</p>
+                                                                        {{ isset($item) ? date('d-m-Y',strtotime($item->delivery_date)) : '' }}</p>
                                                                 </div>
                                                                 <div class="item_name_box1">
                                                                     {{-- <img src="{{ url('/assets/images/scanner.png') }}" alt="Scanner"> --}}
                                                                     <div class="scanner_qr">
                                                                         <button type="button" class="add_btn"
-                                                                            onclick="showModalWithQR('{{ addslashes($item->qr_code) }}')">
+                                                                            onclick="showModalWithQR('{{ addslashes($item->qr_code) }}','{{date('d-m-Y',strtotime($item->delivery_date))}}','{{$item->embroidery_amount}}','{{$item->artical_no}}','{{$item->getGarments->name}}','{{isset($item->item_no) ? $item->item_no : ''}}','{{$item->mfid}}')">
                                                                             <i class="fa fa-qrcode"
                                                                                 style="font-size:14px;margin-right:5px;line-height: 5px;"></i>QR
                                                                             CODE
@@ -355,10 +369,11 @@
                                                                         <span class="slider_togal round"></span>
                                                                     </label>
                                                                 </div>
+                                                              
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Item Length(In metre)</p>
                                                                     <p class="item_Shirt">
-                                                                         {{isset($item->lengthMeasurement) ? $item->lengthMeasurement->value : '0' }}</p>
+                                                                         {{isset($item->getGarments->lengthMeasurement) ? $item->getGarments->lengthMeasurement->value : '0' }}</p>
                                                                 </div>
                                                             </div>
                                                             <div class=" upload_Garment_image">
@@ -434,7 +449,40 @@
                             <div id="printThis" class="text-center">
 
                                 <img class="QR_img" src="" id="qr_img" alt="QR Code">
-                                <h2 class="heading qrAssetIdd">Order Item QR</h2>
+                                {{-- <h2 class="heading qrAssetIdd">Order Item QR</h2>   --}}
+                                <div class="div_enhance">
+                                <div class="info-row">
+                                    <div class="label">Product Name:</div>
+                                    <div class="value"><span id="prod_name"></span></div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="label">Article No:</div>
+                                    <div class="value"><span id="article_no"></span></div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="label">Order Item:</div>
+                                    <div class="value"><span id="item_name"></span></div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="label">Garment MFD ID:</div>
+                                    <div class="value"><span id="gr_mf_id"></span></div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="label">Customer ID:</div>
+                                    <div class="value">
+                                        <span id="customer_id">{{ isset($order->getCustomer) ? $order->getCustomer->customer_id : '---' }}</span>
+                                    </div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="label">Embroidery:</div>
+                                    <div class="value"><span id="embroidery"></span></div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="label">Delivery Date:</div>
+                                    <div class="value"><span id="delivery_date"></span></div>
+                                </div>
+                            </div>
+                                
                             </div>
                         </div>
                     </div>
@@ -455,15 +503,31 @@
         }
        </script>
     <script>
-        function showModalWithQR(src, id) {
+        function showModalWithQR(src,delivery_date,embroidery_amount,artical_no,item_name,item_no,mfid) {
+          
+            item_name             ?  $("#prod_name").text(item_name)           :  $("#prod_name").text('---');
+            artical_no            ? $("#article_no").text(artical_no)          : $("#article_no").text('---');
+            item_name             ? $("#item_name").text(item_no)              : $("#item_name").text('---');
+            mfid                  ? $("#gr_mf_id").text(mfid)                  : $("#gr_mf_id").text('---');
+            embroidery_amount > 0 ? $("#embroidery").text("Yes")               : $("#embroidery").text('No');
+            delivery_date         ? $("#delivery_date").text(delivery_date)    : $("#delivery_date").text('---');
+    
             $("#qr_img").attr('src', src);
             $("#callModal").click();
         }
         document.getElementById("btnPrint").onclick = function() {
             printElement(document.getElementById("printThis"));
         }
+        document.getElementById("print_ub").onclick = function() {
+            printElement(document.getElementById("print_ub_section"));
+        }
+        document.getElementById("print_lb").onclick = function() {
+            printElement(document.getElementById("print_lb_section"));
+        }
 
         function printElement(elem) {
+            var btnId = document.getElementById("print_ub");
+            btnId.style.color = "white";
             var domClone = elem.cloneNode(true);
             var $printSection = document.getElementById("printSection");
             if (!$printSection) {

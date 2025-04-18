@@ -348,7 +348,7 @@ class OrderController extends Controller
                                             ]);
                     
                     #Create notification for fabric collector
-                    $this->notificationHistory->sendNotificationToFabricCollector($getOrders->id,$getOrderDetails->id);
+                    // $this->notificationHistory->sendNotificationToFabricCollector($getOrders->id,$getOrderDetails->id);
                     #$this->notificationHistory->sendNotificationToFabricCollector($getOrderDetails->order_id,$getOrderDetails->id);
 
                     return response()->json([
@@ -364,6 +364,7 @@ class OrderController extends Controller
                                                 'order_item_id'      => $getOrderDetails->id ?? "",
                                                 'delivery_date'      => $getOrderDetails->delivery_date ??'',
                                                 'current_status'     => $this->apiMaskedServices->getOrderStaus($getItemStatus->item_current_status) ??'',
+                                                'item_no'            => $getOrderDetails->item_no ?? '',
                                             ],$this->success_code);
                 }else{
                     return response()->json([

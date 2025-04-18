@@ -60,10 +60,7 @@ class TailorController extends Controller
             $serachKey = $request->search;
             if($serachKey){
                 $tailorQuery->where(function ($query) use ($serachKey) {
-                    $query->where('name', 'like', "%{$serachKey}%")
-                          ->orWhereHas('getItemDetail', function ($q) use ($serachKey) {
-                              $q->where('artical_no', 'like', "%{$serachKey}%");
-                          });
+                    $query->where('name', 'like', "%{$serachKey}%");
                 });
             }
             $tailorDetails = $tailorQuery->paginate($request->per_page,['*'],'page',$request->page_no);
