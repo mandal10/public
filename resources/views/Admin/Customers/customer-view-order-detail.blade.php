@@ -20,7 +20,7 @@
         }
 
         .QR_img{
-            width: 100%;
+            width: 50%;
             height: auto;
         }
 
@@ -264,7 +264,7 @@
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Item name</p>
                                                                     <p class="item_Shirt">
-                                                                        {{ isset($item) ? $item->getGarments->name : '' }}</p>
+                                                                        {{ isset($item->getGarments) ? $item->getGarments->name : '' }}</p>
                                                                 </div>
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Fabric ID</p>
@@ -292,7 +292,7 @@
                                                                     {{-- <img src="{{ url('/assets/images/scanner.png') }}" alt="Scanner"> --}}
                                                                     <div class="scanner_qr">
                                                                         <button type="button" class="add_btn"
-                                                                            onclick="showModalWithQR('{{ addslashes($item->qr_code) }}')">
+                                                                            onclick="showModalWithQR('{{ addslashes($item->qr_code) }}','{{$item->delivery_date}}','{{$item->embroidery_amount}}','{{$item->artical_no}}','{{$item->getGarments->name}}','{{isset($item->item_no) ? $item->item_no : ''}}','{{$item->mfid}}')">
                                                                             <i class="fa fa-qrcode"
                                                                                 style="font-size:14px;margin-right:5px;line-height: 5px;"></i>QR
                                                                             CODE
@@ -437,6 +437,12 @@
 
                                 <img class="QR_img" src="" id="qr_img" alt="QR Code">
                                 <h2 class="heading qrAssetIdd">Order Item QR</h2>
+                                <div>Product Name :<span id="prod_name"></span></div>
+                                {{-- <div>Article No. :<span id="prod_name"></span></div>
+                                <div>Product Name :<span id="prod_name"></span></div>
+                                <div>Product Name :<span id="prod_name"></span></div>
+                                <div>Product Name :<span id="prod_name"></span></div>
+                                <div>Product Name :<span id="prod_name"></span></div> --}}
                             </div>
                         </div>
                     </div>
@@ -457,7 +463,9 @@
         }
        </script>
     <script>
-        function showModalWithQR(src, id) {
+        function showModalWithQR(src,delivery_date,embroidery_amount,artical_no,item_name,item_no,mfid) {
+            // console.log(src,delivery_date,embroidery_amount,artical_no,item_name,item_no,mfid);
+            $("#prod_name").text(item_name);
             $("#qr_img").attr('src', src);
             $("#callModal").click();
         }

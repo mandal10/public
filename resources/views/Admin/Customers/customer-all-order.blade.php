@@ -27,7 +27,7 @@
                                                     <th scope="col">Advance Amount</th>
                                                     <th scope="col">T. Paid Amount</th>
                                                     <th scope="col">Due Amount</th>
-                                                    <th scope="col">Salesman</th>
+                                                    <th scope="col">Order By</th>
                                                     <th scope="col">Action</th>
                                                 </tr>
                                             </thead>

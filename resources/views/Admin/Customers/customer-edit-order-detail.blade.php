@@ -370,13 +370,13 @@
                                                         </div>
                                                         <div class="item_name_box1">
                                                             {{-- <img src="{{ url('/assets/images/scanner.png') }}" alt="Scanner"> --}}
-                                                            <div class="scanner_qr">
+                                                            {{-- <div class="scanner_qr">
                                                                 <button type="button" class="add_btn" onclick="showModalWithQR('{{ addslashes($item->qr_code) }}')">
                                                                     <i class="fa fa-qrcode"
                                                                         style="font-size:14px;margin-right:5px;line-height: 5px;"></i>QR
                                                                     CODE
                                                                 </button>
-                                                            </div>
+                                                            </div> --}}
                                                         </div>
                                                     </div>
 
