@@ -60,10 +60,7 @@ class TailorController extends Controller
             $serachKey = $request->search;
             if($serachKey){
                 $tailorQuery->where(function ($query) use ($serachKey) {
-                    $query->where('name', 'like', "%{$serachKey}%")
-                          ->orWhereHas('getItemDetail', function ($q) use ($serachKey) {
-                              $q->where('artical_no', 'like', "%{$serachKey}%");
-                          });
+                    $query->where('name', 'like', "%{$serachKey}%");
                 });
             }
             $tailorDetails = $tailorQuery->paginate($request->per_page,['*'],'page',$request->page_no);
@@ -312,15 +309,16 @@ class TailorController extends Controller
             {
                 
               $tailorTransactionList[] = [
-                                            'id'                => $transactionDetail->id ??'',
-                                            'comment'           => $transactionDetail->comment ??'',
-                                            'garment'           => ($transactionDetail->order_detail_id)?$transactionDetail->getOrderItemDetails->getGarments->name : '-' ??'',
-                                            'item_id'           => ($transactionDetail->order_detail_id)?$transactionDetail->getOrderItemDetails->id : '-' ??'',
-                                            'amount'            => $transactionDetail->amount ??'',
-                                            'transaction_type'  => $transactionDetail->transaction_type  ??'',
-                                            'date'              => $transactionDetail->created_at ??'', #Carbon::parse($transactionDetail->created_at)->format('Y-m-d') ??'',
-                                            'artical_extra_amount'      =>$transactionDetail->tailor_article_amount ,
-                                            'tailer_extra_amount'      =>$transactionDetail->tailor_extra_amount 
+                                            'id'                        => $transactionDetail->id ??'',
+                                            'comment'                   => $transactionDetail->comment ??'',
+                                            'garment'                   => ($transactionDetail->order_detail_id)?$transactionDetail->getOrderItemDetails->getGarments->name : '-' ??'',
+                                            'item_id'                   => ($transactionDetail->order_detail_id)?$transactionDetail->getOrderItemDetails->id : '-' ??'',
+                                            'amount'                    => $transactionDetail->amount ??'',
+                                            'transaction_type'          => $transactionDetail->transaction_type  ??'',
+                                            'date'                      => $transactionDetail->created_at ??'', #Carbon::parse($transactionDetail->created_at)->format('Y-m-d') ??'',
+                                            'artical_extra_amount'      => $transactionDetail->tailor_article_amount ,
+                                            'tailer_extra_amount'       => $transactionDetail->tailor_extra_amount,
+                                            'item_no'                   => ($transactionDetail->order_detail_id)? $transactionDetail->getOrderItemDetails->item_no : '-' ??'',
                                          ];
             }
             $tailorDetails = $this->tailor->select('id','balance')->whereId($request->tailor_id)->first();

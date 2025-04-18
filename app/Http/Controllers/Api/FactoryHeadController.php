@@ -461,10 +461,12 @@ class FactoryHeadController extends Controller
                 
                 $search = $request->search ??'';
                 if($search){
-                    $tailorLists->where(function($tailorLists) use($search){
-                            $tailorLists->where('name','like',"%{$search}%")
-                                        ->orWhere('contact','like',"%{$search}%")
-                                        ->orWhere('machine_no','like',"%{$search}%");
+                    $tailorLists->join('order_details','order_details.assign_to','=','tailors.id')->where(function($tailorLists) use($search){
+                            $tailorLists->where('tailors.name','like',"%{$search}%")
+                                        ->orWhere('tailors.contact','like',"%{$search}%")
+                                        ->orWhere('tailors.machine_no','like',"%{$search}%")
+                                        ->orWhere('order_details.item_no','like',"%{$search}%")
+                                        ->orWhere('order_details.artical_no','like',"%{$search}%");
                     });
                 }
                 $tailorLists = $tailorLists->paginate($request->per_page,['*'],'page',$request->page_no);
@@ -473,6 +475,8 @@ class FactoryHeadController extends Controller
                 foreach($tailorLists as $tailorList){
                     $tailorAssignItemCount = $this->orderDetail->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')
                                                                 ->where('order_details.assign_to',$tailorList->id)
+                                                                ->orWhere('order_details.item_no','like',"%{$search}%")
+                                                                ->orWhere('order_details.artical_no','like',"%{$search}%")
                                                                 ->whereIn('order_item_statuses.factory_head_status',[4,5])
                                                                 ->count();
                     $tailorData[] = [
