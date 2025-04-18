@@ -296,8 +296,8 @@ class CustomerController extends Controller
             $totalStichingPrice = 0;
             $totalAmount        = 0;
             $order = $this->order->firstWhere(['id' => $request->order_id]);
-            $upperBodyMeasurementDetails = $this->measurementDetails->where(['order_id' => $request->order_id, 'measurement_type' => 2])->pluck('value', 'key')->toArray();
-            $lowerBodyMeasurementDetails = $this->measurementDetails->where(['order_id' => $request->order_id, 'measurement_type' => 3])->pluck('value', 'key')->toArray();
+            $upperBodyMeasurementDetails = $this->measurementDetails->where(['customer_id' => $order->customer_id, 'measurement_type' => 2])->pluck('value', 'key')->toArray();
+            $lowerBodyMeasurementDetails = $this->measurementDetails->where(['customer_id' => $order->customer_id, 'measurement_type' => 3])->pluck('value', 'key')->toArray();
 
             // Upper body data
             $upperBodyData = [
@@ -350,12 +350,12 @@ class CustomerController extends Controller
             try {
                 // Updating the measurement details in the database
                 foreach ($upperBodyMeasurementDetails as $key => $value) {
-                    $this->measurementDetails->where(['order_id' => $request->order_id, 'measurement_type' => 2, 'key' => $key])
+                    $this->measurementDetails->where(['customer_id' => $order->customer_id, 'measurement_type' => 2, 'key' => $key])
                         ->update(['value' => $value]);
                 }
                 // Update lower body measurement details
                 foreach ($lowerBodyMeasurementDetails as $key => $value) {
-                    $this->measurementDetails->where(['order_id' => $request->order_id, 'measurement_type' => 3, 'key' => $key])
+                    $this->measurementDetails->where(['customer_id' => $order->customer_id, 'measurement_type' => 3, 'key' => $key])
                         ->update(['value' => $value]);
                 }
 
@@ -432,20 +432,25 @@ class CustomerController extends Controller
     public function getCustomerOrderData($slug)
     {
         try{
-                $order                   = $this->order->withSum('orderDetail as t_stiching_price','stitching_amount')
+                $order                   = $this->order->whereHas('getCustomer')->withSum('orderDetail as t_stiching_price','stitching_amount')
                                                                                     ->withSum('orderDetail as t_extra_amount','extra_amount')
                                                                                     ->firstWhere(['slug'=> $slug]);  
                                                                                  
                 $salesman                = $this->user->firstWhere('id' ,$order->added_by); 
 
                 $orderDetails            = $this->orderDetail->with('getGarments.lengthMeasurement','getGarments')->where(['order_id' => $order->id])->get();
+                // dd($orderDetails);
+               
                 $measurements            = $this->measurement->with('measurementDetail')
-                                                                                    ->where('order_id', $order->id)
+                                                                                    ->where('customer_id', $order->customer_id)
                                                                                     ->whereIn('measurment_type', [1, 2, 3])
                                                                                     ->get()
                                                                                     ->groupBy('measurment_type'); 
+                                                                                   
                 $allUpperBodyMeasurements = $measurements->get(2); 
                 $allLowerBodyMeasurements = $measurements->get(3); 
+              
+                
          
 
                 $allUpperBodyMeasurements = isset($allUpperBodyMeasurements) ? $allUpperBodyMeasurements->first() : null; 
@@ -492,6 +497,7 @@ class CustomerController extends Controller
                             'customer'                 => $customer,
                             'order'                    => $order,
                 ];
+                
                 return $data;
             }catch(\Throwable $e)
             {

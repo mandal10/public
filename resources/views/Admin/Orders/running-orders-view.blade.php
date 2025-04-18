@@ -119,7 +119,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-12">
-                                    <div class="Upper_body_Measurement_box">
+                                    <div class="Upper_body_Measurement_box" id="print_ub_section">
                                         <p>Upper body Measurement</p>
                                         <div class="item_name_box">
                                             <div class="upper_size_box">
@@ -190,9 +190,10 @@
                                                 <p class="size_name">E</p>
                                                 <p class="size_no">{{isset($upperBodymeasurement['E']) ? $upperBodymeasurement['E'] : '00'}}</p>
                                             </div>
+                                            <button type="button" id="print_ub" class="Confirm_btn">Print UB</button>
                                         </div>
                                     </div>
-                                    <div class="Upper_body_Measurement_box">
+                                    <div class="Upper_body_Measurement_box" id="print_lb_section">
                                         <p>Lower body Measurement</p>
                                         <div class="item_name_box">
                                             <div class="upper_size_box">
@@ -231,7 +232,7 @@
                                                 <p class="size_name">K</p>
                                                 <p class="size_no">{{isset($lowerBodymeasurement['K']) ? $lowerBodymeasurement['K'] : '00'}}</p>
                                             </div>
-
+                                            <button type="button" id="print_lb" class="Confirm_btn">Print LB</button>
                                         </div>
                                     </div>
                                 </div>
@@ -459,7 +460,12 @@
         document.getElementById("btnPrint").onclick = function() {
             printElement(document.getElementById("printThis"));
         }
-
+        document.getElementById("print_ub").onclick = function() {
+            printElement(document.getElementById("print_ub_section"));
+        }
+        document.getElementById("print_lb").onclick = function() {
+            printElement(document.getElementById("print_lb_section"));
+        }
         function printElement(elem) {
             var domClone = elem.cloneNode(true);
             var $printSection = document.getElementById("printSection");
