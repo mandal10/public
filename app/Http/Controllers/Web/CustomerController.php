@@ -16,6 +16,7 @@ use App\Services\LogServices;
 use App\Services\UploadImage;
 use App\Trait\StatusTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Storage;
 
@@ -359,6 +360,7 @@ class CustomerController extends Controller
                         ->update(['value' => $value]);
                 }
 
+         
                 // Update order items
                 if (isset($request->orderItems) && sizeof($request->orderItems) > 0) {
                     foreach ($request->orderItems as $item) {
@@ -438,9 +440,18 @@ class CustomerController extends Controller
                                                                                  
                 $salesman                = $this->user->firstWhere('id' ,$order->added_by); 
 
-                $orderDetails            = $this->orderDetail->with('getGarments.lengthMeasurement','getGarments')->where(['order_id' => $order->id])->get();
-                // dd($orderDetails);
-               
+                $orderDetails            = $this->orderDetail->join('orders','orders.id','=','order_details.order_id')
+                                                             ->join('measurment_details','measurment_details.customer_id','=','orders.customer_id')
+                                                             ->where(['order_details.order_id' => $order->id,'measurment_details.measurement_type'=>1])->groupBy('measurment_details.key')
+                                                             ->select([
+                                                                'order_details.*',
+                                                                'measurment_details.id as me_id','measurment_details.measurment_id','measurment_details.customer_id','measurment_details.measurement_type','measurment_details.order_id','measurment_details.key','measurment_details.value',
+                                                                'orders.id','orders.customer_id','orders.order_no'
+                                                            ])
+                                                             ->get();
+                                                 
+                                                    
+
                 $measurements            = $this->measurement->with('measurementDetail')
                                                                                     ->where('customer_id', $order->customer_id)
                                                                                     ->whereIn('measurment_type', [1, 2, 3])
@@ -449,6 +460,8 @@ class CustomerController extends Controller
                                                                                    
                 $allUpperBodyMeasurements = $measurements->get(2); 
                 $allLowerBodyMeasurements = $measurements->get(3); 
+             
+    
               
                 
          
@@ -497,6 +510,7 @@ class CustomerController extends Controller
                             'customer'                 => $customer,
                             'order'                    => $order,
                 ];
+                
                 
                 return $data;
             }catch(\Throwable $e)
