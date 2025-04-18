@@ -383,7 +383,7 @@ class TrailController extends Controller
                     }
 
                     #Get order item status details
-                    $orderDetailStatus = $this->orderItemStatus->where('order_id',$getOrderList->order_id)->get();
+                    $orderDetailStatus = $this->orderItemStatus->where('order_id',$getOrderList->order_id)->where('trail_status',2)->get();
                     $orderItemDetail = [];
                     foreach($orderDetailStatus as $orderDetailStatusDetail){
                         $orderItemDetail[] = [
