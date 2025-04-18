@@ -363,7 +363,7 @@ class trailerController extends Controller
                 'fabric_image' => $fabricImage,
                 'garment_photo' => $garmentPhoto,
                 'garment_vedio' => $garmentVedios,
-                'garment_audio' => $audioUrl,
+                'garment_audio' =>  $audioArray,
                 'button_no' => optional($query->item)->buttons  ?? 'N/A',
                 'good_quality' => $query->item->quality == '1' ? true : false,
                 'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
