@@ -5,9 +5,11 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use App\Trait\StatusTrait;
 
 class RestrictIpAddress
 {
+    use StatusTrait;
     /**
      * Handle an incoming request.
      *
@@ -16,13 +18,17 @@ class RestrictIpAddress
 
      protected $allowedIps = [
         '123.456.789.000', 
-        '111.222.333.444',  
-        '182.77.61.22',
+        '111.222.333.444', 
     ];
     public function handle(Request $request, Closure $next): Response
     {
         if (!in_array($request->ip(), $this->allowedIps)) {
-            return response()->json(['message' => 'Unauthorized.'], 403);
+            return response()->json([
+                'status_code' => $this->unauthorized_code,
+                'status'      => $this->unauthorized,
+                'message'     => 'Unauthorized access.'
+            ],$this->unauthorized_code);  
+            
         }
 
         return $next($request);
