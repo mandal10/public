@@ -44,7 +44,7 @@ use App\Http\Controllers\Api\TransportController;
 
 Route::post('login',[LoginController::class, 'login']);
 
-Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
+Route::group(['middleware' => ['authenticateApi', 'throttle:200,1','ip.restrict']],function(){
     
     /*-----------------------------------Dashboard Routes(Inventory App Api)-----------------------------------*/
     Route::get('dashboard',[LoginController::class,'dashboard']);
