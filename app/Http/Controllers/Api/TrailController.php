@@ -256,7 +256,7 @@ class TrailController extends Controller
                 $orderItemDetail[] = [
                                         'id'                 => $orderlItemsDetail->id ??'',
                                         'order_id'           => $orderlItemsDetail->order_id ??'',
-                                        'item_name'          => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getGarments->name.' | '. $orderlItemsDetail->item->getInventory->article_no : $orderlItemsDetail->item->getGarments->name ??'',
+                                        'item_name'          => $orderlItemsDetail->item->getGarments->name ??'',
                                         'item_no'            => $orderlItemsDetail->item->item_no ??'',
                                         'customer_no'        => $orderlItemsDetail->customer->customer_id ??'',
                                         'mfid'               => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getInventory->mfid : '-' ??'',
@@ -388,7 +388,7 @@ class TrailController extends Controller
                     foreach($orderDetailStatus as $orderDetailStatusDetail){
                         $orderItemDetail[] = [
                                                'id'                 =>  $orderDetailStatusDetail->id ??'',
-                                               'item_name'          => ($orderDetailStatusDetail->item->inventory_id) ? $orderDetailStatusDetail->item->getGarments->name.' | '. $orderDetailStatusDetail->item->getInventory->article_no : $orderDetailStatusDetail->item->getGarments->name ??'',
+                                               'item_name'          => $orderDetailStatusDetail->item->getGarments->name ??'',
                                                'tailor_name'        => $orderDetailStatusDetail->item->getTailor->name ??'',
                                                'mfid'               => ($orderDetailStatusDetail->item->inventory_id) ? $orderDetailStatusDetail->item->getInventory->mfid : '-' ??'',
                                                'garment_photo'      => json_decode($orderDetailStatusDetail->item->garment_photo) ?? "",
@@ -495,7 +495,7 @@ class TrailController extends Controller
                 if($getItemDetails->trail_status == 3){
                     $orderItemDetail =  [
                                             'id'                 =>  $getItemDetails->id ??'',
-                                            'item_name'          => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getGarments->name.' | '. $getItemDetails->item->getInventory->article_no : $getItemDetails->item->getGarments->name ??'',
+                                            'item_name'          => $getItemDetails->item->getGarments->name ??'',
                                             'tailor_name'        => $getItemDetails->item->getTailor->name ??'',
                                             'mfid'               => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getInventory->mfid : '-' ??'',
                                             'garment_photo'      => json_decode($getItemDetails->item->garment_photo) ?? "",
@@ -715,7 +715,7 @@ class TrailController extends Controller
                                 'id'                   => $altrationItem->item->id ?? '',
                                 'item_status_id'       => $altrationItem->id ?? '',
                                 'order_no'             => $altrationItem->ordersdetail->order_no ?? '',
-                                'item_name'            => ($altrationItem->item->inventory_id) ? $altrationItem->item->getGarments->name.' | '. $altrationItem->item->getInventory->article_no : $altrationItem->item->getGarments->name ??'',
+                                'item_name'            => $altrationItem->item->getGarments->name ??'',
                                 'alteration_assign_to' => $altrationItem->item->getAltrationAssignTo->name ?? '',
                                 'customer_name'        => $altrationItem->ordersdetail->customer->name.' | '.$altrationItem->ordersdetail->customer->customer_id ?? '',
                                 'received_status'      => ($altrationItem->trail_status == 5)? "1" :"0" ??'',
@@ -754,7 +754,7 @@ class TrailController extends Controller
                                             'id'                 =>  $getItemDetails->id ??'',
                                             'item_id'            =>  $getItemDetails->item_id ??'',
                                             'customer_no'        =>  $getItemDetails->customer->customer_id ??'',
-                                            'item_name'          => ($getItemDetails->item->inventory_id) ? $getItemDetails->item->getGarments->name.' | '. $getItemDetails->item->getInventory->article_no : $getItemDetails->item->getGarments->name ??'',
+                                            'item_name'          => $getItemDetails->item->getGarments->name ??'',
                                             'garment_photo'      => json_decode($getItemDetails->item->garment_photo) ?? "",
                                             'garment_video'      => json_decode($getItemDetails->item->garment_video) ?? "",
                                             'fabric_image'       => json_decode($getItemDetails->item->fabric_image) ?? "",
