@@ -396,6 +396,8 @@ class TrailController extends Controller
                                                'fabric_image'       => ($orderDetailStatusDetail->item->inventory_id)? json_decode($orderDetailStatusDetail->item->getInventory->images):json_decode($orderDetailStatusDetail->item->fabric_image) ?? "",
                                                'received_status'    => ($orderDetailStatusDetail->trail_status == 3) ? 1 :0 ?? "",
                                                'item_no'            => $orderDetailStatusDetail->item->item_no ??'',
+                                               'qc_audio'           => $orderDetailStatusDetail->item->qc_audio ??'',
+                                               'qc_images'          => json_decode($orderDetailStatusDetail->item->qc_images) ??'',
                                              ];
                     }
 
