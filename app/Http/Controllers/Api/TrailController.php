@@ -190,7 +190,7 @@ class TrailController extends Controller
                 foreach($orderItems as $orderItem){
                 $getOrderItems [] = [
                                         'id'                           => $orderItem->id??'',
-                                        'item_name'                    => ($orderItem->inventory_id) ? $orderItem->getGarments->name.' | '. $orderItem->getInventory->article_no : $orderItem->getGarments->name ??'',
+                                        'item_name'                    => $orderItem->getGarments->name ??'',
                                         'item_no'                      => $orderItem->item_no ??'',
                                         'mfid'                         => $orderItem->getInventory->mfid??'',
                                         'out_fabric'                   => ($orderItem->inventory_id)? "No" : "Yes" ??'',
@@ -624,7 +624,7 @@ class TrailController extends Controller
             foreach($getItemSendForDeliveryQuery as $getItemSendForDelivery){
                 $orderItemDetail[] = [
                                         'id'                 =>  $getItemSendForDelivery->id ??'',
-                                        'item_name'          => ($getItemSendForDelivery->item->inventory_id) ? $getItemSendForDelivery->item->getGarments->name.' | '. $getItemSendForDelivery->item->getInventory->article_no : $getItemSendForDelivery->item->getGarments->name ??'',
+                                        'item_name'          =>  $getItemSendForDelivery->item->getGarments->name ??'',
                                         'tailor_name'        => $getItemSendForDelivery->item->getTailor->name ??'',
                                         'mfid'               => ($getItemSendForDelivery->item->inventory_id) ? $getItemSendForDelivery->item->getInventory->mfid : '-' ??'',
                                         'garment_photo'      => json_decode($getItemSendForDelivery->item->garment_photo) ?? "",
