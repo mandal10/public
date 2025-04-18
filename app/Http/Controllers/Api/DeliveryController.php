@@ -470,7 +470,8 @@ class DeliveryController extends Controller
 
                 ];
             }
-            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->get();
+            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->whereIn('delivery_status',  [1, 2, 3, 4])
+            ->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->get();
             $itemDetails = [];
 
             foreach ($checkStatus as $itemdata) {
