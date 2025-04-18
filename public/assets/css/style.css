@@ -1163,6 +1163,11 @@ i.fas.fa-pencil-alt {
     justify-content: space-between;
     gap: 7px;
 }
+.div_enhance{
+    border: solid 1px lightgrey;
+    margin-top: 12px;
+    border-radius: 10px;
+}
 
 .upper_size_box .size_name {
     color: #202b47cc;
