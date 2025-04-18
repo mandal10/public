@@ -141,7 +141,7 @@
                                             <div class="upper_size_box">
                                                 <p class="size_name">S.SL</p>
                                                 <div class="input_measurement ">
-                                                    <input class="size_no" name="S_SL"  id="S.SL" type="text"  value="{{isset( $upperBodymeasurement['S.SL'] ) ? $upperBodymeasurement['S.SL'] : ''}}"
+                                                    <input class="size_no" name="S_SL"  id="S.SL" type="text"  value="{{isset( $upperBodymeasurement['SSL'] ) ? $upperBodymeasurement['SSL'] : ''}}"
                                                         placeholder="00">
                                                 </div>
                                             </div>
@@ -389,7 +389,7 @@
                                                             <p class="item_name">Stitching Amount <i class="fas fa-pencil-alt"></i></p>
                                                             ₹<input class="item_Shirt" type="number" value="{{ isset($item) ? $item->stitching_amount : '' }}" name="orderItems[{{ $index }}][stitching_amount]" id="stitching_amount_{{$index}}" placeholder="Stiching Amount">
                                                             @if ($errors->has("orderItems.$index.stitching_amount"))
-                                                            <p class="arror_text">Required and Numeric format</p>
+                                                            <p class="arror_text">Required</p>
                                                            @endif
                                                             @else
                                                             <p class="item_name">Stitching Amount</p>

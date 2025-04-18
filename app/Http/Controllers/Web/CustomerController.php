@@ -303,7 +303,7 @@ class CustomerController extends Controller
             $upperBodyData = [
                 'BL'     => $request->BL ?? 0,
                 'SL'     => $request->SL ?? 0,
-                'S.SL'   => $request->S_SL ?? 0,
+                'SSL'   => $request->S_SL ?? 0,
                 'SH'     => $request->SH ?? 0,
                 'N'      => $request->N ?? 0,
                 'C'      => $request->C ?? 0,

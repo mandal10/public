@@ -79,14 +79,14 @@
                                         <label for="">Delivery Date</label>
                                         <input type="text" name="deliveryDate" id="deliveryDate"
                                             placeholder="Delivery Date" class="disabled_input"
-                                            value="{{ isset($order) ? $order->delivery_date : '' }}">
+                                            value="{{ isset($order) ? $order->delivery_date : '' }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Booking Date</label>
                                         <input type="text" name="bookingDate" id="bookingDate" placeholder="Booking Date"
-                                            class="disabled_input" value="{{ isset($order) ? date('d-m-Y',strtotime($order->created_at )) : '' }}">
+                                            class="disabled_input" value="{{ isset($order) ? date('d-m-Y',strtotime($order->created_at )) : '' }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -94,7 +94,7 @@
                                         <label for="">Stitching Price</label>
                                         <input type="text" name="stitching" id="stitching" placeholder="Stitching Price"
                                             class="disabled_input"
-                                            value="{{ isset($order) ? $order->t_stiching_price : '' }}">
+                                            value="{{ isset($order) ? $order->t_stiching_price : '' }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -102,7 +102,7 @@
                                         <label for="">Advance Amount</label>
                                         <input type="text" name="advance" id="advance" placeholder="Advance Amount"
                                             class="disabled_input"
-                                            value="{{ isset($order) ? $order->advance_payment : '' }}">
+                                            value="{{ isset($order) ? $order->advance_payment : '' }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -110,14 +110,14 @@
                                         <label for="">Extra Amount</label>
                                         <input type="text" name="extra" id="extra" placeholder="Extra Amount"
                                             class="disabled_input"
-                                            value="{{ isset($order) ? $order->t_extra_amount : '' }}">
+                                            value="{{ isset($order) ? $order->t_extra_amount : '' }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Total Amount</label>
                                         <input type="text" name="total" id="total" placeholder="Total Amount"
-                                            class="disabled_input" value="{{ isset($order) ? $order->total_payment : '' }}">
+                                            class="disabled_input" value="{{ isset($order) ? $order->total_payment : '' }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-md-12">
@@ -133,8 +133,8 @@
                                                 <p class="size_no">{{isset($upperBodymeasurement['SL']) ? $upperBodymeasurement['SL'] : '00'}}</p>
                                             </div>
                                             <div class="upper_size_box">
-                                                <p class="size_name">S. SL</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['S.SL']) ? $upperBodymeasurement['S.SL'] : '00'}}</p>
+                                                <p class="size_name">S.SL</p>
+                                                <p class="size_no">{{isset($upperBodymeasurement['SSL']) ? $upperBodymeasurement['SSL'] : '00'}}</p>
                                             </div>
                                             <div class="upper_size_box">
                                                 <p class="size_name">SH</p>
@@ -472,6 +472,8 @@
         }
 
         function printElement(elem) {
+            var btnId = document.getElementById("print_ub");
+            btnId.style.color = "white";
             var domClone = elem.cloneNode(true);
             var $printSection = document.getElementById("printSection");
             if (!$printSection) {
