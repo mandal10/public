@@ -340,7 +340,7 @@ class trailerController extends Controller
             } else {
                 $measurementaudio = null;
             }
-            $garmentInformation = [
+            $itemInformation = [
                 'button_no' => optional($query->item)->buttons  ?? 'N/A',
                 'good_quality' => $query->item->good_quality  == '1' ? true : false,
                 'kachha_try' => $query->item->kacha_quality == '1' ? true : false,
@@ -398,7 +398,7 @@ class trailerController extends Controller
                 'measuremet_audio' => $measurementaudio
             ];
             $data = [
-                'garment_information'=>$garmentInformation,
+                'item_information'=>$itemInformation,
                 'customer_informaton' => $customerInformation,
                 'assigned_persons' => $assignedPersonName,
                 'garment_information' => $garmentInformation,
