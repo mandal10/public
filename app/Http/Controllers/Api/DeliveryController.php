@@ -1210,7 +1210,7 @@ class DeliveryController extends Controller
         Log::channel('Delivery')->info(" markCompleteDelivery Request: " . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
             'item_id' => 'required|exists:order_details,id',
-            //'order_id' => 'required|exists:order,id',
+            'order_id' => 'required|exists:order,id',
         ]);
 
         if ($validator->fails()) {
@@ -1218,20 +1218,20 @@ class DeliveryController extends Controller
         }
         try {
             $itemId = $request->item_id;
-         //   $orderId = $request->order_id;
+            $orderId = $request->order_id;
             $update =   OrderItemStatus::where('item_id', $itemId)->update(['delivery_status' => 7, 'item_current_status' => 0]);
             if ($update) {
                 $orderDetailInfo = OrderDetail::firstWhere('id', $itemId);
                 #create history when delivery completes of billed items
                 $this->notificationHistoryServices->onDeliveredNotifySalesman($orderDetailInfo->order_id,$orderDetailInfo->id);
-                // $totalCount = OrderItemStatus::where('order_id', $orderId)->count();
-                // $sevenCount = OrderItemStatus::where('order_id', $orderId)
-                //     ->where('delivery_status', 7)
-                //     ->count();
+                $totalCount = OrderItemStatus::where('order_id', $orderId)->count();
+                $sevenCount = OrderItemStatus::where('order_id', $orderId)
+                    ->where('delivery_status', 7)
+                    ->count();
                 
-                // if( $totalCount > 0 && $totalCount === $sevenCount){
-                //     Order::where('id',$orderId)->update(['status',1]);
-                // }
+                if( $totalCount > 0 && $totalCount === $sevenCount){
+                    Order::where('id',$orderId)->update(['status',1]);
+                }
                 $response = apiResponse($this->success_code, $this->success, "Item deliverd successfully");
             } else {
                 $response = apiResponse($this->error_code, $this->error, "Item not deliverd successfully please try again");
