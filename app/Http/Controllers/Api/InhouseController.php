@@ -814,11 +814,12 @@ class InhouseController extends Controller
             $pageLength = request()->input('page_length', 10);
 
             // Get distinct customers with delayed orders
-            $query = Order::whereNotNull('customer_id')->with('customer')
+            $query = Order::whereNotNull('customer_id')
+            ->where('status','0')
+            ->where('delivery_date', '<', now())
+              ->with('customer')
                 ->select('customer_id') // Fetch only customer_id for unique records
-                ->distinct()
-                ->where('status','0')
-                ->where('delivery_date', '<', now());
+                ->distinct();
 
             if ($search) {
                 $query->whereHas('customer', function ($q) use ($search) {
@@ -893,7 +894,7 @@ class InhouseController extends Controller
             $ordrdetails = [];
             $customerId = $request->customer_id;
 
-            $orderAllDetails = Order::where('customer_id', $customerId)
+            $orderAllDetails = Order::where('customer_id', $customerId)->where('status','0')
                 ->where('delivery_date', '<', now())->orderBy('id', 'DESC')
                 ->with('orderDetail')->get();
             if (!$orderAllDetails->isEmpty()) {
