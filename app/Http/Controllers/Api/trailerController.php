@@ -340,7 +340,25 @@ class trailerController extends Controller
             } else {
                 $measurementaudio = null;
             }
+     $garmentInformation = [
+        'button_no' => optional($query->item)->buttons  ?? 'N/A',
+                'good_quality' => $query->item->good_quality  == '1' ? true : false,
+                'kachha_try' => $query->item->kacha_quality == '1' ? true : false,
+                'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
+                'item_id'        => optional($query->item)->id ?? 'N/A',
+                'order_id' => optional($query->item)->order_id ?? 'N/A',
+                'order_no' => optional($query->item->getOrder)->order_no ?? 'N/A',
+                'item_no'        => optional($query->item)->item_no ?? 'N/A',
+                'delivery_date'        => optional($query->item)->delivery_date  ?? 'N/A',
+                'order_date'        => optional($query->item)->created_at ?? 'N/A',
+                'mf_id'          => optional($query->item)->mfid ?? 'N/A',
+                'artical_amount'=>optional($query->item)->total_amount ?? 'N/A',
+                'emboidory'=>($query->item->embroidery_amount == 0) ?  false :true,
+                'emboidory_amount'=>optional($query->item)->embroidery_amount ?? 'N/A',
+                'extra_amount'=>optional($query->item)->extra_amount ?? 'N/A',
+                'stiching_amount'=>optional($query->item)->stitching_amount ?? 'N/A',
 
+     ];
             $customerInformation = [
 
                 'customer_id'    => optional($query->customer)->customer_id ?? 'N/A',
@@ -364,16 +382,6 @@ class trailerController extends Controller
                 'garment_photo' => $garmentPhoto,
                 'garment_vedio' => $garmentVedios,
                 'garment_audio' =>  $garmentaudioUrl,
-                'button_no' => optional($query->item)->buttons  ?? 'N/A',
-                'good_quality' => $query->item->quality == '1' ? true : false,
-                'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
-                'item_id'        => optional($query->item)->id ?? 'N/A',
-                'order_id' => optional($query->item)->order_id ?? 'N/A',
-                'order_no' => optional($query->item->getOrder)->order_no ?? 'N/A',
-                'item_no'        => optional($query->item)->item_no ?? 'N/A',
-                'delivery_date'        => optional($query->item)->delivery_date  ?? 'N/A',
-                'order_date'        => optional($query->item)->created_at ?? 'N/A',
-                'mf_id'          => optional($query->item)->mfid ?? 'N/A',
 
             ];
 
