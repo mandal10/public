@@ -983,7 +983,8 @@ class InhouseController extends Controller
                 11 => 'Delivery',
                 12 => 'Billing',
                 13 => 'Billing Compleated',
-                0 => 'Delivered to Customer'
+                0 => 'Delivered to Customer',
+                15 => 'Order Initiated'
             ];
 
             foreach ($checkStatus as $itemdata) {
