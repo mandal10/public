@@ -19,9 +19,22 @@
         }
 
         .QR_img{
-            width: 100%;
+            width: 50%;
             height: auto;
         }
+        .info-row {
+                display: flex;
+                margin-bottom: 5px;
+            }
+        
+            .info-row .label {
+                width: 150px; /* Fixed width for consistent alignment */
+                font-weight: bold;
+            }
+        
+            .info-row .value {
+                flex: 1;
+            }
 
 
         @media screen {
@@ -283,13 +296,13 @@
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Delivery Date</p>
                                                                     <p class="item_Shirt">
-                                                                        {{ isset($item) ? $item->delivery_date : '' }}</p>
+                                                                        {{ isset($item) ? date('d-m-Y',strtotime($item->delivery_date)) : '' }}</p>
                                                                 </div>
                                                                 <div class="item_name_box1">
                                                                     {{-- <img src="{{ url('/assets/images/scanner.png') }}" alt="Scanner"> --}}
                                                                     <div class="scanner_qr">
                                                                         <button type="button" class="add_btn"
-                                                                            onclick="showModalWithQR('{{ addslashes($item->qr_code) }}')">
+                                                                        onclick="showModalWithQR('{{ addslashes($item->qr_code) }}','{{date('d-m-Y',strtotime($item->delivery_date))}}','{{$item->embroidery_amount}}','{{$item->artical_no}}','{{$item->getGarments->name}}','{{isset($item->item_no) ? $item->item_no : ''}}','{{$item->mfid}}')">
                                                                             <i class="fa fa-qrcode"
                                                                                 style="font-size:14px;margin-right:5px;line-height: 5px;"></i>QR
                                                                             CODE
@@ -356,7 +369,7 @@
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Item Length(In metre)</p>
                                                                     <p class="item_Shirt">
-                                                                        {{ isset($item->getGarments->lengthMeasurement) ? $item->getGarments->lengthMeasurement->value : '' }}</p>
+                                                                        {{ isset($item->value) ? $item->value : '' }}</p>
                                                                 </div>
                                                             </div>
                                                             <div class=" upload_Garment_image">
@@ -432,7 +445,39 @@
                             <div id="printThis" class="text-center">
 
                                 <img class="QR_img" src="" id="qr_img" alt="QR Code">
-                                <h2 class="heading qrAssetIdd">Order Item QR</h2>
+                                {{-- <h2 class="heading qrAssetIdd">Order Item QR</h2> --}}
+                                <div class="div_enhance">
+                                <div class="info-row">
+                                    <div class="label">Product Name:</div>
+                                    <div class="value"><span id="prod_name"></span></div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="label">Article No:</div>
+                                    <div class="value"><span id="article_no"></span></div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="label">Order Item:</div>
+                                    <div class="value"><span id="item_name"></span></div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="label">Garment MFD ID:</div>
+                                    <div class="value"><span id="gr_mf_id"></span></div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="label">Customer ID:</div>
+                                    <div class="value">
+                                        <span id="customer_id">{{ isset($order->getCustomer) ? $order->getCustomer->customer_id : '---' }}</span>
+                                    </div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="label">Embroidery:</div>
+                                    <div class="value"><span id="embroidery"></span></div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="label">Delivery Date:</div>
+                                    <div class="value"><span id="delivery_date"></span></div>
+                                </div>
+                            </div>
                             </div>
                         </div>
                     </div>
@@ -453,7 +498,14 @@
         }
        </script>
     <script>
-        function showModalWithQR(src, id) {
+        function showModalWithQR(src,delivery_date,embroidery_amount,artical_no,item_name,item_no,mfid) {
+            item_name             ?  $("#prod_name").text(item_name)           :  $("#prod_name").text('---');
+            artical_no            ? $("#article_no").text(artical_no)          : $("#article_no").text('---');
+            item_name             ? $("#item_name").text(item_no)              : $("#item_name").text('---');
+            mfid                  ? $("#gr_mf_id").text(mfid)                  : $("#gr_mf_id").text('---');
+            embroidery_amount > 0 ? $("#embroidery").text("Yes")               : $("#embroidery").text('No');
+            delivery_date         ? $("#delivery_date").text(delivery_date)    : $("#delivery_date").text('---');
+
             $("#qr_img").attr('src', src);
             $("#callModal").click();
         }

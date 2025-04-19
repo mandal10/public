@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Customer extends Model
@@ -90,6 +91,11 @@ class Customer extends Model
     public function fabricOrders() : HasMany
     {
         return $this->hasMany(FabricSelling::class,'customer_id','id');
+    }
+
+    public function getLengthMeasurement(): HasMany
+    {
+        return $this->hasMany(MeasurmentDetail::class, 'customer_id', 'id')->where('measurement_type',1); 
     }
   
 }
