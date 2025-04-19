@@ -340,8 +340,8 @@ class trailerController extends Controller
             } else {
                 $measurementaudio = null;
             }
-     $garmentInformation = [
-        'button_no' => optional($query->item)->buttons  ?? 'N/A',
+            $garmentInformation = [
+                'button_no' => optional($query->item)->buttons  ?? 'N/A',
                 'good_quality' => $query->item->good_quality  == '1' ? true : false,
                 'kachha_try' => $query->item->kacha_quality == '1' ? true : false,
                 'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
@@ -352,13 +352,13 @@ class trailerController extends Controller
                 'delivery_date'        => optional($query->item)->delivery_date  ?? 'N/A',
                 'order_date'        => optional($query->item)->created_at ?? 'N/A',
                 'mf_id'          => optional($query->item)->mfid ?? 'N/A',
-                'artical_amount'=>optional($query->item)->total_amount ?? 'N/A',
-                'emboidory'=>($query->item->embroidery_amount == 0) ?  false :true,
-                'emboidory_amount'=>optional($query->item)->embroidery_amount ?? 'N/A',
-                'extra_amount'=>optional($query->item)->extra_amount ?? 'N/A',
-                'stiching_amount'=>optional($query->item)->stitching_amount ?? 'N/A',
+                'artical_amount' => optional($query->item)->total_amount ?? 'N/A',
+                'emboidory' => ($query->item->embroidery_amount == 0) ?  false : true,
+                'emboidory_amount' => optional($query->item)->embroidery_amount ?? 'N/A',
+                'extra_amount' => optional($query->item)->extra_amount ?? 'N/A',
+                'stiching_amount' => optional($query->item)->stitching_amount ?? 'N/A',
 
-     ];
+            ];
             $customerInformation = [
 
                 'customer_id'    => optional($query->customer)->customer_id ?? 'N/A',
@@ -389,7 +389,7 @@ class trailerController extends Controller
                 'audio' => $audioUrl,
                 'photo' => $trailPhoto
             ];
-            
+
             $allMeasuremetDetails = [
                 'body_type' => $body_type,
                 'Body_measurement' => $measurementDetails,
@@ -397,11 +397,12 @@ class trailerController extends Controller
                 'measurement_image' => $measurementImage,
                 'measuremet_audio' => $measurementaudio
             ];
-            $data = [  
+            $data = [
+                'garment_information'=>$garmentInformation,
                 'customer_informaton' => $customerInformation,
                 'assigned_persons' => $assignedPersonName,
-                'garment_information'=>$garmentInformation,
-                'alteration_information'=>$alterationInformation,
+                'garment_information' => $garmentInformation,
+                'alteration_information' => $alterationInformation,
                 'measurement_information' => $allMeasuremetDetails,
             ];
             $response =  apiResponse(
