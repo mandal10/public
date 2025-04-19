@@ -145,14 +145,6 @@ class OrderController extends Controller
                 $orderCount = $this->order->where('added_by',$user->id)->count(); 
                 $latestOrder = $this->order->where('added_by',$user->id)->latest()->first();
 
-                // $newOrderCount = $this->order->join('customers','orders.customer_id','=','customers.id')
-                //                         ->where([
-                //                                     'orders.added_by'                   => $user->id,
-                //                                     'orders.advance_payment_status'     => 1,
-                //                                     'customers.is_measurment_done_once' => 1,
-                //                                     'orders.order_add_from'             => 1,
-                //                                     'orders.status'                     => 0,#0 means pending order 1 for delivedred
-                //                                 ])->count();
                 if($newOrderCount){
 
                     $userData[] = [
@@ -193,16 +185,6 @@ class OrderController extends Controller
     public function getSalesmanCustomerOrder(Request $request,$salesmanId)
     {
         try{
-            // $orderQuery = $this->order->join('customers','orders.customer_id','=','customers.id')
-            //                           ->select('orders.id as orders_id','orders.customer_id as customer_id','orders.added_by as orders_added_by','orders.created_at as created_at','orders.order_add_from')
-            //                           ->where([
-            //                                     'orders.added_by'                   => $salesmanId,
-            //                                     'orders.advance_payment_status'     => 1,
-            //                                     'customers.is_measurment_done_once' => 1,
-            //                                     'orders.order_add_from'             => 1,
-            //                                     'orders.status'                     => 0,#0 means pending order
-            //                                   ])->latest();
-
             $orderQuery = $this->orderItemStatus->join('order_details','order_details.id','=','order_item_statuses.item_id')
                                               ->join('customers','customers.id','=','order_item_statuses.customer_id')
                                               ->whereIn('order_item_statuses.inventory_status',[1,2,3])
@@ -790,13 +772,6 @@ class OrderController extends Controller
                                                         'salesman_id'          => $this->apiMaskedServices->userId() ??'',
                                                     ]);
 
-                    #Get final delivery date for order
-                    // if($getFinalDeliveryDate == NULL){
-                    //     $getFinalDeliveryDate = Carbon::parse($item['delivery_date']);
-                    // }else{
-                    //     $getFinalDeliveryDate = $getFinalDeliveryDate->gt(Carbon::parse($item['delivery_date'])) ? $getFinalDeliveryDate : Carbon::parse($item['delivery_date']);
-                    // }
-
                     #Create order history activity
                     OrderActivity::createOrderActivity($getOrderDetails->id,$getItemDetail->id,$this->apiMaskedServices->userId(),$request->customer_id);
 
@@ -908,45 +883,7 @@ class OrderController extends Controller
                    
 
                     $getTailorMeasurmentDetails = $this->measurmentTime->select('time','body_type')->where(['tailor_id'=>$getAllTailorsTakingMeasurement->tailor_id])->get();
-                    #Store tailor measurment time details
-                    // $getBodyTypeTime = [];
-                    // foreach($getTailorMeasurmentDetails as $getTailorMeasurmentDetail){
-                    //     $getBodyTypeTime[$getTailorMeasurmentDetail->body_type] = $getTailorMeasurmentDetail->time ?? 0;
-                    // }
-
-                    // $getOrders = $this->order->select('id')->where(['measurment_assign_to'=>$getAllTailorsTakingMeasurement->tailor_id,'measurment_status'=>0])->get();
-                    // if(count($getOrders)){
-                    //     $tailorOccupiedTime = 0; #Tailor occupied time
-                    //     foreach($getOrders as $getOrder){
-                    //         #Get order item details
-                    //         $getOrderItemDetails = $this->orderDetail->select('order_id','garment_type')->where(['order_id'=>$getOrder->id])->get();
-                    //         if(count($getOrderItemDetails)){
-                
-                    //             foreach($getOrderItemDetails as $getOrderItemDetail){
-                    //                 if($getOrderItemDetail->getGarments->body_type == "UB"){
-                    //                     $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["UB"];
-                    //                 }elseif ($getOrderItemDetail->getGarments->body_type == "LB") {
-                    //                     $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["LB"];
-                    //                 }  
-                    //             }
-                    //             #Add lenth tiem 
-                    //             $tailorOccupiedTime = $tailorOccupiedTime + $getBodyTypeTime["L"];
-                    //         }  
-                           
-                    //     }
-                    //     $tailorDetails[] = [
-                    //                             'tailor_id'      => $getAllTailorsTakingMeasurement->tailor_id ??'',
-                    //                             'tailor_name'    => $getAllTailorsTakingMeasurement->getUserDetail->name ??'',
-                    //                             'occupuied_time' =>  $tailorOccupiedTime ??'',
-                    //                         ];
-
-                    // }else{
-                    //     $tailorDetails[] = [
-                    //                             'tailor_id'      => $getAllTailorsTakingMeasurement->tailor_id ??'',
-                    //                             'tailor_name'    => $getAllTailorsTakingMeasurement->getUserDetail->name ??'',
-                    //                             'occupuied_time' => 0 ??'',
-                    //                         ];
-                    // }
+                    
                     
                     $tailorPerOrderMeasurmentTime = $getTailorMeasurmentDetails->sum('time');
                     $getCustomerDetails = $this->customer->where([
@@ -1060,9 +997,6 @@ class OrderController extends Controller
                     #Get the tailor getting least time
                     $smallestOccupiedTime = min(array_column($getTailorData['data'], 'occupuied_time'));
                     
-                    // $smallestTimeTailor = array_filter($getTailorData['data'], function($item) use ($smallestOccupiedTime) {
-                    //                                     return $item['occupuied_time'] === $smallestOccupiedTime;
-                    //                                     });
                     
                     foreach($getTailorData['data'] as $data){
                         if($data['occupuied_time'] == $smallestOccupiedTime){
@@ -1676,12 +1610,6 @@ class OrderController extends Controller
                 foreach($users as $user){
                     $orderCount = $this->order->where('added_by',$user->id)->count(); 
 
-                    // $deliveredOrderCount = $this->orderItemStatus->join('order_details','order_details.id','=','order_item_statuses.item_id')
-                    //                                     ->join('customers','customers.id','=','order_item_statuses.customer_id')
-                    //                                     ->where(['order_item_statuses.inventory_status'=>4,'order_details.added_by'=>$user->id])
-                    //                                     ->groupBy('order_details.order_id')
-                    //                                     ->count();
-
                     $deliveredOrderCount = $this->orderItemStatus->select('order_item_statuses.*','order_details.*')
                                                                 ->join('order_details','order_details.id','=','order_item_statuses.item_id')
                                                                 ->where('order_item_statuses.inventory_status',4)
@@ -1726,12 +1654,6 @@ class OrderController extends Controller
     public function getSalesmanCustomerDeliveredOrder(Request $request,$salesmanId)
     {
         try{
-            // $orderQuery = $this->order->join('customers','orders.customer_id','=','customers.id')
-            //                           ->select('orders.id as orders_id','orders.customer_id as customer_id','orders.added_by as orders_added_by','orders.created_at as created_at','orders.order_add_from')
-            //                           ->where([
-            //                                     'orders.added_by'                   => $salesmanId,
-            //                                     'orders.status'                     => 1,#0 means pending order, 1 for delivered
-            //                                   ])->latest();
 
             $orderQuery = $this->orderItemStatus->select('order_item_statuses.*')
                                                 ->join('order_details','order_details.id','=','order_item_statuses.item_id')
