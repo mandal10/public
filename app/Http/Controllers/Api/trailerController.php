@@ -374,6 +374,7 @@ class trailerController extends Controller
                 'emboidory_amount' => optional($query->item)->embroidery_amount ?? 'N/A',
                 'extra_amount' => optional($query->item)->extra_amount ?? 'N/A',
                 'stiching_amount' => optional($query->item)->stitching_amount ?? 'N/A',
+                'fabric_amount' => optional($query->item)->fabric_amount ?? 'N/A',
                 'current_status' => $statusLabels[$query->item_current_status] ?? 'Unknown Status',
 
             ];
