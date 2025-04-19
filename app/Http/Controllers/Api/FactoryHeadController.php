@@ -1087,7 +1087,7 @@ class FactoryHeadController extends Controller
                                         #'trial_audio'        => json_decode($getItemDetails->trial_audio) ?? "",
                                         #'trail_image'        => json_decode($getItemDetails->trial_images) ?? "",
                                         'tailor_name'        => $getItemDetails->getTailor->name ?? "",
-                                        'out_fabric'         => ($getItemDetails->inventory_id) ? "Yes" : "No" ?? "",
+                                        'out_fabric'         => ($getItemDetails->inventory_id) ? "No" : "Yes" ?? "",
                                         'delivery_date'      => $getItemDetails->delivery_date ?? "",
                                         'item_no'            => $getItemDetails->item_no ??'',
                                       ];
