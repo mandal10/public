@@ -141,6 +141,7 @@ class FactoryHeadController extends Controller
                                         'article_id'         => ($orderlItemsDetail->item->inventory_id) ? $orderlItemsDetail->item->getInventory->article_no : '-' ??'',
                                         'booking_date'       => $orderlItemsDetail->created_at ??'',
                                         'item_no'            => $orderlItemsDetail->item->item_no ??'',
+                                        'pattern_cutter'     =>  $orderlItemsDetail->item->getUserpatternCutterDetail->name ?? '-',
                                     ];
             }
             return response()->json([
