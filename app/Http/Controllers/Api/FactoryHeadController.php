@@ -282,7 +282,7 @@ class FactoryHeadController extends Controller
                                             'tailor_stiching_amount'  => $getOrderItem->getGarments->tailor_stiching_price ??'',
                                             'pattern_cutter'          => $getOrderItem->getUserpatternCutterDetail->name ?? '-',
                                             'item_name'               => $getOrderItem->getGarments->name ?? '',
-                                            'item_no'                 => $getOrderItem->item->item_no ??'',
+                                            'item_no'                 => $getOrderItem->item_no ??'',
                                         ];
 
                             $garmentDetail =[
