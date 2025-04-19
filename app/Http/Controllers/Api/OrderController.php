@@ -1800,7 +1800,7 @@ class OrderController extends Controller
                                         'name'         => $getOrders->getCustomer->name??'',
                                         'customer_id'  => $getOrders->getCustomer->customer_id??'',
                                         'avtar'        => $getOrders->getCustomer->avtar??'',
-                                    ];
+                                   ];
                     #getVendor
                     $orderDetails = [];
                     foreach($getOrderDetails as $getOrderDetail){
