@@ -145,7 +145,7 @@ class trailerController extends Controller
                 $details =  MeasurmentDetail::where('customer_id', $query->customer_id)->where('measurement_type', '2')->select('key', 'value')->get();
                 $body_type = 'Upper Body';
             } elseif ($query->item->getGarments->body_type == 'LB') {
-                $details =  MeasurmentDetail::where('customer_id ', $query->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
+                $details =  MeasurmentDetail::where('customer_id', $query->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
                 $body_type = 'Lower Body';
             }
             $length =  MeasurmentDetail::where('customer_id', $query->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
@@ -321,7 +321,7 @@ class trailerController extends Controller
                 $details =  MeasurmentDetail::where('customer_id', $query->customer_id)->where('measurement_type', '2')->select('key', 'value')->get();
                 $body_type = 'Upper Body';
             } elseif ($query->item->getGarments->body_type == 'LB') {
-                $details =  MeasurmentDetail::where('customer_id ', $query->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
+                $details =  MeasurmentDetail::where('customer_id', $query->customer_id)->where('measurement_type', '3')->select('key', 'value')->get();
                 $body_type = 'Lower Body';
             }
             $length =  MeasurmentDetail::where('customer_id', $query->customer_id)->where('measurement_type', '1')->where('key', $query->item->getGarments->name)->select('key', 'value')->first();
@@ -340,7 +340,25 @@ class trailerController extends Controller
             } else {
                 $measurementaudio = null;
             }
+            $itemInformation = [
+                'button_no' => optional($query->item)->buttons  ?? 'N/A',
+                'good_quality' => $query->item->good_quality  == '1' ? true : false,
+                'kachha_try' => $query->item->kacha_quality == '1' ? true : false,
+                'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
+                'item_id'        => optional($query->item)->id ?? 'N/A',
+                'order_id' => optional($query->item)->order_id ?? 'N/A',
+                'order_no' => optional($query->item->getOrder)->order_no ?? 'N/A',
+                'item_no'        => optional($query->item)->item_no ?? 'N/A',
+                'delivery_date'        => optional($query->item)->delivery_date  ?? 'N/A',
+                'order_date'        => optional($query->item)->created_at ?? 'N/A',
+                'mf_id'          => optional($query->item)->mfid ?? 'N/A',
+                'artical_amount' => optional($query->item)->total_amount ?? 'N/A',
+                'emboidory' => ($query->item->embroidery_amount == 0) ?  false : true,
+                'emboidory_amount' => optional($query->item)->embroidery_amount ?? 'N/A',
+                'extra_amount' => optional($query->item)->extra_amount ?? 'N/A',
+                'stiching_amount' => optional($query->item)->stitching_amount ?? 'N/A',
 
+            ];
             $customerInformation = [
 
                 'customer_id'    => optional($query->customer)->customer_id ?? 'N/A',
@@ -364,16 +382,6 @@ class trailerController extends Controller
                 'garment_photo' => $garmentPhoto,
                 'garment_vedio' => $garmentVedios,
                 'garment_audio' =>  $garmentaudioUrl,
-                'button_no' => optional($query->item)->buttons  ?? 'N/A',
-                'good_quality' => $query->item->quality == '1' ? true : false,
-                'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
-                'item_id'        => optional($query->item)->id ?? 'N/A',
-                'order_id' => optional($query->item)->order_id ?? 'N/A',
-                'order_no' => optional($query->item->getOrder)->order_no ?? 'N/A',
-                'item_no'        => optional($query->item)->item_no ?? 'N/A',
-                'delivery_date'        => optional($query->item)->delivery_date  ?? 'N/A',
-                'order_date'        => optional($query->item)->created_at ?? 'N/A',
-                'mf_id'          => optional($query->item)->mfid ?? 'N/A',
 
             ];
 
@@ -381,7 +389,7 @@ class trailerController extends Controller
                 'audio' => $audioUrl,
                 'photo' => $trailPhoto
             ];
-            
+
             $allMeasuremetDetails = [
                 'body_type' => $body_type,
                 'Body_measurement' => $measurementDetails,
@@ -389,11 +397,12 @@ class trailerController extends Controller
                 'measurement_image' => $measurementImage,
                 'measuremet_audio' => $measurementaudio
             ];
-            $data = [  
+            $data = [
+                'item_information'=>$itemInformation,
                 'customer_informaton' => $customerInformation,
                 'assigned_persons' => $assignedPersonName,
-                'garment_information'=>$garmentInformation,
-                'alteration_information'=>$alterationInformation,
+                'garment_information' => $garmentInformation,
+                'alteration_information' => $alterationInformation,
                 'measurement_information' => $allMeasuremetDetails,
             ];
             $response =  apiResponse(
