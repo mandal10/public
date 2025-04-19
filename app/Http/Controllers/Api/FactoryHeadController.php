@@ -457,7 +457,7 @@ class FactoryHeadController extends Controller
     public function getTailorListFactoryHead(Request $request)
     {
         try{
-            $tailorLists = $this->tailor->select('id','name','contact','machine_no','balance','avtar','order_details.artical_no','order_details.item_no')->join('order_details','order_details.assign_to','=','tailors.id')->latest();
+            $tailorLists = $this->tailor->select('tailors.id','tailors.name','tailors.contact','tailors.machine_no','tailors.balance','tailors.avtar','order_details.artical_no','order_details.item_no')->join('order_details','order_details.assign_to','=','tailors.id')->latest('tailors.created_at');
                 
                 $search = $request->search ??'';
                 if($search){
