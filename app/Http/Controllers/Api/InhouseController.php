@@ -894,7 +894,7 @@ class InhouseController extends Controller
             $ordrdetails = [];
             $customerId = $request->customer_id;
 
-            $orderAllDetails = Order::where('customer_id', $customerId)
+            $orderAllDetails = Order::where('customer_id', $customerId)->where('status','0')
                 ->where('delivery_date', '<', now())->orderBy('id', 'DESC')
                 ->with('orderDetail')->get();
             if (!$orderAllDetails->isEmpty()) {
