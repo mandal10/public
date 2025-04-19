@@ -457,7 +457,7 @@ class FactoryHeadController extends Controller
     public function getTailorListFactoryHead(Request $request)
     {
         try{
-            $getTailorList = $this->tailor->select('tailors.id','tailors.name','tailors.contact','tailors.machine_no','tailors.balance','tailors.avtar','order_details.artical_no','order_details.item_no',\DB::raw('COUNT(order_details.assign_to) as total_order'))->join('order_details','order_details.assign_to','=','tailors.id')->groupBy('order_details.assign_to')->latest('tailors.created_at');
+            $getTailorList = $this->tailor->select('tailors.id','tailors.name','tailors.contact','tailors.machine_no','tailors.balance','tailors.avtar','order_details.artical_no','order_details.item_no',\DB::raw('COUNT(order_details.assign_to) as total_order'))->join('order_details','order_details.assign_to','=','tailors.id')->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')->whereIn('order_item_statuses.factory_head_status',[4,5])->groupBy('order_details.assign_to')->latest('tailors.created_at');
             
             $search = $request->search ??'';
             if($search){
@@ -510,7 +510,7 @@ class FactoryHeadController extends Controller
     public function getTailorOrder(Request $request)
     {
         try{
-            $getOrderSendToTailors = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_details.assign_to')->join('order_details','order_details.id','=','order_item_statuses.item_id')->where('order_details.assign_to',$request->tailor_id)->whereIn('factory_head_status',[4,5])->latest();
+            $getOrderSendToTailors = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.factory_head_status','order_details.assign_to')->join('order_details','order_details.id','=','order_item_statuses.item_id')->where('order_details.assign_to',$request->tailor_id)->whereIn('order_item_statuses.factory_head_status',[4,5])->latest();
             $search = $request->search ??'';
             if($search){
                 $getOrderSendToTailors->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderSendToTailors) use($search){
