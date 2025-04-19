@@ -373,7 +373,7 @@
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Item Length(In metre)</p>
                                                                     <p class="item_Shirt">
-                                                                         {{isset($item->getGarments->lengthMeasurement) ? $item->getGarments->lengthMeasurement->value : '0' }}</p>
+                                                                         {{isset($item->value) ? $item->value : '0' }}</p>
                                                                 </div>
                                                             </div>
                                                             <div class=" upload_Garment_image">

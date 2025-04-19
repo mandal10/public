@@ -502,15 +502,15 @@
                                                         <div class="item_name_box1">
                                                             @if(isset($item) && $item->status != 0)
                                                             <p class="item_name">Item Length <i class="fas fa-pencil-alt"></i></p>
-                                                                <input class="item_Shirt" value="{{ isset($item->getGarments->lengthMeasurement) ? $item->getGarments->lengthMeasurement->value : '' }}" type="text" name="orderItems[{{ $index }}][length_value]" id="length_value_{{$index}}" placeholder="Enter Item Length">
+                                                                <input class="item_Shirt" value="{{ isset($item->value) ? $item->value : '' }}" type="text" name="orderItems[{{ $index }}][length_value]" id="length_value_{{$index}}" placeholder="Enter Item Length">
                                                                 @if ($errors->has("orderItems.$index.length_value"))
                                                                 <p class="arror_text">Required and Numeric format</p>
                                                                @endif
                                                             @else
                                                             <p class="item_name">Item Length</p>
-                                                            <input class="item_Shirt" value="{{ isset($item->getGarments->lengthMeasurement) ? $item->getGarments->lengthMeasurement->value : '' }}" type="text"  name="orderItems[{{ $index }}][length_value]" id="length_value_{{$index}}" placeholder="Enter Item Length" readonly>
+                                                            <input class="item_Shirt" value="{{ isset($item->value) ? $item->value : '' }}" type="text"  name="orderItems[{{ $index }}][length_value]" id="length_value_{{$index}}" placeholder="Enter Item Length" readonly>
                                                             @endif
-                                                                <input type="hidden"  value="{{ isset($item->getGarments->lengthMeasurement) ? $item->getGarments->lengthMeasurement->id : '' }}" name="orderItems[{{ $index }}][measurement_detail_id]">
+                                                                <input type="hidden"  value="{{ isset($item->me_id) ? $item->me_id : '' }}" name="orderItems[{{ $index }}][measurement_detail_id]">
                                                         </div>
                                                        
                                                     </div>

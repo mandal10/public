@@ -290,7 +290,7 @@ class trailerController extends Controller
             }
 
             $firstAudio = is_array($audioArray) && !empty($audioArray) ? $audioArray[0] : null;
-            $audioUrl = isset($firstAudio) ? getS3urls($firstAudio) : null;
+            $garmentaudioUrl = isset($firstAudio) ? getS3urls($firstAudio) : null;
 
             ////////// trail photo //////////////////////////////////
             $trailImages = optional($query->item)->trial_images ?? '[]';
@@ -363,7 +363,7 @@ class trailerController extends Controller
                 'fabric_image' => $fabricImage,
                 'garment_photo' => $garmentPhoto,
                 'garment_vedio' => $garmentVedios,
-                'garment_audio' => $audioUrl,
+                'garment_audio' =>  $garmentaudioUrl,
                 'button_no' => optional($query->item)->buttons  ?? 'N/A',
                 'good_quality' => $query->item->quality == '1' ? true : false,
                 'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
