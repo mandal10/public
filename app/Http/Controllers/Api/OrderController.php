@@ -1787,7 +1787,12 @@ class OrderController extends Controller
     public function getCustomerDeliveredOrder($orderId)
     {
         try{
-            $getOrderDetails1 = $this->orderDetail->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')->where(['order_details.order_id'=>$orderId,'order_item_statuses.inventory_status'=>4])->get();
+            $getOrderDetails = $this->orderDetail->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')
+                                                 ->where([
+                                                            'order_details.order_id'=>$orderId,
+                                                            'order_item_statuses.inventory_status'=>4
+                                                         ])
+                                                 ->get();
             if(count($getOrderDetails)){
                 $getOrders = $this->order->where('id',$orderId)->first();
                 if(!empty($getOrders)){
