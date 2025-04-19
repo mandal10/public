@@ -340,6 +340,23 @@ class trailerController extends Controller
             } else {
                 $measurementaudio = null;
             }
+            $statusLabels = [
+                1 => 'Advance Bill Completed',
+                2 => 'Inventory',
+                3 => 'Fabric Collector',
+                4 => 'Pattern Cutter',
+                5 => 'Trims',
+                6 => 'Factory Head',
+                7 => 'Quality Check',
+                8 => 'Inhouse',
+                9 => 'Trial',
+                10 => 'Alteration',
+                11 => 'Delivery',
+                12 => 'Billing',
+                13 => 'Billing Compleated',
+                0 => 'Delivered to Customer',
+                15 => 'Order Initiated'
+            ];
             $itemInformation = [
                 'button_no' => optional($query->item)->buttons  ?? 'N/A',
                 'good_quality' => $query->item->good_quality  == '1' ? true : false,
@@ -357,6 +374,7 @@ class trailerController extends Controller
                 'emboidory_amount' => optional($query->item)->embroidery_amount ?? 'N/A',
                 'extra_amount' => optional($query->item)->extra_amount ?? 'N/A',
                 'stiching_amount' => optional($query->item)->stitching_amount ?? 'N/A',
+                'current_status' => $statusLabels[$query->item_current_status] ?? 'Unknown Status',
 
             ];
             $customerInformation = [
