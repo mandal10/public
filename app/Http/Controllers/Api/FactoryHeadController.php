@@ -457,45 +457,40 @@ class FactoryHeadController extends Controller
     public function getTailorListFactoryHead(Request $request)
     {
         try{
-            $tailorLists = $this->tailor->select('tailors.id','tailors.name','tailors.contact','tailors.machine_no','tailors.balance','tailors.avtar','order_details.artical_no','order_details.item_no')->join('order_details','order_details.assign_to','=','tailors.id')->latest('tailors.created_at');
-                
-                $search = $request->search ??'';
-                if($search){
-                    $tailorLists->where(function($tailorLists) use($search){
-                            $tailorLists->where('tailors.name','like',"%{$search}%")
-                                        ->orWhere('tailors.contact','like',"%{$search}%")
-                                        ->orWhere('tailors.machine_no','like',"%{$search}%")
-                                        ->orWhere('order_details.item_no','like',"%{$search}%")
-                                        ->orWhere('order_details.artical_no','like',"%{$search}%");
-                    });
-                }
-                $tailorLists = $tailorLists->paginate($request->per_page,['*'],'page',$request->page_no);
+            $getTailorList = $this->tailor->select('tailors.id','tailors.name','tailors.contact','tailors.machine_no','tailors.balance','tailors.avtar','order_details.artical_no','order_details.item_no',\DB::raw('COUNT(order_details.assign_to) as total_order'))->join('order_details','order_details.assign_to','=','tailors.id')->groupBy('order_details.assign_to')->latest('tailors.created_at');
+            
+            $search = $request->search ??'';
+            if($search){
+                $getTailorList->where(function($getTailorList) use($search){
+                        $getTailorList->where('tailors.name','like',"%{$search}%")
+                                    ->orWhere('tailors.contact','like',"%{$search}%")
+                                    ->orWhere('tailors.machine_no','like',"%{$search}%")
+                                    ->orWhere('order_details.item_no','like',"%{$search}%")
+                                    ->orWhere('order_details.artical_no','like',"%{$search}%");
+                });
+            }
+            $getTailorList = $getTailorList->paginate($request->per_page,['*'],'page',$request->page_no);
 
-                $tailorData = [];
-                foreach($tailorLists as $tailorList){
-                    $tailorAssignItemCount = $this->orderDetail->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')
-                                                                ->where('order_details.assign_to',$tailorList->id)
-                                                                ->orWhere('order_details.item_no','like',"%{$search}%")
-                                                                ->orWhere('order_details.artical_no','like',"%{$search}%")
-                                                                ->whereIn('order_item_statuses.factory_head_status',[4,5])
-                                                                ->count();
-                    $tailorData[] = [
-                                        'id'        => $tailorList->id ??'',
-                                        'name'      => $tailorList->name ??'',
-                                        'contact'   => $tailorList->contact ??'',
-                                        'machine_no'=> $tailorList->machine_no ??'',
-                                        'balance'   => $tailorList->balance ??'',
-                                        'avtar'     => $tailorList->avtar ??'',
-                                        'orderCount'=> $tailorAssignItemCount ??'',
-                                    ];
-                }
-                return response()->json([
-                                            'status_code'    => $this->success_code,
-                                            'status'         => $this->success,
-                                            'message'        => 'Tailor List Fetched Successfully.', 
-                                            'tailors'        => $tailorData ??"",
-                                            'totalTailors'   => count($tailorLists)
-                                        ],$this->success_code);
+            $tailorData = [];
+            foreach($getTailorList as $tailorList){
+                $tailorData[] = [
+                                    'id'        => $tailorList->id ??'',
+                                    'name'      => $tailorList->name ??'',
+                                    'contact'   => $tailorList->contact ??'',
+                                    'machine_no'=> $tailorList->machine_no ??'',
+                                    'balance'   => $tailorList->balance ??'',
+                                    'avtar'     => $tailorList->avtar ??'',
+                                    'orderCount'=> $tailorList->total_order ??'',
+                                ];
+            }
+
+            return response()->json([
+                                        'status_code'    => $this->success_code,
+                                        'status'         => $this->success,
+                                        'message'        => 'Tailor List Fetched Successfully.', 
+                                        'tailors'        => $tailorData ??"",
+                                        'totalTailors'   => count($getTailorList)
+                                    ],$this->success_code);
 
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get all tailor with assign item count in Factory Head App -".$e->getMessage()); 
