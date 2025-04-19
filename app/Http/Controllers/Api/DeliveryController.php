@@ -170,7 +170,8 @@ class DeliveryController extends Controller
                 11 => 'Delivery',
                 12 => 'Billing',
                 13 => 'Billing Compleated',
-                0 => 'Delivered to Customer'
+                0 => 'Delivered to Customer',
+                15 => 'Order Initiated'
             ];
 
             foreach ($orders as $order) {
@@ -433,7 +434,8 @@ class DeliveryController extends Controller
                 11 => 'Delivery',
                 12 => 'Billing',
                 13 => 'Billing Compleated',
-                0 => 'Delivered to Customer'
+                0 => 'Delivered to Customer',
+                15 => 'Order Initiated'
             ];
             // $aproveStatus = [
             //     1 => 'Request to Inhouse',
@@ -752,7 +754,8 @@ class DeliveryController extends Controller
                 11 => 'Delivery',
                 12 => 'Billing Pending',
                 13 => 'Billing Compleated',
-                0 => 'Delivered to Customer'
+                0 => 'Delivered to Customer',
+                15 => 'Order Initiated'
             ];
             $aproveStatus = [
                 6 => 'Send to billing',
@@ -903,7 +906,8 @@ class DeliveryController extends Controller
                 11 => 'Delivery',
                 12 => 'Billing',
                 13 => 'Billing Compleated',
-                0 => 'Delivered to Customer'
+                0 => 'Delivered to Customer',
+                15 => 'Order Initiated'
             ];
 
             foreach ($orders as $order) {
