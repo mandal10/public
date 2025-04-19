@@ -78,7 +78,7 @@ class AlterationController extends Controller
 
             ///************* trail photo */
 
-            $trailImages = optional($query->item)->trial_images ?? '[]';
+            $trailImages = optional($query->item)->alteration_images ?? '[]';
             $GarmentImagesArray = is_string($trailImages) ? json_decode($trailImages, true) : $trailImages;
 
             if (json_last_error() !== JSON_ERROR_NONE) {
@@ -108,7 +108,7 @@ class AlterationController extends Controller
             // }
 
             //// trail audio**************************
-            $audio = optional($query->item)->trial_audio ?? null;
+            $audio = optional($query->item)->alteration_audio ?? null;
             if(isset($audio)){
                 $audioUrl = isset($audio) ? getS3urls($audio) : null;
             }else{
