@@ -902,6 +902,7 @@ class DeliveryController extends Controller
                 10 => 'Alteration',
                 11 => 'Delivery',
                 12 => 'Billing',
+                13 => 'Billing Compleated',
                 0 => 'Delivered to Customer'
             ];
 
@@ -1218,7 +1219,7 @@ class DeliveryController extends Controller
         try {
             $itemId = $request->item_id;
          //   $orderId = $request->order_id;
-            $update =   OrderItemStatus::where('item_id', $itemId)->update(['delivery_status' => 7, 'item_current_status' => 13]);
+            $update =   OrderItemStatus::where('item_id', $itemId)->update(['delivery_status' => 7, 'item_current_status' => 0]);
             if ($update) {
                 $orderDetailInfo = OrderDetail::firstWhere('id', $itemId);
                 #create history when delivery completes of billed items
