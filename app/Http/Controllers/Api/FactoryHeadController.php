@@ -1095,7 +1095,6 @@ class FactoryHeadController extends Controller
                                         'out_fabric'         => ($getItemDetails->inventory_id) ? "No" : "Yes" ?? "",
                                         'delivery_date'      => $getItemDetails->delivery_date ?? "",
                                         'item_no'            => $getItemDetails->item_no ??'',
-                                        'customer_id'        => $getItemDetails->getOrder->customer_id.'='.$getItemDetails->getGarments->name ??"",
                                       ];
                 $measurmentInformation;
                 if(!empty($getItemDetails->getOrder->customer_id)){
