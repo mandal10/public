@@ -1131,6 +1131,7 @@ class FactoryHeadController extends Controller
                                                 'body_type'        => $measurmentBodyType ??"",
                                                 'shoulder'         => $measurmentShoulder ??"",
                                                 'garment_icon'     => $getGarmentDetails->image ??"",
+                                                'bodyType'         => $getGarmentDetails->body_type ?? "",
                                              ];
                 }
                 
