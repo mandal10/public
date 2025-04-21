@@ -293,7 +293,7 @@ class trailerController extends Controller
             $garmentaudioUrl = isset($firstAudio) ? getS3urls($firstAudio) : null;
 
             ////////// trail photo //////////////////////////////////
-            $trailImages = optional($query->item)->trial_images ?? '[]';
+            $trailImages = optional($query->item)->alteration_images ?? '[]';
             $GarmentImagesArray = is_string($trailImages) ? json_decode($trailImages, true) : $trailImages;
 
             if (json_last_error() !== JSON_ERROR_NONE) {
@@ -309,7 +309,7 @@ class trailerController extends Controller
 
 
             //// trail audio**************************
-            $audio = optional($query->item)->trial_audio ?? null;
+            $audio = optional($query->item)->alteration_audio ?? null;
             if (isset($audio)) {
                 $audioUrl = isset($audio) ? getS3urls($audio) : null;
             } else {
@@ -374,6 +374,7 @@ class trailerController extends Controller
                 'emboidory_amount' => optional($query->item)->embroidery_amount ?? 'N/A',
                 'extra_amount' => optional($query->item)->extra_amount ?? 'N/A',
                 'stiching_amount' => optional($query->item)->stitching_amount ?? 'N/A',
+                'fabric_amount' => optional($query->item)->fabric_amount ?? 'N/A',
                 'current_status' => $statusLabels[$query->item_current_status] ?? 'Unknown Status',
 
             ];

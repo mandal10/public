@@ -1127,7 +1127,7 @@ class InhouseController extends Controller
             //     ->whereIn('inhouse_status', [4, 5])
             //     ->pluck('order_id')
             //     ->toArray();
-            $orderAllDetails = Order::where('customer_id', $customerId)->with('orderItemStatus')->orderBy('id', 'DESC')->get();
+            $orderAllDetails = Order::where('customer_id', $customerId)->where('status',0)->with('orderItemStatus')->orderBy('id', 'DESC')->get();
             if (!$orderAllDetails->isEmpty()) {
                 foreach ($orderAllDetails as $ordr) {
                     $itemReciveToInhouseCount = $ordr->orderItemStatus->whereIn('inhouse_status', [2, 3, 4, 5, 6, 7, 8, 9])->count();
@@ -1171,6 +1171,24 @@ class InhouseController extends Controller
                 ->with('orderDetail.getGarmentscount', 'orderDetail.getInventory', 'salesman', 'orderItemStatus')
                 ->get();
             $orderDetailsArray = [];
+            $statusLabels = [
+                1 => 'Advance Bill Completed',
+                2 => 'Inventory',
+                3 => 'Fabric Collector',
+                4 => 'Pattern Cutter',
+                5 => 'Trims',
+                6 => 'Factory Head',
+                7 => 'Quality Check',
+                8 => 'Inhouse',
+                9 => 'Trial',
+                10 => 'Alteration',
+                11 => 'Delivery',
+                12 => 'Billing',
+                13 => 'Billing Compleated',
+                0 => 'Delivered to Customer',
+                15 => 'Order Initiated'
+            ];
+
 
             foreach ($orders as $order) {
                 $itemReciveToInhouseCount = $order->orderItemStatus->whereIn('inhouse_status', [2, 3, 4, 5, 6, 7, 8, 9])->count();
@@ -1253,6 +1271,7 @@ class InhouseController extends Controller
                     'febric_photo' => $fabricImage,
                     'garment_audio' => $audioUrl,
                     'item_no'        => optional($itemdata->item)->item_no ?? 'N/A',
+                    'current_status' =>  $statusLabels[$itemdata->item_current_status] ?? 'Unknown Status',
 
                 ];
             }
