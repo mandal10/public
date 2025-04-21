@@ -1102,37 +1102,36 @@ class FactoryHeadController extends Controller
                     $measurmentBodyType = $this->measurment->select('file')->where([
                          'customer_id'=>$getItemDetails->getOrder->customer_id,'value'=>1])->first();
                     $measurmentShoulder = $this->measurment->select('file')->where(['customer_id'=>$getItemDetails->getOrder->customer_id,'value'=>2])->first();
-
-                    #Get garment Details
+                    $measurmentLengthDetails = $this->measurmentDetail->select('key','value')->where([
+                                                                                                        'customer_id'      =>$getItemDetails->getOrder->customer_id,
+                                                                                                        'measurement_type' =>1,
+                                                                                                        'key'              =>$getItemDetails->getGarments->name ??''
+                                                                                                    ])->get();
+                    
                     $getGarmentDetails = $this->garments->whereId($getItemDetails->garment_type)->first();
 
-                    $setGarmentType= 1;
+ 
                     if($getGarmentDetails->body_type == "UB"){
-                       $setGarmentType = 2;
-                    }elseif($getGarmentDetails->body_type == "LB"){
-                       $setGarmentType = 3;
-                    }
-   
-                    $measurmentLengthDetails = $this->measurmentDetail->select('key','value')->where([
-                                                                                                        'customer_id'      => $getItemDetails->getOrder->customer_id,
-                                                                                                        'measurement_type' => $setGarmentType,
-                                                                                                     ])->get();
-
-                    $measurmentUpperBody = $this->measurmentDetail->select('key','value')->where([
+                        $bodyMeasurment = $this->measurmentDetail->select('key','value')->where([
                                                                                                     'customer_id'=>$getItemDetails->getOrder->customer_id,
                                                                                                     'measurement_type'=>2
-                                                                                                  ])->get();
-                    $measurmentLowerBody = $this->measurmentDetail->select('key','value')->where([
+                                                                                                ])->get();
+                    }elseif($getGarmentDetails->body_type == "LB"){
+                        $bodyMeasurment = $this->measurmentDetail->select('key','value')->where([
                                                                                                     'customer_id'=>$getItemDetails->getOrder->customer_id,
                                                                                                     'measurement_type'=>3
-                                                                                                  ])->get();
+                                                                                                ])->get();
+                    }
+                    
+                    
 
                     $measurmentInformation = [
-                                                'length'       => $measurmentLengthDetails ??"",
-                                                'upper_body'   => $measurmentUpperBody ?? "",
-                                                'lower_body'   => $measurmentLowerBody ?? "",
-                                                'body_type'    => $measurmentBodyType ??"",
-                                                'shoulder'     => $measurmentShoulder ??"",
+                                                'length'           => $measurmentLengthDetails ??"",
+                                                'bodyMeasurment'   => $bodyMeasurment ?? "",
+                                                'body_type'        => $measurmentBodyType ??"",
+                                                'shoulder'         => $measurmentShoulder ??"",
+                                                'garment_icon'     => $getGarmentDetails->image ??"",
+                                                'bodyType'         => $getGarmentDetails->body_type ?? "",
                                              ];
                 }
                 
