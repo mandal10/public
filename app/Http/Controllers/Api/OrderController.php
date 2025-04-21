@@ -135,24 +135,26 @@ class OrderController extends Controller
                 
                 $newOrderCount = $this->orderItemStatus->join('order_details','order_details.id','=','order_item_statuses.item_id')
                                                         ->join('customers','customers.id','=','order_item_statuses.customer_id')
+                                                        ->join('orders','orders.id','=','order_item_statuses.order_id')
                                                         ->whereIn('order_item_statuses.inventory_status',[1,2,3])
                                                         ->where([
-                                                                        'order_details.added_by' => $user->id,
+                                                                        'orders.added_by' => $user->id,
                                                                         'customers.is_measurment_done_once' => 1,
+                                                                        'orders.advance_payment_status' => 1,
                                                             ])->groupBy('order_details.order_id')
-                                                            ->count();
+                                                            ->get();
 
                 $orderCount = $this->order->where('added_by',$user->id)->count(); 
                 $latestOrder = $this->order->where('added_by',$user->id)->latest()->first();
 
-                if($newOrderCount){
+                if(count($newOrderCount)){
 
                     $userData[] = [
                                     'id'            => $user->id ??'',
                                     'name'          => $user->name ??'',
                                     'avtar'         => $user->avtar ??'',
                                     'orders'        => $orderCount ??'',
-                                    'newOrderCount' => $newOrderCount ??'',
+                                    'newOrderCount' => count($newOrderCount) ??'',
                                     'order_time'   => Carbon::parse($latestOrder->getRawOriginal('created_at'))->diffForHumans(['options'=>Carbon::ONE_DAY_WORDS]),
                                     #'order_time'    => $latestOrder->created_at,
                                   ];
@@ -187,9 +189,13 @@ class OrderController extends Controller
         try{
             $orderQuery = $this->orderItemStatus->join('order_details','order_details.id','=','order_item_statuses.item_id')
                                               ->join('customers','customers.id','=','order_item_statuses.customer_id')
+                                              ->join('orders','orders.id','=','order_item_statuses.order_id')
                                               ->whereIn('order_item_statuses.inventory_status',[1,2,3])
-                                              ->where('order_details.added_by', $salesmanId)
-                                              ->groupBy('order_details.order_id')
+                                              ->where([
+                                                        'orders.added_by' => $salesmanId,
+                                                        'customers.is_measurment_done_once' => 1,
+                                                        'orders.advance_payment_status' => 1,
+                                                    ])->groupBy('order_details.order_id')
                                               ->select('order_item_statuses.*')
                                               ->latest('order_details.created_at');
 
