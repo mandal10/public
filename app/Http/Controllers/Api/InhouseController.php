@@ -1259,19 +1259,20 @@ class InhouseController extends Controller
                 if (json_last_error() !== JSON_ERROR_NONE) {
                     $audioArray = [];
                 }
-
                 $firstAudio = is_array($audioArray) && !empty($audioArray) ? $audioArray[0] : null;
                 $audioUrl = isset($firstAudio) ? getS3urls($firstAudio) : null;
                 $itemDetails[] = [
                     'item_name' => optional($itemdata->item->getGarments)->name,
                     'item_id' => $itemdata->item->id,
-                    'mf_id' => $itemdata->item->mfid,
+                    'mf_id'          => optional($itemdata->item)->mfid ?? 'N/A',
                     'approve_status' => $itemdata->inhouse_status == 8 ? true : false,
                     'garment_photo' => $garmentPhoto,
                     'febric_photo' => $fabricImage,
                     'garment_audio' => $audioUrl,
                     'item_no'        => optional($itemdata->item)->item_no ?? 'N/A',
                     'current_status' =>  $statusLabels[$itemdata->item_current_status] ?? 'Unknown Status',
+                    'delivery_date'        => optional($itemdata->item)->delivery_date  ?? 'N/A',
+                    'order_date'        => optional($itemdata->item)->created_at ?? 'N/A',
 
                 ];
             }
