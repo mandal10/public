@@ -437,13 +437,11 @@ class DeliveryController extends Controller
                 0 => 'Delivered to Customer',
                 15 => 'Order Initiated'
             ];
-            // $aproveStatus = [
-            //     1 => 'Request to Inhouse',
-            //     2 => 'Order conform by Inhouse',
-            //     3 => 'Recived',
-            //     4 => 'Request from trail'
-
-            // ];
+            $aproveStatus = [
+                1 => 'Request to Inhouse',
+                2 => 'conform by Inhouse',
+                3 => 'Received',
+            ];
 
             foreach ($orders as $order) {
                 $count = $order->orderDetail->where('status', '!=', 0)->count();
@@ -514,7 +512,8 @@ class DeliveryController extends Controller
                     'mf_id' => $itemdata->item->mfid,
                     'out_fabric'       => ($itemdata->item->inventory_id) ? "No" : "Yes" ?? '',
                     'embroidery'       => ($itemdata->item->embroidery_amount > 0) ? "Yes" : "No" ?? '',
-                    'approve_status' => ($itemdata->delivery_status == 3) ? true : false,
+                   // 'approve_status' => $aproveStatus[$itemdata->delivery_status] ?? 'Unknown Status',
+                   'approve_status' => ($itemdata->delivery_status == 3) ? true : false,
                     'delivery_date' => $itemdata->item->delivery_date,
                     'garment_photo' => $garmentPhoto,
                     'current_status' => $statusLabels[$itemdata->item_current_status] ?? 'Unknown Status',
@@ -554,7 +553,13 @@ class DeliveryController extends Controller
             $checkStatus = OrderItemStatus::where('item_qr', $qr)->where('order_id', $request->order_id)->first();
             if ($checkStatus) {
                 if ($checkStatus->delivery_status == '1' || $checkStatus->delivery_status == '2' || $checkStatus->delivery_status == '3' || $checkStatus->delivery_status == '4') {
-                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11]);
+                    if($checkStatus->delivery_status == '2'){
+                        $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11,'inhouse_status'=> 8]);
+                    }elseif($checkStatus->delivery_status == '4'){
+                        $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11,"trail_status"=> 7 ]);
+                    }else{
+                        $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11]);
+                    }    
                     if ($updateRecive) {
 
                         #create notification and history when delivery man recieves item 
