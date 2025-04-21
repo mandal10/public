@@ -439,7 +439,7 @@ class DeliveryController extends Controller
             ];
             $aproveStatus = [
                 1 => 'Request to Inhouse',
-                2 => 'conform by Inhouse',
+                2 => 'Confirm by Inhouse',
                 3 => 'Received',
             ];
 
@@ -512,8 +512,8 @@ class DeliveryController extends Controller
                     'mf_id' => $itemdata->item->mfid,
                     'out_fabric'       => ($itemdata->item->inventory_id) ? "No" : "Yes" ?? '',
                     'embroidery'       => ($itemdata->item->embroidery_amount > 0) ? "Yes" : "No" ?? '',
-                   // 'approve_status' => $aproveStatus[$itemdata->delivery_status] ?? 'Unknown Status',
-                   'approve_status' => ($itemdata->delivery_status == 3) ? true : false,
+                    'approve_status' => $aproveStatus[$itemdata->delivery_status] ?? 'Unknown Status',
+                   //'approve_status' => ($itemdata->delivery_status == 3) ? true : false,
                     'delivery_date' => $itemdata->item->delivery_date,
                     'garment_photo' => $garmentPhoto,
                     'current_status' => $statusLabels[$itemdata->item_current_status] ?? 'Unknown Status',
