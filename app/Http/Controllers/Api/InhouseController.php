@@ -1217,7 +1217,7 @@ class InhouseController extends Controller
 
                 ];
             }
-            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->get();
+            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getTrailer','item.getUserpatternCutterDetail'])->get();
             $itemDetails = [];
 
             foreach ($checkStatus as $itemdata) {
@@ -1273,6 +1273,8 @@ class InhouseController extends Controller
                     'current_status' =>  $statusLabels[$itemdata->item_current_status] ?? 'Unknown Status',
                     'delivery_date'        => optional($itemdata->item)->delivery_date  ?? 'N/A',
                     'order_date'        => optional($itemdata->item)->created_at ?? 'N/A',
+                    'pattern_cutter_name'  => optional($itemdata->item->getUserpatternCutterDetail)->name ?? 'N/A',
+                    'tailor_name'  => optional($itemdata->item->getTrailer)->name ?? 'N/A',
 
                 ];
             }
