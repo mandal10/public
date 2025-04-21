@@ -1127,7 +1127,7 @@ class InhouseController extends Controller
             //     ->whereIn('inhouse_status', [4, 5])
             //     ->pluck('order_id')
             //     ->toArray();
-            $orderAllDetails = Order::where('customer_id', $customerId)->with('orderItemStatus')->orderBy('id', 'DESC')->get();
+            $orderAllDetails = Order::where('customer_id', $customerId)->where('status',0)->with('orderItemStatus')->orderBy('id', 'DESC')->get();
             if (!$orderAllDetails->isEmpty()) {
                 foreach ($orderAllDetails as $ordr) {
                     $itemReciveToInhouseCount = $ordr->orderItemStatus->whereIn('inhouse_status', [2, 3, 4, 5, 6, 7, 8, 9])->count();
