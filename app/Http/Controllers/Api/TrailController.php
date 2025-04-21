@@ -296,7 +296,7 @@ class TrailController extends Controller
     public function getConfirmItemFromInhouse(Request $request)
     {
         try{
-            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.customer_id')->whereNotNull('order_item_statuses.customer_id')->whereIn('trail_status',[2,3])->latest();
+            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.customer_id')->whereNotNull('order_item_statuses.customer_id')->whereIn('trail_status',[1,2,3])->latest();
             $search = $request->search;
             if($search){
                 $getOrderQuery->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderQuery) use($search){
