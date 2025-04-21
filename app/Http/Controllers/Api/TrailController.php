@@ -263,7 +263,7 @@ class TrailController extends Controller
                                         'garment_photo'      => json_decode($orderlItemsDetail->item->garment_photo) ?? "",
                                         'garment_video'      => json_decode($orderlItemsDetail->item->garment_video) ?? "",
                                         'garment_audio'      => json_decode($orderlItemsDetail->item->garment_audio) ?? "",
-                                        'current_status'     => $this->apiMaskedServices->getOrderStaus($orderItem->getOrderDetailStatus->item_current_status)?? "",
+                                        'current_status'     => $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status)?? "",
                                     ];
                 #Create notification and History of those items which are requested from trial to Inhouse
                 $this->notificationHistoryServices->requestedByTrail($orderlItemsDetail->order_id,$orderlItemsDetail->item_id);
