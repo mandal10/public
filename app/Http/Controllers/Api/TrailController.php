@@ -386,6 +386,12 @@ class TrailController extends Controller
                     $orderDetailStatus = $this->orderItemStatus->where('order_id',$getOrderList->order_id)->whereIn('trail_status',[2,3])->get();
                     $orderItemDetail = [];
                     foreach($orderDetailStatus as $orderDetailStatusDetail){
+                        // $status="";
+                        // if($orderDetailStatusDetail->trail_status == 2){
+                        //     $status = "Approved by inhouse";
+                        // }elseif($orderDetailStatusDetail->trail_status == 3){
+                        //     $status = "Received";
+                        // }
                         $orderItemDetail[] = [
                                                'id'                 =>  $orderDetailStatusDetail->id ??'',
                                                'item_name'          => $orderDetailStatusDetail->item->getGarments->name ??'',
@@ -394,7 +400,7 @@ class TrailController extends Controller
                                                'garment_photo'      => json_decode($orderDetailStatusDetail->item->garment_photo) ?? "",
                                                'garment_video'      => json_decode($orderDetailStatusDetail->item->garment_video) ?? "",
                                                'fabric_image'       => ($orderDetailStatusDetail->item->inventory_id)? json_decode($orderDetailStatusDetail->item->getInventory->images):json_decode($orderDetailStatusDetail->item->fabric_image) ?? "",
-                                               'received_status'    => ($orderDetailStatusDetail->trail_status == 3) ? 1 :0 ?? "",
+                                               'received_status'    =>  ($orderDetailStatusDetail->trail_status == 2)? 0 : 1 ?? "",
                                                'item_no'            => $orderDetailStatusDetail->item->item_no ??'',
                                                'qc_audio'           => $orderDetailStatusDetail->item->qc_audio ??'',
                                                'qc_images'          => json_decode($orderDetailStatusDetail->item->qc_images) ??'',
