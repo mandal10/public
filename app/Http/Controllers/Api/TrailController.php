@@ -240,7 +240,7 @@ class TrailController extends Controller
     public function itemTrialRequest(Request $request)
     {
         try{
-            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id')->where('trail_status',1)->latest();
+            $getOrderQuery = $this->orderItemStatus->select('order_item_statuses.id','order_item_statuses.created_at','order_item_statuses.customer_id','order_item_statuses.item_id','order_item_statuses.order_id','order_item_statuses.item_current_status')->where('trail_status','!=',0)->latest();
             $search = $request->search;
             if($search){
                 $getOrderQuery->join('customers','customers.id','=','order_item_statuses.customer_id')->where(function($getOrderQuery) use($search){
@@ -263,6 +263,7 @@ class TrailController extends Controller
                                         'garment_photo'      => json_decode($orderlItemsDetail->item->garment_photo) ?? "",
                                         'garment_video'      => json_decode($orderlItemsDetail->item->garment_video) ?? "",
                                         'garment_audio'      => json_decode($orderlItemsDetail->item->garment_audio) ?? "",
+                                        'current_status'     => $this->apiMaskedServices->getOrderStaus($orderItem->getOrderDetailStatus->item_current_status)?? "",
                                     ];
                 #Create notification and History of those items which are requested from trial to Inhouse
                 $this->notificationHistoryServices->requestedByTrail($orderlItemsDetail->order_id,$orderlItemsDetail->item_id);
