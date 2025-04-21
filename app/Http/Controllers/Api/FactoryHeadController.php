@@ -22,6 +22,7 @@ use DB;
 use App\Models\AlterationHistory;
 use App\Http\Requests\Api\AddAdvanceAltermanPayment;
 use App\Services\Notification_history;
+use App\Models\Garments;
 
 class FactoryHeadController extends Controller
 {
@@ -39,6 +40,9 @@ class FactoryHeadController extends Controller
     #Bind the Model Tailor
     protected $tailor;
     
+    #Bind the Model Garments
+    protected $garments;
+
     #Bind the Model OrderDetail
     protected $orderDetail;
     
@@ -71,11 +75,12 @@ class FactoryHeadController extends Controller
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, Order $order,Tailor $tailor, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,Incentive $incentive,SlugServices $slugServices,Measurment $measurment,MeasurmentDetail $measurmentDetail,AlterationHistory $alterationHistory,User $user,Notification_history $notificationHistoryServices)
+    public function __construct(LogServices $logServices, Order $order,Tailor $tailor, OrderDetail $orderDetail,OrderItemStatus $orderItemStatus, ApiMaskedServices $apiMaskedServices,Incentive $incentive,SlugServices $slugServices,Measurment $measurment,MeasurmentDetail $measurmentDetail,AlterationHistory $alterationHistory,User $user,Notification_history $notificationHistoryServices,Garments $garments)
     {
         $this->user                        = $user;
         $this->order                       = $order;
         $this->tailor                      = $tailor;
+        $this->garments                    = $garments;
         $this->logServices                 = $logServices;
         $this->incentive                   = $incentive;
         $this->orderDetail                 = $orderDetail;
@@ -1097,11 +1102,22 @@ class FactoryHeadController extends Controller
                     $measurmentBodyType = $this->measurment->select('file')->where([
                          'customer_id'=>$getItemDetails->getOrder->customer_id,'value'=>1])->first();
                     $measurmentShoulder = $this->measurment->select('file')->where(['customer_id'=>$getItemDetails->getOrder->customer_id,'value'=>2])->first();
+
+                    #Get garment Details
+                    $getGarmentDetails = $this->garments->whereId($getItemDetails->garment_type)->first();
+
+                    $setGarmentType= 1;
+                    if($getGarmentDetails->body_type == "UB"){
+                       $setGarmentType = 2;
+                    }elseif($getGarmentDetails->body_type == "LB"){
+                       $setGarmentType = 3;
+                    }
+   
                     $measurmentLengthDetails = $this->measurmentDetail->select('key','value')->where([
-                                                                                                        'customer_id'      =>$getItemDetails->getOrder->customer_id,
-                                                                                                        'measurement_type' =>1,
-                                                                                                        'key'              =>$getItemDetails->getGarments->name ??''
-                                                                                                    ])->get();
+                                                                                                        'customer_id'      => $getItemDetails->getOrder->customer_id,
+                                                                                                        'measurement_type' => $setGarmentType,
+                                                                                                     ])->get();
+
                     $measurmentUpperBody = $this->measurmentDetail->select('key','value')->where([
                                                                                                     'customer_id'=>$getItemDetails->getOrder->customer_id,
                                                                                                     'measurement_type'=>2
