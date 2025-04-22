@@ -389,7 +389,7 @@ class TrailController extends Controller
                     foreach($orderDetailStatus as $orderDetailStatusDetail){
                         $aproveStatus = [
                                             1 => 'Request to Inhouse',
-                                            2 => 'Confirm by Inhouse',
+                                            2 => 'Approved by Inhouse',
                                             3 => 'Received',
                                         ]; 
 
@@ -767,6 +767,7 @@ class TrailController extends Controller
                                             'garment_video'      => json_decode($getItemDetails->item->garment_video) ?? "",
                                             'fabric_image'       => json_decode($getItemDetails->item->fabric_image) ?? "",
                                             'item_no'            => $getItemDetails->item->item_no ??'',
+                                            'order_no'           => $getItemDetails->ordersdetail->order_no ??'',
                                         ];
                         $getAlterMan = $this->user->where('role_id',11)->get();
                         $altermanData = [];
