@@ -439,8 +439,9 @@ class DeliveryController extends Controller
             ];
             $aproveStatus = [
                 1 => 'Request to Inhouse',
-                2 => 'Confirm by Inhouse',
+                2 => 'approved by Inhouse',
                 3 => 'Received',
+                4 =>'Sent from trail'
             ];
 
             foreach ($orders as $order) {
