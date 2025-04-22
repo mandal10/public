@@ -389,7 +389,7 @@ class TrailController extends Controller
                     foreach($orderDetailStatus as $orderDetailStatusDetail){
                         $aproveStatus = [
                                             1 => 'Request to Inhouse',
-                                            2 => 'Confirm by Inhouse',
+                                            2 => 'Approved by Inhouse',
                                             3 => 'Received',
                                         ]; 
 
