@@ -457,8 +457,11 @@
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Good Quality</p>
                                                             <label class="switch_togal">
-                                                                <input class="switch_togal_input" id="good_quality-{{$index}}" onchange="checkBoxGood(this)" type="checkbox" name="orderItems[{{ $index }}][good_quality]"
+                                                                {{-- <input class="switch_togal_input" id="good_quality-{{$index}}" onchange="checkBoxGood(this)" type="checkbox" name="orderItems[{{ $index }}][good_quality]"
                                                                     @if (isset($item) && $item->quality == 1) checked @endif
+                                                                    > --}}
+                                                                    <input class="switch_togal_input" id="good_quality-{{$index}}" type="checkbox" name="orderItems[{{ $index }}][good_quality]"
+                                                                    @if (isset($item) && $item->good_quality == 1) checked @endif
                                                                     >
                                                                 <span class="slider_togal round"></span>
                                                             </label>
@@ -468,7 +471,7 @@
                                                             <p class="item_name">Good Quality</p>
                                                             <label class="switch_togal">
                                                                 <input class="switch_togal_input" disabled id="good_quality-{{$index}}" onchange="checkBoxGood(this)" type="checkbox" name="orderItems[{{ $index }}][good_quality]"
-                                                                    @if (isset($item) && $item->quality == 1) checked @endif
+                                                                    @if (isset($item) && $item->good_quality == 1) checked @endif
                                                                     >
                                                                 <span class="slider_togal round"></span>
                                                             </label>
@@ -479,8 +482,11 @@
                                                         <div class="item_name_box1 ">
                                                             <p class="item_name">Kacha Try</p>
                                                             <label class="switch_togal">
-                                                                <input class="switch_togal_input" id="kacha_quality-{{$index}}" type="checkbox" onchange="checkBoxKacha(this)" name="orderItems[{{ $index }}][kacha_quality]"
+                                                                {{-- <input class="switch_togal_input" id="kacha_quality-{{$index}}" type="checkbox" onchange="checkBoxKacha(this)" name="orderItems[{{ $index }}][kacha_quality]"
                                                                     @if (isset($item) && $item->quality == 0) checked @endif
+                                                                    > --}}
+                                                                    <input class="switch_togal_input" id="kacha_quality-{{$index}}" type="checkbox"  name="orderItems[{{ $index }}][kacha_quality]"
+                                                                    @if (isset($item) && $item->kacha_quality == 1) checked @endif
                                                                     >
                                                                 <span class="slider_togal round"></span>
                                                             </label>
@@ -490,7 +496,7 @@
                                                             <p class="item_name">Kacha Try</p>
                                                             <label class="switch_togal">
                                                                 <input class="switch_togal_input" disabled id="kacha_quality-{{$index}}" type="checkbox" onchange="checkBoxKacha(this)" name="orderItems[{{ $index }}][kacha_quality]"
-                                                                    @if (isset($item) && $item->quality == 0) checked @endif
+                                                                    @if (isset($item) && $item->kacha_quality == 1) checked @endif
                                                                     >
                                                                 <span class="slider_togal round"></span>
                                                             </label>
@@ -499,15 +505,22 @@
                                                         <div class="item_name_box1">
                                                             @if(isset($item) && $item->status != 0)
                                                             <p class="item_name">Item Length <i class="fas fa-pencil-alt"></i></p>
-                                                                <input class="item_Shirt" value="{{ isset($item->value) ? $item->value : '' }}" type="text"  name="orderItems[{{ $index }}][length_value]" id="length_value_{{$index}}" placeholder="Enter Item Length">
+                                                                <input class="item_Shirt" value="{{ $item->getOrder->getCustomer->getLengthMeasurement 
+                                                                                                ? $item->getOrder->getCustomer->getLengthMeasurement->firstWhere('key', $item->getGarments->name)?->value 
+                                                                                                : '0' }}"
+                                                                                                 type="text"  name="orderItems[{{ $index }}][length_value]" id="length_value_{{$index}}" placeholder="Enter Item Length">
                                                                 @if ($errors->has("orderItems.$index.length_value"))
                                                                 <p class="arror_text">Required and Numeric format</p>
                                                                @endif
                                                             @else
                                                             <p class="item_name">Item Length</p>
-                                                            <input class="item_Shirt" value="{{ isset($item->value) ? $item->value : '' }}" type="text"  name="orderItems[{{ $index }}][length_value]" id="length_value_{{$index}}" placeholder="Enter Item Length" readonly>
+                                                            <input class="item_Shirt"  value="{{ $item->getOrder->getCustomer->getLengthMeasurement 
+                                                                                                ? $item->getOrder->getCustomer->getLengthMeasurement->firstWhere('key', $item->getGarments->name)?->value 
+                                                                                                : '0' }}" type="text"  name="orderItems[{{ $index }}][length_value]" id="length_value_{{$index}}" placeholder="Enter Item Length" readonly>
                                                             @endif
-                                                                <input type="hidden"  value="{{ isset($item->me_id) ? $item->me_id : '' }}" name="orderItems[{{ $index }}][measurement_detail_id]">
+                                                                <input type="hidden"  value="{{ $item->getOrder->getCustomer->getLengthMeasurement 
+                                                                ? $item->getOrder->getCustomer->getLengthMeasurement->firstWhere('key', $item->getGarments->name)?->id 
+                                                                : '0' }}" name="orderItems[{{ $index }}][measurement_detail_id]">
                                                         </div>
                                                        
                                                     </div>

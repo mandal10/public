@@ -54,7 +54,7 @@
                                             @if(isset($item) && ($item->image == null || $item->image == ''))
                                             <img class="signed_url" src="{{asset('assets\images\user-img.png')}}" style="height: 50px;width:50px;" alt="">
                                             @else
-                                            <img class="signed_url"  src="{{App\Services\UploadImage::getExistsSignedUrl($item->image)}}" style="height: 50px;width:50px;cursor:pointer;" alt="" onclick="imageEnlarge(this.src)" >
+                                            <img class="signed_url"  src="{{App\Services\UploadImage::getExistsSignedUrl($item->image)}}" style="height: 50px;width:50px;cursor:pointer;border-radius:50%" alt="" onclick="imageEnlarge(this.src)" >
                                             @endif
                                             @if ($errors->has('profile'))
                                             <p class="arror_text">{{ $errors->first('profile') }}</p>
