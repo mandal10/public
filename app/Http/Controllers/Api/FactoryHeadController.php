@@ -1294,6 +1294,7 @@ class FactoryHeadController extends Controller
                                             'amount'            => $transactionDetail->amount ??'',
                                             'transaction_type'  => $transactionDetail->transaction_type  ??'',
                                             'date'              => $transactionDetail->created_at ??'', #Carbon::parse($transactionDetail->created_at)->format('Y-m-d') ??'',
+                                            'item_no'           => $transactionDetail->getOrderItemDetails->item_no ??'',
                                          ];
             }
 

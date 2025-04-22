@@ -72,7 +72,7 @@
                                             @if(isset($customer) && ($customer->avtar == null || $customer->avtar == ''))
                                                 No Image
                                             @else
-                                            <img class="signed_url"  src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}" style="height: 50px;width:50px;" alt="">
+                                            <img class="signed_url"  src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}" style="height: 50px;width:50px;border-radius:50%" alt="">
                                             @endif
                                             @if ($errors->has('profile'))
                                             <p class="arror_text">{{ $errors->first('profile') }}</p>

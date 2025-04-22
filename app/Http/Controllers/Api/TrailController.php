@@ -819,7 +819,12 @@ class TrailController extends Controller
 
                             #Update received date from alterman 
                             $this->orderDetail->whereId($getItemDetails->item_id)->update(['received_from_alteration'=>Carbon::now()]);
-
+                            
+                            #Update Alter man Total Balance
+                            $getAltermanDetails = $this->user->whereId($getItemDetails->item->altration_assign_to)->first();
+                            $totalAltermanBalance = $getAltermanDetails->balance + $getItemDetails->item->altration_amount ??"";
+                            $getAltermanDetails->update(['balance'=>$totalAltermanBalance]);
+                            
                             return response()->json([
                                                         'status_code'        => $this->success_code,
                                                         'status'             => $this->success,
