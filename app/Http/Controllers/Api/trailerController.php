@@ -362,6 +362,7 @@ class trailerController extends Controller
                 'good_quality' => $query->item->good_quality  == '1' ? true : false,
                 'kachha_try' => $query->item->kacha_quality == '1' ? true : false,
                 'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
+                'garment_icon'      => isset($query->item->getGarments->image) ? getS3urls($query->item->getGarments->image) :"N/A",
                 'item_id'        => optional($query->item)->id ?? 'N/A',
                 'order_id' => optional($query->item)->order_id ?? 'N/A',
                 'order_no' => optional($query->item->getOrder)->order_no ?? 'N/A',
