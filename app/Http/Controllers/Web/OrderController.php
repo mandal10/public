@@ -315,17 +315,7 @@ class OrderController extends Controller
                                                                                  
                 $salesman                = $this->user->firstWhere('id' ,$order->added_by); 
 
-                // $orderDetails            = $this->orderDetail->with('getGarments.lengthMeasurement')->where(['order_id' => $order->id])->get();
-                $orderDetails            = $this->orderDetail->join('orders','orders.id','=','order_details.order_id')
-                                                                ->join('measurment_details','measurment_details.customer_id','=','orders.customer_id')
-                                                                ->where(['order_details.order_id' => $order->id,'measurment_details.measurement_type'=>1])->groupBy('measurment_details.key')
-                                                                ->select([
-                                                                'order_details.*',
-                                                                'measurment_details.id as me_id','measurment_details.measurment_id','measurment_details.customer_id','measurment_details.measurement_type','measurment_details.order_id','measurment_details.key','measurment_details.value',
-                                                                'orders.id','orders.customer_id','orders.order_no'
-                                                            ])
-                                                          ->get();
-
+                $orderDetails            = $this->orderDetail->where(['order_id' => $order->id])->with('getOrder','getOrder.getCustomer.getLengthMeasurement','getGarments')->get();
                 $measurements            = $this->measurement->with('measurementDetail')
                                                                                     ->where('customer_id', $order->customer_id)
                                                                                     ->whereIn('measurment_type', [1, 2, 3])
