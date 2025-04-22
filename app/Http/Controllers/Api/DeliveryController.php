@@ -439,8 +439,9 @@ class DeliveryController extends Controller
             ];
             $aproveStatus = [
                 1 => 'Request to Inhouse',
-                2 => 'Confirm by Inhouse',
+                2 => 'approved by Inhouse',
                 3 => 'Received',
+                4 =>'Sent from trail'
             ];
 
             foreach ($orders as $order) {
@@ -1219,7 +1220,7 @@ class DeliveryController extends Controller
         Log::channel('Delivery')->info(" markCompleteDelivery Request: " . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
             'item_id' => 'required|exists:order_details,id',
-            'order_id' => 'required|exists:order,id',
+            'order_id' => 'required|exists:orders,id',
         ]);
 
         if ($validator->fails()) {
