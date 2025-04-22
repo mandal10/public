@@ -865,6 +865,7 @@ select {
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
+    border-radius: 50%;
 }
 
 .edit_image {
@@ -971,7 +972,7 @@ select {
 .td_Customer_image img {
     width: 35px;
     height: 35px;
-    border-radius: 7px;
+    border-radius: 50%;
     object-fit: cover;
     object-position: top;
 }
