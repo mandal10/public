@@ -311,6 +311,7 @@ class trailerController extends Controller
             //// trail audio**************************
             $audio = optional($query->item)->alteration_audio ?? null;
             if (isset($audio)) {
+                $audio = trim($audio, '"');
                 $audioUrl = isset($audio) ? getS3urls($audio) : null;
             } else {
                 $audioUrl = null;
