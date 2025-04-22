@@ -124,6 +124,7 @@ class AlterationController extends Controller
                 'customer_name'  => optional($query->customer)->name ?? 'N/A',
                 // 'customer_photo' => $customerPhoto,
                 'item_name'      => optional($query->item->getGarments)->name ?? 'N/A',
+                'garment_icon'      => isset($query->item->getGarments->image) ? getS3urls($query->item->getGarments->image) :"N/A",
                 'item_id'        => optional($query->item)->id ?? 'N/A',
                 'order_id' => optional($query->item)->order_id ?? 'N/A',
                 'order_no' => optional($query->item->getOrder)->order_no ?? 'N/A',
