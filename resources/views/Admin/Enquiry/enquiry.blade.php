@@ -24,7 +24,7 @@
                                                     <th scope="col">User Role</th>
                                                     <th scope="col">Created Date</th>
                                                     <th scope="col">Enquiry Status</th>
-                                                    <th scope="col">Enquiry Image</th>
+                                                    <th scope="col" style="width: 193px;min-width: 193px;">Enquiry Image</th>
                                                     <th scope="col">Voice Note</th>
                                                 </tr>
                                             </thead>

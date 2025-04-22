@@ -1155,6 +1155,10 @@ i.fas.fa-pencil-alt {
     font-weight: bold;
     padding-left: 20px;
 }
+.set_img{
+    row-gap: 10px !important;
+    flex-wrap: wrap !important;
+}
 
 .upper_size_box {
     display: flex;
