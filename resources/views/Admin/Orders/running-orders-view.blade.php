@@ -369,7 +369,9 @@
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Item Length(In metre)</p>
                                                                     <p class="item_Shirt">
-                                                                        {{ isset($item->value) ? $item->value : '' }}</p>
+                                                                        {{ $item->getOrder->getCustomer->getLengthMeasurement 
+                                                                            ? $item->getOrder->getCustomer->getLengthMeasurement->firstWhere('key', $item->getGarments->name)?->value 
+                                                                            : '0' }}</p>
                                                                 </div>
                                                             </div>
                                                             <div class=" upload_Garment_image">
