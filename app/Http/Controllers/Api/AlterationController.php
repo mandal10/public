@@ -109,6 +109,7 @@ class AlterationController extends Controller
 
             //// trail audio**************************
             $audio = optional($query->item)->alteration_audio ?? null;
+            dd($audio);
             if(isset($audio)){
                 $audioUrl = isset($audio) ? getS3urls($audio) : null;
             }else{
