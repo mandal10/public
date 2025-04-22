@@ -1436,7 +1436,7 @@ class FactoryHeadController extends Controller
     public function getFactoryHeadAllGramentListByOrder(Request $request)
     {
         try{
-            $getItemByGarment = $this->orderItemStatus->selectRaw('order_details.garment_type, COUNT(*) as item_count,garments.name as garment_name,garments.image as image,order_details.delivery_date,garments.id')->join('order_details','order_details.id','=','order_item_statuses.item_id')->join('garments','garments.id','=','order_details.garment_type')->where('order_item_statuses.factory_head_status','<=','3')->whereNull('order_details.assign_to')->groupBy('order_details.garment_type');
+            $getItemByGarment = $this->orderItemStatus->selectRaw('order_details.garment_type, COUNT(*) as item_count,garments.name as garment_name,garments.image as image,order_details.delivery_date,garments.id')->join('order_details','order_details.id','=','order_item_statuses.item_id')->join('garments','garments.id','=','order_details.garment_type')->where('order_item_statuses.factory_head_status','<','3')->whereNull('order_details.assign_to')->groupBy('order_details.garment_type');
         
                     $startDate = $request->from;
                     $endDate = $request->to;
@@ -1484,7 +1484,7 @@ class FactoryHeadController extends Controller
     public function getOrderItemByGramentType(Request $request)
     {
         try{
-            $getOrderQuery = $this->orderDetail->select('order_details.*','order_item_statuses.*')->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')->where('order_details.garment_type',$request->garment_id)->where('order_item_statuses.factory_head_status','<=','3')->latest('order_details.created_at');
+            $getOrderQuery = $this->orderDetail->select('order_details.*','order_item_statuses.*')->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')->where('order_details.garment_type',$request->garment_id)->where('order_item_statuses.factory_head_status','<','3')->latest('order_details.created_at');
             
             $search = $request->search; 
             if($search){
