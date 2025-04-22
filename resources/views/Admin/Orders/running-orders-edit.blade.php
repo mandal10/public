@@ -460,18 +460,19 @@
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Good Quality</p>
                                                             <label class="switch_togal">
-                                                                <input class="switch_togal_input" id="good_quality-{{$index}}" onchange="checkBoxGood(this)" type="checkbox" name="orderItems[{{ $index }}][good_quality]"
-                                                                    @if (isset($item) && $item->quality == 1) checked @endif
+                                                                <input class="switch_togal_input" id="good_quality-{{$index}}" onclick="setCheckBoxValue(this)" value="{{isset($item) ? $item->good_quality : ''}}" type="checkbox" name="orderItems[{{ $index }}][good_quality]"
+                                                                    @if (isset($item) && $item->good_quality == 1) checked @endif
                                                                     >
                                                                 <span class="slider_togal round"></span>
+                                                                <input type="hidden" id="good_quality-{{$index}}-try" value="{{isset($item) ? $item->good_quality : ''}}"  name="orderItems[{{ $index }}][good_quality]">
                                                             </label>
                                                         </div>
                                                         @else
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Good Quality</p>
                                                             <label class="switch_togal">
-                                                                <input class="switch_togal_input" disabled id="good_quality-{{$index}}" onchange="checkBoxGood(this)" type="checkbox" name="orderItems[{{ $index }}][good_quality]"
-                                                                    @if (isset($item) && $item->quality == 1) checked @endif
+                                                                <input class="switch_togal_input" disabled id="good_quality-{{$index}}" value="{{isset($item) ? $item->good_quality : ''}}" type="checkbox" name="orderItems[{{ $index }}][good_quality]"
+                                                                    @if (isset($item) && $item->good_quality == 1) checked @endif
                                                                     >
                                                                 <span class="slider_togal round"></span>
                                                             </label>
@@ -482,18 +483,19 @@
                                                         <div class="item_name_box1 ">
                                                             <p class="item_name">Kacha Try</p>
                                                             <label class="switch_togal">
-                                                                <input class="switch_togal_input" id="kacha_quality-{{$index}}" type="checkbox" onchange="checkBoxKacha(this)" name="orderItems[{{ $index }}][kacha_quality]"
-                                                                    @if (isset($item) && $item->quality == 0) checked @endif
+                                                                <input class="switch_togal_input" id="kacha_quality-{{$index}}" value="{{isset($item) ? $item->kacha_quality : ''}}" type="checkbox" onclick="setCheckBoxValue(this)" name="orderItems[{{ $index }}][kacha_quality]"
+                                                                    @if (isset($item) && $item->kacha_quality == 1) checked @endif
                                                                     >
                                                                 <span class="slider_togal round"></span>
+                                                                <input type="hidden" id="kacha_quality-{{$index}}-try" value="{{isset($item) ? $item->kacha_quality : ''}}"  name="orderItems[{{ $index }}][kacha_quality]">
                                                             </label>
                                                         </div>
                                                         @else
                                                         <div class="item_name_box1 ">
                                                             <p class="item_name">Kacha Try</p>
                                                             <label class="switch_togal">
-                                                                <input class="switch_togal_input" disabled id="kacha_quality-{{$index}}" type="checkbox" onchange="checkBoxKacha(this)" name="orderItems[{{ $index }}][kacha_quality]"
-                                                                    @if (isset($item) && $item->quality == 0) checked @endif
+                                                                <input class="switch_togal_input" disabled id="kacha_quality-{{$index}}" value="{{isset($item) ? $item->kacha_quality : ''}}" type="checkbox"  name="orderItems[{{ $index }}][kacha_quality]"
+                                                                    @if (isset($item) && $item->kacha_quality == 1) checked @endif
                                                                     >
                                                                 <span class="slider_togal round"></span>
                                                             </label>
@@ -633,6 +635,21 @@
         });
     </script>
     <script>
+
+      function setCheckBoxValue(that)
+        {
+            if(that.checked)
+            {
+                let newGenId = (that.id).concat('-try');
+                let elemen = document.getElementById(newGenId);
+                elemen.value = 1;
+          }else{
+                let newId = (that.id).concat('-try');
+                let element = document.getElementById(newId);
+                element.value = 0;
+            }
+      }
+
         var gId = "good_quality-";
         var kId = "kacha_quality-";
         function checkBoxKacha(that)
