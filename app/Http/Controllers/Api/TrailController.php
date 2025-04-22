@@ -795,7 +795,7 @@ class TrailController extends Controller
                                                 ],$this->success_code);
                     }else if($getItemDetails->trail_status == 4){
                         
-                        #Only received from alteration when factory head set alter amount
+                        #received from alteration when factory head set alter amount
                         if($getItemDetails->item->altration_amount > 0){
 
                             #If trail status is 4 then received it from trail on scan qr
@@ -891,7 +891,7 @@ class TrailController extends Controller
                                                 'alteration_assign_date'        => Carbon::now()->format('Y-m-d') ??'',
                                                 'receiving_from_alteration_date'=> $request->receiving_from_alteration ??'',
                                                 'receive_status_from_alteration'=> 0 ??'',
-                                                'alteration_audio'              => $request->alteration_audio ?? Null,
+                                                'alteration_audio'              => $request->alteration_audio ??Null,
                                                 'alteration_images'             => $request->alteration_images ??Null,
                                             ]);
                     #Set trail status send to 4 for alteration 
