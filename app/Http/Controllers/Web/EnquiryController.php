@@ -61,7 +61,7 @@ class EnquiryController extends Controller
                 ->editColumn('enq_photo', function($row) {
                     if (isset($row->enq_photo) && !empty($row->enq_photo)) {
                         $images = json_decode($row->enq_photo, true);
-                        $imageHtml = '<div class="Trial_Image">';
+                        $imageHtml = '<div class="Trial_Image set_img">';
                         if(sizeof($images) > 0)
                         {
                             foreach ($images as $item) {
