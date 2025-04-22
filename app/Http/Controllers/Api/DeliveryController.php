@@ -439,7 +439,7 @@ class DeliveryController extends Controller
             ];
             $aproveStatus = [
                 1 => 'Request to Inhouse',
-                2 => 'approved by Inhouse',
+                2 => 'Approved by Inhouse',
                 3 => 'Received',
                 4 =>'Sent from trail'
             ];
