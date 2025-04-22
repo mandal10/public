@@ -287,7 +287,7 @@ class FactoryHeadReportController extends Controller
                    })
                    ->addColumn('action',function($row){
                     return '  <div class="table_view_icon">
-                                <a class="view_icon_table"
+                                <a class="view_icon_table" title="View"
                                     href="'. route('factory-head-tailor-report',[$row->slug]) .'">
                                     <img src="'. url('/assets/images/view-icon.svg') .'"
                                         alt="view-icon">
@@ -354,7 +354,7 @@ class FactoryHeadReportController extends Controller
                                                 })
                                                 ->addColumn('action',function($row){
                                                     return '  <div class="table_view_icon">
-                                                                    <a class="view_icon_table"
+                                                                    <a class="view_icon_table" title="View"
                                                                         href="'. route('factory-head-alteration-report',$row->slug) .'">
                                                                         <img src="'. url('/assets/images/view-icon.svg') .'"
                                                                             alt="view-icon">

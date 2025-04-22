@@ -194,7 +194,7 @@ class FabricSellingController extends Controller
                                 })
                                 ->addColumn ('action',function($row){
                                 return  '<div class="table_view_icon">
-                                            <a class="view_icon_table"
+                                            <a class="view_icon_table" title="View"
                                                 href="#">
                                                 <img src="'. url('/assets/images/printer.svg') .'"
                                                     alt="view-icon">

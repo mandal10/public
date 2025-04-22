@@ -109,7 +109,7 @@ class BillDashboard
             })
             ->addColumn('action',function($row){
                 return '<div class="table_view_icon">
-                                <a onclick="getPettyCash(\''.$row->slug.'\')">
+                                <a title="Edit" onclick="getPettyCash(\''.$row->slug.'\')">
                                     <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
                                 </a>
                             </div>

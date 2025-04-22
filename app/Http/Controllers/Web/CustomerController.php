@@ -93,10 +93,10 @@ class CustomerController extends Controller
                 })
                 ->addColumn ('action',function($row){
                     return '<div class="table_view_icon">
-                                <a class="view_icon_table" href="' . route('customer-all-order', ['id' => $row->slug]) . '">
+                                <a class="view_icon_table" title="View" href="' . route('customer-all-order', ['id' => $row->slug]) . '">
                                     <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
                                 </a>
-                                <a href="' . route('customer-profile', ['id' => $row->slug]) . '">
+                                <a title="Edit" href="' . route('customer-profile', ['id' => $row->slug]) . '">
                                     <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
                                 </a>
                             </div>
@@ -142,10 +142,10 @@ class CustomerController extends Controller
                     })
                     ->addColumn ('action',function($row){
                         return '<div class="table_view_icon">
-                                    <a class="view_icon_table" href="' . route('customer-view-order-detail', ['id' => $row->slug]) . '">
+                                    <a class="view_icon_table" title="View" href="' . route('customer-view-order-detail', ['id' => $row->slug]) . '">
                                         <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
                                     </a>
-                                    <a href="' . route('customer-edit-order-detail', ['id' => $row->slug]) . '">
+                                    <a title="Edit" href="' . route('customer-edit-order-detail', ['id' => $row->slug]) . '">
                                         <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
                                     </a>
                                 </div>

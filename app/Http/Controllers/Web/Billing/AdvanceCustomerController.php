@@ -319,7 +319,7 @@ class AdvanceCustomerController extends Controller
                    })
                     ->addColumn ('action',function($row){
                         return  '<div class="table_view_icon">
-                                <a title="Print Bill Detail" class="view_icon_table"
+                                <a title="Print Bill Detail" class="view_icon_table" title="View"
                                     onclick="openBillModal(\''.$row->getOrder->slug.'\')">
                                     <img src="'. url('/assets/images/printer.svg') .'"
                                         alt="view-icon">
@@ -759,7 +759,7 @@ class AdvanceCustomerController extends Controller
                                     return  '<div class="table_view_icon">
                                                     <a onclick="openPayModal('.addslashes($row->order_no).','.addslashes($row->total_payment).','.addslashes($row->t_paid_amount).','.addslashes($row->advance_payment).',\''.$row->slug.'\',\''.$row->salesman->name.'\')"
                                                         class="user_link mr-3"> Pay</a>
-                                                    <a class="view_icon_table"
+                                                    <a class="view_icon_table" title="View"
                                                         href="'. route('credit-bill-history-list',['id' => $row->slug]) .'">
                                                         <img src="'. url('/assets/images/view-icon.svg') .'"
                                                             alt="view-icon">
@@ -970,7 +970,7 @@ class AdvanceCustomerController extends Controller
                                     return  '<div class="table_view_icon">
                                                     <a onclick="openFabricPayModal('.addslashes($row->order_no).','.addslashes($row->total_amount).','.addslashes($row->t_paid_amount).',\''.$row->getSalesman->name.'\',\''.$row->slug.'\')"
                                                         class="user_link mr-3"> Pay</a>
-                                                    <a class="view_icon_table"
+                                                    <a class="view_icon_table" title="View"
                                                         href="'. route('fabric-selling-credit-bill-history-list',['id' => $row->slug]) .'">
                                                         <img src="'. url('/assets/images/view-icon.svg') .'"
                                                             alt="view-icon">

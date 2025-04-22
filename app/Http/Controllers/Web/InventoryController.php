@@ -76,10 +76,10 @@ class InventoryController extends Controller
                    })
                 ->addColumn ('action',function($row){
                     return '<div class="table_view_icon">
-                                <a class="view_icon_table" href="' . route('inventory-view', ['id' => $row->slug]) . '">
+                                <a class="view_icon_table" title="View" href="' . route('inventory-view', ['id' => $row->slug]) . '">
                                     <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
                                 </a>
-                                <a href="' . route('inventory-edit', ['id' => $row->slug]) . '">
+                                <a title="Edit" href="' . route('inventory-edit', ['id' => $row->slug]) . '">
                                     <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
                                 </a>
                             </div>

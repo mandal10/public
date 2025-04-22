@@ -61,7 +61,7 @@ class TransportController extends Controller
                    })
                    ->addColumn ('action',function($row){
                     return '<div class="table_view_icon">
-                                <a href="' . route('edit-transport', ['id' => $row->slug]) . '">
+                                <a title="Edit" href="' . route('edit-transport', ['id' => $row->slug]) . '">
                                     <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
                                 </a>
                             </div>
