@@ -77,14 +77,14 @@
                                         <label for="">Delivery Date</label>
                                         <input type="text" name="deliveryDate" id="deliveryDate"
                                             placeholder="Delivery Date" class="disabled_input"
-                                            value="{{ isset($order) ? $order->delivery_date : '' }}">
+                                            value="{{ isset($order) ? $order->delivery_date : '' }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Booking Date</label>
                                         <input type="text" name="bookingDate" id="bookingDate" placeholder="Booking Date"
-                                            class="disabled_input" value="{{ isset($order) ? $order->created_at : '' }}">
+                                            class="disabled_input" value="{{ isset($order) ? $order->created_at : '' }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -92,7 +92,7 @@
                                         <label for="">Stitching Price</label>
                                         <input type="text" name="stitching" id="stitching" placeholder="Stitching Price"
                                             class="disabled_input"
-                                            value="₹{{ isset($order) ? number_format($order->t_stiching_price,2) : 0 }}">
+                                            value="₹{{ isset($order) ? number_format($order->t_stiching_price,2) : 0 }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -100,7 +100,7 @@
                                         <label for="">Advance Amount</label>
                                         <input type="text" name="advance" id="advance" placeholder="Advance Amount"
                                             class="disabled_input"
-                                            value="₹{{ isset($order) ? number_format($order->advance_payment,2) : 0 }}">
+                                            value="₹{{ isset($order) ? number_format($order->advance_payment,2) : 0 }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
@@ -108,14 +108,14 @@
                                         <label for="">Extra Amount</label>
                                         <input type="text" name="extra" id="extra" placeholder="Extra Amount"
                                             class="disabled_input"
-                                            value="₹{{ isset($order) ? number_format($order->t_extra_amount,2) : 0 }}">
+                                            value="₹{{ isset($order) ? number_format($order->t_extra_amount,2) : 0 }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Total Amount</label>
                                         <input type="text" name="total" id="total" placeholder="Total Amount"
-                                            class="disabled_input" value="₹{{ isset($order) ? number_format($order->total_payment,2) : 0 }}">
+                                            class="disabled_input" value="₹{{ isset($order) ? number_format($order->total_payment,2) : 0 }}" readonly>
                                     </div>
                                 </div>
                                 {{-- <div class="col-md-12">
@@ -338,7 +338,7 @@
                                                                     <p class="item_name">Good Quality</p>
                                                                     <label class="switch_togal">
                                                                         <input class="switch_togal_input" type="checkbox"
-                                                                            @if (isset($item) && $item->quality == 1) checked @endif
+                                                                            @if (isset($item) && $item->good_quality == 1) checked @endif
                                                                             disabled>
                                                                         <span class="slider_togal round"></span>
                                                                     </label>
@@ -347,7 +347,7 @@
                                                                     <p class="item_name">Kacha Try</p>
                                                                     <label class="switch_togal">
                                                                         <input class="switch_togal_input" type="checkbox"
-                                                                            @if (isset($item) && $item->quality == 0) checked @endif
+                                                                            @if (isset($item) && $item->kacha_quality == 1) checked @endif
                                                                             disabled>
                                                                         <span class="slider_togal round"></span>
                                                                     </label>
@@ -355,7 +355,9 @@
                                                                 <div class="item_name_box1">
                                                                     <p class="item_name">Item Length(In metre)</p>
                                                                     <p class="item_Shirt">
-                                                                        {{ isset($item->getGarments->lengthMeasurement) ? $item->getGarments->lengthMeasurement->value : '' }}</p>
+                                                                        {{ $item->getOrder->getCustomer->getLengthMeasurement 
+                                                                            ? $item->getOrder->getCustomer->getLengthMeasurement->firstWhere('key', $item->getGarments->name)?->value 
+                                                                            : '0' }}</p>
                                                                 </div>
                                                             </div>
                                                             <div class=" upload_Garment_image">

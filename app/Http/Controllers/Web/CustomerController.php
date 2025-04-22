@@ -362,6 +362,7 @@ class CustomerController extends Controller
 
          
                 // Update order items
+                // dd($request->orderItems);
                 if (isset($request->orderItems) && sizeof($request->orderItems) > 0) {
                     foreach ($request->orderItems as $item) {
                         $orderItems = $this->orderDetail->firstWhere('slug', $item['slug']); 
@@ -383,7 +384,9 @@ class CustomerController extends Controller
                             'embroidery_amount' => $item['embroidery_amount'] ?? $orderItems->embroidery_amount,
                             'qty'               => $item['qty'] ?? $orderItems->qty,
                             'buttons'           => $item['buttons'] ?? $orderItems->buttons,
-                            'quality'           => isset($item['good_quality']) ? 1 : 0,
+                            // 'quality'           => isset($item['good_quality']) ? 1 : 0,
+                            'good_quality'      => $item['good_quality'] ?? 0,
+                            'kacha_quality'     => $item['kacha_quality'] ?? 0,
                             'extra_amount'      => $item['extra_amount'] ?? $orderItems->orderItems,
                             'total_amount'      => ($item['embroidery_amount'] + $item['stitching_amount'] + $item['extra_amount'] + $orderItems->fabric_amount) * $item['qty'],
                         ];
