@@ -355,7 +355,7 @@
                                                                     <p class="item_name">Good Quality</p>
                                                                     <label class="switch_togal">
                                                                         <input class="switch_togal_input" type="checkbox"
-                                                                            @if (isset($item) && $item->quality == 1) checked @endif
+                                                                            @if (isset($item) && $item->good_quality == 1) checked @endif
                                                                             disabled>
                                                                         <span class="slider_togal round"></span>
                                                                     </label>
@@ -364,7 +364,7 @@
                                                                     <p class="item_name">Kacha Try</p>
                                                                     <label class="switch_togal">
                                                                         <input class="switch_togal_input" type="checkbox"
-                                                                            @if (isset($item) && $item->quality == 0) checked @endif
+                                                                            @if (isset($item) && $item->kacha_quality == 1) checked @endif
                                                                             disabled>
                                                                         <span class="slider_togal round"></span>
                                                                     </label>
