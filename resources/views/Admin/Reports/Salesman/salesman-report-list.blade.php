@@ -128,15 +128,15 @@
                 dom: 'lBfrtip',
                 buttons: [{
                     extend: 'pdf',
-                    title: 'Order Report',
-                    filename: 'Inventory'
+                    title: 'Salesman Report',
+                    filename: 'Salesman Report'
                 }, {
                     extend: 'excel',
-                    title: 'Order Report',
-                    filename: 'Inventory'
+                    title: 'Salesman Report',
+                    filename: 'Salesman Report'
                 }, {
                     extend: 'csv',
-                    filename: 'Order'
+                    filename: 'Salesman Report'
                 }],
            });
         });

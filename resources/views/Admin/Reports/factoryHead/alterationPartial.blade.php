@@ -95,15 +95,15 @@
             dom: 'lBfrtip',
             buttons: [{
                 extend: 'pdf',
-                title: 'Factory Head Tailor Report',
-                filename: 'Factory Head Tailor Report'
+                title: 'Factory Head Report',
+                filename: 'Factory Head Report'
             }, {
                 extend: 'excel',
-                title: 'Factory Head Tailor Report',
-                filename: 'Factory Head Tailor Report'
+                title: 'Factory Head Report',
+                filename: 'Factory Head Report'
             }, {
                 extend: 'csv',
-                filename: 'Factory Head Tailor Report'
+                filename: 'Factory Head Report'
             }],
        });
     });
