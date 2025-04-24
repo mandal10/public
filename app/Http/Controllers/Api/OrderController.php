@@ -816,36 +816,37 @@ class OrderController extends Controller
         try{
             $getGarmentPreparationTime = $this->garmentPreparationTime->whereId($garmentId)->first();
             if(!empty($getGarmentPreparationTime)){
-                if($getGarmentPreparationTime->status == 1){
+                // if($getGarmentPreparationTime->status == 1){
                     
                     return response()->json([
                                                 'status_code'        => $this->success_code,
                                                 'status'             => $this->success,
                                                 'message'            => 'Delivery date fetched successfully.', 
-                                                'data'               => Carbon::parse(Carbon::createFromFormat('Y-m-d',$getGarmentPreparationTime->till_booked_date)->addDay())->format('Y-m-d') ??'',
+                                                #'data'              => Carbon::parse(Carbon::createFromFormat('Y-m-d',$getGarmentPreparationTime->till_booked_date)->addDay())->format('Y-m-d') ??'',
+                                                'data'               => $getGarmentPreparationTime->till_booked_date ??'',
                                             ],$this->success_code);
-                }else{
+                // }else{
                 
-                    $getGarmentOrderDetail = $this->orderDetail->where('garment_type',$garmentId)->where('status','!=',0)->count();
+                //     $getGarmentOrderDetail = $this->orderDetail->where('garment_type',$garmentId)->where('status','!=',0)->count();
                     
-                    $getGarmentPrepartionPerDay = $getGarmentPreparationTime->total_garment ?? 1;
+                //     $getGarmentPrepartionPerDay = $getGarmentPreparationTime->total_garment ?? 1;
                     
                     
-                    #If no. of order is less then per day preparation
-                    if($getGarmentPrepartionPerDay > $getGarmentOrderDetail){
-                       $deliveryDate = Carbon::parse(Carbon::now())->format('Y-m-d');
-                    }else{
-                        $perDayOrder = $getGarmentOrderDetail/$getGarmentPrepartionPerDay ?? 1;
-                        $deliveryDate = Carbon::parse(Carbon::now()->addDay(floor($perDayOrder)))->format('Y-m-d');
-                    }
+                //     #If no. of order is less then per day preparation
+                //     if($getGarmentPrepartionPerDay > $getGarmentOrderDetail){
+                //        $deliveryDate = Carbon::parse(Carbon::now())->format('Y-m-d');
+                //     }else{
+                //         $perDayOrder = $getGarmentOrderDetail/$getGarmentPrepartionPerDay ?? 1;
+                //         $deliveryDate = Carbon::parse(Carbon::now()->addDay(floor($perDayOrder)))->format('Y-m-d');
+                //     }
                     
-                    return response()->json([
-                                                'status_code'        => $this->success_code,
-                                                'status'             => $this->success,
-                                                'message'            => 'Delivery date fetched successfully.', 
-                                                'data'               => $deliveryDate,
-                                            ],$this->success_code);
-                }
+                //     return response()->json([
+                //                                 'status_code'        => $this->success_code,
+                //                                 'status'             => $this->success,
+                //                                 'message'            => 'Delivery date fetched successfully.', 
+                //                                 'data'               => $deliveryDate,
+                //                             ],$this->success_code);
+                // }
                 
             }else{
                 return response()->json([
