@@ -18,6 +18,7 @@
                         <div class="heading_box">
                             <h1>Cash Listing</h1>
                         </div>
+                        {{-- <button onclick="printElement()" style="background-color: #e11b1b !important">PDF</button> --}}
                         <div class="row mb-3">
                             <div class="col-md-6 col-lg-4 col-sm-6 col-12 col-xl-3">
                                 <div class="billing_cash_box">
@@ -76,6 +77,11 @@
             </div>
         </div>
     </section>
+    {{-- <script>
+        function printElement() {
+          window.print();
+      }
+    </script> --}}
     <script>
         $(document).ready(function(){
         renderPartialView();

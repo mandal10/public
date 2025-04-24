@@ -72,7 +72,7 @@
                                             @if(isset($customer) && ($customer->avtar == null || $customer->avtar == ''))
                                                 No Image
                                             @else
-                                            <img class="signed_url"  src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}" style="height: 50px;width:50px;border-radius:50%" alt="">
+                                            <img class="signed_url" onclick="imageEnlarge(this.src)"  src="{{App\Services\UploadImage::getExistsSignedUrl($customer->avtar)}}" style="height: 50px;width:50px;border-radius:50%;cursor:pointer" alt="">
                                             @endif
                                             @if ($errors->has('profile'))
                                             <p class="arror_text">{{ $errors->first('profile') }}</p>
@@ -94,7 +94,21 @@
                 </div>
             </div>
         </div>
+        <button id="openImageEnlarge" data-toggle="modal" data-target="#imageModal" class="d-none"></button>
+        <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg popup_img">
+                <img id="modalImage"  src="" style="max-width: 100%; max-height: 80vh;">
+            </div>
+        </div>
     </section>
+    <script>
+          function imageEnlarge(src)
+        {
+            $("#modalImage").attr("src",src);
+            $("#openImageEnlarge").click();
+        }
+       </script>
+    </script>
     <script type="text/javascript" charset="utf-8">
         function preview(that) {
          $("#frame").css("display", "block");
