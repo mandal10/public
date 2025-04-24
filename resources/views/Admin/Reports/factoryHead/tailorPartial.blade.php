@@ -2,15 +2,16 @@
     <div class="col-md-12">
         <div class="table-responsive">
             <table class="table data-table">
-                <thead class="table_thead">
+                <thead class="table_thead table_th_space">
                     <tr>
                         <th class="SN_no" scope="col">S.No.</th>
                         <th scope="col">Tailor Name</th>
                         <th scope="col">Article Quantity</th>
                         <th scope="col">Tot.Stich Amount</th>
-                        <th scope="col">Tot.Extra Amount</th>
-                        <th scope="col">Tot.Advance Amount</th>
+                        <th scope="col" style="min-width: 190px !important;">Tot.Tailor Extra Amount</th>
+                        <th scope="col" style="min-width: 190px !important;">Tot.Article Extra Amount</th>
                         <th scope="col">Total Amount</th>
+                        <th scope="col">Tot.Advance Amount</th>
                         <th scope="col">Amount to be Paid</th>
                         <th scope="col">Action</th>
                     </tr>
@@ -25,6 +26,7 @@
                         <th scope="col" id="quan" style="color: white"></th>
                         <th scope="col" id="total_stich" style="color: white"></th>
                         <th scope="col" id="total_extra" style="color: white"></th>
+                        <th scope="col" id="total_article_amount" style="color: white"></th>
                         <th scope="col" id="total_advance" style="color: white"></th>
                         <th scope="col" id="total_amount" style="color: white"></th>
                         <th scope="col" id="total_due" style="color: white"></th>
@@ -84,10 +86,13 @@
                    "data": "extra_amount"
                },
                {
-                   "data": "t_advance_amount"
+                    "data" : "t_article_extra_amount"
                },
                {
                    "data": "t_amount"
+               },
+               {
+                   "data": "t_advance_amount"
                },
                {
                    "data": "balance"
@@ -103,6 +108,7 @@
             $("#total_advance").html(" ₹" +settings.json.totalAdvanceAmount);
             $("#total_due").html(" ₹" +settings.json.totalBalanceAmount);
             $("#total_amount").html(" ₹" +settings.json.t_amount);
+            $("#total_article_amount").html(" ₹" +settings.json.totalExtraArticleAmount);
     
              },
             dom: 'lBfrtip',
