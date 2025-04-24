@@ -141,9 +141,9 @@
                                         Delayed Order
                                     </a>
                                 </li>
-                                <li class="">
+                                {{-- <li class="">
                                     <a href="#" id="reportListing9">Alteration</a>
-                                </li>
+                                </li> --}}
                                 <li class="">
                                     <a href="{{ route('item-track-report') }}" id="reportListing10"
                                         class="{{ route::is('item-track-report') || route::is('item-track-report-order-details') || route::is('item-track-report-history') ? 'active' : '' }}">
