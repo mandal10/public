@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Tailor;
 use App\Services\LogServices;
+use App\Trait\StatusTrait;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 
 class TailorController extends Controller
 {
+    use StatusTrait;
      # Bind Tailor Model
      protected $tailor;
 
@@ -40,6 +42,15 @@ class TailorController extends Controller
              }
              if ($request->ajax()) {
                  $garments = DataTables::of($tailorData) 
+                 ->editColumn('avtar', function($row) {
+                                if(!empty($row->avtar))
+                                {
+                                    $avatarUrl = $this->imageBaseurl.$row->avtar;
+                                   return  '<img src="'.$avatarUrl.'" alt="Avatar" onclick="imageEnlarge(this.src)" class="img-fluid" style="width: 40px; height: 40px;border-radius: 50%;cursor:pointer"/>';
+                                }else{
+                                    return false;
+                                }
+                            })
                      ->addColumn('status', function($row) {
                       return '<label class="switch_togal">
                                          <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
@@ -49,11 +60,12 @@ class TailorController extends Controller
                      ->addColumn ('action',function($row){
                          return '<div class="table_view_icon">
                                      <a title="Edit" class="view_icon_table" title="View" onclick="addExtraAmount(\''.$row->slug.'\',\''.$row->extra_amount.'\')">
-                                         <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+                                      <i style="color:black;cursor:pointer;" class="fas fa-rupee-sign"></i>
+
                                      </a>
                                  </div>';
                      })
-                     ->rawColumns(['status','action'])
+                     ->rawColumns(['status','action','avtar'])
                      ->make(true);
                  return $garments;
              }

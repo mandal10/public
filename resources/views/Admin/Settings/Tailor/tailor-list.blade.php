@@ -36,10 +36,12 @@
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
+                                                    <th scope="col">Profile Image</th>
                                                     <th scope="col">Name</th>
                                                     <th scope="col">Mobile No.</th>
                                                     <th scope="col">Aadhar Number</th>
                                                     <th scope="col">PAN Number</th>
+                                                    <th scope="col">Machine Number</th>
                                                     <th scope="col">Extra Amount </th>
                                                     <th scope="col">Status</th>
                                                     <th scope="col">Action</th>
@@ -55,6 +57,15 @@
                     </div>
                 </div>
             </div>
+
+            {{-- image enlarge --}}
+            <button id="openImageEnlarge" data-toggle="modal" data-target="#imageModal" class="d-none"></button>
+            <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg popup_img">
+                    <img id="modalImage"  src="" style="max-width: 100%; max-height: 80vh;">
+                </div>
+            </div>
+
             <button data-toggle="modal" data-target="#orderDeleteModal" id="callModal" style="display:none;"></button>
             <div class="modal" id="orderDeleteModal">
                 <div class="modal-dialog modal-dialog-centered">
@@ -124,6 +135,9 @@
                        }
                    },
                    {
+                       "data": "avtar"
+                   },
+                   {
                        "data": "name"
                    },
                    {
@@ -134,6 +148,9 @@
                    },
                    {
                        "data": "pan"
+                   },
+                   {
+                        "data" : "machine_no"
                    },
                    {
                        "data": "extra_amount"
@@ -185,4 +202,11 @@
                 $("#callModal").click();
            }
         </script>
+         <script>
+            function imageEnlarge(src)
+            {
+                $("#modalImage").attr("src",src);
+                $("#openImageEnlarge").click();
+            }
+           </script>
 @endsection
