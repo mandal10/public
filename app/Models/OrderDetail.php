@@ -156,6 +156,14 @@ class OrderDetail extends Model
     {
         return $this->belongsTo(Tailor::class,'assign_to','id');
     }
+
+    /**
+     * @method helps to define relation between order item id and its tailor incentive
+     */
+    public function tailorIncentive():HasOne
+    {
+        return $this->hasOne(Incentive::class,'order_detail_id','id')->where(['type' => 1 ,'transaction_type' => 1]);
+    }
     
     /**
      * @method  Get Altration information
