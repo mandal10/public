@@ -216,7 +216,6 @@ class InhouseController extends Controller
                             //         "variables"=>[$checkStatus->customer->name,$totalItem->order_no],
                             // ]);
                         }
-                        dd($resp);
                         #Create Notification History when item recieved by inhouse which was assigned by qc
                         $this->notificationHistoryServices->receivedByInhouse($checkStatus->order_id,$checkStatus->item_id);
 
