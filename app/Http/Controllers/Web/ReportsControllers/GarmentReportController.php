@@ -107,6 +107,13 @@ class GarmentReportController extends Controller
     {
         try{
            $allItems =  $this->orderItemStatus->with('customer','item','ordersdetail','item.getGarments')->whereBetween('item_current_status',[1,7]);
+           if(isset($request->fromDate) && isset($request->toDate))
+           {
+                $allItems = $allItems->whereHas('item',function($query) use($request){
+                                                    $query->whereDate('delivery_date','>=',$request->fromDate)
+                                                        ->whereDate('delivery_date','<=',$request->toDate);
+                                                });
+           }
            if($request->ajax())
            {
                $allItemsAre =  DataTables::of($allItems)

@@ -38,11 +38,11 @@
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
-                                                    <th scope="col">Delivery Date</th>
-                                                    <th scope="col">Customer ID</th>
-                                                    <th scope="col">Order No.</th>
+                                                    <th scope="col" >Delivery Date <img src="{{ asset('assets/images/up-down.png') }}" alt="Sort Icon" style="width:10px; height:auto;margin-left:2px;"></th>
+                                                    <th scope="col">Customer ID <img src="{{ asset('assets/images/up-down.png') }}" alt="Sort Icon" style="width:10px; height:auto;margin-left:2px;"></th>
+                                                    <th scope="col">Order No. <img src="{{ asset('assets/images/up-down.png') }}" alt="Sort Icon" style="width:10px; height:auto;margin-left:2px;"></th>
                                                     <th scope="col">Customer Name</th>
-                                                    <th scope="col">Garment Name</th>
+                                                    <th scope="col">Garment Name <img src="{{ asset('assets/images/up-down.png') }}" alt="Sort Icon" style="width:10px; height:auto;margin-left:2px;"></th>
                                                     <th scope="col">Current Position</th>
                                                 </tr>
                                             </thead>
@@ -60,76 +60,100 @@
         </div>
     </section>
     @include('Admin.Reports.partialScript')   
-    <script>
-        var table;
-        $(document).ready(function() {
-            var fromDate;
-            var toDate;
-            $('#sendDate').on('click', function(e) {
-                e.preventDefault();
-                fromDate = $("#fromDate").val();
-                toDate   = $("#toDate").val();
-                table.draw();
-            });
-        table = new $('.data-table').DataTable({
-               "processing": true,
-               "serverSide": true,
-               "ordering": false,
-               "stateSave": true,
-               "bLengthChange": true,
-               "searching": false, 
-               "info": true,
-               "language": {
-                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
-               },
-               ajax: {
-                   url: "{{route('garments-in-process')}}",
-                   data: function(d) {
-                        d.fromDate = fromDate;
-                        d.toDate   = toDate;
-                    },
-               },
-               "columns": [{
-                       "data": "id",
-                       "render":function(data, type, row, meta)
-                      {
-                        return meta.settings._iDisplayStart + meta.row + 1;
-                      }
-                   },
-                   {
-                       "data"  : "delivery_date"
-                   },
-                   {
-                       "data"  : "customer_id"
-                   },
-                   {
-                        "data" : "order_no"
-                   },
-                   {
-                       "data"  : "customer_name"
-                   },
-                   {
-                       "data"  : "garment_name"
-                   },
-                   {
-                        "data" : "current_status"
-                   }
-               ],  
-                dom: 'lBfrtip',
-                buttons: [{
-                    extend: 'pdf',
-                    title: 'Garment In Process For Date Of Delivery From 24-12-2025 To 24-12-2025',
-                    filename: 'Garment In Process Report'
-                }, {
-                    extend: 'excel',
-                    title: 'Garment In Process For Date Of Delivery From 24-12-2025 To 24-12-2025',
-                    filename: 'Garment In Process Report'
-                }, {
-                    extend: 'csv',
-                    title: 'Garment In Process For Date Of Delivery From 24-12-2025 To 24-12-2025',
-                    filename: 'Garment In Process Report'
-                }],
-           });
+    
+   <script>
+    var table;
+    $(document).ready(function() {
+        var fromDate;
+        var toDate;
+
+        $('#sendDate').on('click', function(e) {
+            e.preventDefault();
+            fromDate = $("#fromDate").val();
+            toDate   = $("#toDate").val();
+            table.draw();
         });
-   </script>
+
+        table = $('.data-table').DataTable({
+            processing: true,
+            serverSide: true,
+            ordering: true, // Enable ordering globally
+            stateSave: true,
+            bLengthChange: true,
+            searching: false,
+            info: true,
+            language: {
+                processing: '<i class="fa fa-spinner" aria-hidden="true"></i>',
+            },
+            ajax: {
+                url: "{{route('garments-in-process')}}",
+                data: function(d) {
+                    d.fromDate = fromDate;
+                    d.toDate   = toDate;
+                },
+            },
+            columns: [
+                {
+                    data: "id",
+                    orderable: true, // sorting enabled
+                    render: function(data, type, row, meta) {
+                        return meta.settings._iDisplayStart + meta.row + 1;
+                    }
+                },
+                {
+                    data: "delivery_date",
+                    name : "item.delivery_date",
+                    orderable: true 
+                },
+                {
+                    data: "customer_id",
+                    orderable: true 
+                },
+                {
+                    data: "order_no",
+                    name : "ordersdetail.order_no",
+                    orderable: true
+                },
+                {
+                    data: "customer_name",
+                    orderable: false
+                },
+                {
+                    data: "garment_name",
+                    name : "item.getGarments.name",
+                    orderable:true
+                },
+                {
+                    data: "current_status",
+                    orderable: false
+                }
+            ],
+            dom: 'lBfrtip',
+            buttons: [
+                {
+                    extend: 'pdf',
+                    title: function() {
+                        return 'Garment In Process For Date Of Delivery From ' + (fromDate || '____') + ' To ' + (toDate || '____');
+                    },
+                    filename: 'Garment_In_Process_Report'
+                },
+                {
+                    extend: 'excel',
+                    title: function() {
+                        return 'Garment In Process For Date Of Delivery From ' + (fromDate || '____') + ' To ' + (toDate || '____');
+                    },
+                    filename: 'Garment_In_Process_Report'
+                },
+                {
+                    extend: 'csv',
+                    title: function() {
+                        return 'Garment In Process For Date Of Delivery From ' + (fromDate || '____') + ' To ' + (toDate || '____');
+                    },
+                    filename: 'Garment_In_Process_Report'
+                }
+            ]
+        });
+    });
+</script>
+
 @endsection
