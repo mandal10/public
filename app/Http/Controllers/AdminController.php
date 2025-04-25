@@ -103,7 +103,7 @@ class AdminController extends Controller
             $numb[] = $number->customer->contact;
         }
         $string = implode(',', $numb);
-      $response =   whatsappSeandMessage($string,'1849310088944873');
+        $response =   whatsappSeandMessage($string, '1849310088944873');
         return $response;
     }
 }
