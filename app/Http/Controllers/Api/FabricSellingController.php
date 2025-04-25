@@ -226,21 +226,24 @@ class FabricSellingController extends Controller
     public function getFabricSellingDetail($fabricSellingId)
     {
         try{
-            $getFabricSellingDetails = $this->fabricSelling->select('id','order_no','customer_id','total_amount','total_item','created_at')->whereId($fabricSellingId)->first();
+            $getFabricSellingDetails = $this->fabricSelling->select('id','order_no','customer_id','credit_coupon','credit_coupon_amount','payment_status','total_amount','total_item','created_at')->whereId($fabricSellingId)->first();
             $fabricOrderDetail = [];
             if(!empty($getFabricSellingDetails)){
 
                 #Get Payment details
                 $getTotalPayment = $this->payment->select('id','fabric_selling_order_id','paid_amount')->where('fabric_selling_order_id',$fabricSellingId)->get();
                 $fabricOrderDetail = [
-                                        'id'            => $getFabricSellingDetails->id ??'',
-                                        'order_no'      => $getFabricSellingDetails->order_no ??'',
-                                        'customer_name' => $getFabricSellingDetails->customer->name ??'',
-                                        'contact'       => $getFabricSellingDetails->customer->contact ??'',
-                                        'total_amount'  => $getFabricSellingDetails->total_amount ??'',
-                                        'paid_amount'   => $getTotalPayment->sum('paid_amount') ?? '',
-                                        'total_item'    => $getFabricSellingDetails->total_item ??'',
-                                        'booking_date'  => Carbon::parse($getFabricSellingDetails->created_at)->format('Y-m-d') ??'',
+                                        'id'                    => $getFabricSellingDetails->id ??'',
+                                        'order_no'              => $getFabricSellingDetails->order_no ??'',
+                                        'customer_name'         => $getFabricSellingDetails->customer->name ??'',
+                                        'contact'               => $getFabricSellingDetails->customer->contact ??'',
+                                        'total_amount'          => $getFabricSellingDetails->total_amount ??'',
+                                        'paid_amount'           => $getTotalPayment->sum('paid_amount') ?? '',
+                                        'total_item'            => $getFabricSellingDetails->total_item ??'',
+                                        'booking_date'          => Carbon::parse($getFabricSellingDetails->created_at)->format('Y-m-d') ??'',
+                                        'payment_status'        => $getFabricSellingDetails->payment_status??'',
+                                        'credit_coupon'         => $getFabricSellingDetails->credit_coupon??'',
+                                        'credit_coupon_amount'  => $getFabricSellingDetails->credit_coupon_amount??'',
                                        ];
             }
             return response()->json([
