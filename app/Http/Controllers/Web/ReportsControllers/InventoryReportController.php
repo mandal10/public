@@ -51,7 +51,7 @@ class InventoryReportController extends Controller
                 $inventoryReport = DataTables::of($items)
                 ->addColumn ('action',function($row){
                 return '<div class="table_view_icon">
-                            <a class="view_icon_table" href="' . route('inventory-report-list', ['id' => $row->slug]) . '">
+                            <a class="view_icon_table" title="View" href="' . route('inventory-report-list', ['id' => $row->slug]) . '">
                                 <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
                             </a>
                         </div>
@@ -90,7 +90,7 @@ class InventoryReportController extends Controller
                 $inventoryReport = DataTables::of($getAllInventoryRecord)
                 ->addColumn ('action',function($row){
                 return '<div class="table_view_icon">
-                            <a class="view_icon_table" href="' . route('inventory-report-fabric-list', ['id' => $row->slug]) . '">
+                            <a class="view_icon_table" title="View" href="' . route('inventory-report-fabric-list', ['id' => $row->slug]) . '">
                                 <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
                             </a>
                         </div>';

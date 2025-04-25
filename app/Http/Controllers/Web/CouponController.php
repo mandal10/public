@@ -63,7 +63,7 @@ class CouponController extends Controller
                 ->addColumn('total_used',function($row){
                     $totalUsedCoupon = $this->order->where('discount_coupon',$row->coupon_code)->count();
                         return $totalUsedCoupon .' Used'. 
-                        '<a class="view_icon_table mr-0 ml-1"
+                        '<a class="view_icon_table mr-0 ml-1" title="View"
                             href="'. route('coupon-used-list',['id' => $row->slug]) .'">
                             <img src="'. url('/assets/images/view-icon.svg') .'"
                                 alt="view-icon"></a>';
@@ -76,7 +76,7 @@ class CouponController extends Controller
                    })
                 ->addColumn ('action',function($row){
                     return '<div class="table_view_icon">
-                                <a href="' . route('coupon-edit', ['id' => $row->slug]) . '">
+                                <a title="Edit" href="' . route('coupon-edit', ['id' => $row->slug]) . '">
                                     <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
                                 </a>
                             </div>

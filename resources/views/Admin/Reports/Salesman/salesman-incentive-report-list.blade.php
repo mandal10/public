@@ -123,15 +123,15 @@
                 dom: 'lBfrtip',
                 buttons: [{
                     extend: 'pdf',
-                    title: 'Order Report',
-                    filename: 'Inventory'
+                    title: 'Salesman Incentive Report',
+                    filename: 'Salesman Incentive Report'
                 }, {
                     extend: 'excel',
-                    title: 'Order Report',
-                    filename: 'Inventory'
+                    title: 'Salesman Incentive Report',
+                    filename: 'Salesman Incentive Report'
                 }, {
                     extend: 'csv',
-                    filename: 'Order'
+                    filename: 'Salesman Incentive Report'
                 }],
            });
         });

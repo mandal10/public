@@ -112,18 +112,18 @@ class OrderController extends Controller
                         if($row->status == 1)
                         {
                         return  '<div class="table_view_icon">
-                                    <a class="view_icon_table" href="' . route('complete-order-view',['id' => $row->slug]) . '">
+                                    <a class="view_icon_table"  title="View" href="' . route('complete-order-view',['id' => $row->slug]) . '">
                                         <img src="' . url('/assets/images/view-icon.svg') .'" alt="view-icon"></a>
                                     <a onclick="callDeleteModal(\''.$row->slug.'\')" class="deleteIcon">
                                         <img src="'. url('/assets/images/delete.png') .'" alt="edit-icon"></a>
                                </div>';
                         }else{
                             return  '<div class="table_view_icon">
-                                        <a class="view_icon_table"
+                                        <a class="view_icon_table" title="View"
                                             href="'. route('running-order-view',['id' => $row->slug]) .'">
                                             <img src="'. url('/assets/images/view-icon.svg') .'"
                                                 alt="view-icon"></a>
-                                        <a href="'. route('running-order-edit',['id' => $row->slug]) .'">
+                                        <a title="Edit" href="'. route('running-order-edit',['id' => $row->slug]) .'">
                                             <img src="'. url('/assets/images/edit-icon.svg') .'"
                                                 alt="edit-icon"></a>
                                     </div>';

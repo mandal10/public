@@ -48,7 +48,7 @@ class TailorController extends Controller
                      })
                      ->addColumn ('action',function($row){
                          return '<div class="table_view_icon">
-                                     <a class="view_icon_table" onclick="addExtraAmount(\''.$row->slug.'\',\''.$row->extra_amount.'\')">
+                                     <a title="Edit" class="view_icon_table" title="View" onclick="addExtraAmount(\''.$row->slug.'\',\''.$row->extra_amount.'\')">
                                          <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
                                      </a>
                                  </div>';

@@ -73,7 +73,6 @@
                     },
                     {
                         "data": "created_at"
-                        
                     },
                     {
                         "data": "status"

@@ -60,7 +60,7 @@ class FreightHsnController extends Controller
                         })
                         ->addColumn ('action',function($row){
                             return '<div class="table_view_icon">
-                                        <a href="' . route('edit-freight-hsn', ['id' => $row->slug]) . '">
+                                        <a title="Edit" href="' . route('edit-freight-hsn', ['id' => $row->slug]) . '">
                                             <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
                                         </a>
                                     </div>';
@@ -226,7 +226,7 @@ class FreightHsnController extends Controller
                 $hsnCodeData = DataTables::of($hsnCodes)
                                            ->addColumn('action',function($row){
                                             return  '<div class="table_view_icon">
-                                                        <a href="' . route('add-update', ['id' => $row->slug]) . '">
+                                                        <a title="Edit" href="' . route('add-update', ['id' => $row->slug]) . '">
                                                             <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
                                                         </a>
                                                     </div>';
@@ -322,7 +322,7 @@ class FreightHsnController extends Controller
                     $hsnCodeData = DataTables::of($hsnCodes)
                                                ->addColumn('action',function($row){
                                                 return  '<div class="table_view_icon">
-                                                            <a href="' . route('add-update', ['id' => $row->slug]) . '">
+                                                            <a title="Edit" href="' . route('add-update', ['id' => $row->slug]) . '">
                                                                 <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
                                                             </a>
                                                         </div>';

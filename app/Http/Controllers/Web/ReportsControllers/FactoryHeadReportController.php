@@ -89,7 +89,7 @@ class FactoryHeadReportController extends Controller
                 ];
                 return redirect()->back()->with($notification);
             }
-            $orderItemsInfo = $this->orderDetail->with('getOrder:id,order_no,customer_id,added_by','getGarments:id,name','getOrder.getCustomer:customer_id,id,name,contact,customer_id','getOrder.salesman')->where('assign_to',$tailor->id);
+            $orderItemsInfo = $this->orderDetail->with('tailorIncentive','getOrder:id,order_no,customer_id,added_by','getGarments:id,name','getOrder.getCustomer:customer_id,id,name,contact,customer_id','getOrder.salesman')->where('assign_to',$tailor->id);
             if(isset($request->fromDate) && isset($request->toDate))
             {
                 $orderItemsInfo = $orderItemsInfo->whereDate('created_at','>=',$request->fromDate)
@@ -113,8 +113,17 @@ class FactoryHeadReportController extends Controller
                                                 ->editColumn('salesman',function($row){
                                                     return isset($row->getOrder->salesman) ? $row->getOrder->salesman->name : '---';
                                                 })
+                                                ->editColumn('stitching_amount',function($row){
+                                                    return isset($row->tailorIncentive) ? " ₹". number_format($row->tailorIncentive->tailor_amount,2) : " ₹". 0;
+                                                })
+                                                ->editColumn('article_extra_amount',function($row){
+                                                    return isset($row->tailorIncentive) ? " ₹". number_format($row->tailorIncentive->tailor_article_amount,2) : " ₹". 0;
+                                                })
+                                                ->editColumn('extra_amount',function($row){
+                                                    return isset($row->tailorIncentive) ? " ₹". $row->tailorIncentive->tailor_extra_amount : " ₹". 0;
+                                                })
                                                 ->editColumn('design_image',function($row){
-                                                    $html = '<div class="Trial_Image">';
+                                                    $html = '<div class="Trial_Image set_img">';
                                                     if (isset($row->garment_photo) && !empty($row->garment_photo) && (is_array($row->garment_photo) || str()->isJson($row->garment_photo)) && ($row->garment_photo != "null")) {
                                                         foreach (json_decode($row->garment_photo, true) as $image) {
                                                             $html .= '<img class="Design_Image_td" src="'. $this->imageBaseurl.$image .'" alt="Design Image" onclick="imageEnlarge(this.src)" style="cursor: pointer" >';
@@ -126,7 +135,7 @@ class FactoryHeadReportController extends Controller
                                                     
                                                     return $html;
                                                  })
-                                       ->rawColumns(['item_name','customer_id','customer_name','salesman','design_image'])
+                                       ->rawColumns(['item_name','customer_id','customer_name','salesman','design_image','stitching_amount','article_extra_amount','extra_amount'])
                                        ->make(true);
                return $tailorReport;
             }
@@ -249,6 +258,8 @@ class FactoryHeadReportController extends Controller
                 ->withSum(['getIncentive as t_advance_amount' => function($q){
                     $q->where('transaction_type',2);
                 }],'amount')
+                ->withSum('getIncentive as tail_extra_amount','tailor_extra_amount')
+                ->withSum('getIncentive as t_article_amount','tailor_article_amount')
                 ->withSum(['getIncentive as t_amount' => function($q1){
                     $q1->where('transaction_type',1);
                 }],'amount')
@@ -260,11 +271,12 @@ class FactoryHeadReportController extends Controller
                                              ->whereDate('created_at','<=',$request->toDate);
                 }   
 
-                $totalAmount        = number_format($allTailors->get()->sum('t_amount'), 2);
-                $totalStichAmount   = number_format($allTailors->get()->sum('t_stich_amount'), 2);
-                $totalExtraAmount   = number_format($allTailors->get()->sum('extra_amount'), 2);
-                $totalAdvanceAmount = number_format($allTailors->get()->sum('t_advance_amount'), 2);
-                $totalBalanceAmount = number_format($allTailors->get()->sum('balance'), 2);
+                $totalAmount              = number_format($allTailors->get()->sum('t_amount'), 2);
+                $totalStichAmount         = number_format($allTailors->get()->sum('t_stich_amount'), 2);
+                $totalExtraAmount         = number_format($allTailors->get()->sum('tail_extra_amount'), 2);
+                $totalAdvanceAmount       = number_format($allTailors->get()->sum('t_advance_amount'), 2);
+                $totalBalanceAmount       = number_format($allTailors->get()->sum('balance'), 2);
+                $totalExtraArticleAmount  = number_format($allTailors->get()->sum('t_article_amount'), 2);
        
                 if($request->ajax())
                 {
@@ -283,18 +295,22 @@ class FactoryHeadReportController extends Controller
                    })
                    ->editColumn('extra_amount',function($row)
                    {
-                        return " ₹".number_format($row->extra_amount);
+                        return " ₹".number_format($row->tail_extra_amount);
                    })
+                    ->editColumn('t_article_extra_amount',function($row)
+                    {
+                        return " ₹".number_format($row->t_article_amount);
+                    })
                    ->addColumn('action',function($row){
                     return '  <div class="table_view_icon">
-                                <a class="view_icon_table"
+                                <a class="view_icon_table" title="View"
                                     href="'. route('factory-head-tailor-report',[$row->slug]) .'">
                                     <img src="'. url('/assets/images/view-icon.svg') .'"
                                         alt="view-icon">
                                 </a>
                             </div>';
                    })
-                   ->with(['t_amount' => $totalAmount,'totalStichAmount' => $totalStichAmount,'totalExtraAmount' => $totalExtraAmount,'totalAdvanceAmount' => $totalAdvanceAmount,'totalBalanceAmount' => $totalBalanceAmount])
+                   ->with(['t_amount' => $totalAmount,'totalStichAmount' => $totalStichAmount,'totalExtraAmount' => $totalExtraAmount,'totalAdvanceAmount' => $totalAdvanceAmount,'totalBalanceAmount' => $totalBalanceAmount,'totalExtraArticleAmount' => $totalExtraArticleAmount])
                    ->rawColumns(['action','t_stich_amount','t_advance_amount','t_amount','extra_amount'])
                        ->make(true);
                    return $tailorReports;
@@ -354,7 +370,7 @@ class FactoryHeadReportController extends Controller
                                                 })
                                                 ->addColumn('action',function($row){
                                                     return '  <div class="table_view_icon">
-                                                                    <a class="view_icon_table"
+                                                                    <a class="view_icon_table" title="View"
                                                                         href="'. route('factory-head-alteration-report',$row->slug) .'">
                                                                         <img src="'. url('/assets/images/view-icon.svg') .'"
                                                                             alt="view-icon">

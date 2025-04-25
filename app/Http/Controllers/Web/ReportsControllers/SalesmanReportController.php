@@ -75,7 +75,7 @@ class SalesmanReportController extends Controller
               })
               ->addColumn('action',function($row){
                 return '<div class="table_view_icon">
-                            <a class="view_icon_table" href="'.route('salesman-report-list',['id' => $row->slug]).'">
+                            <a class="view_icon_table" title="View" href="'.route('salesman-report-list',['id' => $row->slug]).'">
                                 <img src="'. url('/assets/images/view-icon.svg') .'"
                                     alt="view-icon"></a>
                         </div>';
@@ -184,7 +184,7 @@ class SalesmanReportController extends Controller
                 })
                 ->addColumn('action',function($row){
                     return  '<div class="table_view_icon">
-                                <a class="view_icon_table" href="'.route('salesman-incentive-list',['id'=> $row->beneficiaryInfo->slug]).'">
+                                <a class="view_icon_table" title="View" href="'.route('salesman-incentive-list',['id'=> $row->beneficiaryInfo->slug]).'">
                                     <img src="'. url('/assets/images/view-icon.svg') .'"
                                         alt="view-icon"></a>
                             </div>';

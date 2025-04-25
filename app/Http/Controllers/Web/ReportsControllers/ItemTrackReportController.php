@@ -90,7 +90,7 @@ class ItemTrackReportController extends Controller
                                     ->addColumn('action',function($row)
                                     {
                                         return '<div class="table_view_icon">
-                                                            <a class="view_icon_table"
+                                                            <a class="view_icon_table" title="View"
                                                                 href="'. route('item-track-report-order-details',$row->slug) .'">
                                                                 <img src="'. url('/assets/images/view-icon.svg') .'"
                                                                     alt="view-icon">
@@ -171,7 +171,7 @@ class ItemTrackReportController extends Controller
                                 })
                                 ->addColumn('action',function($row){
                                     return       '<div class="table_view_icon">
-                                                            <a class="view_icon_table"
+                                                            <a class="view_icon_table" title="View"
                                                                 href="'. route('item-track-report-history',$row->slug) .'">
                                                                 <img src="'. url('/assets/images/view-icon.svg') .'"
                                                                     alt="view-icon">

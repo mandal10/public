@@ -112,7 +112,7 @@
             buttons: [{
                 extend: 'pdf',
                 title: 'Inhouse Report',
-                filename: 'Inhouse Cutter Report'
+                filename: 'Inhouse Report'
             }, {
                 extend: 'excel',
                 title: 'Inhouse  Report',

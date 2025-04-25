@@ -68,7 +68,7 @@ class AlterationDelayedController extends Controller
                                                 return isset($row->getOrder->getCustomer) ? $row->getOrder->getCustomer->name : '---';
                                              })
                                              ->editColumn('trial_image',function($row){
-                                                $html = '<div class="Trial_Image">';
+                                                $html = '<div class="Trial_Image set_img">';
                                                 if (isset($row->alteration_images) && !empty($row->alteration_images) && (is_array($row->alteration_images) || str()->isJson($row->alteration_images)) && ($row->alteration_images != "null")) {
                                                     foreach (json_decode($row->alteration_images, true) as $image) {
                                                         $html .= '<img class="Design_Image_td" src="'. $this->imageBaseurl.$image .'" alt="Design Image" onclick="imageEnlarge(this.src)" style="cursor: pointer" >';
@@ -84,10 +84,13 @@ class AlterationDelayedController extends Controller
                                              {
                                                 if (isset($row->alteration_audio) && !empty($row->alteration_audio)) {
                                                     $audios = json_decode($row->alteration_audio, true);
+                                                    if ($audios !== null) {
+                                                        $audiosArray[] = $audios;
+                                                    }
                                                     $audioHtml = '<div>';
-                                                    if(sizeof($audios) > 0)
+                                                    if(sizeof($audiosArray) > 0)
                                                     {
-                                                        foreach ($audios as $index => $item) {
+                                                        foreach ($audiosArray as $index => $item) {
                                                             $audioHtml .= '<audio id="track'.$index.'"><source src="' . $this->imageBaseurl . $item . '" type="audio/mpeg" /></audio>';
                                                             $audioHtml .= '<div id="player-container">
                                                                                                  <div onclick="playAudio(\''.$index.'\',this)" class="play" style="color:white;">.</div>

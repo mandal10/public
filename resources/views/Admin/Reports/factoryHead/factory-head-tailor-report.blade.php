@@ -38,7 +38,7 @@
                                 <div class="col-md-12">
                                     <div class="table-responsive">
                                         <table class="table data-table">
-                                            <thead class="table_thead">
+                                            <thead class="table_thead table_th_space">
                                                 <tr>
                                                     <th class="SN_no" scope="col">#S.NO.</th>
                                                     <th scope="col">Order ID</th>
@@ -46,9 +46,10 @@
                                                     <th scope="col">Customer ID</th>
                                                     <th scope="col">Customer Name</th>
                                                     <th scope="col">Salesman Name</th>
-                                                    <th scope="col">Design Image</th>
-                                                    <th scope="col">Stich Amt.</th>
-                                                    <th scope="col">Extra Amount</th>
+                                                    <th scope="col">Article Amount</th>
+                                                    <th scope="col">Article Extra Amount</th>
+                                                    <th scope="col">Tailor Extra Amount</th>
+                                                    <th scope="col" style="min-width: 179px !impotrtant;">Design Image</th>
                                                     <th scope="col">Receiving Date</th>
                                                     <th scope="col">Delivery Date</th>
                                                 </tr>
@@ -127,13 +128,16 @@
                        "data": "salesman"
                    },
                    {
-                       "data": "design_image"
-                   },
-                   {
                        "data": "stitching_amount"
                    },
                    {
+                       "data": "article_extra_amount"
+                   },
+                   {
                        "data": "extra_amount"
+                   },
+                   {
+                       "data": "design_image"
                    },
                    {
                        "data": "assign_to_tailor_date"
