@@ -116,6 +116,10 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     Route::get('update-fb-order-item-receive-status/{orderItemId}/{inventoryQrCode}',[OrderController::class,'updateFbOrderReceiveStatus']);
     Route::get('send-fb-order-for-delivery/{fborderId}',[OrderController::class,'sendFabricSellingOrderForDelivery']);
     
+    /*-----------------------------------Get History of Fabric selling Order Routes(Inventory App Api)-----------------------------------*/
+    Route::get('get-salesman-list-fb-selling-history',[OrderController::class,'salesmanListForFbSellingHistory']);
+    Route::get('get-salesman-fb-selling-order-history/{salesmanId}',[OrderController::class,'getSalesmanFbSellingOrderHistory']);
+    Route::get('get-customer-fb-selling-order-history-detail/{orderId}',[OrderController::class,'getFbricSellingOrdersHistoryDetails']);
 
     /*-----------------------------------Get Order Routes(Salesman App)-----------------------------------*/
     Route::get('get-orders',[OrderController::class,'getOrders']);
