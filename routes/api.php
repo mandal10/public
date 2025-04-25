@@ -43,7 +43,6 @@ use App\Http\Controllers\Api\TransportController;
 
 
 Route::post('login',[LoginController::class, 'login']);
-Route::get('sendwatsp',[InhouseController::class, 'sendWhatsappMessage']);
 
 Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     
