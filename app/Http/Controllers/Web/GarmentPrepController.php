@@ -8,6 +8,7 @@ use App\Http\Requests\Web\UpdateGarmentPrepRequest;
 use App\Models\GarmentPreparationTime;
 use App\Models\Garments;
 use App\Models\Item;
+use App\Models\OrderItemStatus;
 use App\Services\AuthInfo;
 use App\Services\LogServices;
 use Illuminate\Http\Request;
@@ -28,15 +29,19 @@ class GarmentPrepController extends Controller
     # Bind Item Model
     protected $garment;
 
+    #Bind Order Item Status Model
+    protected $orderItemStatus;
+
     # controller name
     protected $controller = "GarmentPrepController";
 
-    public function __construct(GarmentPreparationTime $garmentPrep,LogServices $logServices,AuthInfo $authInfo,Garments $garment)
+    public function __construct(GarmentPreparationTime $garmentPrep,LogServices $logServices,AuthInfo $authInfo,Garments $garment,OrderItemStatus $orderItemStatus)
     {
-        $this->garmentPrep  = $garmentPrep;
-        $this->logServices  = $logServices;
-        $this->authInfo     = $authInfo;
-        $this->garment      = $garment;
+        $this->garmentPrep     = $garmentPrep;
+        $this->logServices     = $logServices;
+        $this->authInfo        = $authInfo;
+        $this->garment         = $garment;
+        $this->orderItemStatus = $orderItemStatus;
     }
          /**
          * @method helps to get garment prep time index page(GET)
@@ -46,7 +51,8 @@ class GarmentPrepController extends Controller
         public function GarmentPrepDetails(Request $request)
         {
             try{
-                $garmentPrepTimeData = $this->garmentPrep->with('getGarment')->orderBy('id','DESC');
+                $garmentPrepTimeData = $this->garmentPrep->with('getGarment','getGarment.itemDetail')->orderBy('id','DESC');
+                // dd($garmentPrepTimeData->get());
                 if ($request->ajax()) {
                     $garmentPrepTimeData = DataTables::of($garmentPrepTimeData) 
                     ->addColumn('status', function($row) {
@@ -55,14 +61,28 @@ class GarmentPrepController extends Controller
                                            <span class="slider_togal round"></span>
                                        </label>';
                        })
-                        ->addColumn ('action',function($row){
+                       ->editColumn('till_booked_date', function($row) {
+                        return date('d-m-Y',strtotime($row->till_booked_date)) ?? 0;
+                       })
+                       ->addColumn('blocked_date_by_system',function($row){
+                        $item_Ids = $row->getGarment->itemDetail->pluck('id')->toArray();
+                        $garmentCount = $this->orderItemStatus->whereIn('item_id',$item_Ids)->whereBetween('item_current_status',[1,7])->count();
+                        $numberOfDays = $garmentCount / $row->total_garment ;
+
+                        $ceilValueOfNumberOfDays = ceil($numberOfDays);
+                        $currentDate = now();
+                        $blockedDate = $currentDate->addDays($ceilValueOfNumberOfDays + 1);
+                    
+                         return date('d-m-Y',strtotime($blockedDate)) ?? 0;
+                       })
+                        ->addColumn ('action',function($row){   
                             return '<div class="table_view_icon">
                                         <a title="Edit" href="' . route('edit-garment-prep', ['id' => $row->slug]) . '">
                                             <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
                                         </a>
                                     </div>';
                         })
-                        ->rawColumns(['action','status'])
+                        ->rawColumns(['action','status','blocked_date_by_system'])
                         ->make(true);
                     return $garmentPrepTimeData;
                 }
@@ -230,7 +250,7 @@ class GarmentPrepController extends Controller
             {
                 $garmentPrep = $this->garmentPrep->where('slug', $slug)->first();
                 if ($garmentPrep) {
-                                $status = $garmentPrep->status == 0 ? 1 : 0;
+                                $status = $garmentPrep->status == 1 ? 0 : 1;
                                 $garmentPrep->update(['status' => $status]);
                                 return response()->json(['success' => 'Status updated successfully','status' => true],200);
                                 } else {

@@ -13,6 +13,7 @@
                                 +  Add Garment Prep.
                             </a>
                         </div>
+                    
                         <div class="table_main_section">
                             <div class="row">
                                 <div class="col-md-12">
@@ -23,7 +24,8 @@
                                                     <th class="SN_no" scope="col">S.No.</th>
                                                     <th scope="col">Garment Name</th>
                                                     <th scope="col">No. of Garment Per day</th>
-                                                    <th scope="col">Till Booked date</th>
+                                                    <th scope="col">Blocked Date By Admin</th>
+                                                    <th scope="col">Blocked Date By System</th>
                                                     <th scope="col">Status</th>
                                                     <th scope="col">Action</th>
                                                 </tr>
@@ -40,6 +42,8 @@
             </div>
         </div>
     </section>
+ 
+    </script>
     <script>
         var table;
        $(document).ready(function() {
@@ -72,6 +76,9 @@
                    },
                    {
                        "data": "till_booked_date"
+                   },
+                   {
+                        "data" : "blocked_date_by_system"
                    },
                    {
                        "data" : "status"

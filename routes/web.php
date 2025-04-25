@@ -185,6 +185,9 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     #Report -- Garment
     Route::get('/report-garment', [GarmentReportController::class, 'ReportGarment'])->name('report-garment');
 
+    #Report -- garments-in-process
+    Route::get('garments-in-process',[GarmentReportController::class,'garmentInProcess'])->name('garments-in-process');
+
     #Report -- Pattern Cutter Report
     Route::get('/pattern-cutter', [PatterCutterReportController::class, 'PatternCutter'])->name('pattern-cutter');
     Route::get('/pattern-cutter-complete-list/{id}', [PatterCutterReportController::class, 'PatternCutterCompleteList'])->name('pattern-cutter-complete-list');
