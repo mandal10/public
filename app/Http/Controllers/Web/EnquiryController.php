@@ -55,7 +55,7 @@ class EnquiryController extends Controller
                     if ($row->status == 0) {
                         return '<p class="panding_status cur_set"  onclick="changeStatus(\''.$row->slug.'\')">Pending</p>';
                     } else {
-                        return '<p class="paid_status cur_set" onclick="changeStatus(\''.$row->slug.'\')">Paid</p>';
+                        return '<p class="paid_status cur_set" onclick="changeStatus(\''.$row->slug.'\')">Resolved</p>';
                     }
                 })
                 ->editColumn('enq_photo', function($row) {

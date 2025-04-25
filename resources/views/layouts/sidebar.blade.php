@@ -144,20 +144,25 @@
                                 {{-- <li class="">
                                     <a href="#" id="reportListing9">Alteration</a>
                                 </li> --}}
+                                  <li class="">
+                                    <a href="{{route('garments-in-process')}}" class="{{ route::is('garments-in-process') ? 'active' : '' }}" id="reportListing9">
+                                        Garments In Process
+                                    </a>
+                                </li>
                                 <li class="">
-                                    <a href="{{ route('item-track-report') }}" id="reportListing9"
+                                    <a href="{{ route('item-track-report') }}" id="reportListing10"
                                         class="{{ route::is('item-track-report') || route::is('item-track-report-order-details') || route::is('item-track-report-history') ? 'active' : '' }}">
                                         Item Track Report
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('alteration-delayed') }}" id="reportListing10"
+                                    <a href="{{ route('alteration-delayed') }}" id="reportListing11"
                                         class="{{ route::is('alteration-delayed') ? 'active' : '' }}">
                                         Alteration Delayed
                                     </a>
                                 </li>
                                 <li class="">
-                                    <a href="{{ route('billing-report') }}" id="reportListing11"
+                                    <a href="{{ route('billing-report') }}" id="reportListing12"
                                         class="{{ route::is('billing-report') || route::is('billing-report-cash-listing') ? 'active' : '' }}">
                                         Billing Report
                                     </a>
@@ -346,7 +351,7 @@ function checkUrl()
         const arrayOfReports = [ "reportListing1","reportListing2","reportListing3",
                                  "reportListing4","reportListing5","reportListing6",
                                  "reportListing7","reportListing8","reportListing9",
-                                 "reportListing10","reportListing11",
+                                 "reportListing10","reportListing11","reportListing12",
                                  "settingListing1","settingListing2","settingListing3",
                                  "settingListing4","settingListing5","settingListing6",
                                  "settingListing7","settingListing8"

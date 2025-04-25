@@ -155,10 +155,12 @@ class ItemTrackReportController extends Controller
                                         '6'     => 'Factory Head',
                                         '7'     => 'Quality Check',
                                         '8'     => 'Inhouse',
-                                        '9'     => 'Trail',
+                                        '9'     => 'Trial',
                                         '10'    => 'Alteration',
                                         '11'    => 'Delivery',
-                                        '12'    => 'Billing',
+                                        '12'    => 'Billing Pending',
+                                        '12'    => 'Billing Completed',
+                                        '15'    => 'Order Initiated Salesman Created the Order',
                                         '0'     => 'Delivered'
                                     ];
                                     return isset($row->getOrderDetailStatus) && isset($arrayOfStatus[$row->getOrderDetailStatus->item_current_status]) ? $arrayOfStatus[$row->getOrderDetailStatus->item_current_status] : '---';
@@ -178,6 +180,7 @@ class ItemTrackReportController extends Controller
                                                             </a>
                                                     </div>';
                                 })
+                
                                 ->rawColumns(['garment_name','fabric_id','order_date','fabric_id','garment_name','delivery_date','action'])
                                ->make(true);
                 return $itemsInfo;

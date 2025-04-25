@@ -470,8 +470,7 @@ class BillDashboard
                                             ->whereDate('created_at','<=',$toDate);
             }else{
                 $deliveryCardData = $deliveryCardData->whereDate('created_at',now());
-            }
-                                                                                                                     
+            }                                                                                                 
             if($request->ajax())
             {
                 $cardListing = DataTables::of($deliveryCardData)
