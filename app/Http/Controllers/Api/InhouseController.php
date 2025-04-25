@@ -37,26 +37,6 @@ class InhouseController extends Controller
         $this->apiMaskedServices           = $apiMaskedServices;
         $this->notificationHistoryServices = $notificationHistoryServices;
     }
-    public function sendWhatsappMessage(Request $request)
-{
-    $response = Http::attach(
-        'media', // 🔑 form-data field name
-        file_get_contents('https://plvofc.s3.ap-south-1.amazonaws.com/profile/1CMljs5XMdhdVskXwhLVuEOhIfEfmGvRP59uccRj.jpg'), // 🔗 file content
-        'profile.jpg' // 📄 file name
-    )->post('https://web.wabridge.com/api/createtextmessage', [
-        'app-key' => '670e44d7-e6f5-4e86-9b83-3bfdb2fd3a24',
-        'auth-key' => '07374a2fde22a493f6f4e5a5c00ba10e7414b4ad06390b1e68',
-        'destination_number' => '9315188094',
-        'template_id' => '538688782460445',
-        'device_id' => '67175381c1010bcbd78fb8ed',
-        'message' => 'Hello from Laravel!'
-    ]);
-dd($response->json());
-    return response()->json([
-        'status' => $response->status(),
-        'body' => $response->json(),
-    ]);
-}
     public function punchOrderListInhouse()
     {
         try {
