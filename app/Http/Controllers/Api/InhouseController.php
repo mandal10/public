@@ -209,7 +209,7 @@ class InhouseController extends Controller
                                     'destination_number' => $checkStatus->customer->contact,
                                     'template_id' => '1385069376174644',
                                     'device_id' => '67175381c1010bcbd78fb8ed',
-                                    "variables"=>[$checkStatus->customer->contact,$totalItem->order_no],
+                                    "variables"=>[$checkStatus->customer->name,$totalItem->order_no],
                             ]);
                         }
                         #Create Notification History when item recieved by inhouse which was assigned by qc
