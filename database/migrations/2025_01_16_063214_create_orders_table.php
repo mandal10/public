@@ -32,6 +32,8 @@ return new class extends Migration
             $table->string('credit_coupon_amount')->nullable()->index();
             $table->bigInteger('total_payment')->nullable();
             $table->date('delivery_date')->nullable()->index();
+            $table->string('inhouse_order_block_no')->nullable()->comment('Block no for orders')->index();
+            $table->boolean('inhouse_item_storage_status')->default(0)->comment('1 for stored, 0 for pending')->index();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
             $table->integer('deleted_by')->nullable()->index();
