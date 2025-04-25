@@ -188,34 +188,17 @@ class InhouseController extends Controller
                     $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, 'quality_status' => 4, "item_current_status" => 8, 'inhouse_receiving_date' => now()]);
 
                     if ($updateRecive) {
-                        $vari = [$checkStatus->customer->name,$totalItem->order_no];
-                        if($totalItem->delivery_date ==  $checkStatus->delivery_date ){
-                            $itemcount = OrderItemStatus::where('order_id', $checkStatus->order_id)->whereIn('inhouse_status',[2,3,4,5,6,7,8,9])->count();
+                        // $vari = [$checkStatus->customer->name,$totalItem->order_no];
+                        // if($totalItem->delivery_date ==  $checkStatus->delivery_date ){
+                        //     $itemcount = OrderItemStatus::where('order_id', $checkStatus->order_id)->whereIn('inhouse_status',[2,3,4,5,6,7,8,9])->count();
                           
-                            if( $totalItem->total_item == $itemcount ){
-                               
-                               $res =  whatsappSeandMessage($checkStatus->customer->contact,'1385069376174644',$vari);
-                                // $response = Http::post('https://web.wabridge.com/api/createmessage', [
-                                //     'app-key' => '670e44d7-e6f5-4e86-9b83-3bfdb2fd3a24',
-                                //     'auth-key' => '07374a2fde22a493f6f4e5a5c00ba10e7414b4ad06390b1e68',
-                                //     'destination_number' => $checkStatus->customer->contact,
-                                //     'template_id' => '1385069376174644',
-                                //     'device_id' => '67175381c1010bcbd78fb8ed',
-                                //     "variables"=>[$checkStatus->customer->name,$totalItem->order_no],
-                                // ]);
-                            }
+                        //     if( $totalItem->total_item == $itemcount ){
+                        //        $res =  whatsappSeandMessage($checkStatus->customer->contact,'1385069376174644',$vari); 
+                        //     }
                            
-                        }else{
-                          $resp=   whatsappSeandMessage($checkStatus->customer->contact,'1385069376174644',$vari);
-                            // $response = Http::post('https://web.wabridge.com/api/createmessage', [
-                            //    'app-key' => '670e44d7-e6f5-4e86-9b83-3bfdb2fd3a24',
-                            //         'auth-key' => '07374a2fde22a493f6f4e5a5c00ba10e7414b4ad06390b1e68',
-                            //         'destination_number' => $checkStatus->customer->contact,
-                            //         'template_id' => '1385069376174644',
-                            //         'device_id' => '67175381c1010bcbd78fb8ed',
-                            //         "variables"=>[$checkStatus->customer->name,$totalItem->order_no],
-                            // ]);
-                        }
+                        // }else{
+                        //   $resp=   whatsappSeandMessage($checkStatus->customer->contact,'1385069376174644',$vari);
+                        // }
                         #Create Notification History when item recieved by inhouse which was assigned by qc
                         $this->notificationHistoryServices->receivedByInhouse($checkStatus->order_id,$checkStatus->item_id);
 
