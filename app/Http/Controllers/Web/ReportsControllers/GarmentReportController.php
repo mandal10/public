@@ -73,7 +73,7 @@ class GarmentReportController extends Controller
                     return isset($row->itemDetail) ? " ₹".number_format($row->itemDetail->sum('total_amount')) : 0;
                 })
                 ->rawColumns(['total_garment','inhouse','delivered','amount'])
-                            ->make('true');
+                ->make('true');
                 return $itemData;
             }
             return view('Admin.Reports.garment.report-garment');
@@ -96,5 +96,77 @@ class GarmentReportController extends Controller
         $idsArray = $data->pluck('id')->toArray();
         $itemStatusData = isset($idsArray) ? $this->orderItemStatus->whereIn('item_id',$idsArray)->get() : [];
         return $itemStatusData;
+    }
+
+    /**
+     * @method helps to get garment in  process report
+     * @param request
+     * @return datatable
+     */
+    public function garmentInProcess(Request $request)
+    {
+        try{
+           $allItems =  $this->orderItemStatus->with('customer','item','ordersdetail','item.getGarments')->whereBetween('item_current_status',[1,7]);
+           if(isset($request->fromDate) && isset($request->toDate))
+           {
+                $allItems = $allItems->whereHas('item',function($query) use($request){
+                                                    $query->whereDate('delivery_date','>=',$request->fromDate)
+                                                        ->whereDate('delivery_date','<=',$request->toDate);
+                                                });
+           }
+           if($request->ajax())
+           {
+               $allItemsAre =  DataTables::of($allItems)
+                                ->editColumn('delivery_date',function($row){
+                                    return isset($row->item) ? date('d-m-Y',strtotime($row->item->delivery_date)) : '---';
+                                })
+                                ->editColumn('customer_id',function($row){
+                                    return isset($row->customer) ? $row->customer->customer_id : '---';
+                                })
+                                ->editColumn('order_no',function($row){
+                                    return isset($row->ordersdetail) ? $row->ordersdetail->order_no : '---';
+                                })
+                                ->editColumn('customer_name',function($row){
+                                    return isset($row->customer) ? $row->customer->name : '---';
+                                })
+                                ->editColumn('garment_name',function($row){
+                                    return isset($row->item->getGarments) ? $row->item->getGarments->name : '---';
+                                })
+                                ->editColumn('current_status',function($row){
+                                    $arrayOfStatus = [
+                                        '1'     => 'Advance Bill Completed',
+                                        '2'     => 'Inventory',
+                                        '3'     => 'Fabric Collector',
+                                        '4'     => 'Pattern Cutter',
+                                        '5'     => 'Trims',
+                                        '6'     => 'Factory Head',
+                                        '7'     => 'Quality Check',
+                                        '8'     => 'Inhouse',
+                                        '9'     => 'Trial',
+                                        '10'    => 'Alteration',
+                                        '11'    => 'Delivery',
+                                        '12'    => 'Billing Pending',
+                                        '12'    => 'Billing Completed',
+                                        '15'    => 'Order Initiated Salesman Created the Order',
+                                        '0'     => 'Delivered'
+                                    ];
+                                    return isset($row->item_current_status) && isset($arrayOfStatus[$row->item_current_status]) ? '<p class="delivery">'.$arrayOfStatus[$row->item_current_status].'</p>'  : '---';
+                                })
+                              
+                                ->rawColumns(['delivery_date','customer_id','order_no','customer_name','garment_name','current_status'])
+                                ->make(true);
+               return $allItemsAre;
+           }
+          return view('Admin.Reports.garment.garment-in-process');
+        }
+        catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller . ' in garmentInProcess()','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+         return redirect()->back()->with($notification);
+        }
     }
 }

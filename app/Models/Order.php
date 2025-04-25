@@ -35,6 +35,7 @@ class Order extends Model
                             'delivery_date',
                             'total_payment',
                             'inhouse_order_block_no',
+                            'inhouse_item_storage_status',
                             'added_by',
                             'updated_by',
                             'deleted_by'

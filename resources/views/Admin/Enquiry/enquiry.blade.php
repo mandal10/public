@@ -16,7 +16,7 @@
                                 <div class="col-md-12">
                                     <div class="table-responsive">
                                         <table class="table data-table">
-                                            <thead class="table_thead">
+                                            <thead class="table_thead table_th_space">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
                                                     <th scope="col">User Id</th>
@@ -24,8 +24,8 @@
                                                     <th scope="col">User Role</th>
                                                     <th scope="col">Created Date</th>
                                                     <th scope="col">Enquiry Status</th>
-                                                    <th scope="col" style="width: 193px;min-width: 193px;">Enquiry Image</th>
                                                     <th scope="col">Voice Note</th>
+                                                    <th scope="col" style="width: 193px;min-width: 193px;">Enquiry Image</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody">
@@ -93,11 +93,12 @@
                        "data": "status"
                    },
                    {
-                       "data": "enq_photo",
+                       "data": "enq_audio"
                    },
                    {
-                       "data": "enq_audio"
-                   }
+                       "data": "enq_photo",
+                   },
+                   
                ]
            });
        });

@@ -29,6 +29,8 @@
                                 <button title="Submit Filter" type="button" id="sendDate" class="add_btn ml-2">Submit</button>
                             </div>
                         </div>
+              
+
                         <input type="hidden" id="current_date" value="{{date('Y-m-d',strtotime(now()))}}">
                         <div class="row mb-4">
                             <div class="col-md-4 col-lg-4">
@@ -119,6 +121,7 @@
             </div>
         </div>
     </section>
+  
     <script>
         var table;  
    $(document).ready(function() {
