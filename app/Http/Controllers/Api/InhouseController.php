@@ -22,6 +22,7 @@ use App\Services\Notification_history;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
 
 class InhouseController extends Controller
 {
@@ -36,6 +37,26 @@ class InhouseController extends Controller
         $this->apiMaskedServices           = $apiMaskedServices;
         $this->notificationHistoryServices = $notificationHistoryServices;
     }
+    public function sendWhatsappMessage(Request $request)
+{
+    $response = Http::attach(
+        'media', // 🔑 form-data field name
+        file_get_contents('https://plvofc.s3.ap-south-1.amazonaws.com/profile/1CMljs5XMdhdVskXwhLVuEOhIfEfmGvRP59uccRj.jpg'), // 🔗 file content
+        'profile.jpg' // 📄 file name
+    )->post('https://web.wabridge.com/api/createtextmessage', [
+        'app-key' => '670e44d7-e6f5-4e86-9b83-3bfdb2fd3a24',
+        'auth-key' => '07374a2fde22a493f6f4e5a5c00ba10e7414b4ad06390b1e68',
+        'destination_number' => '9315188094',
+        'template_id' => '538688782460445',
+        'device_id' => '67175381c1010bcbd78fb8ed',
+        'message' => 'Hello from Laravel!'
+    ]);
+dd($response->json());
+    return response()->json([
+        'status' => $response->status(),
+        'body' => $response->json(),
+    ]);
+}
     public function punchOrderListInhouse()
     {
         try {
@@ -122,7 +143,7 @@ class InhouseController extends Controller
             $garmentPhoto = [];
             $checkStatus = OrderItemStatus::where('item_qr', $qr)->with(['customer', 'ordersdetail', 'item.getOrder', 'item.getTrailer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
             if ($checkStatus) {
-                $totalItem = Order::where('id', $checkStatus->order_id)->select('total_item')->first();
+                $totalItem = Order::where('id', $checkStatus->order_id)->select('total_item','delivery_date','order_no')->first();
                 $leftItemcount = OrderDetail::where('order_id', $checkStatus->order_id)->where('status', '!=', 0)->count();
 
                 $images = optional($checkStatus->item->getInventory)->images ?? '[]';
@@ -187,8 +208,33 @@ class InhouseController extends Controller
                     $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, 'quality_status' => 4, "item_current_status" => 8, 'inhouse_receiving_date' => now()]);
 
                     if ($updateRecive) {
+                       
+                        if($totalItem->delivery_date ==  $checkStatus->delivery_date ){
+                            $itemcount = OrderItemStatus::where('order_id', $checkStatus->order_id)->whereIn('inhouse_status',[2,3,4,5,6,7,8,9])->count();
+                            if( $totalItem->total_item == $itemcount ){
+                                $response = Http::post('https://web.wabridge.com/api/createtextmessage', [
+                                    'app-key' => '670e44d7-e6f5-4e86-9b83-3bfdb2fd3a24',
+                                    'auth-key' => '07374a2fde22a493f6f4e5a5c00ba10e7414b4ad06390b1e68',
+                                    'destination_number' => $checkStatus->customer->contact,
+                                    'template_id' => '1385069376174644',
+                                    'device_id' => '67175381c1010bcbd78fb8ed',
+                                    "variables"=>[$checkStatus->customer->contact,$totalItem->order_no],
+                                ]);
+                            }
+                           
+                        }else{
+                            $response = Http::post('https://web.wabridge.com/api/createmessage', [
+                               'app-key' => '670e44d7-e6f5-4e86-9b83-3bfdb2fd3a24',
+                                    'auth-key' => '07374a2fde22a493f6f4e5a5c00ba10e7414b4ad06390b1e68',
+                                    'destination_number' => $checkStatus->customer->contact,
+                                    'template_id' => '1385069376174644',
+                                    'device_id' => '67175381c1010bcbd78fb8ed',
+                                    "variables"=>[$checkStatus->customer->contact,$totalItem->order_no],
+                            ]);
+                        }
                         #Create Notification History when item recieved by inhouse which was assigned by qc
                         $this->notificationHistoryServices->receivedByInhouse($checkStatus->order_id,$checkStatus->item_id);
+
 
                         $response =  apiResponse(
                             $this->success_code,
@@ -214,7 +260,7 @@ class InhouseController extends Controller
                     $response =  apiResponse(
                         $this->error_code,
                         $this->error,
-                        "This item is not assign to qc",
+                        "This item is not assign to Inhouse",
 
                     );
                 }
