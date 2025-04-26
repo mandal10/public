@@ -27,6 +27,7 @@
                                                     <th scope="col">Customer Name</th>
                                                     <th scope="col">Customer Mobile No.</th>
                                                     <th scope="col">Order ID</th>
+                                                    <th scope="col">Fabric Selling Order ID</th>
                                                     <th scope="col">Status</th>
                                                     <th scope="col">Action</th>
                                                 </tr>
@@ -52,9 +53,10 @@
                "ordering": false,
                "bLengthChange": true,
                "stateSave": true,
-               "searching": false, 
+               "searching": true, 
                "info": true,
                "language": {
+                "searchPlaceholder": "Search",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
@@ -74,16 +76,24 @@
                        "data": "credit_amount"
                    },
                    {
-                       "data": "customer_id"
+                       "data": "customer_id",
+                       "name" :"getCustomer.customer_id",
                    },
                    {
-                       "data": "customer_name"
+                       "data": "customer_name",
+                       "name" :"getCustomer.name",
                    },
                    {
-                       "data": "customer_contact"
+                       "data": "customer_contact",
+                       "name" :"getCustomer.contact",
                    },
                    {
-                       "data": "order_id"
+                       "data": "order_id",
+                       "name" : "getOrder.order_no",
+                   },
+                   {
+                        "data": "fabric_selling_order_id",
+                        "name" : "getFabricOrder.order_no",
                    },
                    {
                         "data" : "status"
@@ -119,7 +129,9 @@
                                 }
                             },
                             error: function(xhr, request, status, errorsponse) {
-                                toastr.error(xhr.responseText || "Something went wrong");
+                                let responseIs = JSON.parse(xhr.responseText);
+                                toastr.error(responseIs.error || "Something went wrong");
+                                table.draw();
                             }
                         });
             }

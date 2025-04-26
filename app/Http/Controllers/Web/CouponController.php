@@ -123,7 +123,8 @@ class CouponController extends Controller
                 'message'    => $couponCreated ? 'coupon created successfully' : 'Something went wrong',
                 'alert-type' => $couponCreated ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $couponCreated ? 200 : 400);
+            // return redirect()->back()->with($notification, $couponCreated ? 200 : 400);
+            return to_route('coupon-code')->with($notification, $couponCreated ? 200 : 400);
         }
         catch(\Throwable $e)
         {
@@ -192,7 +193,8 @@ class CouponController extends Controller
                 'message'    => $updateSuccess ? 'Coupon Code updated successfully' : 'Something went wrong',
                 'alert-type' => $updateSuccess ? 'success' : 'error'
                 ];
-          return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+        //   return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+          return to_route('coupon-code')->with($notification, $updateSuccess ? 200 : 400);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateCoupon() function','MFD_Web');

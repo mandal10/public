@@ -122,7 +122,8 @@ class TransportController extends Controller
                 'message'    => $createdSuccess ? 'Transport Data created successfully' : 'Something went wrong',
                 'alert-type' => $createdSuccess ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $createdSuccess ? 200 : 400);
+            // return redirect()->back()->with($notification, $createdSuccess ? 200 : 400);
+            return to_route('transport')->with($notification, $createdSuccess ? 200 : 400);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' index() function','MFD_Web');
@@ -193,7 +194,8 @@ class TransportController extends Controller
             'message'    => $updateSuccess ? 'Transport Data updated successfully' : 'Something went wrong',
             'alert-type' => $updateSuccess ? 'success' : 'error'
         ];
-        return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+        // return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+        return to_route('transport')->with($notification, $updateSuccess ? 200 : 400);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateTransport() function','MFD_Web');

@@ -47,10 +47,11 @@
                "serverSide": true,
                "ordering": false,
                "bLengthChange": true,
-               "searching": false, 
+               "searching": true, 
                "stateSave": true,
                "info": true,
                "language": {
+                "searchPlaceholder": "Search Tailor",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
@@ -64,7 +65,8 @@
                        }
                    },
                    {
-                       "data" : "measurement_person"
+                       "data" : "measurement_person",
+                       "name" : 'measurmentPerson.name'
                    },
                    {
                        "data": "body_type",

@@ -187,6 +187,7 @@ class CustomerController extends Controller
                     ];
                     return redirect()->back()->with($notification);
             }
+ 
             return view('Admin.Customers.customer-profile-edit')->with(['customer' => $customer]);
          }catch(\Throwable $e)
          {
@@ -273,7 +274,8 @@ class CustomerController extends Controller
                 'message' => $updateSuccess ? 'Profile updated successfully' : 'Something went wrong',
                 'alert-type' => $updateSuccess ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+            // return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+            return to_route('customer')->with($notification, $updateSuccess ? 200 : 400);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateCustomerProfile() function','MFD_Web');

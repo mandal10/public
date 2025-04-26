@@ -286,7 +286,7 @@ p {
                                                         </span>
                                                     </p>
                                                 </div>
-                                              </div>
+                                            </div>
                                             @if ($errors->has('image'))
                                             <p class="arror_text">{{ $errors->first('image') }}</p>
                                            @endif

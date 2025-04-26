@@ -135,7 +135,8 @@ class FreightHsnController extends Controller
                 'message'    => $freightCreated ? 'freight hsn created successfully' : 'Something went wrong',
                 'alert-type' => $freightCreated ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $freightCreated ? 200 : 400);
+            // return redirect()->back()->with($notification, $freightCreated ? 200 : 400);
+            return to_route('freight-hsn')->with($notification, $freightCreated ? 200 : 400);
         }catch(\Exception $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' storeHsn() function','MFD_Web');
@@ -200,7 +201,8 @@ class FreightHsnController extends Controller
                 'message'    => $updateSuccess ? 'freightHsns updated successfully' : 'Something went wrong',
                 'alert-type' => $updateSuccess ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+            // return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+            return to_route('freight-hsn')->with($notification, $updateSuccess ? 200 : 400);
         }catch(\Exception $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateHsn() function','MFD_Web');
@@ -220,7 +222,7 @@ class FreightHsnController extends Controller
     public function hsnIndex(Request $request)
     {
         try{
-            $hsnCodes = $this->hsnCode::orderBy('id','DESC');
+            $hsnCodes = $this->hsnCode::query();
             if($request->ajax())
             {
                 $hsnCodeData = DataTables::of($hsnCodes)
@@ -290,7 +292,8 @@ class FreightHsnController extends Controller
                     'message'    => $hsnCodeUpdated ? 'Hsn code updated successfully' : 'Something went wrong',
                     'alert-type' => $hsnCodeUpdated ? 'success' : 'error'
                 ];
-                return redirect()->back()->with($notification, $hsnCodeUpdated ? 200 : 400);
+                // return redirect()->back()->with($notification, $hsnCodeUpdated ? 200 : 400);
+                return to_route('hsn')->with($notification, $hsnCodeUpdated ? 200 : 400);
 
             }
                #for update
@@ -312,11 +315,12 @@ class FreightHsnController extends Controller
                     'message'    => $hsnCodeCreated ? 'Hsn code created successfully' : 'Something went wrong',
                     'alert-type' => $hsnCodeCreated ? 'success' : 'error'
                 ];
-                return redirect()->back()->with($notification, $hsnCodeCreated ? 200 : 400);
+                // return redirect()->back()->with($notification, $hsnCodeCreated ? 200 : 400);
+                return to_route('hsn')->with($notification, $hsnCodeCreated ? 200 : 400);
             }
             #for view
             else{
-                $hsnCodes = $this->hsnCode::query();
+                $hsnCodes = $this->hsnCode::query()->orderBy('id','DESC');
                 if($request->ajax())
                 {
                     $hsnCodeData = DataTables::of($hsnCodes)
