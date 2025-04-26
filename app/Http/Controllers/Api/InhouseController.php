@@ -22,6 +22,7 @@ use App\Services\Notification_history;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
 
 class InhouseController extends Controller
 {
@@ -122,7 +123,7 @@ class InhouseController extends Controller
             $garmentPhoto = [];
             $checkStatus = OrderItemStatus::where('item_qr', $qr)->with(['customer', 'ordersdetail', 'item.getOrder', 'item.getTrailer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
             if ($checkStatus) {
-                $totalItem = Order::where('id', $checkStatus->order_id)->select('total_item')->first();
+                $totalItem = Order::where('id', $checkStatus->order_id)->select('total_item','delivery_date','order_no')->first();
                 $leftItemcount = OrderDetail::where('order_id', $checkStatus->order_id)->where('status', '!=', 0)->count();
 
                 $images = optional($checkStatus->item->getInventory)->images ?? '[]';
@@ -187,8 +188,20 @@ class InhouseController extends Controller
                     $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, 'quality_status' => 4, "item_current_status" => 8, 'inhouse_receiving_date' => now()]);
 
                     if ($updateRecive) {
+                        // $vari = [$checkStatus->customer->name,$totalItem->order_no];
+                        // if($totalItem->delivery_date ==  $checkStatus->delivery_date ){
+                        //     $itemcount = OrderItemStatus::where('order_id', $checkStatus->order_id)->whereIn('inhouse_status',[2,3,4,5,6,7,8,9])->count();
+                          
+                        //     if( $totalItem->total_item == $itemcount ){
+                        //        $res =  whatsappSeandMessage($checkStatus->customer->contact,'1385069376174644',$vari); 
+                        //     }
+                           
+                        // }else{
+                        //   $resp=   whatsappSeandMessage($checkStatus->customer->contact,'1385069376174644',$vari);
+                        // }
                         #Create Notification History when item recieved by inhouse which was assigned by qc
                         $this->notificationHistoryServices->receivedByInhouse($checkStatus->order_id,$checkStatus->item_id);
+
 
                         $response =  apiResponse(
                             $this->success_code,
@@ -214,7 +227,7 @@ class InhouseController extends Controller
                     $response =  apiResponse(
                         $this->error_code,
                         $this->error,
-                        "This item is not assign to qc",
+                        "This item is not assign to Inhouse",
 
                     );
                 }

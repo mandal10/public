@@ -43,6 +43,7 @@ use App\Models\Inventory;
 Route::get('/', [AdminController::class, 'login'])->name('login');
 Route::post('/',[LoginController::class,'authenticate'])->name('authenticate');
 Route::get('/logout',[LoginController::class,'logout'])->name('logout');
+//Route::get('/cron', [AdminController::class, 'orderReminder']);
 
 Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
