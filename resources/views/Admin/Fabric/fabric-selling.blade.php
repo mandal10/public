@@ -55,10 +55,11 @@
                "serverSide": true,
                "ordering": false,
                "bLengthChange": true,
-               "searching": false, 
+               "searching": true, 
                "stateSave": true,
                "info": true,
                "language": {
+                "searchPlaceholder": "Search",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
@@ -75,10 +76,12 @@
                         "data" : "profile"
                    },
                    {
-                       "data": "customer_name"
+                       "data": "customer_name",
+                       "name" : "customer.name",
                    },
                    {
-                       "data": "contact"
+                       "data": "contact",
+                       "name" : "customer.contact",
                    },
                    {
                        "data": "total_item"
@@ -87,7 +90,8 @@
                        "data": "total_amount"
                    },
                    {
-                       "data": "added_by"
+                       "data": "added_by",
+                       "name" : "salesman.name",
                    },
                    {
                        "data": "payment_status"

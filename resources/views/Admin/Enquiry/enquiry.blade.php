@@ -61,10 +61,11 @@
                "serverSide": true,
                "ordering": false,
                "bLengthChange": true,
-               "searching": false, 
+               "searching": true, 
                "stateSave": true,
                "info": true,
                "language": {
+                "searchPlaceholder": "Search",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
@@ -78,19 +79,23 @@
                       }
                    },
                    {
-                       "data": "user_id"
+                       "data": "user_id",
+                       "name" : "user_id",
                    },
                    {
-                       "data": "user_name"
+                       "data": "user_name",
+                       "name" : "getUser.name",
                    },
                    {
-                       "data": "user_role"
+                       "data": "user_role",
+                       "name" : "getUser.username",
                    },
                    {
                        "data": "created_at"
                    },
                    {
-                       "data": "status"
+                       "data": "status",
+                       "name" : "status",
                    },
                    {
                        "data": "enq_audio"

@@ -52,7 +52,6 @@ class GarmentPrepController extends Controller
         {
             try{
                 $garmentPrepTimeData = $this->garmentPrep->with('getGarment','getGarment.itemDetail')->orderBy('id','DESC');
-                // dd($garmentPrepTimeData->get());
                 if ($request->ajax()) {
                     $garmentPrepTimeData = DataTables::of($garmentPrepTimeData) 
                     ->addColumn('status', function($row) {

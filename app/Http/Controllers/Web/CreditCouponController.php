@@ -66,6 +66,10 @@ class CreditCouponController extends Controller
                 ->editColumn('order_id',function($row){
                     return isset($row->order_id) ? $row->getOrder->order_no : '---';
                 })
+                ->editColumn('customer_id',function($row){
+                    return isset($row->getCustomer) ? $row->getCustomer->customer_id : '---';
+                })
+
                 ->addColumn('customer_name', function($row) {
                     return isset($row->getCustomer) ? $row->getCustomer->name : 'NA';
                    })

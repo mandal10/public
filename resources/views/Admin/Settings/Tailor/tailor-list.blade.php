@@ -185,7 +185,7 @@
                             </div>
 
                             <div class="modal-footer delete_modal_footer">
-                                <button type="submit" class="Confirm_btn tailor_form_submit">Update    
+                                <button type="submit" class="Confirm_btn tailor_form_submit" style="display: flex;">Update    
                                     <div class="spinner-border" id="loader" style="display: none;" role="status">
                                     <span class="sr-only">Loading...</span>
                                   </div></button>
@@ -229,9 +229,10 @@
                "ordering": false,
                "bLengthChange": true,
                "stateSave": true,
-               "searching": false, 
+               "searching": true, 
                "info": true,
                "language": {
+                "searchPlaceholder": "Search",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {

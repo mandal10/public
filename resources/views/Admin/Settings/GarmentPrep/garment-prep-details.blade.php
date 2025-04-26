@@ -53,9 +53,10 @@
                "ordering": false,
                "bLengthChange": true,
                "stateSave": true,
-               "searching": false, 
+               "searching": true, 
                "info": true,
                "language": {
+                "searchPlaceholder": "Search",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
@@ -69,7 +70,8 @@
                        }
                    },
                    {
-                       "data": "get_garment.name"
+                       "data": "get_garment.name",
+                       "name" : "getGarment.name"
                    },
                    {
                        "data": "total_garment"

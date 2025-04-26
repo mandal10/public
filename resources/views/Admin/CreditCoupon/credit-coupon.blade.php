@@ -53,9 +53,10 @@
                "ordering": false,
                "bLengthChange": true,
                "stateSave": true,
-               "searching": false, 
+               "searching": true, 
                "info": true,
                "language": {
+                "searchPlaceholder": "Search",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
@@ -75,19 +76,24 @@
                        "data": "credit_amount"
                    },
                    {
-                       "data": "customer_id"
+                       "data": "customer_id",
+                       "name" :"getCustomer.customer_id",
                    },
                    {
-                       "data": "customer_name"
+                       "data": "customer_name",
+                       "name" :"getCustomer.name",
                    },
                    {
-                       "data": "customer_contact"
+                       "data": "customer_contact",
+                       "name" :"getCustomer.contact",
                    },
                    {
-                       "data": "order_id"
+                       "data": "order_id",
+                       "name" : "getOrder.order_no",
                    },
                    {
-                        "data": "fabric_selling_order_id"
+                        "data": "fabric_selling_order_id",
+                        "name" : "getFabricOrder.order_no",
                    },
                    {
                         "data" : "status"
