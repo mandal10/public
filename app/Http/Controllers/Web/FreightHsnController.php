@@ -220,7 +220,7 @@ class FreightHsnController extends Controller
     public function hsnIndex(Request $request)
     {
         try{
-            $hsnCodes = $this->hsnCode::orderBy('id','DESC');
+            $hsnCodes = $this->hsnCode::query();
             if($request->ajax())
             {
                 $hsnCodeData = DataTables::of($hsnCodes)

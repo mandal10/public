@@ -2267,11 +2267,17 @@ table.dataTable thead th,
 table.dataTable thead td {
     padding: 10px !important;
 }
+.new_div{
+    display: flex;
+    justify-content: space-around;
+}
 .img-preview {
     height: 50px;
     width: 50px;
     margin-bottom: 5px;
     display: none;
+    border-radius: 50%;
+    object-fit: cover;
 }
 
 .input_box .selectize-input {

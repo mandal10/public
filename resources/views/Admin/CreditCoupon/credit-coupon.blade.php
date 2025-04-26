@@ -119,7 +119,9 @@
                                 }
                             },
                             error: function(xhr, request, status, errorsponse) {
-                                toastr.error(xhr.responseText || "Something went wrong");
+                                let responseIs = JSON.parse(xhr.responseText);
+                                toastr.error(responseIs.error || "Something went wrong");
+                                table.draw();
                             }
                         });
             }

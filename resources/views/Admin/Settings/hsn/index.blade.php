@@ -43,7 +43,7 @@
            table = new $('.data-table').DataTable({
                "processing": true,
                "serverSide": true,
-               "ordering": false,
+               "ordering": true,
                "bLengthChange": true,
                "searching": false, 
                "stateSave": true,

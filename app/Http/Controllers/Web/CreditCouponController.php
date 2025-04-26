@@ -8,6 +8,7 @@ use App\Http\Requests\Web\UpdateCreditCouponRequest;
 use App\Models\CreditCoupon;
 use App\Models\Customer;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Services\AuthInfo;
 use App\Services\LogServices;
 use Illuminate\Http\Request;
@@ -28,20 +29,23 @@ class CreditCouponController extends Controller
     #Bind Customer Model
     protected $customer;
 
-    
     #Bind AuthInfo Service
     protected $authInfo;
+
+    #Bind Payment Model
+    protected $payment;
      
     #name of current cntroller
     protected $controller = "CreditCouponController";
 
-    public function __construct(LogServices $logServices,Order $order,Customer $customer,CreditCoupon $creditCoupon,AuthInfo $authInfo)
+    public function __construct(LogServices $logServices,Order $order,Customer $customer,CreditCoupon $creditCoupon,AuthInfo $authInfo,Payment $payment)
     {
         $this->creditCoupon = $creditCoupon;
         $this->order        = $order;
         $this->customer     = $customer;
         $this->logServices  = $logServices;
         $this->authInfo     = $authInfo;
+        $this->payment      = $payment;
     }
 
     /**
@@ -167,13 +171,18 @@ class CreditCouponController extends Controller
             $slug = $request->creditCouponSlug;
             if(isset($slug))
             {
-                $coupon = $this->creditCoupon->firstWhere('slug', $slug);
+                $coupon     = $this->creditCoupon->firstWhere('slug', $slug);
+                $usedCouponCount = $this->payment->where('credit_coupon_id', $coupon->id)->count();
+                if($usedCouponCount > 0)
+                {
+                    return response()->json(['error' => 'Cannot change status of used coupon','status' => false], 400);
+                }
                 if ($coupon) {
                                 $status = $coupon->status == 0 ? 1 : 0;
                                 $coupon->update(['status' => $status]);
                                 return response()->json(['success' => 'Status updated successfully','status' => true],200);
                                 } else {
-                                    return response()->json(['error' => 'Coupon Code not found'],404);
+                                    return response()->json(['error' => 'Coupon Code not found','status' => false],404);
                                 }
             }
      } catch(\Throwable $e)

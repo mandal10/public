@@ -125,7 +125,9 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     #Settings->Tailor
     Route::get('/tailor-list', [TailorController::class, 'TailorList'])->name('tailor-list');
     Route::get('change-tailor-status',[TailorController::class,'changeTailorStatus'])->name('change-tailor-status');
-    Route::post('/edit-extra-amount',[TailorController::class,'editExtraAmount'])->name('edit-extra-amount');
+    Route::get('/edit-extra-amount',[TailorController::class,'editExtraAmount'])->name('edit-extra-amount');
+    Route::post('edit-tailor-data',[TailorController::class,'updateTailorData'])->name('edit-tailor-data');
+    Route::get('get-tailor-info',[TailorController::class,'getTailorInfo'])->name('get-tailor-info');
  
     #Settings->FreighHsn
     Route::get('freight-hsn',[FreightHsnController::class,'indexHsn'])->name('freight-hsn');
@@ -271,6 +273,8 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
 
     #credit list
     Route::get('/credit-list', [CreditListController::class, 'CreditList'])->name('credit-list');
+    Route::get('credit-list-fabric-order',[CreditListController::class,'fabricOrderCreditList'])->name('credit-list-fabric-order');
+    Route::get('render-credit-list-partial-view',[CreditListController::class,'renderCreditLists'])->name('render-credit-list-partial-view');
 
     # order history
     Route::get('/order-history/{id}',[OrderHistoryController::class,'OrderHistory'])->name('order-history');

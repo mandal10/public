@@ -225,7 +225,6 @@ class InventoryController extends Controller
            
             $param = $inventory->slug;
             return to_route('inventory-edit', [$param])->with($notification, $updateSuccess ? 200 : 400);
-        
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' inventoryUpdate() function','MFD_Web');

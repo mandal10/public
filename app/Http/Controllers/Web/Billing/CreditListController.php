@@ -62,7 +62,9 @@ class CreditListController extends Controller
                                 $query->whereNotNull('credit_coupon_amount');
                             }], 'credit_coupon_amount')
                             ->withSum('orders as t_orders_payment','total_payment')
-                            ->withSum('getPayments as t_paid_amount','paid_amount');     
+                            ->withSum('getPayments as t_paid_amount','paid_amount');    
+                            
+            
 
             if(!$customers)
             {
@@ -104,6 +106,96 @@ class CreditListController extends Controller
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CreditList() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    /**
+     * @method helps to render credit list partial views
+     * @param request
+     * @return response in json
+     */
+    public function renderCreditLists(Request $request)
+    {
+        try{
+            if($request->id == "pending_tab")
+            {
+                $table_view = view('Billing.creditList.fabric-order-credit-list')->render();
+                return response()->json(['status' => true, 'id' => 'pending_tab', 'table_view' => $table_view]);
+            }
+            else{
+                $table_view = view('Billing.creditList.order-credit-list')->render();
+                return response()->json(['status' => true, 'id' => 'complete_tab', 'table_view' => $table_view]);
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' renderCreditLists() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    /**
+     * @method helps to get fabric order credit list
+     * @param request
+     * @return response in json
+     */
+    public function fabricOrderCreditList(Request $request)
+    {
+        try{
+                $customers = $this->customer->whereHas('fabricOrders', function ($query) {
+                    $query->whereNotNull('credit_coupon_amount');
+                        })->withSum(['fabricOrders as t_credit' => function ($query) {
+                            $query->whereNotNull('credit_coupon_amount');
+                        }], 'credit_coupon_amount')
+                        ->withSum('fabricOrders as t_orders_payment','total_amount')
+                      ->withSum('getPayments as t_paid_amount','paid_amount');    
+          
+                if(!$customers)
+                {
+                    $notification = [
+                        'message'    => 'Data not found',
+                        'alert-type' => 'error'
+                    ];
+                    return redirect()->back()->with($notification);
+                }
+            if($request->ajax())
+            {
+                    $customersData = DataTables::of($customers)
+                    ->addColumn('customer_name',function($row){
+                    return  '<div class="Trial_Image">
+                                <img class="Design_Image_td"
+                                    src="'. (isset($row->avtar) ?  $this->imageBaseurl.$row->avtar : url('/assets/images/profile2.jpg')) .'"
+                                    alt="Customer Image" onclick="imageEnlarge(this.src)" style="cursor: pointer">
+                                '.$row->name.'
+                            </div>';
+                    })
+                    ->addColumn('total_credit',function($row){
+                    return isset($row->t_credit) ? " ₹" .$row->t_credit : '0';
+                    })
+                    ->addColumn('pending_credit',function($row){
+                            $ordersTotalPayment = (int)$row->t_orders_payment;
+                            $ordersTotalPendingAmount = ($ordersTotalPayment - $row->t_paid_amount) ?? 0;
+                    if($row->t_credit < $ordersTotalPendingAmount)
+                    {
+                        return " ₹".$row->t_credit ?? 0;
+                    }else{
+                        return " ₹".$ordersTotalPendingAmount ?? 0;
+                    }
+                    })
+                    ->rawColumns(['customer_name','total_credit','pending_credit'])
+                    ->make(true);
+                    return $customersData;
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' fabricOrderCreditList() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
