@@ -188,7 +188,7 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     Route::get('enquiry',[EnquiryController::class,'index']);
     Route::post('create-enquiry',[EnquiryController::class,'store']);
     
-    /*--------------------------------------Upload Image(Inventory App Api)--------------------------------- */
+    /*--------------------------------------Upload Image(Inventory App Api)---------------------------------*/
     Route::post('upload-image',[InventoryController::class,'uploadImage']);
 
     /*--------------------------------------Upload audio(Inventory App Api)--------------------------------- */
@@ -237,7 +237,8 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     Route::post('set-alteration-price-in-factory-head',[FactoryHeadController::class,'setAlterationPrice']);
     
     Route::get('get-item-by-garment',[FactoryHeadController::class,'getGramentListByOrder']);
-    /**-------------New Factory Head Api Routes---------- */
+    
+    /**-------------------------------------New Factory Head Api Routes---------------------- */
     Route::get('get-all-order-item-by-garment',[FactoryHeadController::class,'getFactoryHeadAllGramentListByOrder']);
     Route::get('get-order-item-list-factory-head/{garmentId}',[FactoryHeadController::class,'getOrderItemByGramentType']);
 
