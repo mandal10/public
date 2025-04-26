@@ -29,6 +29,7 @@ use Yajra\DataTables\Contracts\DataTable;
 use Yajra\DataTables\Facades\DataTables;
 
 use function PHPUnit\Framework\isEmpty;
+use Illuminate\Support\Facades\Http;
 
 class AdminController extends Controller
 {
@@ -45,11 +46,11 @@ class AdminController extends Controller
 
     # Bind LogServices
     protected $logServices;
- 
+
     # Bind Controller Name
     protected $controller = "AdminController";
 
-    public function __construct(User $user,Role $role,AuthInfo $authInfo,LogServices $logServices)
+    public function __construct(User $user, Role $role, AuthInfo $authInfo, LogServices $logServices)
     {
         $this->user             = $user;
         $this->role             = $role;
@@ -63,58 +64,46 @@ class AdminController extends Controller
     }
     public function dashboard()
     {
-        try{
+        try {
             $user = Auth::user();
             return view('Admin.Dashboard.dashboard')->with([
                 'user' => $user
             ]);
-     }catch(\Throwable $e)
-     {
-        $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-        $notification = [
-         'message'    => 'An error occurred. Please try again later.',
-         'alert-type' => 'error'
-        ];
-         return redirect()->back()->with($notification);
-     }
+        } catch (\Throwable $e) {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage() . 'At line:' . $e->getLine() . 'In.' . $this->controller, 'MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
     public function AdminProfile()
     {
-        try{
+        try {
             $user = Auth::user();
             return view('Admin.AdminProfile.admin-profile')->with([
                 'user' => $user
             ]);
-     }catch(\Throwable $e)
-     {
-        $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
-        $notification = [
-         'message'    => 'An error occurred. Please try again later.',
-         'alert-type' => 'error'
-        ];
-         return redirect()->back()->with($notification);
-     }
+        } catch (\Throwable $e) {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage() . 'At line:' . $e->getLine() . 'In.' . $this->controller, 'MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
     }
- 
- 
-  
-  
-    
-   
-    
-  
 
-   
-
-
-   
-
-
-    
-
-
-   
-
-  
-   
+    public function orderReminder()
+    {
+        $getDeliedOrderCustomerNumber  = order::where('inhouse_item_storage_status', 1)->where('status', 0)->where('delivery_date', '<', now())->with('customer')->select('customer_id', 'order_no')->get();
+        $numb = [];
+        foreach ($getDeliedOrderCustomerNumber as $number) {
+            $numb[] = $number->customer->contact;
+        }
+        $string = implode(',', $numb);
+        $response =   whatsappSeandMessage($string, '1849310088944873');
+        return $response;
+    }
 }
