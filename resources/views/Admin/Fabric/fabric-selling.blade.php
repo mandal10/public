@@ -19,7 +19,7 @@
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
-                                                    {{-- <th scope="col">Profile Image</th> --}}
+                                                    <th scope="col">Profile</th>
                                                     <th scope="col">Customer Name</th>
                                                     <th scope="col">Customer Phone</th>
                                                     <th scope="col">Total Item</th>
@@ -70,6 +70,9 @@
                       {
                        return meta.settings._iDisplayStart + meta.row + 1;
                       }
+                   },
+                   {
+                        "data" : "profile"
                    },
                    {
                        "data": "customer_name"

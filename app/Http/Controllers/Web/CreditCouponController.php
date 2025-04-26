@@ -56,7 +56,7 @@ class CreditCouponController extends Controller
     public function CreditCoupon(Request $request)
     {
         try{
-            $creditCouponList = $this->creditCoupon->with('getCustomer');
+            $creditCouponList = $this->creditCoupon->with('getCustomer','getOrder','getFabricOrder')->orderBy('id','desc');
             if($request->ajax())
             {
                 $creditCoupons = DataTables::of($creditCouponList)
@@ -64,13 +64,16 @@ class CreditCouponController extends Controller
                     return '<div class="code_no">' . $row->coupon_code .'</div>';
                 })
                 ->editColumn('order_id',function($row){
-                    return isset($row->order_id) ? $row->order_id : '---';
+                    return isset($row->order_id) ? $row->getOrder->order_no : '---';
                 })
                 ->addColumn('customer_name', function($row) {
                     return isset($row->getCustomer) ? $row->getCustomer->name : 'NA';
                    })
                 ->addColumn('customer_contact', function($row) {
                 return isset($row->getCustomer) ? $row->getCustomer->contact : 'NA';
+                })
+                ->editColumn('fabric_selling_order_id',function($row){
+                    return isset($row->fabric_selling_order_id) ? $row->getFabricOrder->order_no : '---';
                 })
                 ->addColumn('status', function($row) {
                     return '<label class="switch_togal">
@@ -86,7 +89,7 @@ class CreditCouponController extends Controller
                             </div>
                         ';
                 })
-                ->rawColumns(['action','status','coupon_code'])
+                ->rawColumns(['action','status','coupon_code','fabric_order_id'])
                     ->make(true);
                 return $creditCoupons;
             }
@@ -149,7 +152,8 @@ class CreditCouponController extends Controller
                 'message'    => $couponCreated ? 'Credit coupon created successfully' : 'Something went wrong',
                 'alert-type' => $couponCreated ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $couponCreated ? 200 : 400);
+            // return redirect()->back()->with($notification, $couponCreated ? 200 : 400);
+            return to_route('credit-coupon')->with($notification, $couponCreated ? 200 : 400);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' storeCreditCoupon() function','MFD_Web');
@@ -252,7 +256,8 @@ class CreditCouponController extends Controller
                  'message'    => $updateSuccess ? 'Coupon Code updated successfully' : 'Something went wrong',
                  'alert-type' => $updateSuccess ? 'success' : 'error'
                  ];
-             return redirect()->back()->with($notification);
+            //  return redirect()->back()->with($notification);
+             return to_route('credit-coupon')->with($notification, $updateSuccess ? 200 : 400);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateCreditCoupon() function','MFD_Web');

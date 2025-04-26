@@ -264,7 +264,8 @@ class UserProfileController extends Controller
                 'message' => $userCreated ? 'User created successfully' : 'Something went wrong',
                 'alert-type' => $userCreated ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $userCreated ? 200 : 400);
+            // return redirect()->back()->with($notification, $userCreated ? 200 : 400);
+            return to_route('user')->with($notification, $userCreated ? 200 : 400);
         }catch(\Exception $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' storeUser() function','MFD_Web');
@@ -313,7 +314,8 @@ class UserProfileController extends Controller
                 'message' => $updateSuccess ? 'User updated successfully' : 'Something went wrong',
                 'alert-type' => $updateSuccess ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+            // return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+            return to_route('user')->with($notification, $updateSuccess ? 200 : 400);
         }catch(\Exception $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateUser() function','MFD_Web');

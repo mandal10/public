@@ -54,7 +54,10 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Mobile Number <sup>*</sup></label>
-                                        <input type="contact" name="contact" id="number" placeholder="Enter Number" value="{{isset($user) ? $user->contact : ''}}">
+                                        <input type="text" 
+                                            pattern="\d{10}" 
+                                            title="Ten numbers"
+                                            autocomplete="off" name="contact" id="number" placeholder="Enter Number" value="{{isset($user) ? $user->contact : ''}}">
                                         @if ($errors->has('contact'))
                                         <p class="arror_text">{{ $errors->first('contact') }}</p>
                                     @endif

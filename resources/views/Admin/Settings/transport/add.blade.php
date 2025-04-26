@@ -51,7 +51,10 @@
                                         <label for="">Contact</label>
                                         <div class="filter_date mr-0">
                                             <div class="btnCal-wrp add_coupon_input">
-                                                <input type="number"  name="contact" id="contact" value="" placeholder="Contact">
+                                                <input type="text" 
+                                                pattern="\d{10}" 
+                                                title="Ten numbers"
+                                                autocomplete="off"  name="contact" id="contact" value="" placeholder="Contact">
                                                 @if ($errors->has('contact'))
                                                 <p class="arror_text">{{ $errors->first('contact') }}</p>
                                             @endif

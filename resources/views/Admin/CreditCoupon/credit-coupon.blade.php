@@ -27,6 +27,7 @@
                                                     <th scope="col">Customer Name</th>
                                                     <th scope="col">Customer Mobile No.</th>
                                                     <th scope="col">Order ID</th>
+                                                    <th scope="col">Fabric Selling Order ID</th>
                                                     <th scope="col">Status</th>
                                                     <th scope="col">Action</th>
                                                 </tr>
@@ -84,6 +85,9 @@
                    },
                    {
                        "data": "order_id"
+                   },
+                   {
+                        "data": "fabric_selling_order_id"
                    },
                    {
                         "data" : "status"

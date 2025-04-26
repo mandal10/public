@@ -882,6 +882,7 @@ select {
     background-size: cover;
     background-position: center;
     border-radius: 50%;
+    object-fit: cover;
 }
 
 .edit_image {

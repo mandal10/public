@@ -176,7 +176,8 @@ class ItemController extends Controller
                 'message'    => $itemCreated ? 'Item created successfully' : 'Something went wrong',
                 'alert-type' => $itemCreated ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $itemCreated ? 200 : 400);
+            // return redirect()->back()->with($notification, $itemCreated ? 200 : 400);
+            return to_route('item')->with($notification, $itemCreated ? 200 : 400);
         }catch(\Exception $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' storeItem() function','MFD_Web');
@@ -219,7 +220,8 @@ class ItemController extends Controller
                 'message' => $updateSuccess ? 'Item updated successfully' : 'Something went wrong',
                 'alert-type' => $updateSuccess ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+            // return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+            return to_route('item')->with($notification, $updateSuccess ? 200 : 400);
         }catch(\Exception $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' reformItem() function','MFD_Web');

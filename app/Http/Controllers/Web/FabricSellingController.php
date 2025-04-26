@@ -62,16 +62,17 @@ class FabricSellingController extends Controller
             }
             if ($request->ajax()) {
                 $fabricSellingData = DataTables::of($fabricSelling)
-                ->editColumn('customer_name',function($row){
-                    // return isset($row->customer) ? $row->customer->name : '--';
+                ->addColumn('profile',function($row){
                     $imageUrl = isset($row->customer->avtar) ? $this->imageBaseurl.$row->customer->avtar : url('/assets/images/profile2.jpg');
                     return '
                     <div class="Trial_Image">
                         <a href="#" data-bs-toggle="modal" data-bs-target="#imageModal" onclick="imageEnlarge(\''.$imageUrl.'\')">
                             <img class="Design_Image_td" src="'.$imageUrl.'" alt="Customer Image" onclick="imageEnlarge(this.src)" style="cursor: pointer">
                         </a>
-                    '. $row->customer->name ?? 'NA'.'
                     </div>';
+                })
+                ->editColumn('customer_name',function($row){
+                    return isset($row->customer) ? $row->customer->name : '--';
                 })
                 ->editColumn('contact',function($row){
                     return isset($row->customer) ? $row->customer->contact : '--'; 
@@ -93,7 +94,7 @@ class FabricSellingController extends Controller
                                                     </a>
                                                 </div>';
                                     })
-                                    ->rawColumns(['action','added_by','payment_status','customer_name','contact'])
+                                    ->rawColumns(['action','added_by','payment_status','customer_name','contact','profile'])
                                     ->make(true);
                 return $fabricSellingData;
             }
