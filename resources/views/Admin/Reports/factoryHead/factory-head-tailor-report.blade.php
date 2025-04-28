@@ -137,7 +137,8 @@
                        "data": "extra_amount"
                    },
                    {
-                       "data": "design_image"
+                       "data": "design_image",
+                       "className": "noExport" 
                    },
                    {
                        "data": "assign_to_tailor_date"
