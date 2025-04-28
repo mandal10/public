@@ -149,7 +149,7 @@
                     }
                 ],
                 dom: 'lBfrtip',
-                buttons: buttons: [{
+                 buttons: [{
                         extend: 'pdfHtml5',
                         pageSize: 'A1',
                         title: 'Tailor Report',
