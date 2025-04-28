@@ -85,9 +85,10 @@
                "ordering": false,
                "stateSave": true,
                "bLengthChange": true,
-               "searching": false, 
+               "searching": true, 
                "info": true,
                "language": {
+                   "searchPlaceholder": "Search",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
@@ -108,13 +109,16 @@
                      "data": "order_no"
                    },
                    {
-                     "data": "customer_id"
+                     "data": "customer_id",
+                     "name" : "getCustomer.customer_id"
                    },
                    {
-                     "data": "customer_name"
+                     "data": "customer_name",
+                      "name" : "getCustomer.name"
                    },
                    {
-                     "data": "contact"
+                     "data": "contact",
+                     "name" : "getCustomer.contact"
                    },
                    {
                      "data" : "advance_payment"
@@ -138,7 +142,8 @@
                      "data" : "total_garments"
                    },
                    {
-                     "data" : "order_added_by"
+                     "data" : "order_added_by",
+                     "name" : "salesman.name"
                    },
                    {
                      "data" : "order_added_from"
@@ -154,7 +159,7 @@
                 buttons: [{
                     extend: 'pdf',
                     title: 'Item Track Report',
-                    filename: 'Item Track Report'
+                    filename: 'Item Track Report',
                 }, {
                     extend: 'excel',
                     title: 'Item Track Report',

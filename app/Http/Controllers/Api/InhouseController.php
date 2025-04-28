@@ -31,7 +31,7 @@ class InhouseController extends Controller
     protected $apiMaskedServices;
     protected $notificationHistoryServices;
 
-    public function __construct(LogServices $logServices, ApiMaskedServices $apiMaskedServices,Notification_history $notificationHistoryServices)
+    public function __construct(LogServices $logServices, ApiMaskedServices $apiMaskedServices, Notification_history $notificationHistoryServices)
     {
         $this->logServices                 = $logServices;
         $this->apiMaskedServices           = $apiMaskedServices;
@@ -123,7 +123,7 @@ class InhouseController extends Controller
             $garmentPhoto = [];
             $checkStatus = OrderItemStatus::where('item_qr', $qr)->with(['customer', 'ordersdetail', 'item.getOrder', 'item.getTrailer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->first();
             if ($checkStatus) {
-                $totalItem = Order::where('id', $checkStatus->order_id)->select('total_item','delivery_date','order_no')->first();
+                $totalItem = Order::where('id', $checkStatus->order_id)->select('total_item', 'delivery_date', 'order_no')->first();
                 $leftItemcount = OrderDetail::where('order_id', $checkStatus->order_id)->where('status', '!=', 0)->count();
 
                 $images = optional($checkStatus->item->getInventory)->images ?? '[]';
@@ -188,19 +188,22 @@ class InhouseController extends Controller
                     $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, 'quality_status' => 4, "item_current_status" => 8, 'inhouse_receiving_date' => now()]);
 
                     if ($updateRecive) {
-                        // $vari = [$checkStatus->customer->name,$totalItem->order_no];
-                        // if($totalItem->delivery_date ==  $checkStatus->delivery_date ){
-                        //     $itemcount = OrderItemStatus::where('order_id', $checkStatus->order_id)->whereIn('inhouse_status',[2,3,4,5,6,7,8,9])->count();
-                          
-                        //     if( $totalItem->total_item == $itemcount ){
-                        //        $res =  whatsappSeandMessage($checkStatus->customer->contact,'1385069376174644',$vari); 
+                        // $vari = [$checkStatus->customer->name, $totalItem->order_no];
+                        // $deliveryDates = OrderDetail::where('order_id', $checkStatus->order_id)
+                        //     ->select('delivery_date')
+                        //     ->distinct()
+                        //     ->pluck('delivery_date');
+                        //     if ($deliveryDates->count() == 1)  {
+                        //     $itemcount = OrderItemStatus::where('order_id', $checkStatus->order_id)->whereIn('inhouse_status', [2, 3, 4, 5, 6, 7, 8, 9])->count();
+
+                        //     if ($totalItem->total_item == $itemcount) {
+                        //         $res =  whatsappSeandMessage($checkStatus->customer->contact, '1385069376174644', $vari);
                         //     }
-                           
-                        // }else{
-                        //   $resp=   whatsappSeandMessage($checkStatus->customer->contact,'1385069376174644',$vari);
+                        // } else {
+                        //     $resp =   whatsappSeandMessage($checkStatus->customer->contact, '1385069376174644', $vari);
                         // }
                         #Create Notification History when item recieved by inhouse which was assigned by qc
-                        $this->notificationHistoryServices->receivedByInhouse($checkStatus->order_id,$checkStatus->item_id);
+                        $this->notificationHistoryServices->receivedByInhouse($checkStatus->order_id, $checkStatus->item_id);
 
 
                         $response =  apiResponse(
@@ -533,7 +536,7 @@ class InhouseController extends Controller
                 ]);
                 if ($update) {
                     #Create Notification and History when Inhouse approves request of trial
-                    $this->notificationHistoryServices->requestedApprovedByInhouse($item->order_id,$item->item_id);
+                    $this->notificationHistoryServices->requestedApprovedByInhouse($item->order_id, $item->item_id);
 
                     $response = apiResponse($this->success_code, $this->success, "Order Approve successfully");
                 } else {
@@ -802,7 +805,7 @@ class InhouseController extends Controller
                 ]);
                 if ($update) {
                     #Create notification and history when inhouse approves request of relivery man
-                    $this->notificationHistoryServices->requestSendByDeliveryApprovedByInhouse($item->order_id,$item->item_id);
+                    $this->notificationHistoryServices->requestSendByDeliveryApprovedByInhouse($item->order_id, $item->item_id);
 
                     $response = apiResponse($this->success_code, $this->success, "Order Approve successfully");
                 } else {
@@ -828,9 +831,9 @@ class InhouseController extends Controller
 
             // Get distinct customers with delayed orders
             $query = Order::whereNotNull('customer_id')
-            ->where('status','0')
-            ->where('delivery_date', '<', now())
-              ->with('customer')
+                ->where('status', '0')
+                ->where('delivery_date', '<', now())
+                ->with('customer')
                 ->select('customer_id') // Fetch only customer_id for unique records
                 ->distinct();
 
@@ -849,7 +852,7 @@ class InhouseController extends Controller
                 // Get delayed order count for each customer
                 $orderCounts = Order::whereIn('customer_id', $delayedCustomers->pluck('customer_id')->filter())
                     ->where('delivery_date', '<', now()) // Ensure only delayed orders are counted
-                    ->where('status','0')
+                    ->where('status', '0')
                     ->groupBy('customer_id')
                     ->selectRaw('customer_id, COUNT(*) as order_count')
                     ->pluck('order_count', 'customer_id');
@@ -907,7 +910,7 @@ class InhouseController extends Controller
             $ordrdetails = [];
             $customerId = $request->customer_id;
 
-            $orderAllDetails = Order::where('customer_id', $customerId)->where('status','0')
+            $orderAllDetails = Order::where('customer_id', $customerId)->where('status', '0')
                 ->where('delivery_date', '<', now())->orderBy('id', 'DESC')
                 ->with('orderDetail')->get();
             if (!$orderAllDetails->isEmpty()) {
@@ -1140,7 +1143,7 @@ class InhouseController extends Controller
             //     ->whereIn('inhouse_status', [4, 5])
             //     ->pluck('order_id')
             //     ->toArray();
-            $orderAllDetails = Order::where('customer_id', $customerId)->where('status',0)->with('orderItemStatus')->orderBy('id', 'DESC')->get();
+            $orderAllDetails = Order::where('customer_id', $customerId)->where('status', 0)->with('orderItemStatus')->orderBy('id', 'DESC')->get();
             if (!$orderAllDetails->isEmpty()) {
                 foreach ($orderAllDetails as $ordr) {
                     $itemReciveToInhouseCount = $ordr->orderItemStatus->whereIn('inhouse_status', [2, 3, 4, 5, 6, 7, 8, 9])->count();
@@ -1230,7 +1233,7 @@ class InhouseController extends Controller
 
                 ];
             }
-            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments','item.getTrailer','item.getUserpatternCutterDetail'])->get();
+            $checkStatus = OrderItemStatus::where('order_id',  $orderId)->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments', 'item.getTrailer', 'item.getUserpatternCutterDetail'])->get();
             $itemDetails = [];
 
             foreach ($checkStatus as $itemdata) {

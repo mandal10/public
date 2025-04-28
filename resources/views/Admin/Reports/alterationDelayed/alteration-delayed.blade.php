@@ -87,9 +87,10 @@
                "ordering": false,
                "bLengthChange": true,
                "stateSave": true,
-               "searching": false, 
+               "searching": true, 
                "info": true,
                "language": {
+                "searchPlaceholder": "Search",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
@@ -103,28 +104,32 @@
                       }
                    },
                    {
-                       "data": "order_no"
+                       "data": "order_no",
+                       "name" : "getOrder.order_no"
                    },
                    {
-                       "data": "item_id"
+                       "data": "item_no"
                    },
                    {
-                       "data": "article_no"
+                       "data": "article_no",
+                       "name" : "getInventory.article_no"
                    },
                    {
-                       "data": "customer_id"
+                       "data": "customer_id",
+                       "name" : "getOrder.getCustomer.customer_id"
                    },
                    {
-                       "data": "customer_name"
+                       "data": "customer_name",
+                       "name" : "getOrder.getCustomer.name"
                    },
                    {
                        "data": "delivery_date"
                    },
                    {
-                       "data": "trial_image"
+                       "data": "alteration_images"
                    },
                    {
-                      "data": "trial_audio"
+                      "data": "alteration_audio"
                    }
                ],  
                 dom: 'lBfrtip',

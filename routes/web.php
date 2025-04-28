@@ -43,7 +43,7 @@ use App\Models\Inventory;
 Route::get('/', [AdminController::class, 'login'])->name('login');
 Route::post('/',[LoginController::class,'authenticate'])->name('authenticate');
 Route::get('/logout',[LoginController::class,'logout'])->name('logout');
-//Route::get('/cron', [AdminController::class, 'orderReminder']);
+Route::get('/order-reminder', [AdminController::class, 'orderReminder']);
 
 Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
@@ -175,7 +175,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('change-credit-coupon-status',[CreditCouponController::class,'changeStatus'])->name('change-credit-coupon-status');
 
     #Fabric Selling
-    Route::get('/fabric-selling', [FabricSellingController::class, 'FabricSelling'])->name('fabric-selling');
+    Route::get('/fabric-selling-index', [FabricSellingController::class, 'FabricSelling'])->name('fabric-selling-index');
     Route::get('/fabric-selling-view/{id}', [FabricSellingController::class, 'FabricSellingView'])->name('fabric-selling-view');
     Route::get('/fabric-selling-billing-history/{id}', [FabricSellingController::class, 'FabricSellingBillHistory'])->name('fabric-selling-billing-history');
     

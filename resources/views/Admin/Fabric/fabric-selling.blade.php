@@ -63,7 +63,7 @@
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
-                   url: "{{ route('fabric-selling') }}",
+                   url: "{{ route('fabric-selling-index') }}",
                },
                "columns": [{
                        "data": "id",
@@ -91,13 +91,13 @@
                    },
                    {
                        "data": "added_by",
-                       "name" : "salesman.name",
+                       "name" : "getSalesman.name",
                    },
                    {
                        "data": "payment_status"
                    },
                    {
-                       "data": "action",
+                       "data": "action"
                    },
                ]
            });

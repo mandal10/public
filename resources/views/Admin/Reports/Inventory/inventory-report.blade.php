@@ -48,9 +48,10 @@
                "ordering": false,
                "bLengthChange": true,
                "stateSave": true,
-               "searching": false, 
+               "searching": true, 
                "info": true,
                "language": {
+                "searchPlaceholder": "Search Article Name",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
@@ -67,13 +68,17 @@
                        "data": "name"
                    },
                    {
-                       "data": "total_qty"
+                       "data": "total_qty",
+                       "name" : "inventories.qty",
                    },
                    {
-                       "data": "total_count"
+                       "data": "total_count",
+                       "name" : "total_count",
+                       "searching" : false
                    },
                    {
-                       "data": "stock_amount_value"
+                       "data": "stock_amount_value",
+                       "name" : "inventories.total_price",
                    },
                    {
                        "data": "action"

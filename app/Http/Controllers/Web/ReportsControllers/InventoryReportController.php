@@ -44,21 +44,31 @@ class InventoryReportController extends Controller
     public function ReportInventory(Request $request)
     {
         try{
-            $items = $this->item->withSum('inventories as total_qty', 'qty')
+            $items = $this->item->with('inventories')
+                                ->withSum('inventories as total_qty', 'qty')
                                 ->withSum('inventories as stock_amount_value','total_price')
                                 ->withCount('inventories as total_count');
+
                 if ($request->ajax()) {
                 $inventoryReport = DataTables::of($items)
+                ->addColumn('total_qty',function($row){
+                    return isset($row->total_qty) ? $row->total_qty : '---';
+                })
+                ->addColumn('stock_amount_value',function($row){
+                    return isset($row->stock_amount_value) ? $row->stock_amount_value : '---';
+                })
+                ->addColumn('total_count',function($row){
+                    return $row->total_count;
+                })
                 ->addColumn ('action',function($row){
                 return '<div class="table_view_icon">
                             <a class="view_icon_table" title="View" href="' . route('inventory-report-list', ['id' => $row->slug]) . '">
                                 <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
                             </a>
-                        </div>
-                    ';
+                        </div>';
                 })
-                ->rawColumns(['action'])
-                    ->make(true);
+                ->rawColumns(['action','total_count','total_qty','total_price'])
+                    ->make(true); 
                     return $inventoryReport;
                 }
             return view('Admin.Reports.Inventory.inventory-report')->with(['items' => $items->get()]);
@@ -81,25 +91,28 @@ class InventoryReportController extends Controller
     {
         try{
             $getItem               = $this->item->whereSlug($slug)->select('id','name')->first();
-            $getAllInventoryRecord = $this->inventory->with('vendor')->withSum('inventoryStocks as total_qty', 'qty')->where('item_id', $getItem->id);
+            $getAllInventoryRecord = $this->inventory->with('vendor','inventoryStocks')->withSum('inventoryStocks as total_qty', 'qty')->where('item_id', $getItem->id);
                 if(isset($request->fromDate) && isset($request->toDate))
                 {   
                     $getAllInventoryRecord = $getAllInventoryRecord->whereBetween('created_at', [$request->fromDate, $request->toDate]);
                 }
                 if ($request->ajax()) {
                 $inventoryReport = DataTables::of($getAllInventoryRecord)
-                ->addColumn ('action',function($row){
-                return '<div class="table_view_icon">
-                            <a class="view_icon_table" title="View" href="' . route('inventory-report-fabric-list', ['id' => $row->slug]) . '">
-                                <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
-                            </a>
-                        </div>';
-                })
-                ->with(['item_name' => isset($getItem) ? $getItem->name : 'Item'])
-                ->rawColumns(['action'])
-                    ->make(true);
-                    return $inventoryReport;
-                }
+                                    ->addColumn('total_qty',function($row){
+                                        return isset($row->total_qty) ? $row->total_qty : '---';
+                                    })
+                                    ->addColumn ('action',function($row){
+                                    return '<div class="table_view_icon">
+                                                <a class="view_icon_table" title="View" href="' . route('inventory-report-fabric-list', ['id' => $row->slug]) . '">
+                                                    <img src="' . url('/assets/images/view-icon.svg') . '" alt="view-icon">
+                                                </a>
+                                            </div>';
+                                    })
+                                    ->with(['item_name' => isset($getItem) ? $getItem->name : 'Item'])
+                                    ->rawColumns(['action','total_qty'])
+                                        ->make(true);
+                                        return $inventoryReport;
+                                    }
                 return view('Admin.Reports.Inventory.inventory-report-list')->with(['inventoryRecord' => $getAllInventoryRecord->get()]);
         }catch(\Throwable $e)
             {

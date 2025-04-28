@@ -57,7 +57,9 @@ class SalesmanReportController extends Controller
                     ];
                  return redirect()->back()->with($notification);
             }
-            $salesmanData  = isset($salesmanRoleId) ? $this->user->with('getOrders')->where('role_id',$salesmanRoleId) : [];
+            $salesmanData  = isset($salesmanRoleId) ? $this->user->with(['getOrders' => function($q){
+                                                                            $q->whereNotNull('customer_id');
+                                                                        }])->where('role_id',$salesmanRoleId) : [];
             if(isset($request->fromDate) && isset($request->toDate))
             {   
                 $salesmanData = $salesmanData->whereDate('created_at', '>=',$request->fromDate)
@@ -142,7 +144,7 @@ class SalesmanReportController extends Controller
                            ->make(true);
                 return $allOrder;
             }
-            return view('Admin.Reports.Salesman.salesman-report-list');
+            return view('Admin.Reports.Salesman.salesman-report-list')->with(['salesman' => $salesman]);
         }catch(\Throwable $e){
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
                 $notification = [

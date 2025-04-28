@@ -33,9 +33,10 @@
            "ordering": false,
            "stateSave": true,
            "bLengthChange": true,
-           "searching": false, 
+           "searching": true, 
            "info": true,
            "language": {
+            "searchPlaceholder": "Pattern Cutter Name",
                "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
            },
            ajax: {

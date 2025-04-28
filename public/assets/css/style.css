@@ -1589,6 +1589,8 @@ a.dt-button span {
 .pattern_cutter_heading_box {
     display: flex;
     align-items: baseline;
+    justify-content: space-between;
+    width: 100%;
 }
 
 img.Design_Image_td {
@@ -2029,10 +2031,38 @@ div#swal2-content {
     right: 21px;
     top: -6px;
 }
+#DataTables_Table_1_filter {
+    position: absolute;
+    right: 21px;
+    top: -6px;
+}
+.dataTables_filter{
+    position: absolute;
+    right: 21px;
+    top: -6px;
+}
+.dataTables_filter > label >input{
+     border-radius: 50px;
+    border: 1px solid #202b47b2;
+    margin-left: 5px;
+    padding : 5px;
+    padding-left: 10px;
+    padding-right: 10px;
+    color: #202b47b2;
+}
 #DataTables_Table_0_filter input {
     border-radius: 50px;
     border: 1px solid #202b47b2;
     margin-left: 5px;
+    padding-left: 10px;
+    padding-right: 10px;
+    color: #202b47b2;
+}
+#DataTables_Table_1_filter input {
+    border-radius: 50px;
+    border: 1px solid #202b47b2;
+    margin-left: 5px;
+    padding: 5px;;
     padding-left: 10px;
     padding-right: 10px;
     color: #202b47b2;
@@ -2248,12 +2278,15 @@ input[type=number] {
 .billing_history .dropdown-toggle img {
     height: 30px;
 }
+.set_mg{
+    margin-top:50px !important;
+}
 
 .dataTables_wrapper div.dt-buttons {
     z-index: 99;
     position: absolute;
     right: 0;
-    top: -13px;
+    top: -55px;
 }
 
 .dataTables_wrapper {
