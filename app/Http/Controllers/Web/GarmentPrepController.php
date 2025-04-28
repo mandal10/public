@@ -52,7 +52,6 @@ class GarmentPrepController extends Controller
         {
             try{
                 $garmentPrepTimeData = $this->garmentPrep->with('getGarment','getGarment.itemDetail')->orderBy('id','DESC');
-                // dd($garmentPrepTimeData->get());
                 if ($request->ajax()) {
                     $garmentPrepTimeData = DataTables::of($garmentPrepTimeData) 
                     ->addColumn('status', function($row) {
@@ -183,7 +182,8 @@ class GarmentPrepController extends Controller
                 'message'    => $getmentPrepTime ? 'Garment preparation time created successfully' : 'Something went wrong',
                 'alert-type' => $getmentPrepTime ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $getmentPrepTime ? 200 : 400);
+            // return redirect()->back()->with($notification, $getmentPrepTime ? 200 : 400);
+            return to_route('garment-prep-details')->with($notification, $getmentPrepTime ? 200 : 400);
             
         }catch(\Throwable $e)
         {
@@ -224,7 +224,8 @@ class GarmentPrepController extends Controller
                 'message'    => $updateSuccess ? 'Garment preparation time updated successfully' : 'Something went wrong',
                 'alert-type' => $updateSuccess ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+            // return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+            return to_route('garment-prep-details')->with($notification, $updateSuccess ? 200 : 400);
             
         }catch(\Throwable $e)
         {

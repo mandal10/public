@@ -41,7 +41,16 @@ class EnquiryController extends Controller
     public function Enquiry(Request $request)
     {
         try{
-               $enquiries             = $this->enquiry->with('getUser');
+               $searchValue = $request->input('search.value');    
+               $enquiries   = $this->enquiry->with('getUser');
+               if($searchValue == 'r')
+               {
+                    $enquiries = $enquiries->where('status',1);
+               }
+               if($searchValue == 'p')
+               {
+                $enquiries = $enquiries->where('status',0);
+               }
                 if ($request->ajax()) {
                     $enquiryData = DataTables::of($enquiries)
                     ->addColumn ('user_name',function($row){

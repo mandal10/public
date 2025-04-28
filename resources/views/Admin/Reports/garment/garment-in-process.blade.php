@@ -38,11 +38,11 @@
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
-                                                    <th scope="col" >Delivery Date <img src="{{ asset('assets/images/up-down.png') }}" alt="Sort Icon" style="width:10px; height:auto;margin-left:2px;"></th>
-                                                    <th scope="col">Customer ID <img src="{{ asset('assets/images/up-down.png') }}" alt="Sort Icon" style="width:10px; height:auto;margin-left:2px;"></th>
-                                                    <th scope="col">Order No. <img src="{{ asset('assets/images/up-down.png') }}" alt="Sort Icon" style="width:10px; height:auto;margin-left:2px;"></th>
+                                                    <th scope="col" style="cursor: pointer;" >Delivery Date <img src="{{ asset('assets/images/up-down.png') }}" alt="Sort Icon" style="width:10px; height:auto;margin-left:2px;"></th>
+                                                    <th scope="col" style="cursor: pointer;" >Customer ID <img src="{{ asset('assets/images/up-down.png') }}" alt="Sort Icon" style="width:10px; height:auto;margin-left:2px;"></th>
+                                                    <th scope="col" style="cursor: pointer;" >Order No. <img src="{{ asset('assets/images/up-down.png') }}" alt="Sort Icon" style="width:10px; height:auto;margin-left:2px;"></th>
                                                     <th scope="col">Customer Name</th>
-                                                    <th scope="col">Garment Name <img src="{{ asset('assets/images/up-down.png') }}" alt="Sort Icon" style="width:10px; height:auto;margin-left:2px;"></th>
+                                                    <th scope="col" style="cursor: pointer;" >Garment Name <img src="{{ asset('assets/images/up-down.png') }}" alt="Sort Icon" style="width:10px; height:auto;margin-left:2px;"></th>
                                                     <th scope="col">Current Position</th>
                                                 </tr>
                                             </thead>

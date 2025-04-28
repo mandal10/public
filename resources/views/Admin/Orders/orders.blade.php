@@ -96,9 +96,10 @@
                     "ordering": false,
                     "bLengthChange": true,
                     "stateSave": true,
-                    "searching": false, 
+                    "searching": true, 
                     "info": true,
                     "language": {
+                        "searchPlaceholder": "Search",
                         "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                     },
                     ajax: {
@@ -115,25 +116,44 @@
                         }
                     },
                     {
-                        "data": "order_no"
+                        "data": "order_no",
+                        "name" : "order_no",
+                        "searching": true,
+                 
                     },
                     {
-                        "data": "customer_id"
+                        "data": "customer_id",
+                        "name" : "getCustomer.customer_id",
+                        "searching": true,
+                 
                     },
                     {
-                        "data": "customer_name"
+                        "data": "customer_name",
+                        "name" : "getCustomer.name",
+                        "searching": true,
+                 
                     },
                     {
-                        "data": "customer_contact"
+                        "data": "customer_contact",
+                        "name" : "getCustomer.contact",
+                        "searching": true,
+                 
                     },
                     {
-                        "data": "total_payment"  
+                        "data": "total_payment",
+                        "name" : "total_payment",
+                        "searching": false,
+                 
                     },
                     {
-                        "data": "t_paid_amount"  
+                        "data": "t_paid_amount",
+                        "name" : "getPayments.paid_amount",
+                        "searching": true,
                     },
                     {
-                        "data": "due_amount"
+                        "data": "due_amount",
+                        "data" : "due_amount",
+                        "searching": true,
                     },
                     {
                         "data": "action"

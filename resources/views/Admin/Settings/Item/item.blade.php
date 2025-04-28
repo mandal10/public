@@ -46,10 +46,11 @@
                "serverSide": true,
                "ordering": false,
                "bLengthChange": true,
-               "searching": false, 
+               "searching": true, 
                "stateSave": true,
                "info": true,
                "language": {
+                "searchPlaceholder": "Search",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {

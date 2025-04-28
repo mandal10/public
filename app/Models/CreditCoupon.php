@@ -35,4 +35,24 @@ class CreditCoupon extends Model
     {
         return $this->belongsTo(Customer::class,'customer_id','id');
     }
+
+    /**
+     * @method helps to define relationship between coupon and orders
+     * @param
+     * @return relation
+     */
+    public function getOrder():BelongsTo
+    {
+        return $this->belongsTo(Order::class,'order_id','id');
+    }
+
+     /**
+     * @method helps to define relationship between coupon and fabric orders
+     * @param
+     * @return relation
+     */
+    public function getFabricOrder():BelongsTo
+    {
+        return $this->belongsTo(FabricSelling::class,'fabric_selling_order_id','id');
+    }
 }

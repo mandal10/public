@@ -19,7 +19,7 @@
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th class="SN_no" scope="col">S.No.</th>
-                                                    {{-- <th scope="col">Profile Image</th> --}}
+                                                    <th scope="col">Profile</th>
                                                     <th scope="col">Customer Name</th>
                                                     <th scope="col">Customer Phone</th>
                                                     <th scope="col">Total Item</th>
@@ -55,10 +55,11 @@
                "serverSide": true,
                "ordering": false,
                "bLengthChange": true,
-               "searching": false, 
+               "searching": true, 
                "stateSave": true,
                "info": true,
                "language": {
+                "searchPlaceholder": "Search",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
@@ -72,10 +73,15 @@
                       }
                    },
                    {
-                       "data": "customer_name"
+                        "data" : "profile"
                    },
                    {
-                       "data": "contact"
+                       "data": "customer_name",
+                       "name" : "customer.name",
+                   },
+                   {
+                       "data": "contact",
+                       "name" : "customer.contact",
                    },
                    {
                        "data": "total_item"
@@ -84,7 +90,8 @@
                        "data": "total_amount"
                    },
                    {
-                       "data": "added_by"
+                       "data": "added_by",
+                       "name" : "salesman.name",
                    },
                    {
                        "data": "payment_status"

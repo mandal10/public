@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\AuthInfo;
 use App\Services\LogServices;
 use App\Services\UploadImage;
+use App\Trait\StatusTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -20,6 +21,8 @@ use Yajra\DataTables\Facades\DataTables;
 
 class UserProfileController extends Controller
 {
+    use StatusTrait;
+
     # Bind User Model
     protected $user;
 
@@ -104,9 +107,18 @@ class UserProfileController extends Controller
     public function users(Request $request)
     {
         try{
-            $user = $this->user->with('role')->where('role_id','!=',$this->authinfo->getUserRoleId())->select('id','slug', 'username','contact','role_id','status')->orderBy('id','DESC');
+            $user = $this->user->with('role')->where('role_id','!=',$this->authinfo->getUserRoleId())->select('id','avtar','slug', 'username','contact','role_id','status')->orderBy('id','DESC');
             if ($request->ajax()) {
                 $users = DataTables::of($user)
+                ->editColumn('avtar', function($row) {
+                    if(!empty($row->avtar))
+                    {
+                        $avatarUrl = $this->imageBaseurl.$row->avtar;
+                       return  '<img src="'.$avatarUrl.'" alt="Avatar" onclick="imageEnlarge(this.src)" class="img-fluid" style="width: 40px; height: 40px;border-radius: 50%;cursor:pointer"/>';
+                    }else{
+                        return false;
+                    }
+                })
                     ->addColumn('status', function($row) {
                      return '<label class="switch_togal">
                                         <input class="switch_togal_input" type="checkbox" '.($row->status ? 'checked' : '').' data-id="'.$row->slug.'"  data-on="Active" data-off="Not Active" data-onstyle="success" data-offstyle="danger" onclick="changeStatus(\''.$row->slug.'\')">
@@ -121,7 +133,7 @@ class UserProfileController extends Controller
                                 </div>
                             ';
                     })
-                    ->rawColumns(['status','action'])
+                    ->rawColumns(['status','action','avtar'])
                     ->make(true);
                 return $users;
             }
@@ -252,7 +264,8 @@ class UserProfileController extends Controller
                 'message' => $userCreated ? 'User created successfully' : 'Something went wrong',
                 'alert-type' => $userCreated ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $userCreated ? 200 : 400);
+            // return redirect()->back()->with($notification, $userCreated ? 200 : 400);
+            return to_route('user')->with($notification, $userCreated ? 200 : 400);
         }catch(\Exception $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' storeUser() function','MFD_Web');
@@ -301,7 +314,8 @@ class UserProfileController extends Controller
                 'message' => $updateSuccess ? 'User updated successfully' : 'Something went wrong',
                 'alert-type' => $updateSuccess ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+            // return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+            return to_route('user')->with($notification, $updateSuccess ? 200 : 400);
         }catch(\Exception $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateUser() function','MFD_Web');

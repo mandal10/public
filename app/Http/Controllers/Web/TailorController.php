@@ -4,27 +4,46 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Tailor;
+use App\Services\AuthInfo;
 use App\Services\LogServices;
+use App\Services\UploadImage;
 use App\Trait\StatusTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use PDO;
+use Throwable;
 use Yajra\DataTables\Facades\DataTables;
 
 class TailorController extends Controller
 {
     use StatusTrait;
-     # Bind Tailor Model
-     protected $tailor;
+
+    # Bind Tailor Model
+    protected $tailor;
+
+    #Bind UploadImage service
+    protected $upload;
+
+    # initialize s3
+    protected $s3;
 
     # Bind LogServices
     protected $logServices;
 
-     protected $controller = "TailorController";
+    #Bind authInfo Serviec
+    protected $authInfo;
 
-     public function __construct(Tailor $tailor,LogServices $logServices)
-     {
+    protected $controller = "TailorController";
+
+    public function __construct(Tailor $tailor,LogServices $logServices,UploadImage $upload,AuthInfo $authInfo)
+    {
         $this->tailor      = $tailor;
         $this->logServices = $logServices;
-     }
+        $this->s3          = Storage::disk('s3');
+        $this->upload      = $upload;
+        $this->authInfo    = $authInfo;
+    }
 
        /**
      * @method get tailor index page (GET)
@@ -129,7 +148,7 @@ class TailorController extends Controller
     public function editExtraAmount(Request $request)
     {
         try{
-            $slug   = $request->slugg;
+            $slug   = $request->tailorSlug;
             $tailor = $this->tailor->firstWhere(['slug' => $slug]);
             if (!$tailor) {
                 return redirect()->back()->with([
@@ -138,19 +157,95 @@ class TailorController extends Controller
                 ], 404);
             }
             $data = [
-                'extra_amount' => $request->extra_amount ?? $tailor->extra_amount,
+                'extra_amount' => $request->extraAmount ?? $tailor->extra_amount,
             ];
             $updateSuccess = $tailor->update($data);
-            $notification = [
-                'message' => $updateSuccess ? 'Amount updated successfully' : 'Something went wrong',
-                'alert-type' => $updateSuccess ? 'success' : 'error'
-            ];
-            return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
-            
-          
+            if($updateSuccess)
+            {
+                return response()->json(['success' => 'Tailor Extra Amount updated successfully','status' => true],200);
+            }else{
+                return response()->json(['error' => 'Something went wrong','status' => false],400);
+            }          
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' editExtraAmount() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    /**
+     * @method helps to fetch data using tailor slug (GET)
+     * @param request
+     * @return json response
+     */
+        public function getTailorInfo(Request $request)
+        {
+            try{
+               $tailorInfo = $this->tailor->firstWhere('slug',$request->tailorSlug);
+               if(!$tailorInfo)
+               {
+                     return response()->json(['error' => 'Tailor not found','status' => false],404);
+               }
+               return response()->json(['success' => 'Tailor found successfully','status' => true,'data' => $tailorInfo],200);
+            }catch(Throwable $e)
+            {
+                $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' getTailorInfo() function','MFD_Web');
+                $notification = [
+                    'message'    => 'An error occurred. Please try again later.',
+                    'alert-type' => 'error'
+                ];
+                return redirect()->back()->with($notification);
+            }
+        }
+    /**
+     * @method helps to update tailor info (POST)
+     * @param request
+     * @return json response
+     */
+    public function updateTailorData(Request $request){
+        try{
+
+            $getTailor = $this->tailor->firstWhere('slug', $request->slugg);
+            if (!$getTailor) {
+                return response()->json(['error' => 'Tailor not found','status' => false],404);
+            }
+            $avtar = $getTailor->avtar;
+            if ($request->hasFile('profile')) {
+                if ($avtar && $avtar != '' && $this->s3->exists($avtar)) {
+                    $this->s3->delete($avtar);
+                }
+                $avtar = $this->upload->uploadToS3('profile', $request->file('profile')) ?? '';
+            }
+            $aadharImage = $getTailor->adhaar_img;
+            if ($request->hasFile('aadhar_profile')) {
+                if ($aadharImage && $aadharImage != '' && $this->s3->exists($aadharImage)) {
+                    $this->s3->delete($aadharImage);
+                }
+                $aadharImage = $this->upload->uploadToS3('AadharImage', $request->file('aadhar_profile')) ?? '';
+            }
+            $data = [
+                    'name'       => $request->name ?? $getTailor->name,
+                    'contact'    => $request->phone ?? $getTailor->contact,
+                    'adhaar'     => $request->a_number ?? $getTailor->adhaar,
+                    'pan'        => $request->p_number ?? $getTailor->pan,
+                    'avtar'      => $avtar ?? $getTailor->avtar,
+                    'adhaar_img' => $aadharImage ??  $getTailor->adhaar_img,
+                    'machine_no' => $request->mac_num ?? $getTailor->machine_no,
+                    'updated_by' => $this->authInfo->getUserId() ?? Auth::user()->id
+            ];
+            $updateSuccess = $getTailor->update($data);
+            if($updateSuccess)
+            {
+                return response()->json(['success' => 'Tailor info updated successfully','status' => true],200);
+            }else{
+                return response()->json(['error' => 'Something went wrong','status' => false],400);
+            }
+        }catch(Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateTailorData() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'

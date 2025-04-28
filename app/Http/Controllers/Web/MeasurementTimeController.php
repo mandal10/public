@@ -167,7 +167,8 @@ class MeasurementTimeController extends Controller
                 'message'    => $measurementTimeCreated ? 'Measurement time created successfully' : 'Something went wrong',
                 'alert-type' => $measurementTimeCreated ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $measurementTimeCreated ? 200 : 400);
+            // return redirect()->back()->with($notification, $measurementTimeCreated ? 200 : 400);
+            return to_route('measurement')->with($notification, $measurementTimeCreated ? 200 : 400);
             
         }catch(\Throwable $e)
         {
@@ -204,7 +205,8 @@ class MeasurementTimeController extends Controller
                 'message' => $updateSuccess ? 'Measurement Time updated successfully' : 'Something went wrong',
                 'alert-type' => $updateSuccess ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+            // return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+            return to_route('measurement')->with($notification, $updateSuccess ? 200 : 400);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateMeasurementTime() function','MFD_Web');

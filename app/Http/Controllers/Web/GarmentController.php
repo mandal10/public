@@ -170,7 +170,8 @@ class GarmentController extends Controller
                 'message'    => $garmentCreated ? 'Garment created successfully' : 'Something went wrong',
                 'alert-type' => $garmentCreated ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $garmentCreated ? 200 : 400);
+            // return redirect()->back()->with($notification, $garmentCreated ? 200 : 400);
+            return to_route('garment')->with($notification, $garmentCreated ? 200 : 400);
         }catch(\Exception $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' storeGarment() function','MFD_Web');
@@ -215,7 +216,8 @@ class GarmentController extends Controller
                 'message' => $updateSuccess ? 'Garment updated successfully' : 'Something went wrong',
                 'alert-type' => $updateSuccess ? 'success' : 'error'
             ];
-            return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+            // return redirect()->back()->with($notification, $updateSuccess ? 200 : 400);
+            return to_route('garment')->with($notification, $updateSuccess ? 200 : 400);
         }catch(\Exception $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' updateGarment() function','MFD_Web');
