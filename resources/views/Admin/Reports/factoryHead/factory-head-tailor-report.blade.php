@@ -149,28 +149,40 @@
                     }
                 ],
                 dom: 'lBfrtip',
-                buttons: [{
-                    extend: 'pdf',
-                    pageSize: 'A1',
-                    title: 'Tailor Report',
-                    filename: 'Tailor'
-                    exportOptions: {
-                        columns: ':not(.noExport)'
+                buttons: buttons: [{
+                        extend: 'pdfHtml5',
+                        pageSize: 'A1',
+                        title: 'Tailor Report',
+                        filename: 'Tailor',
+                        exportOptions: {
+                            columns: ':not(.noExport)', 
+                            modifier: {
+                                page: 'all'
+                            }
+                        },
+                        customize: function(doc) {
+                            doc.styles.tableHeader.alignment = 'left';
+                            doc.content[1].table.widths =
+                                Array(doc.content[1].table.body[0].length + 1).join('*').split('');
+                        }
+                    },
+                    {
+                        extend: 'excelHtml5',
+                        title: 'Tailor Report',
+                        filename: 'Tailor',
+                        exportOptions: {
+                            columns: ':not(.noExport)'
+                        }
+                    },
+                    {
+                        extend: 'csvHtml5',
+                        filename: 'Tailor',
+                        exportOptions: {
+                            columns: ':not(.noExport)' 
+                        }
                     }
-                }, {
-                    extend: 'excel',
-                    title: 'Tailor Report',
-                    filename: 'Tailor'
-                    exportOptions: {
-                        columns: ':not(.noExport)'
-                    }
-                }, {
-                    extend: 'csv',
-                    filename: 'Tailor'
-                    exportOptions: {
-                        columns: ':not(.noExport)'
-                    }
-                }],
+                ],
+
             });
         });
     </script>
