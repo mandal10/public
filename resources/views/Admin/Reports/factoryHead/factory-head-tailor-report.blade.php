@@ -10,6 +10,7 @@
                         <a href="{{ route('factory-head') }}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
+                        <input type="hidden" name="tailor_name" id="tailor_name" value="{{isset($tailor) ? $tailor->name : ''}}">
                         <div class="heading_box">
                             <h1>{{isset($tailor) ? Str::ucfirst($tailor->name) : 'NA'}}</h1>
                             <div class="date_filter_box">
@@ -73,6 +74,7 @@
     </section>
     @include('Admin.Reports.partialScript')   
     <script>
+        let tailorName = $("#tailor_name").val();
         var table;
        $(document).ready(function() {
             var fromDate;
@@ -149,15 +151,27 @@
                 dom: 'lBfrtip',
                 buttons: [{
                     extend: 'pdf',
-                    pageSize: 'A1',
-                    title: 'Tailor Report',
+                    pageSize: 'LEGAL',
+                    orientation : "landscape",
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6, 7, 8,10,11]
+                        },
+                    title: (tailorName || '____') + 'Tailor Report',
                     filename: 'Tailor'
                 }, {
                     extend: 'excel',
                     title: 'Tailor Report',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6, 7, 8,10,11]
+                        },
+                    title: (tailorName || '____') + 'Tailor Report',
                     filename: 'Tailor'
                 }, {
                     extend: 'csv',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6, 7, 8,10,11]
+                        },
+                    title: (tailorName || '____') + 'Tailor Report',
                     filename: 'Tailor'
                 }],
            });
