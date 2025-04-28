@@ -36,7 +36,7 @@
 
                         <div class="table_main_section">
                             <div class="row">
-                                <div class="col-md-12">
+                                <div class="col-md-12" style="margin-top:50px;">
                                     <div class="table-responsive">
                                         <table class="table data-table">
                                             <thead class="table_thead">
@@ -85,9 +85,10 @@
                "ordering": false,
                "stateSave": true,
                "bLengthChange": true,
-               "searching": false, 
+               "searching": true, 
                "info": true,
                "language": {
+                "searchPlaceholder": "Search",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
@@ -105,22 +106,28 @@
                       }
                    },
                    {
-                       "data": "mfid"
+                       "data": "mfid",
+                       "name" : "mfid",
                    },
                    {
-                       "data": "article_no"
+                       "data": "article_no",
+                       "name" : "article_no",
                    },
                    {
-                       "data": "vendor.company_name"
+                       "data": "vendor.company_name",
+                        "name": "vendor.company_name"
                    },
                    {
-                       "data": "total_qty"
+                       "data": "total_qty",
+                       "name" : "inventoryStocks.qty",
                    },
                    {
-                       "data": "qty"
+                       "data": "qty",
+                       "name" : "qty",
                    },
                    {
-                       "data": "total_price"
+                       "data": "total_price",
+                       "name" : "total_price",
                    },
                    {
                        "data": "action"

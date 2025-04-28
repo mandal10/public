@@ -72,8 +72,8 @@
                 </a>
             </li>
             <li class="">
-                <a href="{{ url('admin/fabric-selling') }}"
-                    class="{{ route::is('fabric-selling') || route::is('fabric-selling-view') || route::is('fabric-selling-billing-history') ? 'active' : '' }} ">
+                <a href="{{ url('admin/fabric-selling-index') }}"
+                    class="{{ route::is('fabric-selling-index') || route::is('fabric-selling-view') || route::is('fabric-selling-billing-history') ? 'active' : '' }} ">
                     <img class="show_icon" src="{{ url('/assets/images/sidebar-icon/fabric.png') }}"
                         alt="Fabric Selling" />
                     Fabric Selling

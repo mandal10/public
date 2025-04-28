@@ -51,6 +51,7 @@ class FabricSellingController extends Controller
     public function FabricSelling(Request $request)
     {
         try{
+
             $fabricSelling = $this->fabricSelling->with('getSalesman','customer');
             if(!$fabricSelling)
             {
@@ -71,7 +72,7 @@ class FabricSellingController extends Controller
                         </a>
                     </div>';
                 })
-                ->editColumn('customer_name',function($row){
+                ->addColumn('customer_name',function($row){
                     return isset($row->customer) ? $row->customer->name : '--';
                 })
                 ->editColumn('contact',function($row){

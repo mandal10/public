@@ -32,7 +32,7 @@
 
                         <div class="table_main_section">
                             <div class="row">
-                                <div class="col-md-12">
+                                <div class="col-md-12 set_mg" >
                                     <div class="table-responsive">
                                         <table class="table data-table">
                                             <thead class="table_thead">
@@ -74,9 +74,10 @@
                "ordering": false,
                "stateSave": true,
                "bLengthChange": true,
-               "searching": false, 
+               "searching": true, 
                "info": true,
                "language": {
+                "searchPlaceholder": "Search Salesman",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {

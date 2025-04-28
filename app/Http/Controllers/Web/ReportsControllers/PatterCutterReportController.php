@@ -217,6 +217,7 @@ class PatterCutterReportController extends Controller
     public function completeViewTable(Request $request)
     {
         try{
+        
             $patternCutterRoleId   =  $this->role->whereRaw('LOWER(name) = ?', ['Pattern cutter'])->value('id');
             if(!$patternCutterRoleId)
             {

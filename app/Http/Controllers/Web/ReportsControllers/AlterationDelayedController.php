@@ -45,18 +45,14 @@ class AlterationDelayedController extends Controller
       }
     public function AlterationDelayed(Request $request)
     {
-    
         try{
             $delayedItems =  $this->orderDetail->with('getOrder','getOrder.getCustomer','getGarments','getInventory')->where('receiving_from_alteration_date' ,'<=', now())->where('receive_status_from_alteration',0);
             if($request->ajax())
             {
                $alterationDelayed =  DataTables::of($delayedItems)
-                                             ->editColumn('order_no',function($row)
+                                             ->addColumn('order_no',function($row)
                                              {
                                                 return isset($row->getOrder) ? $row->getOrder->order_no : "---";
-                                             })
-                                             ->editColumn('item_id',function($row){
-                                               return  isset($row->getGarments) ? mb_substr($row->getGarments->name, 0, 2) . '_' . $row->id: '---';
                                              })
                                              ->editColumn('article_no',function($row){
                                                 return isset($row->getInventory) ? $row->getInventory->article_no : '---';
@@ -67,7 +63,7 @@ class AlterationDelayedController extends Controller
                                              ->editColumn('customer_name',function($row){
                                                 return isset($row->getOrder->getCustomer) ? $row->getOrder->getCustomer->name : '---';
                                              })
-                                             ->editColumn('trial_image',function($row){
+                                             ->editColumn('alteration_images',function($row){
                                                 $html = '<div class="Trial_Image set_img">';
                                                 if (isset($row->alteration_images) && !empty($row->alteration_images) && (is_array($row->alteration_images) || str()->isJson($row->alteration_images)) && ($row->alteration_images != "null")) {
                                                     foreach (json_decode($row->alteration_images, true) as $image) {
@@ -80,7 +76,7 @@ class AlterationDelayedController extends Controller
                                                 
                                                 return $html;
                                              })
-                                             ->editColumn('trial_audio',function($row)
+                                             ->editColumn('alteration_audio',function($row)
                                              {
                                                 if (isset($row->alteration_audio) && !empty($row->alteration_audio)) {
                                                     $audios = json_decode($row->alteration_audio, true);
@@ -104,7 +100,7 @@ class AlterationDelayedController extends Controller
                                                     return "No Voice Notes";
                                                 } 
                                              })
-                                             ->rawColumns(['order_no','item_id','article_no','customer_id','customer_name','trial_image','trial_audio'])
+                                             ->rawColumns(['order_no','article_no','customer_id','customer_name','alteration_images','alteration_audio'])
                                             ->make(true);
                         return $alterationDelayed;
             }

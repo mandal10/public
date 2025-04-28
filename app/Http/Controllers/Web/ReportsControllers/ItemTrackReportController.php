@@ -44,8 +44,11 @@ class ItemTrackReportController extends Controller
     public function ItemTrackReport(Request $request)
     {
         try{
+            $searchValue = $request->input('search.value');    
             $allOrders =  $this->order->whereHas('getCustomer')->with('getCustomer','getPayments','orderDetail','salesman')
                                                ->withSum('getPayments as t_paid_amount' ,'paid_amount')->orderBy('created_at','DESC');
+
+        
             if(isset($request->toDate) && isset($request->fromDate))
             {
                 $allOrders = $allOrders->whereDate('created_at','>=',$request->fromDate)
@@ -57,34 +60,34 @@ class ItemTrackReportController extends Controller
                                     ->editColumn('order_no',function($row){
                                         return " #" . $row->order_no;
                                     })
-                                    ->editColumn('customer_id',function($row){
+                                    ->addColumn('customer_id',function($row){
                                         return isset($row->getCustomer) ? $row->getCustomer->customer_id : 'NA';
                                     })
-                                    ->editColumn('customer_name',function($row){
+                                    ->addColumn('customer_name',function($row){
                                         return isset($row->getCustomer) ? $row->getCustomer->name : 'NA';
                                     })
-                                    ->editColumn('contact',function($row){
+                                    ->addColumn('contact',function($row){
                                         return isset($row->getCustomer) ? $row->getCustomer->contact : 'NA';
                                     })
                                     ->editColumn('advance_payment',function($row){
                                         return isset($row->advance_payment) ? $row->advance_payment : '---';
                                     }) 
-                                    ->editColumn('t_paid_amount',function($row){
+                                    ->addColumn('t_paid_amount',function($row){
                                         return isset($row->t_paid_amount) ? $row->t_paid_amount : '---';
                                     }) 
-                                    ->editColumn('due_amount',function($row){
+                                    ->addColumn('due_amount',function($row){
                                         return isset($row->t_paid_amount) && isset($row->total_payment)? ($row->total_payment - $row->t_paid_amount) ?? 0 : $row->total_payment ?? 0;
                                     }) 
                                     ->editColumn('status',function($row){
                                         return $row->status == 0 ? '<p class="panding_status">Pending</p>' : '<p class="paid_status">Delivered</p>';
                                     }) 
-                                    ->editColumn('total_garments',function($row){
+                                    ->addColumn('total_garments',function($row){
                                         return isset($row->orderDetail) ? sizeof($row->orderDetail) : '--';
                                     }) 
-                                    ->editColumn('order_added_by',function($row){
+                                    ->addColumn('order_added_by',function($row){
                                         return isset($row->salesman) ? $row->salesman->name : '--';
                                     }) 
-                                    ->editColumn('order_added_from',function($row){
+                                    ->addColumn('order_added_from',function($row){
                                         return $row->order_add_from == 1 ? 'Salesman' : 'Measurement';
                                     }) 
                                     ->addColumn('action',function($row)

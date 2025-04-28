@@ -11,7 +11,7 @@
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
-                            <h1>Shubham Sale Report</h1>
+                            <h1>{{isset($salesman) ? $salesman->name : '---'}} Sale Report</h1>
                             <div class="date_filter_box">
                                 <h3>Filter</h3>
                                 <div class="filter_date">
@@ -35,7 +35,7 @@
 
                         <div class="table_main_section">
                             <div class="row">
-                                <div class="col-md-12">
+                                <div class="col-md-12 set_mg">
                                     <div class="table-responsive">
                                         <table class="table data-table">
                                             <thead class="table_thead">
@@ -84,9 +84,10 @@
                "ordering": false,
                "stateSave": true,
                "bLengthChange": true,
-               "searching": false, 
+               "searching": true, 
                "info": true,
                "language": {
+                "searchPlaceholder": "Order ID,Customer",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
@@ -116,10 +117,13 @@
                        "data"  : "advance_payment"
                    },
                    {
-                       "data"  : "customer_id"
+                       "data"  : "customer_id",
+                       "name" : "customer.customer_id"
+
                    },
                    {
-                       "data"  : "customer_name"
+                       "data"  : "customer_name",
+                       "name" : "customer.name"
                    },
                    {
                         "data" : "delivery_date"
