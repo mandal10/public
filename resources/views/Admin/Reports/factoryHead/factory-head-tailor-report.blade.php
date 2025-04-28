@@ -149,6 +149,7 @@
                 dom: 'lBfrtip',
                 buttons: [{
                     extend: 'pdf',
+                    pageSize: 'A1',
                     title: 'Tailor Report',
                     filename: 'Tailor'
                 }, {
