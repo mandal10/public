@@ -160,11 +160,11 @@
                                 page: 'all'
                             }
                         },
-                        customize: function(doc) {
-                            doc.styles.tableHeader.alignment = 'left';
-                            doc.content[1].table.widths =
-                                Array(doc.content[1].table.body[0].length + 1).join('*').split('');
-                        }
+                        // customize: function(doc) {
+                        //     doc.styles.tableHeader.alignment = 'left';
+                        //     doc.content[1].table.widths =
+                        //         Array(doc.content[1].table.body[0].length + 1).join('*').split('');
+                        // }
                     },
                     {
                         extend: 'excelHtml5',
