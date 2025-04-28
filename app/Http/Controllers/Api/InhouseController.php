@@ -188,20 +188,20 @@ class InhouseController extends Controller
                     $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['inhouse_status' => 2, 'quality_status' => 4, "item_current_status" => 8, 'inhouse_receiving_date' => now()]);
 
                     if ($updateRecive) {
-                        $vari = [$checkStatus->customer->name, $totalItem->order_no];
-                        $deliveryDates = OrderDetail::where('order_id', $checkStatus->order_id)
-                            ->select('delivery_date')
-                            ->distinct()
-                            ->pluck('delivery_date');
-                            if ($deliveryDates->count() == 1)  {
-                            $itemcount = OrderItemStatus::where('order_id', $checkStatus->order_id)->whereIn('inhouse_status', [2, 3, 4, 5, 6, 7, 8, 9])->count();
+                        // $vari = [$checkStatus->customer->name, $totalItem->order_no];
+                        // $deliveryDates = OrderDetail::where('order_id', $checkStatus->order_id)
+                        //     ->select('delivery_date')
+                        //     ->distinct()
+                        //     ->pluck('delivery_date');
+                        //     if ($deliveryDates->count() == 1)  {
+                        //     $itemcount = OrderItemStatus::where('order_id', $checkStatus->order_id)->whereIn('inhouse_status', [2, 3, 4, 5, 6, 7, 8, 9])->count();
 
-                            if ($totalItem->total_item == $itemcount) {
-                                $res =  whatsappSeandMessage($checkStatus->customer->contact, '1385069376174644', $vari);
-                            }
-                        } else {
-                            $resp =   whatsappSeandMessage($checkStatus->customer->contact, '1385069376174644', $vari);
-                        }
+                        //     if ($totalItem->total_item == $itemcount) {
+                        //         $res =  whatsappSeandMessage($checkStatus->customer->contact, '1385069376174644', $vari);
+                        //     }
+                        // } else {
+                        //     $resp =   whatsappSeandMessage($checkStatus->customer->contact, '1385069376174644', $vari);
+                        // }
                         #Create Notification History when item recieved by inhouse which was assigned by qc
                         $this->notificationHistoryServices->receivedByInhouse($checkStatus->order_id, $checkStatus->item_id);
 
