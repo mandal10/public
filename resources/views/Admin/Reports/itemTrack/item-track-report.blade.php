@@ -163,24 +163,22 @@
                     title: 'Item Track Report',
                     filename: 'Item Track Report',
                     exportOptions: {
-                      modifier: {
-                          page: 'all'
-                      }
-                  }
+                      columns: [ 0, 1, 2, 3, 4, 5,6,7,8,9,10,11,12,13,14],
+                    },
                 }, 
                 {
                     extend: 'excel',
                     title: 'Item Track Report',
                     filename: 'Item Track Report',
                     exportOptions: {
-                      modifier: {
-                          page: 'all'
-                      }
+                      columns: [ 0, 1, 2, 3, 4, 5,6,7,8,9,10,11,12,13,14],
                     }
-                    
                 }, 
                 {
                     extend: 'csv',
+                    exportOptions: {
+                      columns: [ 0, 1, 2, 3, 4, 5,6,7,8,9,10,11,12,13,14],
+                    },
                     filename: 'Item Track Report'
                 }],
            });

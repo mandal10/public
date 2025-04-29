@@ -109,16 +109,26 @@
                ],  
                 dom: 'lBfrtip',
                 buttons: [{
-                    extend: 'pdf',
+                    extend: 'pdfHtml5',
                     title: 'Salesman Report',
-                    filename: 'Salesman'
-                }, {
+                    filename: 'Salesman',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3],
+                        }
+                }, 
+                {
                     extend: 'excel',
                     title: 'Salesman Report',
-                    filename: 'Salesman'
+                    filename: 'Salesman',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3],
+                        }
                 }, {
                     extend: 'csv',
-                    filename: 'Salesman'
+                    filename: 'Salesman',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3],
+                        }
                 }],
            });
         });

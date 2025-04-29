@@ -10,8 +10,9 @@
                         <a href="{{route('inventory-report')}}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
+                        <input type="hidden" id="itm_name" value="{{isset($getItem) ? $getItem->name : ''}}">
                         <div class="heading_box">
-                            <h1>Inventory Report - <span id="item_name"></span> Fabric List</h1>
+                            <h1>Inventory Report - {{isset($getItem) ? $getItem->name : '---'}} Fabric List</h1>
                             <div class="date_filter_box">
                                 <h3>Filter</h3>
                                 <div class="filter_date">
@@ -66,6 +67,7 @@
     </section>
     @include('Admin.Reports.partialScript')   
     <script>
+      let itemName = $("#itm_name").val();
         var table;
         $(document).ready(function() {
             let currentUrl = window.location.href;
@@ -133,22 +135,32 @@
                        "data": "action"
                    },
                ],
-               drawCallback: function(settings) {
-                    let span = document.getElementById("item_name");
-                    span.textContent  = settings.json.item_name;              
-                },
                 dom: 'lBfrtip',
                 buttons: [{
                     extend: 'pdf',
-                    title: 'Inventory Report',
-                    filename: 'Inventory'
-                }, {
+                    filename: 'Inventory',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6],
+                        modifier: {
+                                page: 'all',
+                                }
+                        },
+                    title: (itemName || '____') + ' Inventory Report',
+                },
+                 {
                     extend: 'excel',
-                    title: 'Inventory Report',
-                    filename: 'Inventory'
+                    filename: 'Inventory',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6],
+                        },
+                    title: (itemName || '____') + ' Inventory Report',
                 }, {
                     extend: 'csv',
-                    filename: 'Inventory'
+                    filename: 'Inventory',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6],
+                        },
+                    title: (itemName || '____') + ' Inventory Report',
                 }],
            });
         });

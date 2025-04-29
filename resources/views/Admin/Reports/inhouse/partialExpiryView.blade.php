@@ -115,15 +115,27 @@
             dom: 'lBfrtip',
             buttons: [{
                 extend: 'pdf',
-                title: 'Inhouse Report',
-                filename: 'Inhouse Cutter Report'
+                pageSize: 'LEGAL',
+                orientation : "landscape",
+                title: 'Inhouse Expiry Order Report',
+                exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6, 7, 8,9,10,11,12,13],
+                        },
+                filename: 'Inhouse Expiry Order Report'
             }, {
                 extend: 'excel',
-                title: 'Inhouse  Report',
-                filename: 'Inhouse  Report'
+                title: 'Inhouse Expiry Order Report',
+                exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6, 7, 8,9,10,11,12,13],
+                        },
+                filename: 'Inhouse Expiry Order Report'
             }, {
                 extend: 'csv',
-                filename: 'Inhouse  Report'
+                exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6, 7, 8,9,10,11,12,13],
+                        },
+                filename: 'Inhouse Expiry Order Report',
+                title: 'Inhouse Expiry Order Report'
             }],
        });
     });

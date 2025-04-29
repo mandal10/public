@@ -10,6 +10,7 @@
                         <a href="{{ route('item-track-report') }}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
+                        <input type="hidden" id="ord_no" value="{{isset($order) ? $order->order_no : '---'}}">
                         <div class="heading_box" style="align-items: baseline;">
                             <div class="pattern_cutter_heading_box">
                                 <h1>Order ID - #{{isset($order) ? $order->order_no : '---'}}</h1>
@@ -63,6 +64,7 @@
     </section>
     @include('Admin.Reports.partialScript')   
     <script>
+        let orderNo = $("#ord_no").val();
         var table;
         $(document).ready(function() {
             let currentUrl = window.location.href;
@@ -126,22 +128,24 @@
                 dom: 'lBfrtip',
                 buttons: [{
                     extend: 'pdf',
-                    pageSize: 'LEGAL',
-                    orientation : "landscape",
                     exportOptions: {
-                        modifier: {
-                                page: 'all',
-                                }
-                        },
-                    title: 'Item Track Report',
+                      columns: [ 0, 1, 2, 3, 4, 5],
+                    },
+                    title: 'Item Track Report of Order No #' + (orderNo || '____'),
                     filename: 'Item Track Report'
                 }, {
                     extend: 'excel',
-                    title: 'Item Track Report',
+                    title: 'Item Track Report of Order No #' + (orderNo || '____'),
+                    exportOptions: {
+                      columns: [ 0, 1, 2, 3, 4, 5],
+                    },
                     filename: 'Item Track Report'
                 }, {
                     extend: 'csv',
-                    filename: 'Item Track Report'
+                    filename: 'Item Track Report',
+                    exportOptions: {
+                      columns: [ 0, 1, 2, 3, 4, 5],
+                    },
                 }],
            });
         });

@@ -113,7 +113,7 @@ class InventoryReportController extends Controller
                                         ->make(true);
                                         return $inventoryReport;
                                     }
-                return view('Admin.Reports.Inventory.inventory-report-list')->with(['inventoryRecord' => $getAllInventoryRecord->get()]);
+                return view('Admin.Reports.Inventory.inventory-report-list')->with(['inventoryRecord' => $getAllInventoryRecord->get(),'getItem' => $getItem]);
         }catch(\Throwable $e)
             {
                 $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');
@@ -156,7 +156,7 @@ class InventoryReportController extends Controller
                     ->make(true);
                     return $inventoryReport;
                 }
-                return view('Admin.Reports.Inventory.inventory-report-fabric-list');
+                return view('Admin.Reports.Inventory.inventory-report-fabric-list')->with(['inventory' => $inventory]);
         }catch(\Throwable $e)
             {
                 $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller,'MFD_Web');

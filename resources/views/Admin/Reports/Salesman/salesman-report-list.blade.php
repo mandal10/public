@@ -10,6 +10,7 @@
                         <a href="{{ route('salesman-report') }}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
+                        <input type="hidden" id="salesperson_name" value="{{isset($salesman) ? $salesman->name : '---'}}">
                         <div class="heading_box">
                             <h1>{{isset($salesman) ? $salesman->name : '---'}} Sale Report</h1>
                             <div class="date_filter_box">
@@ -65,6 +66,7 @@
     </section>
     @include('Admin.Reports.partialScript')   
     <script>
+        let sal_name = $("#salesperson_name").val()
         var table;
         $(document).ready(function() {
             let currentUrl = window.location.href;
@@ -132,14 +134,15 @@
                 dom: 'lBfrtip',
                 buttons: [{
                     extend: 'pdf',
-                    title: 'Salesman Report',
-                    filename: 'Salesman Report'
+                    filename: 'Salesman Report',
+                    title: (sal_name || '____') + ' Salesman Report'
                 }, {
                     extend: 'excel',
-                    title: 'Salesman Report',
+                    title: (sal_name || '____') + ' Salesman Report',
                     filename: 'Salesman Report'
                 }, {
                     extend: 'csv',
+                    title: (sal_name || '____') + ' Salesman Report',
                     filename: 'Salesman Report'
                 }],
            });

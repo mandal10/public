@@ -92,13 +92,22 @@
                 buttons: [{
                     extend: 'pdf',
                     title: 'Delayed Order Report',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5],
+                        },
                     filename: 'Delayed Order Report'
                 }, {
                     extend: 'excel',
                     title: 'Delayed Order Report',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5],
+                        },
                     filename: 'Delayed Order Report'
                 }, {
                     extend: 'csv',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5],
+                        },
                     filename: 'Delayed Order Report'
                 }],
            });

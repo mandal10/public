@@ -88,14 +88,26 @@
                 buttons: [{
                     extend: 'pdf',
                     title: 'Inventory Report',
-                    filename: 'Inventory'
+                    filename: 'Inventory',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4],
+                        modifier: {
+                                page: 'all',
+                                }
+                        },
                 }, {
                     extend: 'excel',
                     title: 'Inventory Report',
-                    filename: 'Inventory'
+                    filename: 'Inventory',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4],
+                        },
                 }, {
                     extend: 'csv',
-                    filename: 'Inventory'
+                    filename: 'Inventory',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4],
+                        },
                 }],
            });
        });

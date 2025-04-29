@@ -10,6 +10,7 @@
                         <a href="{{ route('factory-head') }}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
+                        <input type="hidden" id="alter_name" value="{{isset($userAsAlteration) ? str()->ucfirst($userAsAlteration->name) : 'NA'}}">
                         <div class="heading_box">
                             <h1>{{isset($userAsAlteration) ? str()->ucfirst($userAsAlteration->name) : 'NA'}} Alteration Report</h1>
                             <div class="date_filter_box">
@@ -66,6 +67,7 @@
     </section>
     @include('Admin.Reports.partialScript')   
     <script>
+        let alterName = $("#alter_name").val();
         var table;
        $(document).ready(function() {
             var fromDate;
@@ -145,13 +147,26 @@
                 buttons: [{
                     extend: 'pdf',
                     title: 'Alteration Report',
+                    pageSize: 'LEGAL',
+                    orientation : "landscape",
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6, 7, 8,9],
+                        },
+                    title: (alterName || '____') + ' Alteration Report',
                     filename: 'Alteration'
                 }, {
                     extend: 'excel',
-                    title: 'Alteration Report',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6, 7, 8,9],
+                        },
+                    title: (alterName || '____') + ' Alteration Report',
                     filename: 'Alteration'
                 }, {
                     extend: 'csv',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6, 7, 8,9],
+                        },
+                    title: (alterName || '____') + ' Alteration Report',
                     filename: 'Alteration'
                 }],
            });

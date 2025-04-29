@@ -10,8 +10,10 @@
                         <a href="" class="back_arrow" id="back_url">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
+                        <input type="hidden" id="itm_name" value={{isset($inventory->item) ? $inventory->item->name : '---'}}>
+                        <input type="hidden" id="article_no" value={{isset($inventory) ? $inventory->article_no : '---'}}>
                         <div class="heading_box">
-                            <h1>Inventory Report - <span id="item_name"></span> Fabric List > <span id="fabric_id"></span> </h1>
+                            <h1>Inventory Report - {{isset($inventory->item) ? $inventory->item->name : '---'}} Fabric List > {{isset($inventory) ? $inventory->article_no : '---'}} </h1>
                         </div>
                         <div class="table_main_section">
                             <div class="row">
@@ -42,6 +44,8 @@
     </section>
     @include('Admin.Reports.partialScript')   
     <script>
+        let itemName = $("#itm_name").val();
+        let articleNumber = $("#article_no").val();
         var table;
        $(document).ready(function() {
             let currentUrl = window.location.href;
@@ -85,13 +89,7 @@
                        "data": "amount"
                    },
                ] ,
-                 drawCallback: function(settings) {
-                    let span = document.getElementById("item_name");
-                    span.textContent  = settings.json.item_name;    
-
-                    let f_id = document.getElementById("fabric_id");
-                    f_id.textContent  = settings.json.fabric_id; 
-                    
+                 drawCallback: function(settings) {                
                     let slug  = settings.json.back_slug;
                     let back_url   = `{{url('admin/inventory-report-list')}}/${slug}`;
                     $("#back_url").attr('href',back_url);
@@ -100,15 +98,16 @@
                 dom: 'lBfrtip',
                 buttons: [{
                     extend: 'pdf',
-                    title: 'Inventory Report',
-                    filename: 'Inventory'
+                    filename: 'Inventory',
+                    title: (itemName || '____') + ' Inventory Report' + ' of Fabric ID ' + (articleNumber || '____')
                 }, {
                     extend: 'excel',
-                    title: 'Inventory Report',
+                    title: (itemName || '____') + ' Inventory Report' + ' of Fabric ID ' + (articleNumber || '____'),
                     filename: 'Inventory'
                 }, {
                     extend: 'csv',
-                    filename: 'Inventory'
+                    filename: 'Inventory',
+                    title: (itemName || '____') + ' Inventory Report' + ' of Fabric ID ' + (articleNumber || '____')
                 }],
            });
        });
