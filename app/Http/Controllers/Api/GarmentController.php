@@ -100,7 +100,7 @@ class GarmentController extends Controller
     {
         try{
             $garmentDetails = $this->garments->join('garment_preparation_times','garment_preparation_times.garment_id','=','garments.id')
-                                   ->select('garments.id','garments.name','garments.image','garments.tailor_stiching_price','garments.customer_stiching_price','garment_preparation_times.till_booked_date')
+                                   ->select('garments.id','garments.name','garments.image','garments.tailor_stiching_price','garments.customer_stiching_price','garment_preparation_times.till_booked_date','garments.created_at')
                                    ->where('garments.status',1)->latest('garments.created_at');
 
             if($request->search){
@@ -115,10 +115,9 @@ class GarmentController extends Controller
                 $data = [];
                 foreach($garmentDetails as $garmentDetail){
                     $orderDetails = $this->orderDetail->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')
-                                                      ->where('order_details.garment_type',$garmentDetail->id)
-                                                      ->where('order_item_statuses.factory_head_status','<',6)
+                                                      ->where(['order_details.garment_type'=>$garmentDetail->id,['order_item_statuses.factory_head_status','<',6]])
                                                       ->whereDate('order_item_statuses.created_at', '<', $garmentDetail->till_booked_date)
-                                                      ->get();
+                                                      ->count();
                     $data[] = [
                                'id'                      => $garmentDetail->id ??'',
                                'name'                    => $garmentDetail->name ??'',
@@ -126,7 +125,7 @@ class GarmentController extends Controller
                                'tailor_stiching_price'   => $garmentDetail->tailor_stiching_price ??'',
                                'customer_stiching_price' => $garmentDetail->customer_stiching_price ??'',
                                'till_booked_date'        => $garmentDetail->till_booked_date ??'',
-                               'pending_order'           => count($orderDetails) ??'',
+                               'pending_order'           => $orderDetails ??'',
                               ];
                 }
                 return response()->json([
@@ -139,8 +138,7 @@ class GarmentController extends Controller
                 return response()->json([
                                             'status_code'   => $this->error_code,
                                             'status'        => $this->error,
-                                            'message'       => 'No Data Found.', 
-                                            'data'          => $garmentDataDetail,
+                                            'message'       => 'No Garment Data Found.', 
                                         ],$this->error_code);
             }
         }catch(\Throwable $e){
