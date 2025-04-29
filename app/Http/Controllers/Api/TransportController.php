@@ -47,7 +47,7 @@ class TransportController extends Controller
     public function index(Request $request)
     {
         try{
-            $getTransports = $this->transport->select('id','name','contact')->get();
+            $getTransports = $this->transport->select('id','name','contact')->where('status',1)->get();
             
             $transportDetails = [];
             foreach($getTransports as $getTransport)
