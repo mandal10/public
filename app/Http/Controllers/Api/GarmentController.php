@@ -111,7 +111,7 @@ class GarmentController extends Controller
             }  
             $garmentDetails = $garmentDetails->paginate($request->per_page,['*'],'page',$request->page_no);
 
-            if(count($garmentDetails)){
+           
                 $data = [];
                 foreach($garmentDetails as $garmentDetail){
                     $orderDetails = $this->orderDetail->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')
@@ -134,13 +134,7 @@ class GarmentController extends Controller
                                             'message'       => 'Garment List with Preparation Time.', 
                                             'data'          => $data,
                                         ],$this->success_code);
-            }else{
-                return response()->json([
-                                            'status_code'   => $this->error_code,
-                                            'status'        => $this->error,
-                                            'message'       => 'No Garment Data Found.', 
-                                        ],$this->error_code);
-            }
+            
         }catch(\Throwable $e){
             $this->logServices->createErrorLog("Get Garment with Preparation Time List Function".$e->getMessage().'-'.$e->getLine()); 
             return response()->json([
