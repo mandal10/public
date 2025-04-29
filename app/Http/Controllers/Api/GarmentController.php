@@ -104,8 +104,9 @@ class GarmentController extends Controller
                                    ->where('garments.status',1)->latest('garments.created_at');
 
             if($request->search){
-                $garmentDetails->where(function($garmentDetails)  use($request->search){
-                    $garmentDetails->where('garments.name','like','%' . $request->search . '%');
+                $searchKey = $request->search;
+                $garmentDetails->where(function($garmentDetails)  use($searchKey){
+                    $garmentDetails->where('garments.name','like','%' . $searchKey . '%');
               });
             }  
             $garmentDetails = $garmentDetails->paginate($request->per_page,['*'],'page',$request->page_no);
