@@ -82,9 +82,10 @@
                "ordering": false,
                "stateSave": true,
                "bLengthChange": true,
-               "searching": false, 
+               "searching": true, 
                "info": true,
                "language": {
+                "searchPlaceholder": "Search",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
@@ -102,10 +103,12 @@
                       }
                    },
                    {
-                     "data": "garment_name"
+                     "data": "garment_name",
+                     "name" :"getGarments.name"
                    },
                    {
-                     "data": "fabric_id"
+                     "data": "fabric_id",
+                     "name" : "getInventory.article_no"
                    },
                    {
                      "data": "item_status"
@@ -123,6 +126,13 @@
                 dom: 'lBfrtip',
                 buttons: [{
                     extend: 'pdf',
+                    pageSize: 'LEGAL',
+                    orientation : "landscape",
+                    exportOptions: {
+                        modifier: {
+                                page: 'all',
+                                }
+                        },
                     title: 'Item Track Report',
                     filename: 'Item Track Report'
                 }, {
