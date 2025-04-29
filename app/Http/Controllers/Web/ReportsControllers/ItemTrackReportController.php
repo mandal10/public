@@ -105,6 +105,30 @@ class ItemTrackReportController extends Controller
                                             $query->whereRaw("name like ?", ["%{$keyword}%"]);
                                         });
                                     })
+                                    ->filterColumn('order_added_from', function($query, $keyword) {
+                                        switch(strtolower($keyword))
+                                        {
+                                            case "salesman" :
+                                                $query->where("order_add_from",1);
+                                                break;
+
+                                            case "measurement" :
+                                                $query->where("order_add_from",2);
+                                                break;
+                                        }
+                                    })
+                                    ->filterColumn('status', function($query, $keyword) {
+                                        switch(strtolower($keyword))
+                                        {
+                                            case "pending" :
+                                                $query->where("status",0);
+                                                break;
+
+                                            case "delivered" :
+                                                $query->where("status",1);
+                                                break;
+                                        }
+                                    })
                                  ->rawColumns(['customer_id','customer_name','contact','t_paid_amount','order_no','advance_payment','due_amount','status','order_added_by','order_added_from','action'])
                                   ->make(true);
                return $orders;
@@ -128,7 +152,8 @@ class ItemTrackReportController extends Controller
     public function ItemTrackReportOrderDetails($orderSlug,Request $request)
     {
         try{
-
+            $searchValue = $request->input('search.value');
+            // dd($searchValue);
             $order = $this->order->firstWhere('slug',$orderSlug);
             if(!$order)
             {
@@ -148,7 +173,7 @@ class ItemTrackReportController extends Controller
                                 ->editColumn('fabric_id',function($row){
                                     return isset($row->getInventory) ? $row->getInventory->article_no : '---';
                                 })
-                                ->editColumn('item_status',function($row){
+                                ->addColumn('item_status',function($row){
                                     $arrayOfStatus = [
                                         '1'     => 'Advance Bill Completed',
                                         '2'     => 'Inventory',
@@ -162,13 +187,13 @@ class ItemTrackReportController extends Controller
                                         '10'    => 'Alteration',
                                         '11'    => 'Delivery',
                                         '12'    => 'Billing Pending',
-                                        '12'    => 'Billing Completed',
+                                        '13'    => 'Billing Completed',
                                         '15'    => 'Order Initiated Salesman Created the Order',
                                         '0'     => 'Delivered'
                                     ];
-                                    return isset($row->getOrderDetailStatus) && isset($arrayOfStatus[$row->getOrderDetailStatus->item_current_status]) ? $arrayOfStatus[$row->getOrderDetailStatus->item_current_status] : '---';
+                                    return isset($row->getOrderDetailStatus) && isset($arrayOfStatus[$row->getOrderDetailStatus->item_current_status]) ? '<p class="delivery">'.$arrayOfStatus[$row->getOrderDetailStatus->item_current_status] .'</p>': '---';
                                 })
-                                ->editColumn('order_date',function($row){
+                                ->addColumn('order_date',function($row){
                                     return  date('d-m-Y',strtotime($row->created_at));
                                 })
                                 ->editColumn('delivery_date',function($row){
@@ -183,8 +208,27 @@ class ItemTrackReportController extends Controller
                                                             </a>
                                                     </div>';
                                 })
-                
-                                ->rawColumns(['garment_name','fabric_id','order_date','fabric_id','garment_name','delivery_date','action'])
+                                ->filterColumn('item_status', function($query, $keyword) {
+                                    switch(strtolower($keyword))
+                                    {
+                                        case "delivered"         : $this->searchStatus($query,0) ;break;
+                                        case "advance"           : $this->searchStatus($query,1) ;break;
+                                        case "inventory"         : $this->searchStatus($query,2) ;break;
+                                        case "fabric collector"  : $this->searchStatus($query,3) ;break;
+                                        case "pattern cutter"    : $this->searchStatus($query,4) ;break;
+                                        case "trims"             : $this->searchStatus($query,5) ;break;
+                                        case "factory head"      : $this->searchStatus($query,6) ;break;
+                                        case "quality check"     : $this->searchStatus($query,7) ;break;
+                                        case "inhouse"           : $this->searchStatus($query,8) ;break;
+                                        case "trial"             : $this->searchStatus($query,9) ;break;
+                                        case "alteration"        : $this->searchStatus($query,10) ;break;
+                                        case "delivery"          : $this->searchStatus($query,11) ;break;
+                                        case "billing pending"   : $this->searchStatus($query,12) ;break;
+                                        case "billing completed" : $this->searchStatus($query,13) ;break;
+                                        case "order"             : $this->searchStatus($query,15) ;break;
+                                    }
+                                })
+                                ->rawColumns(['garment_name','fabric_id','order_date','fabric_id','garment_name','delivery_date','action','item_status'])
                                ->make(true);
                 return $itemsInfo;
             }
@@ -199,6 +243,13 @@ class ItemTrackReportController extends Controller
             return redirect()->back()->with($notification);
         }
     }
+
+    public function searchStatus($query,$statusCode)
+    {
+        $query->whereHas('getOrderDetailStatus', function($query) use ($statusCode){
+            $query->where("item_current_status",$statusCode);
+        });
+    }
     /**
      * @method helps to show item history (GET)
      * @param request
@@ -209,22 +260,24 @@ class ItemTrackReportController extends Controller
         try{
             $backUrlReferer  = $request->header('referer');
             $itemDetail = $this->orderDetail->with(['itemHistory' => function($query){
-                $query->orderBy('created_at','ASC');
+                $query->orderBy('created_at','DESC');
             },'getGarments','getOrderDetailStatus','getInventory'])->firstWhere('slug',$itemSlug);
             $arrayOfStatus = [
-                '1'     => 'Advance Bill Completed',
-                '2'     => 'Inventory',
-                '3'     => 'Fabric Collector',
-                '4'     => 'Pattern Cutter',
-                '5'     => 'Trims',
-                '6'     => 'Factory Head',
-                '7'     => 'Quality Check',
-                '8'     => 'Inhouse',
-                '9'     => 'Trail',
-                '10'    => 'Alteration',
-                '11'    => 'Delivery',
-                '12'    => 'Billing',
-                '0'     => 'Delivered'
+                                        '1'     => 'Advance Bill Completed',
+                                        '2'     => 'Inventory',
+                                        '3'     => 'Fabric Collector',
+                                        '4'     => 'Pattern Cutter',
+                                        '5'     => 'Trims',
+                                        '6'     => 'Factory Head',
+                                        '7'     => 'Quality Check',
+                                        '8'     => 'Inhouse',
+                                        '9'     => 'Trial',
+                                        '10'    => 'Alteration',
+                                        '11'    => 'Delivery',
+                                        '12'    => 'Billing Pending',
+                                        '13'    => 'Billing Completed',
+                                        '15'    => 'Order Initiated Salesman Created the Order',
+                                        '0'     => 'Delivered'
             ];
             $currentStatus = isset($itemDetail->getOrderDetailStatus) && isset($arrayOfStatus[$itemDetail->getOrderDetailStatus->item_current_status]) ? $arrayOfStatus[$itemDetail->getOrderDetailStatus->item_current_status] : '---';
             if(!$itemDetail)

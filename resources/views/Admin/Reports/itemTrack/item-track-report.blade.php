@@ -158,13 +158,28 @@
                 dom: 'lBfrtip',
                 buttons: [{
                     extend: 'pdf',
+                    pageSize: 'LEGAL',
+                    orientation : "landscape",
                     title: 'Item Track Report',
                     filename: 'Item Track Report',
-                }, {
+                    exportOptions: {
+                      modifier: {
+                          page: 'all'
+                      }
+                  }
+                }, 
+                {
                     extend: 'excel',
                     title: 'Item Track Report',
-                    filename: 'Item Track Report'
-                }, {
+                    filename: 'Item Track Report',
+                    exportOptions: {
+                      modifier: {
+                          page: 'all'
+                      }
+                    }
+                    
+                }, 
+                {
                     extend: 'csv',
                     filename: 'Item Track Report'
                 }],

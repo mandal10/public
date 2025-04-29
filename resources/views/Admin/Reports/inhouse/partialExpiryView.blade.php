@@ -45,9 +45,10 @@
            "ordering": false,
            "stateSave": true,
            "bLengthChange": true,
-           "searching": false, 
+           "searching": true, 
            "info": true,
            "language": {
+            "searchPlaceholder": "Search",
                "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
            },
            ajax: {
@@ -65,16 +66,20 @@
                   }
                },
                {
-                   "data": "order_no"
+                   "data": "order_no",
+                   "name" : "order_no"
                },
                {
-                   "data": "customer_id"
+                   "data": "customer_id",
+                   "name" : "getCustomer.customer_id"
                },
                {
-                   "data": "customer_name"
+                   "data": "customer_name",
+                    "name" : "getCustomer.name"
                },
                {
-                   "data": "customer_contact"
+                   "data": "customer_contact",
+                   "name" : "getCustomer.contact"
                },
                {
                    "data": "advance_payment"

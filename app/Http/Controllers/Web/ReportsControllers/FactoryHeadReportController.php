@@ -122,7 +122,7 @@ class FactoryHeadReportController extends Controller
                                                 ->editColumn('extra_amount',function($row){
                                                     return isset($row->tailorIncentive) ? " ₹". $row->tailorIncentive->tailor_extra_amount : " ₹". 0;
                                                 })
-                                                ->editColumn('design_image',function($row){
+                                                ->addColumn('design_image',function($row){
                                                     $html = '<div class="Trial_Image set_img">';
                                                     if (isset($row->garment_photo) && !empty($row->garment_photo) && (is_array($row->garment_photo) || str()->isJson($row->garment_photo)) && ($row->garment_photo != "null")) {
                                                         foreach (json_decode($row->garment_photo, true) as $image) {
@@ -178,19 +178,19 @@ class FactoryHeadReportController extends Controller
                 ->editColumn('order_no',function($row){
                                     return isset($row->getOrder) ? $row->getOrder->order_no : '---';
                                 })
-                                ->editColumn('item_name',function($row){
+                                ->addColumn('item_name',function($row){
                                     return isset($row->getGarments) ? $row->getGarments->name : '---';
                                 })
-                                ->editColumn('customer_id',function($row){
+                                ->addColumn('customer_id',function($row){
                                     return isset($row->getOrder->getCustomer) ? $row->getOrder->getCustomer->customer_id : '---';
                                 })
-                                ->editColumn('customer_name',function($row){
+                                ->addColumn('customer_name',function($row){
                                     return isset($row->getOrder->getCustomer) ? $row->getOrder->getCustomer->name : '---';
                                 })
-                                ->editColumn('salesman',function($row){
+                                ->addColumn('salesman',function($row){
                                     return isset($row->getOrder->salesman) ? $row->getOrder->salesman->name : '---';
                                 })
-                                ->editColumn('design_image',function($row){
+                                ->addColumn('design_image',function($row){
                                     $html = '<div class="Trial_Image">';
                                     if (isset($row->garment_photo) && !empty($row->garment_photo) && (is_array($row->garment_photo) || str()->isJson($row->garment_photo)) && ($row->garment_photo != "null")) {
                                         foreach (json_decode($row->garment_photo, true) as $image) {
@@ -253,6 +253,8 @@ class FactoryHeadReportController extends Controller
     public function tailorReportData(Request $request)
     {
         try{
+            $searchValue = $request->input('search.value');
+
             $allTailors = $this->tailor->with(['getItemDetail','getIncentive'])
                 ->withSum('getIncentive as t_stich_amount','tailor_amount')
                 ->withSum(['getIncentive as t_advance_amount' => function($q){
@@ -270,34 +272,45 @@ class FactoryHeadReportController extends Controller
                     $allTailors = $allTailors->whereDate('created_at','>=',$request->fromDate)
                                              ->whereDate('created_at','<=',$request->toDate);
                 }   
+                $result      = $allTailors->get();
 
-                $totalAmount              = number_format($allTailors->get()->sum('t_amount'), 2);
-                $totalStichAmount         = number_format($allTailors->get()->sum('t_stich_amount'), 2);
-                $totalExtraAmount         = number_format($allTailors->get()->sum('tail_extra_amount'), 2);
-                $totalAdvanceAmount       = number_format($allTailors->get()->sum('t_advance_amount'), 2);
-                $totalBalanceAmount       = number_format($allTailors->get()->sum('balance'), 2);
-                $totalExtraArticleAmount  = number_format($allTailors->get()->sum('t_article_amount'), 2);
+                if(isset($searchValue))
+                {
+                    $result  = $allTailors->where('name','like',"%{$searchValue}%")->get();
+                }
+
+                $totalAmount              = number_format($result->sum('t_amount'), 2);
+                $totalStichAmount         = number_format($result->sum('t_stich_amount'), 2);
+                $totalExtraAmount         = number_format($result->sum('tail_extra_amount'), 2);
+                $totalAdvanceAmount       = number_format($result->sum('t_advance_amount'), 2);
+                $totalBalanceAmount       = number_format($result->sum('balance'), 2);
+                $totalExtraArticleAmount  = number_format($result->sum('t_article_amount'), 2);
+
+
        
                 if($request->ajax())
                 {
                    $tailorReports =  DataTables::of($allTailors)
-                   ->editColumn('t_stich_amount',function($row)
+                   ->addColumn('t_stich_amount',function($row)
                    {
                         return " ₹".number_format($row->t_stich_amount);
                    })
-                   ->editColumn('t_advance_amount',function($row)
+                   ->addColumn('article_count',function($row){
+                    return $row->article_count;
+                   })
+                   ->addColumn('t_advance_amount',function($row)
                    {
                         return " ₹".number_format($row->t_advance_amount);
                    })
-                   ->editColumn('t_amount',function($row)
+                   ->addColumn('t_amount',function($row)
                    {
                         return " ₹".number_format($row->t_amount);
                    })
-                   ->editColumn('extra_amount',function($row)
+                   ->addColumn('extra_amount',function($row)
                    {
                         return " ₹".number_format($row->tail_extra_amount);
                    })
-                    ->editColumn('t_article_extra_amount',function($row)
+                    ->addColumn('t_article_extra_amount',function($row)
                     {
                         return " ₹".number_format($row->t_article_amount);
                     })
@@ -334,6 +347,7 @@ class FactoryHeadReportController extends Controller
     public function alterationReportData(Request $request)
     {
         try{
+            $searchValue      = $request->input('search.value');
             $alterationRole   = $this->role->whereRaw('LOWER(name) = (?)', [strtolower('Alteration')])->first();
             $allAlterationMan = $this->user->with('getAlterationOrderDetail','getIncentive')
                                             ->withSum(['getIncentive as t_advance_amount' => function($q){
@@ -350,22 +364,29 @@ class FactoryHeadReportController extends Controller
                                                      ->whereDate('created_at','<=',$request->toDate);
             }  
 
-            $totalAmount        = number_format($allAlterationMan->get()->sum('t_amount'), 2);
-            $totalAdvanceAmount = number_format($allAlterationMan->get()->sum('t_advance_amount'), 2);
-            $totalBalanceAmount = number_format($allAlterationMan->get()->sum('balance'), 2);
+            $result      = $allAlterationMan->get();
+            if(isset($searchValue))
+            {
+                $result  = $allAlterationMan->where('name','like',"%{$searchValue}%")->get();
+            }
+
+            $totalAmount        = number_format($result->sum('t_amount'), 2);
+            $totalAdvanceAmount = number_format($result->sum('t_advance_amount'), 2);
+            $totalBalanceAmount = number_format($result->sum('balance'), 2);
+
             if($request->ajax())
             {
                $alterationData =  DataTables::of($allAlterationMan)
-                                                ->editColumn('article_count',function($row){
+                                                ->addColumn('article_count',function($row){
                                                        return isset($row->getAlterationOrderDetail) ? sizeof($row->getAlterationOrderDetail) : '---';
                                                 })
-                                                ->editColumn('t_amount',function($row){
+                                                ->addColumn('t_amount',function($row){
                                                     return isset($row->t_amount) ? " ₹". $row->t_amount : " ₹". 0;
                                                 })
-                                                ->editColumn('t_advance_amount',function($row){
+                                                ->addColumn('t_advance_amount',function($row){
                                                     return isset($row->t_advance_amount) ? " ₹". $row->t_advance_amount : " ₹". 0;
                                                 })
-                                                ->editColumn('balance',function($row){
+                                                ->addColumn('balance',function($row){
                                                     return isset($row->balance) ? " ₹". $row->balance : " ₹". 0;
                                                 })
                                                 ->addColumn('action',function($row){

@@ -32,7 +32,7 @@
 
                         <div class="table_main_section">
                             <div class="row">
-                                <div class="col-md-12">
+                                <div class="col-md-12 set_mg">
                                     <div class="table-responsive">
                                         <table class="table data-table">
                                             <thead class="table_thead">
@@ -80,9 +80,10 @@
             ordering: true, // Enable ordering globally
             stateSave: true,
             bLengthChange: true,
-            searching: false,
+            searching: true,
             info: true,
             language: {
+                "searchPlaceholder": "Search",
                 processing: '<i class="fa fa-spinner" aria-hidden="true"></i>',
             },
             ajax: {
@@ -107,6 +108,7 @@
                 },
                 {
                     data: "customer_id",
+                    name : "customer.customer_id",
                     orderable: true 
                 },
                 {
@@ -116,6 +118,7 @@
                 },
                 {
                     data: "customer_name",
+                    name : "customer.name",
                     orderable: false
                 },
                 {
@@ -133,21 +136,39 @@
                 {
                     extend: 'pdf',
                     title: function() {
-                        return 'Garment In Process For Date Of Delivery From ' + (fromDate || '____') + ' To ' + (toDate || '____');
+                        if(fromDate && toDate)
+                        {
+                            return 'Garment In Process For Date Of Delivery From ' + (fromDate || '____') + ' To ' + (toDate || '____');
+                        }
+                        else{
+                            return 'Garment In Process Report For All Date of Delivery';
+                        }
                     },
                     filename: 'Garment_In_Process_Report'
                 },
                 {
                     extend: 'excel',
                     title: function() {
-                        return 'Garment In Process For Date Of Delivery From ' + (fromDate || '____') + ' To ' + (toDate || '____');
+                        if(fromDate && toDate)
+                        {
+                            return 'Garment In Process For Date Of Delivery From ' + (fromDate || '____') + ' To ' + (toDate || '____');
+                        }
+                        else{
+                            return 'Garment In Process Report For All Date of Delivery';
+                        }
                     },
                     filename: 'Garment_In_Process_Report'
                 },
                 {
                     extend: 'csv',
                     title: function() {
-                        return 'Garment In Process For Date Of Delivery From ' + (fromDate || '____') + ' To ' + (toDate || '____');
+                        if(fromDate && toDate)
+                        {
+                            return 'Garment In Process For Date Of Delivery From ' + (fromDate || '____') + ' To ' + (toDate || '____');
+                        }
+                        else{
+                            return 'Garment In Process Report For All Date of Delivery';
+                        }
                     },
                     filename: 'Garment_In_Process_Report'
                 }
