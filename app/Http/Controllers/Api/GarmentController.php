@@ -8,6 +8,7 @@ use App\Trait\StatusTrait;
 use App\Services\LogServices;
 use App\Services\SlugServices;
 use App\Models\Garments;
+use App\Models\GarmentPreparationTime;
 
 class GarmentController extends Controller
 {
@@ -21,17 +22,21 @@ class GarmentController extends Controller
     
     #Bind the Model Garments
     protected $garments;
+
+    #Bind the Model GarmentPreparationTime
+    protected $garmentPreparationTime;
     
     /**
      * @method
      * @param
      * @return
      */
-    public function __construct(LogServices $logServices, SlugServices $slugServices, Garments $garments)
+    public function __construct(LogServices $logServices, SlugServices $slugServices, Garments $garments,GarmentPreparationTime $garmentPreparationTime)
     {
-        $this->garments       = $garments;
-        $this->slugServices   = $slugServices;
-        $this->logServices    = $logServices;
+        $this->garments                  = $garments;
+        $this->slugServices              = $slugServices;
+        $this->logServices               = $logServices;
+        $this->garmentPreparationTime    = $garmentPreparationTime;
     }
 
     /**
@@ -71,5 +76,51 @@ class GarmentController extends Controller
         }
     }
     
-    
+    /**
+     * @method Get Garment with Preparation Time 
+     * @param
+     * @return List
+     */
+    public function getGarmentWithPreparationTime()
+    {
+        try{
+            $garmentDetails = $this->garments->join('garment_preparation_times','garment_preparation_times.garment_id','=','garments.id')
+                                   ->select('garments.id','garments.name','garments.image','garments.tailor_stiching_price','garments.customer_stiching_price','garment_preparation_times.till_booked_date')
+                                   ->where('garments.status',1)->get();
+                                  
+            if(count($garmentDetails)){
+                $data = [];
+                foreach($garmentDetails as $garmentDetail){
+                    $data[] = [
+                               'id'                      => $garmentDetail->id ??'',
+                               'name'                    => $garmentDetail->name ??'',
+                               'image'                   => $garmentDetail->image ??'',
+                               'tailor_stiching_price'   => $garmentDetail->tailor_stiching_price ??'',
+                               'customer_stiching_price' => $garmentDetail->customer_stiching_price ??'',
+                               'till_booked_date'        => $garmentDetail->till_booked_date ??'',
+                              ];
+                }
+                return response()->json([
+                                            'status_code'   => $this->success_code,
+                                            'status'        => $this->success,
+                                            'message'       => 'Garment List with Preparation Time.', 
+                                            'data'          => $data,
+                                        ],$this->success_code);
+            }else{
+                return response()->json([
+                                            'status_code'   => $this->error_code,
+                                            'status'        => $this->error,
+                                            'message'       => 'No Data Found.', 
+                                            'data'          => $garmentDataDetail,
+                                        ],$this->error_code);
+            }
+        }catch(\Throwable $e){
+            $this->logServices->createErrorLog("Get Garment with Preparation Time List Function".$e->getMessage().'-'.$e->getLine()); 
+            return response()->json([
+                                        'status_code'  => $this->error_code,
+                                        'status'       => $this->error,
+                                        'message'      => 'Something went wrong', 
+                                    ],$this->error_code);
+        }
+    }
 }

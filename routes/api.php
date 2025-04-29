@@ -79,6 +79,9 @@ Route::group(['middleware' => ['authenticateApi', 'throttle:200,1']],function(){
     
     /*--------------------------------------Get Garment List---------------------------------*/
     Route::get('get-garment',[GarmentController::class,'index']);
+
+    Route::get('get-garment-with-preparation-time',[GarmentController::class,'getGarmentWithPreparationTime']);
+
     
     /*--------------------------------------Get Transport List---------------------------------*/
     Route::get('get-transport-list',[TransportController::class,'index']);
