@@ -25,8 +25,10 @@
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
+                                <div class="filter-buttons">
                                 <button title="Reset Filter" type="button" class="add_btn" onclick="resetFilter(event)" style="background-color: #e11b1b !important">Reset</button>
                                 <button title="Submit Filter" type="button" id="sendDate" class="add_btn ml-2">Submit</button>
+                                </div>
                             </div>
                         </div>
                         <input type="hidden" id="current_date" value="{{date('Y-m-d',strtotime(now()))}}">
