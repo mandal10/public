@@ -26,6 +26,7 @@ return new class extends Migration
             $table->json('amount_with_payment_type')->nullable();
             $table->json('item_id')->nullable();
             $table->string('payment_category_status')->comment('1 for advance payment ,2 for delivery payment , 3 for credit bill pay')->nullable()->index();
+            $table->string('bill_pdf')->nullable()->index();
             $table->integer('added_by')->nullable()->index();
             $table->integer('updated_by')->nullable()->index();
             $table->integer('deleted_by')->nullable()->index();

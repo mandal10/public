@@ -25,6 +25,7 @@ class Payment extends Model
                             'payment_type',
                             'amount_with_payment_type',
                             'payment_category_status',
+                            'bill_pdf',
                             'added_by',
                             'updated_by',
                             'deleted_by'
