@@ -51,7 +51,7 @@
                                         <label for="">Contact</label>
                                         <div class="filter_date mr-0">
                                             <div class="btnCal-wrp add_coupon_input">
-                                                <input type="text" 
+                                                <input type="tel" maxlength="10" 
                                                 pattern="\d{10}" 
                                                 title="Ten numbers"
                                                 autocomplete="off"  name="contact" id="contact" value="" placeholder="Contact">

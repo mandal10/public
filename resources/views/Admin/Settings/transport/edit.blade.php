@@ -51,7 +51,7 @@
                                         <label for="">Contact</label>
                                         <div class="filter_date mr-0">
                                             <div class="btnCal-wrp add_coupon_input">
-                                                <input type="text"  name="contact" id="contact" value="{{isset($data) ? $data->contact : ''}}" placeholder="Contact">
+                                                <input type="tel" maxlength="10"  name="contact" id="contact" value="{{isset($data) ? $data->contact : ''}}" placeholder="Contact">
                                                 @if ($errors->has('contact'))
                                                 <p class="arror_text">{{ $errors->first('contact') }}</p>
                                             @endif

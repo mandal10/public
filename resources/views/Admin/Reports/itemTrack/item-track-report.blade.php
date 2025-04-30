@@ -2,6 +2,7 @@
 @section('title', 'Item Track Report')
 
 @section('main-content')
+
     <section class="main_container_section">
         <div class="container-fluid">
             <div class="row">

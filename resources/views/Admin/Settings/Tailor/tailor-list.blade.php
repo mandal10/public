@@ -166,7 +166,7 @@
 
                                     <div class="input_box mb-0">
                                         <label for="">Phone Number</label>
-                                        <input type="text" 
+                                        <input type="tel" maxlength="10" 
                                         pattern="\d{10}" 
                                         title="Ten numbers"
                                         autocomplete="off" placeholder="Phone Number" name="phone" id="phone" required>

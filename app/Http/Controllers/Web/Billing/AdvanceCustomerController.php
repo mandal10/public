@@ -13,7 +13,9 @@ use App\Models\Payment;
 use App\Services\AuthInfo;
 use App\Services\LogServices;
 use App\Services\Notification_history;
+use App\Services\UploadImage;
 use App\Trait\StatusTrait;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -63,8 +65,11 @@ class AdvanceCustomerController extends Controller
     #Bind Notification History
     protected $notificationHistory;
 
+    #Bind File Upload Services
+    protected $upload;
+
     #Dependency Injection 
-    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment,Inventory $inventory,InventoryHistory $inventoryHistory,Notification $notification,FabricSelling $fabricSelling,Notification_history $notificationHistory)
+    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment,Inventory $inventory,InventoryHistory $inventoryHistory,Notification $notification,FabricSelling $fabricSelling,Notification_history $notificationHistory,UploadImage $upload)
     {
         $this->customer            = $customer;
         $this->logServices         = $logServices;
@@ -78,6 +83,7 @@ class AdvanceCustomerController extends Controller
         $this->notification        = $notification;
         $this->fabricSelling       = $fabricSelling;
         $this->notificationHistory = $notificationHistory;
+        $this->upload              = $upload;
     }
     /**
      * @method helps to get All Customers(GET)
@@ -111,20 +117,22 @@ class AdvanceCustomerController extends Controller
                     ->editColumn('customer_id',function($row){
                     return '<a title="View Order List" class="user_link" href="'. route('advance-customer-order-list',['id' => $row->slug]) .'"> '.$row->customer_id.'</a>';
                     })
+                    ->addColumn('avtar',function($row){
+                        $imageUrl = isset($row->avtar) ? $this->imageBaseurl.$row->avtar : url('/assets/images/profile2.jpg');
+                        return '
+                                    <div class="Trial_Image">
+                                        <a href="#" data-bs-toggle="modal" data-bs-target="#imageModal" onclick="imageEnlarge(\''.$imageUrl.'\')">
+                                        <img class="Design_Image_td" src="'.$imageUrl.'" alt="Customer Image">
+                                        </a>
+                                    </div>';
+                    })
                     ->addColumn('customer_name',function($row){
-                    $imageUrl = isset($row->avtar) ? $this->imageBaseurl.$row->avtar : url('/assets/images/profile2.jpg');
-                    return '
-                                <div class="Trial_Image">
-                                    <a href="#" data-bs-toggle="modal" data-bs-target="#imageModal" onclick="imageEnlarge(\''.$imageUrl.'\')">
-                                    <img class="Design_Image_td" src="'.$imageUrl.'" alt="Customer Image">
-                                    </a>
-                                    '.$row->name.'
-                                </div>';
+                                  return $row->name;
                     })
                     ->addColumn('salesman_name',function($row){
                     return isset($row->order->salesman) ? $row->orders->salesman->name : 'NA';
                     })
-                        ->rawColumns(['customer_name','customer_id','salesman_name'])
+                        ->rawColumns(['customer_name','customer_id','salesman_name','avtar'])
                         ->filterColumn('customer_name', function($query, $keyword) {
                         $sql = "name like ?";
                         $query->whereRaw($sql, ["%{$keyword}%"]);
@@ -536,12 +544,18 @@ class AdvanceCustomerController extends Controller
                 'paid_amount'               => isset($advanceAmount) ? (int)($advanceAmount) : 0 ,
                 'payment_type'              => json_encode($paymentType),
                 'payment_status'            =>  2,
-                'bill_no'                   => 'BILL'.rand(2,50),
+                'bill_no'                   => 'BILL' .'_'. intval(microtime(true) * 1000) . rand(100, 999),
                 'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
                 'credit_coupon_id'          =>  $creditCoupon ? $firstCreditCoupon->id : null,
                 'payment_category_status'   =>  1 //for advance payment
             ];
+            //Generating bill pdf and save it to s3
+            // $returnedFilePath = $this->upload->savePaymentBillToS3($customer,$paymentData['bill_no'],$paymentData);
+            // if($returnedFilePath)
+            // {
+            //     $paymentData['bill_pdf'] = $returnedFilePath;
+            //  }
             $this->payment->create($paymentData);
              #reduce inventory qty after payment
              $allItemsRelatedToOrder = $order1->orderDetail;
@@ -578,16 +592,10 @@ class AdvanceCustomerController extends Controller
              {
                  $advanceAmount  = $initialPayment->sum('paid_amount');
              }
-             #Create Notification for order create after payment done
-            //  $notificationData = [
-            //         'type'         => 2,
-            //         'order_id'     => $order1->id,
-            //         'description'  => $order1->order_no."-Order Created Successfully." ??'',
-            //  ];
-            //  $this->notification->create($notificationData);
+
              $this->notificationHistory->ordercreated($order1->id,$order1->added_by);
              $outstandingbalance =  $this->getOutStandingBalance($customer->slug);
-             DB::commit();
+            DB::commit();
             return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($advanceAmount) ? (int)($advanceAmount) : 0 ,'outstandingbalance' => $outstandingbalance],200);
         }catch(\Throwable $e)
         {

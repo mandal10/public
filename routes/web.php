@@ -39,6 +39,8 @@ use App\Http\Controllers\Web\TransportController;
 use App\Http\Controllers\Web\UserProfileController;
 use App\Http\Controllers\Web\VendorController;
 use App\Models\Inventory;
+use App\Services\UploadImage;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 Route::get('/', [AdminController::class, 'login'])->name('login');
 Route::post('/',[LoginController::class,'authenticate'])->name('authenticate');

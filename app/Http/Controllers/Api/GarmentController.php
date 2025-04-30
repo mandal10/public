@@ -115,7 +115,7 @@ class GarmentController extends Controller
                 $data = [];
                 foreach($garmentDetails as $garmentDetail){
                     $orderDetails = $this->orderDetail->join('order_item_statuses','order_item_statuses.item_id','=','order_details.id')
-                                                      ->where(['order_details.garment_type'=>$garmentDetail->id,['order_item_statuses.factory_head_status','<',6]])
+                                                      ->where(['order_details.garment_type'=>$garmentDetail->id,['order_item_statuses.inhouse_status','<',2]])
                                                       ->whereDate('order_item_statuses.created_at', '<', $garmentDetail->till_booked_date)
                                                       ->count();
                     $data[] = [

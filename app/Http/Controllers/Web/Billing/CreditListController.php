@@ -63,9 +63,6 @@ class CreditListController extends Controller
                             }], 'credit_coupon_amount')
                             ->withSum('orders as t_orders_payment','total_payment')
                             ->withSum('getPayments as t_paid_amount','paid_amount');    
-                            
-            
-
             if(!$customers)
             {
                 $notification = [
@@ -78,11 +75,13 @@ class CreditListController extends Controller
             {
                 $customersData = DataTables::of($customers)
                 ->addColumn('customer_name',function($row){
+                    return $row->name;
+                })
+                ->addColumn('avtar',function($row){
                     return  '<div class="Trial_Image">
                                 <img class="Design_Image_td"
                                     src="'. (isset($row->avtar) ?  $this->imageBaseurl.$row->avtar : url('/assets/images/profile2.jpg')) .'"
                                     alt="Customer Image" onclick="imageEnlarge(this.src)" style="cursor: pointer">
-                                '.$row->name.'
                             </div>';
                 })
                 ->addColumn('total_credit',function($row){
@@ -98,7 +97,7 @@ class CreditListController extends Controller
                         return " ₹".$ordersTotalPendingAmount ?? 0;
                     }
                 })
-                ->rawColumns(['customer_name','total_credit','pending_credit'])
+                ->rawColumns(['customer_name','total_credit','pending_credit','avtar'])
                     ->make(true);
                 return $customersData;
             }
@@ -169,11 +168,13 @@ class CreditListController extends Controller
             {
                     $customersData = DataTables::of($customers)
                     ->addColumn('customer_name',function($row){
-                    return  '<div class="Trial_Image">
+                         return $row->name;
+                    })
+                    ->addColumn('avtar',function($row){
+                        return  '<div class="Trial_Image">
                                 <img class="Design_Image_td"
                                     src="'. (isset($row->avtar) ?  $this->imageBaseurl.$row->avtar : url('/assets/images/profile2.jpg')) .'"
                                     alt="Customer Image" onclick="imageEnlarge(this.src)" style="cursor: pointer">
-                                '.$row->name.'
                             </div>';
                     })
                     ->addColumn('total_credit',function($row){
@@ -189,7 +190,7 @@ class CreditListController extends Controller
                         return " ₹".$ordersTotalPendingAmount ?? 0;
                     }
                     })
-                    ->rawColumns(['customer_name','total_credit','pending_credit'])
+                    ->rawColumns(['customer_name','total_credit','pending_credit','avtar'])
                     ->make(true);
                     return $customersData;
             }
