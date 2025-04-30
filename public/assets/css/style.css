@@ -1407,31 +1407,34 @@ a.dt-button {
 button.dt-button,
 div.dt-button,
 a.buttons-pdf {
-    background-image: -webkit-linear-gradient(
+    /* background-image: -webkit-linear-gradient(
         top,
         #c60607 0%,
         #c60607 100%
-    ) !important;
+    ) !important; */
+    background-color: #c60607;
 }
 
 button.dt-button,
 div.dt-button,
 a.buttons-excel {
-    background-image: -webkit-linear-gradient(
+    /* background-image: -webkit-linear-gradient(
         top,
         #1d6940 0%,
         #1d6940 100%
-    ) !important;
+    ) !important; */
+    background-color: #1d6940;
 }
 
 button.dt-button,
 div.dt-button,
 a.buttons-csv {
-    background-image: -webkit-linear-gradient(
+    /* background-image: -webkit-linear-gradient(
         top,
         #202b47 0%,
         #202b47 100%
-    ) !important;
+    ) !important; */
+    background-color: #202b47;
 }
 
 div.dt-buttons,
