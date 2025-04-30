@@ -88,11 +88,6 @@
                     ],
                     dom: 'lBfrtip',
                     responsive: true,
-                    initComplete : function() {
-                    if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-                        $('.dt-buttons').css('overflow', 'visible');
-                    }
-                },
                 buttons: [{
                     extend: 'pdf',
                     title: 'Inventory Report',
@@ -117,6 +112,13 @@
                         columns: [0, 1, 2, 3, 4],
                     },
                 }],
+                parameters: {
+                drawCallback: function(settings) {
+                   if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) 
+                   {
+                    $('.dt-buttons').css({'display': 'block','overflow': 'visible'});
+                   }
+            }}
             });
         });
     </script>
