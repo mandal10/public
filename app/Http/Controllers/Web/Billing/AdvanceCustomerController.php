@@ -548,6 +548,12 @@ class AdvanceCustomerController extends Controller
                 'credit_coupon_id'          =>  $creditCoupon ? $firstCreditCoupon->id : null,
                 'payment_category_status'   =>  1 //for advance payment
             ];
+            //Generating bill pdf and save it to s3
+            // $returnedFilePath = $this->upload->savePaymentBillToS3($customer,$paymentData['bill_no'],$paymentData);
+            // if($returnedFilePath)
+            // {
+            //     $paymentData['bill_pdf'] = $returnedFilePath;
+            //  }
             $this->payment->create($paymentData);
              #reduce inventory qty after payment
              $allItemsRelatedToOrder = $order1->orderDetail;
@@ -587,16 +593,7 @@ class AdvanceCustomerController extends Controller
 
              $this->notificationHistory->ordercreated($order1->id,$order1->added_by);
              $outstandingbalance =  $this->getOutStandingBalance($customer->slug);
-
-             //Generating bill pdf and save it to s3
-             $returnedFilePath = $this->upload->savePaymentBillToS3($customer,$paymentData['bill_no'],$paymentData);
-             dd($returnedFilePath);
-                if($returnedFilePath)
-                {
-                     $this->payment->where(['bill_no' => $paymentData['bill_no']])->update(['bill_pdf ' => $returnedFilePath]);
-                }
-          
-             DB::commit();
+            DB::commit();
             return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($advanceAmount) ? (int)($advanceAmount) : 0 ,'outstandingbalance' => $outstandingbalance],200);
         }catch(\Throwable $e)
         {

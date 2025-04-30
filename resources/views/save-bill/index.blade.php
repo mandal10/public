@@ -22,7 +22,7 @@
                     </td>
                     <!-- Right Side -->
                     <td class="text-right">
-                        <p style="margin-bottom: 5px;"><strong>Invoice No:</strong>  001</p>
+                        <p style="margin-bottom: 5px;"><strong>Invoice No:</strong>{{isset($billData) ? $billData['bill_no'] : '---'}}</p>
                         <p style="margin-bottom: 5px;"><strong>Date:</strong> 22-03-2025</p>
                         <p style="margin-bottom: 5px;"><strong>Time:</strong>10:00 PM</p>
                         <p style="margin-bottom: 5px;"><strong>S.Titching HSN	:</strong>001</p>
