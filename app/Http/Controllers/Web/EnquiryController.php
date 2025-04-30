@@ -91,7 +91,7 @@ class EnquiryController extends Controller
                 ->editColumn('enq_audio',function($row){
                     if (isset($row->enq_audio) && !empty($row->enq_audio)) {
                         $audios = json_decode($row->enq_audio, true);
-                        $audioHtml = '<div>';
+                        $audioHtml = '<div class="audio_enq">';
                         if(sizeof($audios) > 0)
                         {
                             foreach ($audios as $index => $item) {

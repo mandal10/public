@@ -72,17 +72,18 @@
             <div class="container-fluid">
                 <div class="row">
                     <div class="col-md-6 col-sm-6 col-6">
-                        <div class="header_search_box">
-                            <input type="search" id="searchh" name="searchh" placeholder="Search">
-                            <img class="input_search" src="{{ url('/assets/images/search-icon.svg') }}"
-                                alt="search-icon">
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-sm-6 col-6 text-right">
                         <div class="menu-icon">
                             <img id="mob-menu"  src="{{ url('/assets/images/menu.png') }}"
                                 alt="Menu" />
                         </div>
+                        {{-- <div class="header_search_box">
+                            <input type="search" id="searchh" name="searchh" placeholder="Search">
+                            <img class="input_search" src="{{ url('/assets/images/search-icon.svg') }}"
+                                alt="search-icon">
+                        </div> --}}
+                    </div>
+                    <div class="col-md-6 col-sm-6 col-6 text-right">
+                     
 
                         <div class="header_right_box">
                             <div class="dropdown">

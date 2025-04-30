@@ -1,6 +1,12 @@
 @extends('layouts.main')
 @section('title', 'Factory Head Tailor Report')
-
+<style>
+    @media (max-width: 600px) {
+        .table_main_section {
+        margin-top: 0px !important;
+    }
+    }
+</style>
 @section('main-content')
     <section class="main_container_section">
         <div class="container-fluid">
@@ -29,9 +35,11 @@
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
+                                <div class="filter-buttons">
                                 <button title="Reset Filter" type="button" class="add_btn" onclick="resetFilter(event)"
-                                    style="background-color: #e11b1b !important;margin-right:2px;">Reset</button>
+                                    style="background-color: #e11b1b !important;">Reset</button>
                                 <button type="button" id="sendDate" class="add_btn">Submit</button>
+                                </div>
                             </div>
                         </div>
 

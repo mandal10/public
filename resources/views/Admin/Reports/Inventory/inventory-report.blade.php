@@ -1,6 +1,9 @@
 @extends('layouts.main')
 @section('title', 'Inventory Report')
 
+
+
+
 @section('main-content')
     <section class="main_container_section">
         <div class="container-fluid">
@@ -27,7 +30,7 @@
                                             </thead>
                                             <tbody class="table_tbody">
                                             </tbody>
-                                           
+
                                         </table>
                                     </div>
                                 </div>
@@ -38,52 +41,51 @@
             </div>
         </div>
     </section>
-     @include('Admin.Reports.partialScript')   
+    @include('Admin.Reports.partialScript')
     <script>
         var table;
-       $(document).ready(function() {
-           table = new $('.data-table').DataTable({
-               "processing": true,
-               "serverSide": true,
-               "ordering": false,
-               "bLengthChange": true,
-               "stateSave": true,
-               "searching": true, 
-               "info": true,
-               "language": {
-                "searchPlaceholder": "Search Article Name",
-                   "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
-               },
-               ajax: {
-                   url: "{{ route('inventory-report') }}",
-               },
-               "columns": [{
-                       "data": "id",
-                       "render":function(data, type, row, meta)
-                      {
-                       return meta.settings._iDisplayStart + meta.row + 1;
-                      }
-                   },
-                   {
-                       "data": "name"
-                   },
-                   {
-                       "data": "total_qty",
-                       "name" : "inventories.qty",
-                   },
-                   {
-                       "data": "total_count",
-                       "name" : "total_count",
-                       "searching" : false
-                   },
-                   {
-                       "data": "stock_amount_value",
-                       "name" : "inventories.total_price",
-                   },
-                   {
-                       "data": "action"
-                   },
-               ],  
+        $(document).ready(function() {
+            table = new $('.data-table').DataTable({
+                "processing": true,
+                "serverSide": true,
+                "ordering": false,
+                "bLengthChange": true,
+                "stateSave": true,
+                "searching": true,
+                "info": true,
+                "language": {
+                    "searchPlaceholder": "Search Article Name",
+                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+                },
+                ajax: {
+                    url: "{{ route('inventory-report') }}",
+                },
+                "columns": [{
+                        "data": "id",
+                        "render": function(data, type, row, meta) {
+                            return meta.settings._iDisplayStart + meta.row + 1;
+                        }
+                    },
+                    {
+                        "data": "name"
+                    },
+                    {
+                        "data": "total_qty",
+                        "name": "inventories.qty",
+                    },
+                    {
+                        "data": "total_count",
+                        "name": "total_count",
+                        "searching": false
+                    },
+                    {
+                        "data": "stock_amount_value",
+                        "name": "inventories.total_price",
+                    },
+                    {
+                        "data": "action"
+                    },
+                ],
                 dom: 'lBfrtip',
                 buttons: [{
                     extend: 'pdf',
@@ -109,7 +111,7 @@
                         columns: [ 0, 1, 2, 3, 4],
                         },
                 }],
-           });
-       });
-   </script>
+            });
+        });
+    </script>
 @endsection
