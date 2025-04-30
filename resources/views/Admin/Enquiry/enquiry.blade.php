@@ -1,6 +1,12 @@
 @extends('layouts.main')
 @section('title', 'Enquiry')
-
+<style>
+    @media (max-width: 600px) {
+        .table_main_section {
+        margin-top: 0px !important;
+    }
+    }
+</style>
 @section('main-content')
     <section class="main_container_section">
         <div class="container-fluid">

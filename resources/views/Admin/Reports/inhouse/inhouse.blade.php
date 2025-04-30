@@ -10,7 +10,7 @@
                         <div class="heading_box" style="align-items: baseline;">
                             <div class="pattern_cutter_heading_box">
                                 <h1>Inhouse Report</h1>
-                                <ul class="nav nav-tabs running_Order_tab_box ml-3" role="tablist">
+                                <ul class="nav nav-tabs running_Order_tab_box" role="tablist">
                                     <li class="nav-item">
                                         {{-- <a class="nav-link active"  onclick="renderPartialView(this)" data-toggle="tab" href="#Non-ExpiryTab" role="tab">
                                             Non-Expiry Delivery</a> --}}
@@ -39,8 +39,10 @@
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
+                                <div class="filter-buttons">
                                 <button title="Reset Filter" type="button" class="add_btn" onclick="resetFilter(event)" style="background-color: #e11b1b !important;margin-right:2px;">Reset</button>
                                 <button type="button" id="sendDate" class="add_btn">Submit</button>
+                                </div>
                             </div>
                         </div>
                         <div class="tab-content">

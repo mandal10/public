@@ -10,7 +10,7 @@
                         <div class="heading_box" style="align-items: baseline;">
                             <div class="pattern_cutter_heading_box">
                                 <h1>Factory Head Report</h1>
-                                <ul class="nav nav-tabs running_Order_tab_box ml-4" role="tablist">
+                                <ul class="nav nav-tabs running_Order_tab_box" role="tablist">
                                     <li class="nav-item">
                                         {{-- <a class="nav-link active" data-toggle="tab" href="#TailorTab" role="tab">
                                             Tailor</a> --}}

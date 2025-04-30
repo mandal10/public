@@ -1710,7 +1710,8 @@ p.delivery {
 .play {
     background-image: url("/assets/images/play-icon.svg");
     background-repeat: no-repeat;
-    margin-bottom: 3px;
+    width: 100%;
+    height: 24px;
 }
 
 .pause {
@@ -2491,6 +2492,9 @@ table.dataTable thead td {
     .payment_tab {
         width: 297px;
     }
+    /* .dataTables_wrapper div.dt-buttons {
+        left: 24px;
+    } */
 }
 
 @media (max-width: 900px) {
@@ -2635,13 +2639,18 @@ table.dataTable thead td {
         background-color: #202b47;
         padding: 8px;
         border-radius: 50%;
-        padding-top: 8px;
         min-width: 35px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
     }
 
     img#mob-menu {
         width: 100%;
     }
+    /* .dataTables_wrapper div.dt-buttons {
+        left: 24px;
+    } */
 }
 
 @media (max-width: 780px) {
@@ -2679,6 +2688,15 @@ table.dataTable thead td {
     .mr_btn {
         margin-bottom: 15px;
     }
+    .date_filter_box {
+        flex-wrap: wrap;
+    }
+    .filter-buttons {
+        margin-top: 15px;
+    }
+    /* .dataTables_wrapper div.dt-buttons {
+        left: 24px;
+    } */
 }
 
 @media (max-width: 600px) {
@@ -2850,12 +2868,33 @@ table.dataTable thead td {
     .heading_box {
         margin-bottom: 15px;
     }
+    .dataTables_wrapper div.dt-buttons {
+        left: 20px;
+    }
+    .table_main_section {
+        margin-top: 55px;
+    }
+
+    .dataTables_wrapper div.dt-buttons {
+        left: 24px !important;
+        top: -44px !important;
+    }
+    .pattern_cutter_heading_box {
+        display: block !important;
+        width: auto !important;
+    }
+    .date_filter_box {
+        margin-top: 10px;
+    }
+    .dataTables_info {
+        bottom: -40px !important;
+    }
 }
 
 @media (max-width: 550px) {
     .date_filter_box {
         display: flex;
-        margin-bottom: 25px;
+        margin-bottom: 5px;
         flex-direction: column;
         align-items: baseline;
         justify-content: left !important;
@@ -3067,4 +3106,11 @@ a.dt-button.buttons-csv.buttons-html5 {
 }
 .reset-filters {
     margin-right: 8px !important;
+}
+.audio_enq {
+    display: flex;
+    align-items: center;
+}
+#player-container {
+    width: 100%;
 }

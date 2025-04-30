@@ -2,18 +2,7 @@
 @section('title', 'Inventory Report')
 
 
-<style>
-    @media (max-width: 600px) {
-        .table_main_section {
-            margin-top: 55px;
-        }
 
-        .dataTables_wrapper div.dt-buttons {
-            left: 24px !important;
-            top: -44px !important;
-        }
-    }
-</style>
 
 @section('main-content')
     <section class="main_container_section">
