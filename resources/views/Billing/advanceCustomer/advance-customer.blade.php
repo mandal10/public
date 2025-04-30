@@ -20,6 +20,7 @@
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th scope="col">S.No.</th>
+                                                    <th scope="col">Customer Profile</th>
                                                     <th scope="col">Customer Name</th>
                                                     <th scope="col">Customer ID</th>
                                                     <th scope="col">Customer Phone no.</th>
@@ -68,6 +69,9 @@
                       {
                        return meta.settings._iDisplayStart + meta.row + 1;
                       }
+                   },
+                   {
+                       "data" : "avtar"
                    },
                    {
                        "data": "customer_name"

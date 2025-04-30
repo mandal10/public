@@ -105,15 +105,20 @@ class FabricSellingController extends Controller
             {
                 $customersList = DataTables::of($fabricCustomers)
                 ->editColumn('customer_name',function($row){
+                    return '
+                    <div class="Trial_Image">
+                         <a title=" View Fabric Selling Details" class="user_link" href="'. route('fabric-selling-details',['id' => $row->slug]) .'">
+                                             '. $row->customer->name ?? 'NA'.'
+                                     </a>
+                    </div>';
+                })
+                ->addColumn('avtar',function($row) {
                     $imageUrl = isset($row->customer->avtar) ? $this->imageBaseurl.$row->customer->avtar : url('/assets/images/profile2.jpg');
                     return '
                     <div class="Trial_Image">
                         <a  href="#" data-bs-toggle="modal" data-bs-target="#imageModal" onclick="imageEnlarge(\''.$imageUrl.'\')">
                             <img class="Design_Image_td" src="'.$imageUrl.'" alt="Customer Image">
                         </a>
-                         <a title=" View Fabric Selling Details" class="user_link" href="'. route('fabric-selling-details',['id' => $row->slug]) .'">
-                                             '. $row->customer->name ?? 'NA'.'
-                                     </a>
                     </div>';
                 })
                 ->editColumn('payment_status',function($row){
@@ -132,7 +137,7 @@ class FabricSellingController extends Controller
                         $query->whereRaw("name like ?", ["%{$keyword}%"]);
                     });
                 })
-                ->rawColumns(['added_by','payment_status','customer_name'])
+                ->rawColumns(['added_by','payment_status','customer_name','avtar'])
                 ->make(true);
                 return $customersList;
             }

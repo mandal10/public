@@ -43,7 +43,7 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Mobile Number <sup>*</sup></label>
-                                        <input type="text" name="contact" id="contact" placeholder="Enter Number" value="{{isset($user) ? $user->contact :''}}">
+                                        <input type="tel" maxlength="10" name="contact" id="contact" placeholder="Enter Number" value="{{isset($user) ? $user->contact :''}}">
                                         @if ($errors->has('contact'))
                                         <p class="arror_text">{{ $errors->first('contact') }}</p>
                                        @endif
