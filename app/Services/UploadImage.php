@@ -7,6 +7,7 @@ use File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Aws\S3\S3Client;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Endroid\QrCode\QrCode;
 use Endroid\QrCode\Writer\PngWriter;
 
@@ -121,7 +122,31 @@ class UploadImage{
       }
     }
 
-    
+    public static function savePaymentBillToS3($customer,$billNo,$billData)
+    {
+        try{
+            $pdf = Pdf::loadView('save-bill.index');
+            if ($pdf) {
+                $filePath   = 'Bill/'.$customer->customer_id.'_'.$billNo.'/'.str()->random(16).'.pdf';
+                dd($filePath);
+                $pdfContent = $pdf->output(); 
+                $saveBillToS3 = self::uploadToS3($filePath, $pdfContent) ?? null;
+                //  $pdf->download('invoice.pdf');
+                if($saveBillToS3)
+                {
+                    dd($filePath);
+                    return $filePath;
+                }
+           }
+        }catch(\Throwable $e)
+        {
+            Log::channel('MFD_Web')->error('Error: ' . $e->getMessage().'At line:'.$e->getLine()."In saveBillToS3");
+            return redirect()->back()->with([
+                'message' => 'An error occurred: ' . $e->getMessage(),
+                'alert-type' => 'error'
+            ], 400);
+        }
+    }
 }
 
 ?>

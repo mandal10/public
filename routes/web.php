@@ -39,6 +39,8 @@ use App\Http\Controllers\Web\TransportController;
 use App\Http\Controllers\Web\UserProfileController;
 use App\Http\Controllers\Web\VendorController;
 use App\Models\Inventory;
+use App\Services\UploadImage;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 Route::get('/', [AdminController::class, 'login'])->name('login');
 Route::post('/',[LoginController::class,'authenticate'])->name('authenticate');
@@ -342,4 +344,12 @@ Route::fallback(function() {
     return view('errors.404');
 });
 
-
+Route::get('download-bill',function(){
+    $pdf = Pdf::loadView('save-bill.index');
+    if ($pdf) {
+       $pdfContent = $pdf->output(); 
+       $filePath   = 
+       $saveBillToS3 = UploadImage::uploadToS3('Bill/'.'87'.'/'.'bill_898.pdf', $pdfContent) ?? null;
+       dd($saveBillToS3);
+   }
+});

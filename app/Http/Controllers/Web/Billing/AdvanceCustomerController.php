@@ -13,7 +13,9 @@ use App\Models\Payment;
 use App\Services\AuthInfo;
 use App\Services\LogServices;
 use App\Services\Notification_history;
+use App\Services\UploadImage;
 use App\Trait\StatusTrait;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -63,8 +65,11 @@ class AdvanceCustomerController extends Controller
     #Bind Notification History
     protected $notificationHistory;
 
+    #Bind File Upload Services
+    protected $upload;
+
     #Dependency Injection 
-    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment,Inventory $inventory,InventoryHistory $inventoryHistory,Notification $notification,FabricSelling $fabricSelling,Notification_history $notificationHistory)
+    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment,Inventory $inventory,InventoryHistory $inventoryHistory,Notification $notification,FabricSelling $fabricSelling,Notification_history $notificationHistory,UploadImage $upload)
     {
         $this->customer            = $customer;
         $this->logServices         = $logServices;
@@ -78,6 +83,7 @@ class AdvanceCustomerController extends Controller
         $this->notification        = $notification;
         $this->fabricSelling       = $fabricSelling;
         $this->notificationHistory = $notificationHistory;
+        $this->upload              = $upload;
     }
     /**
      * @method helps to get All Customers(GET)
@@ -536,7 +542,7 @@ class AdvanceCustomerController extends Controller
                 'paid_amount'               => isset($advanceAmount) ? (int)($advanceAmount) : 0 ,
                 'payment_type'              => json_encode($paymentType),
                 'payment_status'            =>  2,
-                'bill_no'                   => 'BILL'.rand(2,50),
+                'bill_no'                   => 'BILL' .'_'. intval(microtime(true) * 1000) . rand(100, 999),
                 'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
                 'credit_coupon_id'          =>  $creditCoupon ? $firstCreditCoupon->id : null,
@@ -578,15 +584,18 @@ class AdvanceCustomerController extends Controller
              {
                  $advanceAmount  = $initialPayment->sum('paid_amount');
              }
-             #Create Notification for order create after payment done
-            //  $notificationData = [
-            //         'type'         => 2,
-            //         'order_id'     => $order1->id,
-            //         'description'  => $order1->order_no."-Order Created Successfully." ??'',
-            //  ];
-            //  $this->notification->create($notificationData);
+
              $this->notificationHistory->ordercreated($order1->id,$order1->added_by);
              $outstandingbalance =  $this->getOutStandingBalance($customer->slug);
+
+             //Generating bill pdf and save it to s3
+             $returnedFilePath = $this->upload->savePaymentBillToS3($customer,$paymentData['bill_no'],$paymentData);
+             dd($returnedFilePath);
+                if($returnedFilePath)
+                {
+                     $this->payment->where(['bill_no' => $paymentData['bill_no']])->update(['bill_pdf ' => $returnedFilePath]);
+                }
+          
              DB::commit();
             return response()->json(['status' => true,'data_saved' => true, 'success' => "Advance payment recieved successfully",'totalAmountPaid' => isset($advanceAmount) ? (int)($advanceAmount) : 0 ,'outstandingbalance' => $outstandingbalance],200);
         }catch(\Throwable $e)
