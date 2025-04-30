@@ -131,122 +131,181 @@
                                             class="disabled_input" value="{{ isset($order) ? $order->total_payment : '' }}" readonly>
                                     </div>
                                 </div>
-                                <div class="col-md-12">
-                                    <div class="Upper_body_Measurement_box" id="print_ub_section">
-                                        <p>Upper body Measurement</p>
-                                        <div class="item_name_box">
-                                            <div class="upper_size_box">
-                                                <p class="size_name">BL</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['BL']) ? $upperBodymeasurement['BL'] : '00'}}</p>
+                                <div class="col-md-12"style="box-shadow: 0px 7px 8px 2px #00000008;padding: 15px;">
+                                    <div  id="print_measurement_section" >
+                                        <div class="Upper_body_Measurement_box" >
+                                            <p>Upper body Measurement</p>
+                                            <div class="item_name_box" style="box-shadow: none;">
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">BL</p>
+                                                    <p class="size_no">
+                                                        {{ isset($upperBodymeasurement['BL']) ? $upperBodymeasurement['BL'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">SL</p>
+                                                    <p class="size_no">
+                                                        {{ isset($upperBodymeasurement['SL']) ? $upperBodymeasurement['SL'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">S.SL</p>
+                                                    <p class="size_no">
+                                                        {{ isset($upperBodymeasurement['SSL']) ? $upperBodymeasurement['SSL'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">SH</p>
+                                                    <p class="size_no">
+                                                        {{ isset($upperBodymeasurement['SH']) ? $upperBodymeasurement['SH'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">N</p>
+                                                    <p class="size_no">
+                                                        {{ isset($upperBodymeasurement['N']) ? $upperBodymeasurement['N'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">C</p>
+                                                    <p class="size_no">
+                                                        {{ isset($upperBodymeasurement['C']) ? $upperBodymeasurement['C'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">LC</p>
+                                                    <p class="size_no">
+                                                        {{ isset($upperBodymeasurement['LC']) ? $upperBodymeasurement['LC'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">W</p>
+                                                    <p class="size_no">
+                                                        {{ isset($upperBodymeasurement['W']) ? $upperBodymeasurement['W'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">H</p>
+                                                    <p class="size_no">
+                                                        {{ isset($upperBodymeasurement['AC']) ? $upperBodymeasurement['AC'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">AC</p>
+                                                    <p class="size_no">
+                                                        {{ isset($upperBodymeasurement['B']) ? $upperBodymeasurement['B'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">B</p>
+                                                    <p class="size_no">
+                                                        {{ isset($upperBodymeasurement['BC']) ? $upperBodymeasurement['BC'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">BC</p>
+                                                    <p class="size_no">
+                                                        {{ isset($upperBodymeasurement['RB']) ? $upperBodymeasurement['RB'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">RB</p>
+                                                    <p class="size_no">
+                                                        {{ isset($upperBodymeasurement['SB']) ? $upperBodymeasurement['SB'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">SB</p>
+                                                    <p class="size_no">
+                                                        {{ isset($upperBodymeasurement['RS']) ? $upperBodymeasurement['RS'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">RS</p>
+                                                    <p class="size_no">
+                                                        {{ isset($upperBodymeasurement['LS']) ? $upperBodymeasurement['LS'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">LS</p>
+                                                    <p class="size_no">
+                                                        {{ isset($upperBodymeasurement['BL']) ? $upperBodymeasurement['BL'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">E</p>
+                                                    <p class="size_no">
+                                                        {{ isset($upperBodymeasurement['E']) ? $upperBodymeasurement['E'] : '00' }}
+                                                    </p>
+                                                </div>
+                                              
                                             </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">SL</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['SL']) ? $upperBodymeasurement['SL'] : '00'}}</p>
+                                        </div>
+                                        <div class="Upper_body_Measurement_box" id="print_lb_section">
+                                            <p>Lower body Measurement</p>
+                                            <div class="item_name_box mb-0" style="box-shadow: none;">
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">L</p>
+                                                    <p class="size_no">
+                                                        {{ isset($lowerBodymeasurement['L']) ? $lowerBodymeasurement['L'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">IL</p>
+                                                    <p class="size_no">
+                                                        {{ isset($lowerBodymeasurement['IL']) ? $lowerBodymeasurement['IL'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">W</p>
+                                                    <p class="size_no">
+                                                        {{ isset($lowerBodymeasurement['W']) ? $lowerBodymeasurement['W'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">H</p>
+                                                    <p class="size_no">
+                                                        {{ isset($lowerBodymeasurement['H']) ? $lowerBodymeasurement['H'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">C</p>
+                                                    <p class="size_no">
+                                                        {{ isset($lowerBodymeasurement['C']) ? $lowerBodymeasurement['C'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">B</p>
+                                                    <p class="size_no">
+                                                        {{ isset($lowerBodymeasurement['B']) ? $lowerBodymeasurement['B'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">S</p>
+                                                    <p class="size_no">
+                                                        {{ isset($lowerBodymeasurement['S']) ? $lowerBodymeasurement['S'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">TH</p>
+                                                    <p class="size_no">
+                                                        {{ isset($lowerBodymeasurement['TH']) ? $lowerBodymeasurement['TH'] : '00' }}
+                                                    </p>
+                                                </div>
+                                                <div class="upper_size_box">
+                                                    <p class="size_name">K</p>
+                                                    <p class="size_no">
+                                                        {{ isset($lowerBodymeasurement['K']) ? $lowerBodymeasurement['K'] : '00' }}
+                                                    </p>
+                                                </div>
                                             </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">S. SL</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['SSL']) ? $upperBodymeasurement['SSL'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">SH</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['SH']) ? $upperBodymeasurement['SH'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">N</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['N']) ? $upperBodymeasurement['N'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">C</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['C']) ? $upperBodymeasurement['C'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">LC</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['LC']) ? $upperBodymeasurement['LC'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">W</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['W']) ? $upperBodymeasurement['W'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">H</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['AC']) ? $upperBodymeasurement['AC'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">AC</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['B']) ? $upperBodymeasurement['B'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">B</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['BC']) ? $upperBodymeasurement['BC'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">BC</p>
-                                                <p class="size_no">{{isset( $upperBodymeasurement['RB']) ? $upperBodymeasurement['RB'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">RB</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['SB']) ? $upperBodymeasurement['SB'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">SB</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['RS']) ? $upperBodymeasurement['RS'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">RS</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['LS'] ) ? $upperBodymeasurement['LS'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">LS</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['BL']) ? $upperBodymeasurement['BL'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">E</p>
-                                                <p class="size_no">{{isset($upperBodymeasurement['E']) ? $upperBodymeasurement['E'] : '00'}}</p>
-                                            </div>
-                                            <button type="button" id="print_ub" class="Confirm_btn">Print UB</button>
                                         </div>
                                     </div>
-                                    <div class="Upper_body_Measurement_box" id="print_lb_section">
-                                        <p>Lower body Measurement</p>
-                                        <div class="item_name_box">
-                                            <div class="upper_size_box">
-                                                <p class="size_name">L</p>
-                                                <p class="size_no">{{isset($lowerBodymeasurement['L']) ? $lowerBodymeasurement['L'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">IL</p>
-                                                <p class="size_no">{{isset($lowerBodymeasurement['IL'] ) ? $lowerBodymeasurement['IL'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">W</p>
-                                                <p class="size_no">{{isset($lowerBodymeasurement['W']) ? $lowerBodymeasurement['W'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">H</p>
-                                                <p class="size_no">{{isset($lowerBodymeasurement['H']) ? $lowerBodymeasurement['H'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">C</p>
-                                                <p class="size_no">{{isset($lowerBodymeasurement['C']) ? $lowerBodymeasurement['C'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">B</p>
-                                                <p class="size_no">{{isset($lowerBodymeasurement['B']) ? $lowerBodymeasurement['B'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">S</p>
-                                                <p class="size_no">{{isset($lowerBodymeasurement['S']) ? $lowerBodymeasurement['S'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">TH</p>
-                                                <p class="size_no">{{isset($lowerBodymeasurement['TH']) ? $lowerBodymeasurement['TH'] : '00'}}</p>
-                                            </div>
-                                            <div class="upper_size_box">
-                                                <p class="size_name">K</p>
-                                                <p class="size_no">{{isset($lowerBodymeasurement['K']) ? $lowerBodymeasurement['K'] : '00'}}</p>
-                                            </div>
-                                            <button type="button" id="print_lb" class="Confirm_btn">Print LB</button>
-                                        </div>
+                                
+                                    <div  class="print_measurement_btn_div">
+                                        <button id="print_measurement_btn"  class="print_measurement_btn">
+                                            Print Measurement
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -449,37 +508,38 @@
                                 <img class="QR_img" src="" id="qr_img" alt="QR Code">
                                 {{-- <h2 class="heading qrAssetIdd">Order Item QR</h2> --}}
                                 <div class="div_enhance">
-                                <div class="info-row">
-                                    <div class="label">Product Name:</div>
-                                    <div class="value"><span id="prod_name"></span></div>
-                                </div>
-                                <div class="info-row">
-                                    <div class="label">Article No:</div>
-                                    <div class="value"><span id="article_no"></span></div>
-                                </div>
-                                <div class="info-row">
-                                    <div class="label">Order Item:</div>
-                                    <div class="value"><span id="item_name"></span></div>
-                                </div>
-                                <div class="info-row">
-                                    <div class="label">Garment MFD ID:</div>
-                                    <div class="value"><span id="gr_mf_id"></span></div>
-                                </div>
-                                <div class="info-row">
-                                    <div class="label">Customer ID:</div>
-                                    <div class="value">
-                                        <span id="customer_id">{{ isset($order->getCustomer) ? $order->getCustomer->customer_id : '---' }}</span>
+                                    <div class="info-row">
+                                        <div class="label label_class">Product Name:</div>
+                                        <div class="value label_class"><span id="prod_name"></span></div>
+                                    </div>
+                                    <div class="info-row">
+                                        <div class="label label_class">Article No:</div>
+                                        <div class="value label_class"><span id="article_no"></span></div>
+                                    </div>
+                                    <div class="info-row">
+                                        <div class="label label_class">Order Item:</div>
+                                        <div class="value label_class"><span id="item_name"></span></div>
+                                    </div>
+                                    <div class="info-row">
+                                        <div class="label label_class">Garment MFD ID:</div>
+                                        <div class="value label_class"><span id="gr_mf_id"></span></div>
+                                    </div>
+                                    <div class="info-row">
+                                        <div class="label label_class">Customer ID:</div>
+                                        <div class="value label_class">
+                                            <span
+                                                id="customer_id">{{ isset($order->getCustomer) ? $order->getCustomer->customer_id : '---' }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="info-row">
+                                        <div class="label label_class">Embroidery:</div>
+                                        <div class="value label_class"><span id="embroidery"></span></div>
+                                    </div>
+                                    <div class="info-row">
+                                        <div class="label label_class">Delivery Date:</div>
+                                        <div class="value label_class"><span id="delivery_date"></span></div>
                                     </div>
                                 </div>
-                                <div class="info-row">
-                                    <div class="label">Embroidery:</div>
-                                    <div class="value"><span id="embroidery"></span></div>
-                                </div>
-                                <div class="info-row">
-                                    <div class="label">Delivery Date:</div>
-                                    <div class="value"><span id="delivery_date"></span></div>
-                                </div>
-                            </div>
                             </div>
                         </div>
                     </div>
@@ -514,12 +574,11 @@
         document.getElementById("btnPrint").onclick = function() {
             printElement(document.getElementById("printThis"));
         }
-        document.getElementById("print_ub").onclick = function() {
-            printElement(document.getElementById("print_ub_section"));
+       
+        document.getElementById("print_measurement_btn").onclick = function() {
+            printElement(document.getElementById("print_measurement_section"));
         }
-        document.getElementById("print_lb").onclick = function() {
-            printElement(document.getElementById("print_lb_section"));
-        }
+      
         function printElement(elem) {
             var domClone = elem.cloneNode(true);
             var $printSection = document.getElementById("printSection");

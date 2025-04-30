@@ -188,7 +188,7 @@ class ItemTrackReportController extends Controller
                                         '11'    => 'Delivery',
                                         '12'    => 'Billing Pending',
                                         '13'    => 'Billing Completed',
-                                        '15'    => 'Order Initiated Salesman Created the Order',
+                                        '15'    => 'Order Initiated',
                                         '0'     => 'Delivered'
                                     ];
                                     return isset($row->getOrderDetailStatus) && isset($arrayOfStatus[$row->getOrderDetailStatus->item_current_status]) ? '<p class="delivery">'.$arrayOfStatus[$row->getOrderDetailStatus->item_current_status] .'</p>': '---';
@@ -276,7 +276,7 @@ class ItemTrackReportController extends Controller
                                         '11'    => 'Delivery',
                                         '12'    => 'Billing Pending',
                                         '13'    => 'Billing Completed',
-                                        '15'    => 'Order Initiated Salesman Created the Order',
+                                        '15'    => 'Order Initiated',
                                         '0'     => 'Delivered'
             ];
             $currentStatus = isset($itemDetail->getOrderDetailStatus) && isset($arrayOfStatus[$itemDetail->getOrderDetailStatus->item_current_status]) ? $arrayOfStatus[$itemDetail->getOrderDetailStatus->item_current_status] : '---';

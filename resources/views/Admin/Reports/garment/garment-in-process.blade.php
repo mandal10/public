@@ -148,7 +148,7 @@
                     title: function() {
                         if(fromDate && toDate)
                         {
-                            return 'Garment In Process For Date Of Delivery From ' + (fromDate || '____') + ' To ' + (toDate || '____');
+                            return 'Garment In Process For Date Of Delivery From ' + (fromDate.split("-").reverse().join("-") || '____') + ' To ' + (toDate.split("-").reverse().join("-") || '____');
                         }
                         else{
                             return 'Garment In Process Report For All Date of Delivery';
@@ -161,7 +161,7 @@
                     title: function() {
                         if(fromDate && toDate)
                         {
-                            return 'Garment In Process For Date Of Delivery From ' + (fromDate || '____') + ' To ' + (toDate || '____');
+                            return 'Garment In Process For Date Of Delivery From ' + (fromDate.split("-").reverse().join("-") || '____') + ' To ' + (toDate.split("-").reverse().join("-") || '____');
                         }
                         else{
                             return 'Garment In Process Report For All Date of Delivery';
@@ -174,7 +174,7 @@
                     title: function() {
                         if(fromDate && toDate)
                         {
-                            return 'Garment In Process For Date Of Delivery From ' + (fromDate || '____') + ' To ' + (toDate || '____');
+                            return 'Garment In Process For Date Of Delivery From ' + (fromDate.split("-").reverse().join("-") || '____') + ' To ' + (toDate.split("-").reverse().join("-") || '____');
                         }
                         else{
                             return 'Garment In Process Report For All Date of Delivery';

@@ -151,7 +151,7 @@ class OrderHistoryController extends Controller
 
             #Delivered Orders
             $deliveredOrders                    =  $this->order->withSum('getPayments as t_paid_amount' ,'paid_amount')->where(['customer_id' => $customer->id,'status' => 1])->get();
-            $deliveredFabricOrders            =  $this->fabricSellingOrders->withSum('getPayments as t_paid_amount' ,'paid_amount')->where(['customer_id' => $customer->id,'status' => 3])->get();
+            $deliveredFabricOrders              =  $this->fabricSellingOrders->withSum('getPayments as t_paid_amount' ,'paid_amount')->where(['customer_id' => $customer->id,'status' => 3])->get();
 
             $totalPaymentOfDeliveredOrders      = $deliveredOrders->sum('total_payment') + $deliveredFabricOrders->sum('total_amount');
             $totalPaidAmountOfDeliveredOrders   = $deliveredOrders->sum('t_paid_amount') + $deliveredFabricOrders->sum('t_paid_amount');
