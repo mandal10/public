@@ -46,7 +46,7 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="input_box">
                                         <label for="">Customer M. No. <sup>*</sup></label>
-                                        <input type="text" 
+                                        <input type="tel" maxlength="10"
                                         pattern="\d{10}" 
                                         title="Ten numbers"
                                         autocomplete="off" name="contact" id="contact" placeholder="Customer M. No."   value="{{ old('contact',isset($customer->contact) ? $customer->contact : '' )}}">
