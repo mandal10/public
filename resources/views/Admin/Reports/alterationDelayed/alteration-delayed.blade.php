@@ -136,14 +136,23 @@
                 buttons: [{
                     extend: 'pdf',
                     title: 'Alteration Delayed Order Report',
-                    filename: 'Alteration Delayed Order Report'
+                    filename: 'Alteration Delayed Order Report',
+                    exportOptions: {
+                      columns: [ 0, 1, 2, 3, 4, 5,6],
+                    },
                 }, {
                     extend: 'excel',
                     title: 'Alteration Delayed Order Report',
-                    filename: 'Alteration Delayed Order Report'
+                    filename: 'Alteration Delayed Order Report',
+                    exportOptions: {
+                      columns: [ 0, 1, 2, 3, 4, 5,6],
+                    },
                 }, {
                     extend: 'csv',
-                    filename: 'Alteration Delayed Order Report'
+                    filename: 'Alteration Delayed Order Report',
+                    exportOptions: {
+                      columns: [ 0, 1, 2, 3, 4, 5,6],
+                    },
                 }],
            });
        });

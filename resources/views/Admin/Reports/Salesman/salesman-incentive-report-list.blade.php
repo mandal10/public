@@ -10,8 +10,9 @@
                         <a href="{{ route('salesman-incentive') }}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
+                        <input type="hidden" id="sales_name" value="{{isset($salesman) ? $salesman->name : '---'}}">
                         <div class="heading_box">
-                            <h1>Salesman Incentive Report List</h1>
+                            <h1>{{isset($salesman) ? $salesman->name : '---'}} Incentive Report List</h1>
                             <div class="date_filter_box">
                                 <h3>Filter</h3>
                                 <div class="filter_date">
@@ -65,6 +66,7 @@
     </section>
     @include('Admin.Reports.partialScript')   
     <script>
+        let salesmanName = $("#sales_name").val();
         var table;
         $(document).ready(function() {
             let currentUrl = window.location.href;
@@ -127,14 +129,24 @@
                 dom: 'lBfrtip',
                 buttons: [{
                     extend: 'pdf',
-                    title: 'Salesman Incentive Report',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5],
+                        },
+                    title: (salesmanName || '____') + ' Incentive Report',
                     filename: 'Salesman Incentive Report'
                 }, {
                     extend: 'excel',
-                    title: 'Salesman Incentive Report',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5],
+                        },
+                    title: (salesmanName || '____') + ' Incentive Report',
                     filename: 'Salesman Incentive Report'
                 }, {
                     extend: 'csv',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5],
+                        },
+                    title: (salesmanName || '____') + ' Incentive Report',
                     filename: 'Salesman Incentive Report'
                 }],
            });

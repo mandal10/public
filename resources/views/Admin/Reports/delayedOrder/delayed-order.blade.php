@@ -50,9 +50,10 @@
                "ordering": false,
                "bLengthChange": true,
                "stateSave": true,
-               "searching": false, 
+               "searching": true, 
                "info": true,
                "language": {
+                "searchPlaceholder": "Search",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
@@ -69,13 +70,16 @@
                        "data": "order_no"
                    },
                    {
-                       "data": "customer_id"
+                       "data": "customer_id",
+                       "name" : "getCustomer.customer_id"
                    },
                    {
-                       "data": "customer_name"
+                       "data" : "customer_name",
+                       "name" : "getCustomer.name"
                    },
                    {
-                       "data": "salesman_name"
+                       "data": "salesman_name",
+                       "name" : "salesman.name"
                    },
                    {
                        "data": "status"
@@ -88,13 +92,22 @@
                 buttons: [{
                     extend: 'pdf',
                     title: 'Delayed Order Report',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5],
+                        },
                     filename: 'Delayed Order Report'
                 }, {
                     extend: 'excel',
                     title: 'Delayed Order Report',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5],
+                        },
                     filename: 'Delayed Order Report'
                 }, {
                     extend: 'csv',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5],
+                        },
                     filename: 'Delayed Order Report'
                 }],
            });

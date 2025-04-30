@@ -49,6 +49,7 @@
            "searching": false, 
            "info": true,
            "language": {
+     
                "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
            },
            ajax: {
@@ -111,15 +112,26 @@
             dom: 'lBfrtip',
             buttons: [{
                 extend: 'pdf',
-                title: 'Inhouse Report',
-                filename: 'Inhouse Report'
+                title: 'Inhouse Non Expiry Order Report',
+                pageSize: 'LEGAL',
+                orientation : "landscape",
+                exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6, 7, 8,9,10,11,12,13],
+                        },
+                filename: 'Inhouse Non Expiry Order Report'
             }, {
                 extend: 'excel',
-                title: 'Inhouse  Report',
-                filename: 'Inhouse  Report'
+                title: 'Inhouse Non Expiry Order Report',
+                exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6, 7, 8,9,10,11,12,13],
+                        },
+                filename: 'Inhouse Non Expiry Order Report'
             }, {
                 extend: 'csv',
-                filename: 'Inhouse  Report'
+                exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6, 7, 8,9,10,11,12,13],
+                        },
+                filename: 'Inhouse Non Expiry Order Report'
             }],
        });
     });

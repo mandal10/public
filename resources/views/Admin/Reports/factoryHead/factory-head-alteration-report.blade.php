@@ -10,6 +10,7 @@
                         <a href="{{ route('factory-head') }}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
+                        <input type="hidden" id="alter_name" value="{{isset($userAsAlteration) ? str()->ucfirst($userAsAlteration->name) : 'NA'}}">
                         <div class="heading_box">
                             <h1>{{isset($userAsAlteration) ? str()->ucfirst($userAsAlteration->name) : 'NA'}} Alteration Report</h1>
                             <div class="date_filter_box">
@@ -34,10 +35,10 @@
 
                         <div class="table_main_section">
                             <div class="row">
-                                <div class="col-md-12">
+                                <div class="col-md-12 set_mg">
                                     <div class="table-responsive">
                                         <table class="table data-table">
-                                            <thead class="table_thead">
+                                            <thead class="table_thead table_th_space">
                                                 <tr>
                                                     <th class="SN_no" scope="col">#S.NO.</th>
                                                     <th class="SN_no" scope="col">Order ID</th>
@@ -45,11 +46,11 @@
                                                     <th scope="col">Customer ID</th>
                                                     <th scope="col">Customer Name</th>
                                                     <th scope="col">Salesman Name</th>
-                                                    <th scope="col">Design Image</th>
                                                     <th scope="col">Stich Amt.</th>
                                                     <th scope="col">Extra Amount</th>
                                                     <th scope="col">Receiving Date</th>
                                                     <th scope="col">Delivery Date</th>
+                                                    <th scope="col">Design Image</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="table_tbody"></tbody>
@@ -66,6 +67,7 @@
     </section>
     @include('Admin.Reports.partialScript')   
     <script>
+        let alterName = $("#alter_name").val();
         var table;
        $(document).ready(function() {
             var fromDate;
@@ -84,10 +86,11 @@
                "serverSide": true,
                "ordering": false,
                "bLengthChange": true,
-               "searching": false, 
+               "searching": true, 
                "stateSave": true,
                "info": true,
                "language": {
+                "searchPlaceholder": "Search",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
@@ -105,23 +108,24 @@
                       }
                    },
                    {
-                       "data": "order_no"
-               
+                       "data": "order_no",
+                       "name" : "getOrder.order_no"
                    },
                    {
-                       "data": "item_name"
+                       "data": "item_name",
+                       "name" : "getGarments.name"
                    },
                    {
-                       "data": "customer_id"
+                       "data": "customer_id",
+                       "name" : "getOrder.getCustomer.customer_id"
                    },
                    {
-                       "data": "customer_name"
+                       "data": "customer_name",
+                       "name" : "getOrder.getCustomer.name"
                    },
                    {
-                       "data": "salesman"
-                   },
-                   {
-                       "data": "design_image"
+                       "data": "salesman",
+                       "name" : "getOrder.salesman.name"
                    },
                    {
                        "data": "stitching_amount"
@@ -134,19 +138,35 @@
                    },
                    {
                       "data" : "delivery_date"
+                   },
+                    {
+                       "data": "design_image"
                    }
                ],  
                 dom: 'lBfrtip',
                 buttons: [{
                     extend: 'pdf',
                     title: 'Alteration Report',
+                    pageSize: 'LEGAL',
+                    orientation : "landscape",
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6, 7, 8,9],
+                        },
+                    title: (alterName || '____') + ' Alteration Report',
                     filename: 'Alteration'
                 }, {
                     extend: 'excel',
-                    title: 'Alteration Report',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6, 7, 8,9],
+                        },
+                    title: (alterName || '____') + ' Alteration Report',
                     filename: 'Alteration'
                 }, {
                     extend: 'csv',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4, 5, 6, 7, 8,9],
+                        },
+                    title: (alterName || '____') + ' Alteration Report',
                     filename: 'Alteration'
                 }],
            });

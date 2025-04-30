@@ -146,13 +146,32 @@ class GarmentReportController extends Controller
                                         '10'    => 'Alteration',
                                         '11'    => 'Delivery',
                                         '12'    => 'Billing Pending',
-                                        '12'    => 'Billing Completed',
+                                        '13'    => 'Billing Completed',
                                         '15'    => 'Order Initiated Salesman Created the Order',
                                         '0'     => 'Delivered'
                                     ];
                                     return isset($row->item_current_status) && isset($arrayOfStatus[$row->item_current_status]) ? '<p class="delivery">'.$arrayOfStatus[$row->item_current_status].'</p>'  : '---';
                                 })
-                              
+                                ->filterColumn('current_status', function($query, $keyword) {
+                                    switch(strtolower($keyword))
+                                    {
+                                        case "delivered"         : $this->searchStatus($query,0) ;break;
+                                        case "advance"           : $this->searchStatus($query,1) ;break;
+                                        case "inventory"         : $this->searchStatus($query,2) ;break;
+                                        case "fabric"            : $this->searchStatus($query,3) ;break;
+                                        case "pattern"           : $this->searchStatus($query,4) ;break;
+                                        case "trims"             : $this->searchStatus($query,5) ;break;
+                                        case "factory"           : $this->searchStatus($query,6) ;break;
+                                        case "quality"           : $this->searchStatus($query,7) ;break;
+                                        case "inhouse"           : $this->searchStatus($query,8) ;break;
+                                        case "trial"             : $this->searchStatus($query,9) ;break;
+                                        case "alteration"        : $this->searchStatus($query,10) ;break;
+                                        case "delivery"          : $this->searchStatus($query,11) ;break;
+                                        case "billing pending"   : $this->searchStatus($query,12) ;break;
+                                        case "billing completed" : $this->searchStatus($query,13) ;break;
+                                        case "order"             : $this->searchStatus($query,15) ;break;
+                                    }
+                                })
                                 ->rawColumns(['delivery_date','customer_id','order_no','customer_name','garment_name','current_status'])
                                 ->make(true);
                return $allItemsAre;
@@ -168,5 +187,10 @@ class GarmentReportController extends Controller
             ];
          return redirect()->back()->with($notification);
         }
+
+    }
+    public function searchStatus($query,$statusCode)
+    {
+            $query->where("item_current_status",$statusCode);
     }
 }

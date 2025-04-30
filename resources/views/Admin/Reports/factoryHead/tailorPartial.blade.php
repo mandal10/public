@@ -54,9 +54,10 @@
            "ordering": false,
            "stateSave": true,
            "bLengthChange": true,
-           "searching": false, 
+           "searching": true, 
            "info": true,
            "language": {
+            "searchPlaceholder": "Tailor Name",
                "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
            },
            ajax: {
@@ -74,22 +75,27 @@
                   }
                },
                {
-                   "data": "name"
+                   "data": "name",
+                   "name" : "name"
                },
                {
                    "data": "article_count"
                },
                {
-                   "data": "t_stich_amount"
+                   "data": "t_stich_amount",
+                   "name" : "getIncentive.tailor_amount"
                },
                {
-                   "data": "extra_amount"
+                   "data": "extra_amount",
+                    "name" : "getIncentive.tailor_extra_amount"
                },
                {
-                    "data" : "t_article_extra_amount"
+                    "data" : "t_article_extra_amount",
+                    "name" : "getIncentive.tailor_article_amount"
                },
                {
-                   "data": "t_amount"
+                   "data": "t_amount",
+                   "name" : "getIncentive.amount"
                },
                {
                    "data": "t_advance_amount"

@@ -11,7 +11,7 @@
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
-                            <h1>Pattern Cutter Pending Report List</h1>
+                            <h1>{{isset($patternCutter) ? ucfirst($patternCutter->name) : '---'}} Pending Report List</h1>
                             <div class="date_filter_box">
                                 <h3>Filter</h3>
                                 <div class="filter_date">

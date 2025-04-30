@@ -66,14 +66,24 @@
             dom: 'lBfrtip',
             buttons: [{
                 extend: 'pdf',
-                title: 'Pattern Cutter Report',
+                title: 'Pattern Cutter With Complete Articles Report',
+                    exportOptions: {
+                        columns: [ 0, 1, 2],
+                        },
                 filename: 'Pattern Cutter Report'
             }, {
                 extend: 'excel',
-                title: 'Pattern Cutter Report',
+                title: 'Pattern Cutter With Complete Articles Report',
+                    exportOptions: {
+                        columns: [ 0, 1, 2],
+                        },
                 filename: 'Pattern Cutter Report'
             }, {
                 extend: 'csv',
+                title: 'Pattern Cutter With Complete Articles Report',
+                    exportOptions: {
+                        columns: [ 0, 1, 2],
+                        },
                 filename: 'Pattern Cutter Report'
             }],
        });

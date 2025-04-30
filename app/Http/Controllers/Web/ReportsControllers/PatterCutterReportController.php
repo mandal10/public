@@ -96,7 +96,7 @@ class PatterCutterReportController extends Controller
                                  ->make(true);
                return $garmentDetail;
              }
-            return view('Admin.Reports.patternCutter.pattern-cutter-panding-list');
+            return view('Admin.Reports.patternCutter.pattern-cutter-panding-list')->with(['patternCutter' => $patternCutter]);
         }
         catch(\Throwable $e)
         {
@@ -144,7 +144,7 @@ class PatterCutterReportController extends Controller
                                  ->make(true);
                return $garmentDetail;
              }
-            return view('Admin.Reports.patternCutter.pattern-cutter-complete-list');
+            return view('Admin.Reports.patternCutter.pattern-cutter-complete-list')->with(['patternCutter' => $patternCutter]);
         }
         catch(\Throwable $e)
         {

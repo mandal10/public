@@ -67,15 +67,25 @@
                 dom: 'lBfrtip',
                 buttons: [{
                     extend: 'pdf',
-                    title: 'Pattern Cutter Report',
+                    title: 'Pattern Cutter With Pending Articles Report',
+                    exportOptions: {
+                        columns: [ 0, 1, 2],
+                        },
                     filename: 'Pattern Cutter Report'
                 }, {
                     extend: 'excel',
-                    title: 'Pattern Cutter Report',
+                    title: 'Pattern Cutter With Pending Articles Report',
+                    exportOptions: {
+                        columns: [ 0, 1, 2],
+                        },
                     filename: 'Pattern Cutter Report'
                 }, {
                     extend: 'csv',
-                    filename: 'Pattern Cutter Report'
+                    exportOptions: {
+                        columns: [ 0, 1, 2],
+                        },
+                    filename: 'Pattern Cutter Report',
+                    title: 'Pattern Cutter With Pending Articles Report',
                 }],
            });
         });

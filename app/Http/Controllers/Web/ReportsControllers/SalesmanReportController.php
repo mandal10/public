@@ -252,7 +252,7 @@ class SalesmanReportController extends Controller
                               ->make(true);
               return $relateOrders;
            }
-            return view('Admin.Reports.Salesman.salesman-incentive-report-list');
+            return view('Admin.Reports.Salesman.salesman-incentive-report-list')->with(['salesman' => $salesman]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller . ' in SalesmanIncentiveReportList()','MFD_Web');

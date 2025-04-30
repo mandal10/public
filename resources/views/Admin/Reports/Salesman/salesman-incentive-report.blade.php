@@ -119,14 +119,23 @@
                 buttons: [{
                     extend: 'pdf',
                     title: 'Salesman Incentive Report',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4],
+                        },
                     filename: 'Salesman Incentive Report'
                 }, {
                     extend: 'excel',
                     title: 'Salesman Incentive Report',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4],
+                        },
                     filename: 'Salesman Incentive Report'
                 }, {
                     extend: 'csv',
                     title: 'Salesman Incentive Report',
+                    exportOptions: {
+                        columns: [ 0, 1, 2, 3, 4],
+                        },
                     filename: 'Salesman Incentive Report'
                 }],
            });

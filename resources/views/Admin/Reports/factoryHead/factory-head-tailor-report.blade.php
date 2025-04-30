@@ -39,7 +39,7 @@
 
                         <div class="table_main_section">
                             <div class="row">
-                                <div class="col-md-12">
+                                <div class="col-md-12 set_mg">
                                     <div class="table-responsive">
                                         <table class="table data-table">
                                             <thead class="table_thead table_th_space">
@@ -97,10 +97,11 @@
                 "serverSide": true,
                 "ordering": false,
                 "bLengthChange": true,
-                "searching": false,
+                "searching": true,
                 "stateSave": true,
                 "info": true,
                 "language": {
+                    "searchPlaceholder": "Search",
                     "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                 },
                 ajax: {
@@ -117,33 +118,40 @@
                         }
                     },
                     {
-                        "data": "order_no"
-
+                        "data": "order_no",
+                        "name" : "getOrder.order_no"
                     },
                     {
-                        "data": "item_name"
+                        "data": "item_name",
+                        "name" : "getGarments.name"
                     },
                     {
-                        "data": "customer_id"
+                        "data": "customer_id",
+                        "name" : "getOrder.getCustomer.customer_id"
                     },
                     {
-                        "data": "customer_name"
+                        "data": "customer_name",
+                        "name" : "getOrder.getCustomer.name"
                     },
                     {
-                        "data": "salesman"
+                        "data": "salesman",
+                        "name" : "getOrder.salesman.name"
                     },
                     {
-                        "data": "stitching_amount"
+                        "data": "stitching_amount",
+                        "name" : "tailorIncentive.tailor_amount"
                     },
                     {
-                        "data": "article_extra_amount"
+                        "data": "article_extra_amount",
+                        "name" : "tailorIncentive.tailor_article_amount"
                     },
                     {
-                        "data": "extra_amount"
+                        "data": "extra_amount",
+                        "name" : "tailorIncentive.tailor_extra_amount"
                     },
                     {
                         "data": "design_image",
-                        "className": "noExport"
+                        "searching" : false
                     },
                     {
                         "data": "assign_to_tailor_date"
@@ -158,7 +166,10 @@
                     pageSize: 'LEGAL',
                     orientation : "landscape",
                     exportOptions: {
-                        columns: [ 0, 1, 2, 3, 4, 5, 6, 7, 8,10,11]
+                        columns: [ 0, 1, 2, 3, 4, 5, 6, 7, 8,10,11],
+                        modifier: {
+                                page: 'all',
+                                }
                         },
                     title: (tailorName || '____') + 'Tailor Report',
                     filename: 'Tailor'

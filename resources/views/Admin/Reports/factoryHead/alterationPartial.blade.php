@@ -48,9 +48,10 @@
            "ordering": false,
            "stateSave": true,
            "bLengthChange": true,
-           "searching": false, 
+           "searching": true, 
            "info": true,
            "language": {
+            "searchPlaceholder": "Alteration Man Name",
                "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
            },
            ajax: {
@@ -95,15 +96,15 @@
             dom: 'lBfrtip',
             buttons: [{
                 extend: 'pdf',
-                title: 'Factory Head Report',
-                filename: 'Factory Head Report'
+                title: 'Factory Head Alteration Report',
+                filename: 'Factory Head Alteration Report'
             }, {
                 extend: 'excel',
-                title: 'Factory Head Report',
-                filename: 'Factory Head Report'
+                title: 'Factory Head Alteration Report',
+                filename: 'Factory Head AlterationReport'
             }, {
                 extend: 'csv',
-                filename: 'Factory Head Report'
+                filename: 'Factory Head Alteration Report'
             }],
        });
     });
