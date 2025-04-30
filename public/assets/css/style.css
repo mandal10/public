@@ -1413,6 +1413,7 @@ a.buttons-pdf {
         #c60607 100%
     ) !important; */
     background-color: #c60607;
+    -webkit-appearance: none;
 }
 
 button.dt-button,
@@ -1424,6 +1425,7 @@ a.buttons-excel {
         #1d6940 100%
     ) !important; */
     background-color: #1d6940;
+    -webkit-appearance: none;
 }
 
 button.dt-button,
@@ -1435,6 +1437,7 @@ a.buttons-csv {
         #202b47 100%
     ) !important; */
     background-color: #202b47;
+    -webkit-appearance: none;
 }
 
 div.dt-buttons,
