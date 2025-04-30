@@ -35,21 +35,20 @@ class OrderItemStatus extends Model
                           'quality_received_date',
                           'inhouse_status',
                           'inhouse_assign_date',
-                          'inhouse_received_date',
+                          'inhouse_receiving_date',
                           'trail_status',
-                          'trail_assign_date',
+                          'trail_request_date',
                           'trail_received_date',
                           'delivery_status',
+                          'delivery_request_date',
                           'delivery_assign_date',
                           'delivery_received_date',
                           'billing_status',
                           'billing_assign_date',
-                          'billing_received_date',
+                          'billing_complete_date',
                           'item_current_status',
-                          'inhouse_receiving_date',
                           
                         ];
-
 
   public function customer()
   {
