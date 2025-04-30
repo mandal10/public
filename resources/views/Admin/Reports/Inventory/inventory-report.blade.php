@@ -46,71 +46,76 @@
         var table;
         $(document).ready(function() {
             table = new $('.data-table').DataTable({
-                "processing": true,
-                "serverSide": true,
-                "ordering": false,
-                "bLengthChange": true,
-                "stateSave": true,
-                "searching": true,
-                "info": true,
-                "language": {
-                    "searchPlaceholder": "Search Article Name",
-                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+                    "processing": true,
+                    "serverSide": true,
+                    "ordering": false,
+                    "bLengthChange": true,
+                    "stateSave": true,
+                    "searching": true,
+                    "info": true,
+                    "language": {
+                        "searchPlaceholder": "Search Article Name",
+                        "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
+                    },
+                    ajax: {
+                        url: "{{ route('inventory-report') }}",
+                    },
+                    "columns": [{
+                            "data": "id",
+                            "render": function(data, type, row, meta) {
+                                return meta.settings._iDisplayStart + meta.row + 1;
+                            }
+                        },
+                        {
+                            "data": "name"
+                        },
+                        {
+                            "data": "total_qty",
+                            "name": "inventories.qty",
+                        },
+                        {
+                            "data": "total_count",
+                            "name": "total_count",
+                            "searching": false
+                        },
+                        {
+                            "data": "stock_amount_value",
+                            "name": "inventories.total_price",
+                        },
+                        {
+                            "data": "action"
+                        },
+                    ],
+                    dom: 'lBfrtip',
+                    responsive: true,
+                    initComplete : function() {
+                    if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                        $('.dt-buttons').css('overflow', 'visible');
+                    }
                 },
-                ajax: {
-                    url: "{{ route('inventory-report') }}",
-                },
-                "columns": [{
-                        "data": "id",
-                        "render": function(data, type, row, meta) {
-                            return meta.settings._iDisplayStart + meta.row + 1;
-                        }
-                    },
-                    {
-                        "data": "name"
-                    },
-                    {
-                        "data": "total_qty",
-                        "name": "inventories.qty",
-                    },
-                    {
-                        "data": "total_count",
-                        "name": "total_count",
-                        "searching": false
-                    },
-                    {
-                        "data": "stock_amount_value",
-                        "name": "inventories.total_price",
-                    },
-                    {
-                        "data": "action"
-                    },
-                ],
-                dom: 'lBfrtip',
-                responsive: true,
                 buttons: [{
                     extend: 'pdf',
                     title: 'Inventory Report',
                     filename: 'Inventory',
                     exportOptions: {
-                        columns: [ 0, 1, 2, 3, 4],
+                        columns: [0, 1, 2, 3, 4],
                         modifier: {
-                                page: 'all',
-                                }
-                        },
+                            page: 'all',
+                        }
+                    },
                 }, {
                     extend: 'excel',
                     title: 'Inventory Report',
                     filename: 'Inventory',
                     exportOptions: {
-                        columns: [ 0, 1, 2, 3, 4],
-                        },
+                        columns: [0, 1, 2, 3, 4],
+                    },
                 }, {
                     extend: 'csv',
                     filename: 'Inventory',
                     exportOptions: {
-                        columns: [ 0, 1, 2, 3, 4],
-                        },
+                        columns: [0, 1, 2, 3, 4],
+                    },
                 }],
             });
         });
