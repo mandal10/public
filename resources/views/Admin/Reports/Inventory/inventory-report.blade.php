@@ -87,6 +87,7 @@
                     },
                 ],
                 dom: 'lBfrtip',
+                responsive: true,
                 buttons: [{
                     extend: 'pdf',
                     title: 'Inventory Report',
