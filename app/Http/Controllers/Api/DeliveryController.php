@@ -275,7 +275,7 @@ class DeliveryController extends Controller
         try {
             $orderId = $request->order_id;
             $itemId = $request->item_id;
-            $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '2', 'inhouse_status' => '7']);
+            $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '2', 'inhouse_status' => '7','delivery_request_date' => now()]);
             if ($update) {
                 #create notification and history when delivery man request for items to inhouse
                 $this->notificationHistoryServices->requestedByDelivery($orderId,$itemId);
@@ -555,11 +555,11 @@ class DeliveryController extends Controller
             if ($checkStatus) {
                 if ($checkStatus->delivery_status == '1' || $checkStatus->delivery_status == '2' || $checkStatus->delivery_status == '3' || $checkStatus->delivery_status == '4') {
                     if($checkStatus->delivery_status == '2'){
-                        $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11,'inhouse_status'=> 8]);
+                        $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11,'inhouse_status'=> 8, 'delivery_received_date' => now()]);
                     }elseif($checkStatus->delivery_status == '4'){
-                        $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11,"trail_status"=> 7 ]);
+                        $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11,"trail_status"=> 7,'delivery_received_date' => now() ]);
                     }else{
-                        $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11]);
+                        $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11 , 'delivery_received_date' => now()]);
                     }    
                     if ($updateRecive) {
 
@@ -1240,7 +1240,7 @@ class DeliveryController extends Controller
                     ->count();
                 
                 if( $totalCount > 0 && $totalCount === $sevenCount){
-                    Order::where('id',$orderId)->update(['status',1]);
+                    Order::where('id',$orderId)->update(['status'=>1]);
                 }
                 $response = apiResponse($this->success_code, $this->success, "Item deliverd successfully");
             } else {

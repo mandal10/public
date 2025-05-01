@@ -129,7 +129,7 @@ class QualityController extends Controller
             if ($checkStatus) {
                 if ($checkStatus->quality_status == '1') {
                     $data = ['next_step' => 1];
-                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['quality_status' => 2, "factory_head_status" => 7, "item_current_status" => 7]);
+                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['quality_status' => 2, "factory_head_status" => 7, "item_current_status" => 7 , 'quality_received_date' => now()]);
                     if ($updateRecive) {
                         #Create notification and history when qc recieves item
                         $this->notificationHistoryServices->receivedByQualityCheck($checkStatus->order_id,$checkStatus->item_id);
@@ -548,7 +548,7 @@ class QualityController extends Controller
             ]);
             //  $orderUpdate = OrderDetail::where('id', $request->item_id)->where('order_id', $request->order_id)->update(['pattern_cutter_assign_to' => $request->assign_to]);
             if ($update) {
-                $orderitemStatus = OrderItemStatus::where('item_id', $request->item_id)->where('order_id', $request->order_id)->update(['quality_status' => 3, 'inhouse_status' => 1]);
+                $orderitemStatus = OrderItemStatus::where('item_id', $request->item_id)->where('order_id', $request->order_id)->update(['quality_status' => 3, 'inhouse_status' => 1,'inhouse_assign_date' => now()]);
 
                 if ($orderitemStatus) {
                     #Create notification and history when Qc assigns item to inhouse
