@@ -446,7 +446,8 @@ class TrailController extends Controller
                     $getItemDetails->update([
                                             'inhouse_status'      =>6,
                                             'trail_status'        =>3,
-                                            'item_current_status' =>9
+                                            'item_current_status' =>9,
+                                            'trail_received_date' =>$this->apiMaskedServices->getCurrentDate() ??'',
                                         ]);
                     
                     #Create notification and history when trial recieves confirm items by inhouse
@@ -582,7 +583,7 @@ class TrailController extends Controller
             #trail_status 3 means received from inhouse and 5 for received from alteration
             $getItemDetails = $this->orderItemStatus->whereId($itemStatusId)->whereIn('trail_status',[3,5])->first();
             if(!empty($getItemDetails)){
-                $getItemDetails->update(['trail_status' => 6,'delivery_status' => 4]);
+                $getItemDetails->update(['trail_status' => 6,'delivery_status' => 4,'delivery_assign_date' => $this->apiMaskedServices->getCurrentDate() ??'']);
                 
                 #create notification and history when trail assigns item for delivery
                 $this->notificationHistoryServices->assignForDeliveryByTrail($getItemDetails->order_id,$getItemDetails->item_id);
@@ -1071,7 +1072,7 @@ class TrailController extends Controller
         try{
             $getItemDetails = $this->orderItemStatus->where('item_id',$item_id)->first();
                 if(!empty($getItemDetails)){
-                        $getItemDetails->update(['inhouse_status' => 4,'trail_status' => 1]);
+                        $getItemDetails->update(['inhouse_status' => 4,'trail_status' => 1,'trail_request_date' => $this->apiMaskedServices->getCurrentDate() ??'']);
                         return response()->json([
                                                     'status_code'        => $this->success_code,
                                                     'status'             => $this->success,
