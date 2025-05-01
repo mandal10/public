@@ -392,7 +392,7 @@ class Fabriccollectorcontroller extends Controller
         }
         try {
             $orderUpdate = OrderDetail::where('id', $request->item_id)->where('order_id', $request->order_id)->update(['pattern_cutter_assign_to' => $request->assign_to]);
-            $orderitemStatus = OrderItemStatus::where('item_id', $request->item_id)->where('order_id', $request->order_id)->update(['fabric_collector_status' => 3, 'pattern_cutter_status' => 1,'fabric_collector_assign_date' => now()]);
+            $orderitemStatus = OrderItemStatus::where('item_id', $request->item_id)->where('order_id', $request->order_id)->update(['fabric_collector_status' => 3, 'pattern_cutter_status' => 1,'pattern_cutter_assign_date' => now()]);
             if ($orderUpdate && $orderitemStatus) {
 
                 $this->notificationHistoryServices->assignToPatternCutter($request->order_id,$request->item_id);
