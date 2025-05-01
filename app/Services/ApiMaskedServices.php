@@ -113,7 +113,7 @@ class ApiMaskedServices{
      */
     public static function getCurrentDate()
     {
-        return Carbon::now()->format('Y-m-d');
+        return Carbon::now()->format('Y-m-d H:i:s');
     }
 
 }
