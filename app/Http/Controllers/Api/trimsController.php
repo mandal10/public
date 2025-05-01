@@ -126,7 +126,7 @@ class TrimsController extends Controller
             if($checkStatus){
                 if ($checkStatus->trims_status == '1') {
                     $data = ['next_step' => 1];
-                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['trims_status' => 2,'pattern_cutter_status' => 4, "item_current_status" => 5]);
+                    $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['trims_status' => 2,'pattern_cutter_status' => 4, "item_current_status" => 5,'trims_received_date' => now()]);
                     if ($updateRecive) {
                         #create notification and history when order recieved by trims given by pattern cutter
                        $this->notificationHistoryServices->receivedByTrim($checkStatus->order_id,$checkStatus->item_id);
@@ -303,7 +303,7 @@ class TrimsController extends Controller
         }
         //  $orderUpdate = OrderDetail::where('id', $request->item_id)->where('order_id', $request->order_id)->update(['pattern_cutter_assign_to' => $request->assign_to]);
         try {
-            $orderitemStatus = OrderItemStatus::where('item_id', $request->item_id)->where('order_id', $request->order_id)->update(['trims_status' => 3, 'factory_head_status' => 2]);
+            $orderitemStatus = OrderItemStatus::where('item_id', $request->item_id)->where('order_id', $request->order_id)->update(['trims_status' => 3, 'factory_head_status' => 2,'factory_head_assign_date' => now()]);
             if ($orderitemStatus) {
                 #Create notification and history when item assigned to factory head
                 $this->notificationHistoryServices->assignToFactoryHead($request->order_id,$request->item_id);
