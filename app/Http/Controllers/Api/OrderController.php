@@ -329,10 +329,11 @@ class OrderController extends Controller
                     $this->orderDetail->whereId($orderItemId)->update($qrCodeDetails);
                     $getItemStatus = $this->orderItemStatus->where('item_id',$orderItemId)->first();
                     $getItemStatus->update([
-                                                'item_qr'                 => $getQrCode ??'',
-                                                'inventory_status'        => 3 ??'',
-                                                'fabric_collector_status' => 1 ??'',
-                                                'item_current_status'     => 2 ??''
+                                                'item_qr'                       => $getQrCode ??'',
+                                                'inventory_status'              => 3 ??'',
+                                                'fabric_collector_status'       => 1 ??'',
+                                                'item_current_status'           => 2 ??'',
+                                                'fabric_collector_assign_date'  => $this->apiMaskedServices->getCurrentDate() ??'',
                                             ]);
                     
                     #Create notification for fabric collector
