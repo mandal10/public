@@ -606,7 +606,7 @@ class DeliveryController extends Controller
         try {
             $orderId = $request->order_id;
             $itemId = $request->item_id;
-            $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '5', "item_current_status" => 12, 'billing_status' => 1]);
+            $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '5', "item_current_status" => 12, 'billing_status' => 1,'billing_assign_date'=> now()]);
             if ($update) {
                 #Create notofication and history when item are sent for billing by delivery
                 $this->notificationHistoryServices->itemSentForBillingByDeliveryMan($orderId,$itemId);
