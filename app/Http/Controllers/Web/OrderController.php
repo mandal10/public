@@ -309,7 +309,7 @@ class OrderController extends Controller
     public function getCustomerOrderData($slug)
     {
         try{
-                $order                   = $this->order->withSum('orderDetail as t_stiching_price','stitching_amount')
+                $order                   = $this->order->whereHas('getCustomer')->with('getCustomer')->withSum('orderDetail as t_stiching_price','stitching_amount')
                                                                                     ->withSum('orderDetail as t_extra_amount','extra_amount')
                                                                                     ->firstWhere(['slug'=> $slug]);  
                                                                                  

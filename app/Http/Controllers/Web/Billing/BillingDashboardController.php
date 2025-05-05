@@ -18,7 +18,9 @@ use App\Services\AuthInfo;
 use App\Services\BillDashboard;
 use App\Services\LogServices;
 use App\Trait\StatusTrait;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use Dompdf\Options;
 use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -580,4 +582,36 @@ class BillingDashboardController extends Controller
         }
     }
     
+
+    /**
+     * @method helps to get pdf of dashboard of billing
+     * @param 
+     * @return 
+     */
+    public function generateDashboardPdf(Request $request)
+    {
+        try{
+            $data = $this->billDashboard->getBillDashboardDataForPdf($request);
+
+            // Set DomPDF options as an array
+            Pdf::setOptions([
+                'isRemoteEnabled' => true,
+                'defaultFont' => 'DejaVu Sans', // Make sure this font is available
+            ]);
+        
+            $pdf = Pdf::loadView('Admin.Reports.billing.dashboardBillPdf.dashboard-pdf', [
+                'dashboardData' => $data
+            ]);
+        
+            return $pdf->download('bill-dashboard.pdf');
+       }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' generateDashboardPdf() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
 }

@@ -125,12 +125,12 @@ class UploadImage{
     public static function savePaymentBillToS3($customer,$billNo,$billData)
     {
         try{
-            $pdf = Pdf::loadView('save-bill.index',$billData);
+            $pdf = Pdf::loadView('save-bill.index',['billData' => $billData]);
             if ($pdf) {
                 $filePath   = 'Bill/'.$customer->customer_id.'_'.$billNo.'/'.str()->random(16).'.pdf';
                 $pdfContent = $pdf->output(); 
                 $saveBillToS3 = self::uploadToS3($filePath, $pdfContent) ?? null;
-                $pdf->download('invoice.pdf');
+                // $pdf->download('invoice.pdf');
                 if($saveBillToS3)
                 {
                     return $filePath;

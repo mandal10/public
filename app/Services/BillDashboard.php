@@ -836,4 +836,101 @@ class BillDashboard
         }
     }
 
+    #For pdf generating 
+   public function getBillDashboardDataForPdf($request)
+   {
+    try{
+        $cardPayment   = 0;
+        $cashPayment   = 0;
+        $upiPayment    = 0;
+        $totalExpenses = 0;
+    
+        $pettyCashList =  $this->pettyCash->orderBy('id','DESC');
+        if(isset($request->fromDate) && isset($request->toDate))
+        {   
+            $request->fromDate =  date('Y-m-d', strtotime($request->fromDate));
+            $request->toDate   =  date('Y-m-d', strtotime($request->toDate));
+            
+            session(['fromDate' => $request->fromDate ?? '']);
+            session(['toDate'   => $request->toDate ?? '']);
+    
+            $pettyCashLists   = $pettyCashList->whereDate('created_at','>=',$request->fromDate)
+                                              ->whereDate('created_at','<=',$request->toDate);
+            $datePayments     =  $this->payment->whereDate('created_at','>=',$request->fromDate)
+                                               ->whereDate('created_at','<=',$request->toDate)->get();
+            $pettyCashData    = $this->pettyCash->whereDate('created_at','>=',$request->fromDate)
+                                                ->whereDate('created_at','<=',$request->toDate)->get();
+              
+        }
+        else{
+            session(['fromDate' =>  null]);
+            session(['toDate'   =>  null]);
+    
+           $pettyCashLists  =  $pettyCashList->whereDate('created_at' ,'=',Carbon::now())->get();
+           $datePayments    =  $this->payment->whereDate('created_at','=',Carbon::now())->get();
+           $pettyCashData   =  $this->pettyCash->whereDate('created_at','=',Carbon::now())->get();
+        }
+        if(isset($datePayments) && sizeof($datePayments) > 0)
+        {
+         foreach($datePayments as $index => $value)
+             {
+                $paymentWithType =  json_decode($value['amount_with_payment_type'],true);
+                if($paymentWithType != null)
+                    {
+                            $cashPayment     += isset($paymentWithType['cash']) ? (int)$paymentWithType['cash'] : 0;
+                            $cardPayment     += isset($paymentWithType['card']) ? (int)$paymentWithType['card'] : 0;
+                            $upiPayment      += isset($paymentWithType['upi'])  ? (int)$paymentWithType['upi'] : 0;
+                    }
+             }
+        }
+        if($pettyCashData)
+        {
+            $totalExpenses = $pettyCashData->sum('amount');
+        }
+        $totalCredit = isset($cashPayment) && isset($cardPayment) && isset($upiPayment)? $cashPayment + $upiPayment + $cardPayment : 0;
+        $totalClosingBalance = isset($totalCredit) && isset($totalExpenses) ? $totalCredit - $totalExpenses : 0;
+        
+    //    if($request->ajax())
+    //    {
+    //         $pettyData = DataTables::of($pettyCashLists)
+    //         ->editColumn('amount',function($row){
+    //             return " ₹".number_format($row->amount,2);
+    //         })
+    //         ->editColumn('payment_type',function($row){
+    //             return str()->ucfirst($row->payment_type)=='Upi'? strtoupper($row->payment_type) : str()->ucfirst($row->payment_type);
+    //         })
+    //         ->addColumn('action',function($row){
+    //             return '<div class="table_view_icon">
+    //                             <a title="Edit" onclick="getPettyCash(\''.$row->slug.'\')">
+    //                                 <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
+    //                             </a>
+    //                         </div>
+    //                     ';
+    //         })
+    //         ->with(['cashPayment' => $cashPayment,'cardPayment' => $cardPayment,'upiPayment' => $upiPayment,'totalCredit' => $totalCredit,'totalExpenses' => isset($totalExpenses) ? $totalExpenses : 0,'totalClosingBalance' => isset($totalClosingBalance) ? $totalClosingBalance : 0])
+    //         ->rawColumns(['amount','payment_type','action'])
+    //         ->make(true);
+    //         return $pettyData;
+    //    }
+        $data = [
+            'cardPayment'         => $cardPayment,
+            'cashPayment'         => $cashPayment,
+            'upiPayment'          => $upiPayment,
+            'totalExpenses'       => $totalExpenses,
+            'totalClosingBalance' => $totalClosingBalance,
+            'pettyCashLists'      => $pettyCashLists
+        ];
+        return $data;
+        }
+        catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' getBillDashboardDataForPdf() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+   }
+
 }

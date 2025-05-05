@@ -4,16 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Billing Report Template</title>
+   
   </head>
   <body>
-
     <table
       cellpadding="0"
       cellspacing="0"
-      width="800px"
+      width="700px"
       align="center"
       style="
-        font-family: Arial, Helvetica, sans-serif;
+        font-family: 'DejaVu Sans', sans-serif;
         font-style: 14px;
         border: 1px solid #eeeeee;
         padding: 15px;
@@ -24,21 +24,27 @@
         <td colspan="3" style="text-align: center">
           <img
             class="logo"
-            src="http://mfdarzi.gomilestone.com/assets/images/logo.png"
+            src="{{public_path('assets/images/logo.png')}}"
             alt="Website Logo"
             style="width: 120px; height: 90px"
           />
         </td>
       </tr>
       <tr>
-        <td colspan="1" style="padding-bottom: 20px; ">
+        <td colspan="2" style="padding-bottom: 20px;">
           <p style="margin-bottom: 8px;"><strong style="border-bottom: 3px solid #d6b882; padding-bottom: 4px;">Billing Report</strong></p>
+          <!-- <div
+            style="
+              background-color: #d6b882;
+              height: 3px;
+              width: 80px;
+              margin-bottom: 20px;
+              border-radius: 4px;
+            "
+          ></div> -->
         </td>
         <td>
-          <p> From Date : <span>24-04-2025</span></p>
-        </td>
-        <td>
-          <p> To Date : <span>24-04-2025</span></p>
+          <p>Date : <span>24-04-2025</span></p>
         </td>
       </tr>
       <tr style="padding-top: 15px;">
@@ -56,7 +62,7 @@
             <tr>
               <td>
                 <img
-                  src="http://mfdarzi.gomilestone.com/assets/images/money.svg"
+                  src="{{public_path('assets/images/money.svg')}}"
                   alt="Cash Icon"
                 />
               </td>
@@ -81,13 +87,13 @@
             <tr>
               <td>
                 <img
-                  src="http://mfdarzi.gomilestone.com/assets/images/card.svg"
+                  src="{{public_path('assets/images/card.svg')}}"
                   alt="Cash Icon"
                 />
               </td>
               <td style="padding-left: 10px; padding-top: 10px">
                 <p style="margin-bottom: 10px; margin-top: 0px">Card</p>
-                <p style="margin-bottom: 5px; margin-top: 5px"><span>₹</span> {{$dashboardData['cardPayment']}}</p>
+                <p style="margin-bottom: 5px; margin-top: 5px"><span>₹</span> 1000</p>
               </td>
             </tr>
           </table>
@@ -100,14 +106,14 @@
             width: 33.3%;
             border-radius: 5px;
             border: 1px solid #cecece;
-            
+           
           "
         >
           <table>
             <tr>
               <td>
                 <img
-                  src="http://mfdarzi.gomilestone.com/assets/images/upi.svg"
+                  src="{{public_path('assets/images/upi.svg')}}"
                   alt="Cash Icon"
                 />
               </td>
@@ -139,7 +145,7 @@
             <tr>
               <td>
                 <img
-                  src="http://mfdarzi.gomilestone.com/assets/images/total-credit.svg"
+                  src="{{public_path('assets/images/total-credit.svg')}}"
                   alt="Cash Icon"
                 />
               </td>
@@ -164,7 +170,7 @@
             <tr>
               <td>
                 <img
-                  src="http://mfdarzi.gomilestone.com/assets/images/total-expense.svg"
+                  src="{{public_path('assets/images/total-expense.svg')}}"
                   alt="Cash Icon"
                 />
               </td>
@@ -189,7 +195,7 @@
             <tr>
               <td>
                 <img
-                  src="http://mfdarzi.gomilestone.com/assets/images/total-closing.svg"
+                  src="{{public_path('assets/images/total-closing.svg')}}"
                   alt="Cash Icon"
                 />
               </td>
@@ -213,7 +219,7 @@
           width="700px"
           align="center"
           style="
-            font-family: Arial, Helvetica, sans-serif;
+            font-family: 'DejaVu Sans', sans-serif;
             font-style: 14px;
             border: 1px solid #eeeeee;
             padding: 15px;
@@ -244,3 +250,4 @@
     </table>
   </body>
 </html>
+ 

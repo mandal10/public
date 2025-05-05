@@ -9,7 +9,9 @@
                     <div class="content-area">
                         <div class="heading_box">
                             <h1>Dashboard</h1>
+                          
                             <div class="date_filter_box">
+                               
                                 <h3>Filter</h3>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
@@ -28,6 +30,9 @@
                                 <div class="filter-buttons">
                                 <button title="Reset Filter" type="button" class="add_btn" onclick="resetFilter(event)" style="background-color: #e11b1b !important">Reset</button>
                                 <button title="Submit Filter" type="button" id="sendDate" class="add_btn ml-2">Submit</button>
+                                {{-- <button title="Reset Filter" type="button" class="add_btn" onclick="downlaodPdf()" style="background-color: #c60607 !important">PDF</button> --}}
+
+
                                 </div>
                             </div>
                         </div>
@@ -403,6 +408,28 @@
             });
         });
     });
+</script>
+<script>
+    function downlaodPdf()
+    {
+            $.ajax({
+               url: "{{ route('generate-bill-dashboard-pdf') }}",
+               method: "get",
+               dataType: "json",
+               data: {
+                   "_token":  "{{ csrf_token() }}",
+               },
+               success: function(response) {
+                    if(response.status)
+                    {
+                        toastr.success(response.success);
+                    }
+               },
+               error: function(xhr, request, status, erroresponse) {
+                   toastr.error(xhr.responseText || "Something went wrong!!");
+               }
+           });
+    }
 </script>
 <script>
     function getPettyCash(pettySlug)

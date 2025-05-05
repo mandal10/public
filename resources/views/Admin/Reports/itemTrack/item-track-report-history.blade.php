@@ -30,7 +30,7 @@
                                             <div class="item_name_box">
                                                 <div class="item_name_box1">
                                                     <p class="item_name">Item Name/ID</p>
-                                                    <p class="item_Shirt">{{isset($item->getGarments) ? mb_substr($item->getGarments->name, 0, 2) . '_' . $item->id: 'NA'}} </p>
+                                                    <p class="item_Shirt">{{isset($item) ? $item->item_no: 'NA'}} </p>
                                                 </div>
                                                 <div class="item_name_box1">
                                                     <p class="item_name">Fabric ID</p>
