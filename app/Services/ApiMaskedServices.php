@@ -1,6 +1,7 @@
 <?php 
 namespace App\Services;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 
 class ApiMaskedServices{
    
@@ -104,6 +105,16 @@ class ApiMaskedServices{
    {
       return  ($status == 1) ? "Advance Bill Paid" :(($status == 2)? "Inventory" :(($status == 3)?"Fabric Collector":(($status == 4)?" Pattern Cutter":(($status == 5)?"Trims":(($status == 6)?"Factory Head":(($status == 7)?"Quality Check":(($status==8)?"Inhouse":(($status==9)?"Trial":(($status == 10)?"Alteration":(($status == 11)?"Delivery":(($status == 12)? "Billing" :(($status == 13)?"Billing Completed":(($status == 15) ? "Order Initiated" : "Delivered"))))))))))))) ??'';
    }
+   
+   /**
+     * @method Get current date
+     * @param 
+     * @return
+     */
+    public static function getCurrentDate()
+    {
+        return Carbon::now()->format('Y-m-d H:i:s');
+    }
 
 }
 

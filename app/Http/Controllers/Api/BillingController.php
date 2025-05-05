@@ -492,7 +492,7 @@ class BillingController extends Controller
                 $total_tax_amt = 0;
                 if(count($request->article)){
                     
-                    foreach($request->article as $getArticle){
+                    foreach($request->article as $getArticle){   
 
                         $article_amt = $getArticle['total_qty'] * $getArticle['buying_price'] ?? 0; #Article total amount
 

@@ -141,9 +141,10 @@ class PatternCutterController extends Controller
                                             ],$this->error_code);
                 }else if($getOrderItemStatus->pattern_cutter_status == 1){
                     $updateDetails = [
-                                        'fabric_collector_status' =>4 ??'',
-                                        'pattern_cutter_status'   =>2 ??'',
-                                        'item_current_status'     =>4 ??'',
+                                        'fabric_collector_status'      =>4 ??'',
+                                        'pattern_cutter_status'        =>2 ??'',
+                                        'item_current_status'          =>4 ??'',
+                                        'pattern_cutter_received_date' => $this->apiMaskedServices->getCurrentDate() ??'',
                                     ];
                     $this->orderItemStatus->whereId($getOrderItemStatus->id)->update($updateDetails);
                     $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>4]);
@@ -246,6 +247,7 @@ class PatternCutterController extends Controller
                 $updateDetails = [
                                    'pattern_cutter_status'   =>3 ??'',
                                    'trims_status'            =>1 ??'',
+                                   'trims_assign_date'       => $this->apiMaskedServices->getCurrentDate() ??'',
                                  ];
                 $getOrderItemStatus->update($updateDetails);
                 

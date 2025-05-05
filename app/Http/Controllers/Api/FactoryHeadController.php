@@ -255,9 +255,10 @@ class FactoryHeadController extends Controller
             if($getOrderItemStatus){
                 if($getOrderItemStatus->factory_head_status == 2){
                     $updateDetails = [
-                                        'trims_status'            =>4 ??'',
-                                        'factory_head_status'     =>3 ??'',
-                                        'item_current_status'     =>6 ??'',
+                                        'trims_status'               =>4 ??'',
+                                        'factory_head_status'        =>3 ??'',
+                                        'item_current_status'        =>6 ??'',
+                                        'factory_head_received_date' => $this->apiMaskedServices->getCurrentDate() ??'',
                                      ];
                     $getOrderItemStatus->update($updateDetails);
                     $this->orderDetail->whereId($getOrderItemStatus->item_id)->update(['status'=>6]);
@@ -756,6 +757,7 @@ class FactoryHeadController extends Controller
                     $this->orderItemStatus->where('factory_head_status',5)->update([
                                                                                             'factory_head_status' => 6 ??'',
                                                                                             'quality_status'      => 1 ??'',
+                                                                                            'quality_assign_date' => $this->apiMaskedServices->getCurrentDate() ??'',
                                                                                     ]);
 
                     return response()->json([
