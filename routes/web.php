@@ -233,7 +233,9 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     #Report -- Billing Report
     Route::get('/billing-report', [BillingReportController::class, 'BillingReport'])->name('billing-report');
     Route::get('/credit-outstanding', [BillingReportController::class, 'CreditOutstanding'])->name('credit-outstanding');
+    Route::get('render-credit-outstanding-partail-views',[BillingReportController::class,'rederPartialCreditOutstandingViews'])->name('render-credit-outstanding-partail-views');
     Route::get('/credit-outstanding-details/{id}', [BillingReportController::class, 'CreditOutstandingDetails'])->name('credit-outstanding-details');
+    Route::get('/credit-outstanding-fabric-order-details/{id}',[BillingReportController::class,'creditOutstandingFabricOrderInfo'])->name('credit-outstanding-fabric-order-details');
 
     #Cash Listing
     Route::get('/billing-report-cash-listing', [BillingReportController::class, 'BillingReportCashListing'])->name('billing-report-cash-listing');

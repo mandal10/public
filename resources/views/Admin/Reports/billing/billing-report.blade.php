@@ -32,10 +32,10 @@
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
                                 <div class="filter-buttons">
-                                <button title="Reset Filter" type="button" class="add_btn" onclick="resetFilter(event)"
-                                    style="background-color: #e11b1b !important">Reset</button>
                                 <button title="Submit Filter" type="button" id="sendDate"
                                     class="add_btn ml-2">Submit</button>
+                                    <button title="Reset Filter" type="button" class="add_btn" onclick="resetFilter(event)"
+                                    style="background-color: #e11b1b !important">Reset</button>
                                 <a href="{{route('generate-bill-dashboard-pdf')}}" title="Download Pdf" type="button" class="add_btn"  style="background-color: #c60607 !important">PDF</a>
 
                                 </div>

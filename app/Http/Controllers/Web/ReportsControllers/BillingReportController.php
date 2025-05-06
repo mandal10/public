@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web\ReportsControllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Customer;
+use App\Models\FabricSelling;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Services\BillDashboard;
@@ -30,6 +31,9 @@ class BillingReportController extends Controller
 
       #Bind Class BillingDashBoardController
       protected $billingDashboard;
+
+      #Bind fabric Selling model
+      protected $fabricSellingOrder;
  
       #Bind the class Name as controller name
       protected $controller = "BillingReportController";
@@ -37,13 +41,14 @@ class BillingReportController extends Controller
       #Bind BillDashBoard Service
       protected $billDashboard;
       
-      public function __construct(LogServices $logServices,OrderDetail $orderDetail,Order $order,Customer $customer,BillDashboard $billDashboard)
+      public function __construct(LogServices $logServices,OrderDetail $orderDetail,Order $order,Customer $customer,BillDashboard $billDashboard,FabricSelling $fabricSellingOrder)
       {
-          $this->logServices      = $logServices;
-          $this->orderDetail      = $orderDetail;
-          $this->order            = $order;
-          $this->customer         = $customer;
-          $this->billDashboard    = $billDashboard;
+          $this->logServices        = $logServices;
+          $this->orderDetail        = $orderDetail;
+          $this->order              = $order;
+          $this->customer           = $customer;
+          $this->billDashboard      = $billDashboard;
+          $this->fabricSellingOrder = $fabricSellingOrder;
       }
 
     /**
@@ -119,6 +124,34 @@ class BillingReportController extends Controller
             return redirect()->back()->with($notification);
         }
     }
+
+    /**
+     * @method helps to render partial views of credit outstanding
+     * @param request
+     * @return views
+     */
+    public function rederPartialCreditOutstandingViews(Request $request)
+    {
+        try{
+            if($request->id == "pending_tab")
+            {
+                $table_view = view('Admin.Reports.billing.creditOutstanding.credit-outstanding-fabric-order')->render();
+                return response()->json(['status' => true, 'id' => 'pending_tab', 'table_view' => $table_view]);
+            }
+            else{
+                $table_view = view('Admin.Reports.billing.creditOutstanding.credit-outstanding-order')->render();
+                return response()->json(['status' => true, 'id' => 'complete_tab', 'table_view' => $table_view]);
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' rederPartialCreditOutstandingViews() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
     /**
      * @method helps to get customer specific order lists with its pending amount(GET)
      * @param customerSlug
@@ -163,6 +196,61 @@ class BillingReportController extends Controller
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CreditOutstandingDetails() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    /**
+     * @method helps to get credit outstanding fabric order details
+     * @param customerSlug
+     * @return dataTable
+     */
+    public function creditOutstandingFabricOrderInfo($customerSlug,Request $request)
+    {
+        try{
+            $backUrl = $request->header('referer');
+            $customer = $this->customer->firstWhere('slug',$customerSlug);
+            if(!$customer)
+            {
+                $notification = [
+                    'alert-type' => 'error',
+                    'message'    => "Customer not found !!"
+                ];
+                return redirect()->back()->with($notification);
+            }
+            $fabricSellingOrders = $this->fabricSellingOrder->with('getSalesman','getPayments')->withSum('getPayments as t_paid_amount','paid_amount')->where('customer_id',$customer->id)->orderBy('created_at','DESC');
+            if(isset($request->toDate) && isset($request->fromDate))
+            {
+                $fabricSellingOrders = $fabricSellingOrders->whereDate('created_at','>=',$request->fromDate)
+                                              ->whereDate('created_at','<=',$request->toDate);
+            }
+            if($request->ajax())
+            {
+               $orderInfo =  DataTables::of($fabricSellingOrders)
+                                        ->editColumn('due_amount',function($row){
+                                            return  " ₹".((int)$row->total_amount - (int)$row->t_paid_amount) ?? 0;
+                                        })
+                                        ->editColumn('total_payment',function($row){
+                                            return  " ₹".$row->total_amount;
+                                        })
+                                        ->editColumn('created_at',function($row){
+                                            return date('Y-m-d',strtotime($row->created_at));
+                                        })
+                                        ->editColumn('salesman',function($row){
+                                            return isset($row->getSalesman) ? $row->getSalesman->name : '---';
+                                        })
+                                        ->rawColumns(['salesman','due_amount','salesman','created_at'])
+                                        ->make(true);
+               return $orderInfo;
+            }
+            return view('Admin.Reports.billing.creditOutstanding.credit-outstanding-fabric-order')->with(['backUrl' => $backUrl]);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' creditOutstandingFabricOrderInfo() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
