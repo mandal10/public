@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Services\BillDashboard;
 use App\Services\LogServices;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -468,8 +469,154 @@ class BillingReportController extends Controller
         }
     }
 
+        /**
+     * @method helps to get pdf of dashboard of billing
+     * @param 
+     * @return 
+     */
+    public function generateDashboardPdf(Request $request)
+    {
+        try{
+            $request['fromDate'] = session('fromDate') ?? '';
+            $request['toDate']    = session('toDate') ?? ''; 
+            $data = $this->billDashboard->getBillDashboardDataForPdf($request);
+      
+            // Set DomPDF options as an array
+            Pdf::setOptions([
+                'isRemoteEnabled' => true,
+                'defaultFont' => 'DejaVu Sans', 
+            ]);
+            $pdf = Pdf::loadView('Admin.Reports.billing.dashboardBillPdf.dashboard-pdf', [
+                'dashboardData' => $data
+            ]);
+            return $pdf->download('bill-dashboard.pdf');
+       }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' generateDashboardPdf() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
 
+    /**
+     * @method helps to genrate cash listing pdf 
+     * @param request
+     * @return generatedPdf of cash listing
+     */
+    public function generateCashListingPdf(Request $request)
+    {
+        try{
+            $request['fromDate']     = session('fromDate') ?? '';
+            $request['toDate']       = session('toDate') ?? ''; 
 
+            $cashListingCardData     = $this->billDashboard->cashListingOtherData();
 
-  
+            $cashListingAdvaceData   = $this->billDashboard->cashListingAdvanceDataForPdf($request);
+            $cashListingDeliveryData = $this->billDashboard->cashListingDeliveryDataForPdf($request);
+            $cashListingAtCreditData = $this->billDashboard->cashListingAtCreditDataForPdf($request);
+      
+            // Set DomPDF options as an array
+            Pdf::setOptions([
+                'isRemoteEnabled' => true,
+                'defaultFont' => 'DejaVu Sans', 
+            ]);
+            $pdf = Pdf::loadView('Admin.Reports.billing.dashboardBillPdf.cash-listing-pdf',
+                                        [
+                                            'cashListingCardData'     => $cashListingCardData,
+                                            'cashListingAdvaceData'   => $cashListingAdvaceData,
+                                            'cashListingDeliveryData' => $cashListingDeliveryData,
+                                            'cashListingAtCreditData' => $cashListingAtCreditData,
+                                            'fromDate'                => $request->fromDate,
+                                            'toDate'                  => $request->toDate,
+                                        ]);
+            return $pdf->download('cash_listing_pdf.pdf');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' generateCashListingPdf() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    /**
+     *@method helps to generate card listing pdf 
+     */
+    public function generateCardListingPdf(Request $request)
+    {
+        try{
+            $request['fromDate']  = session('fromDate') ?? '';
+            $request['toDate']    = session('toDate') ?? ''; 
+            $cardListingOtherData = $this->billDashboard->cardListingOtherData();
+
+            $cardListingAdvaceData   = $this->billDashboard->cardListingAdvanceDataForPdf($request);
+            $cardListingDeliveryData = $this->billDashboard->cardListingDeliveryDataForPdf($request);
+            $cardListingAtCreditData = $this->billDashboard->cardListingAtCreditDataForPdf($request);
+              
+            // Set DomPDF options as an array
+            Pdf::setOptions([
+                'isRemoteEnabled' => true,
+                'defaultFont' => 'DejaVu Sans', 
+            ]);
+            $pdf = Pdf::loadView('Admin.Reports.billing.dashboardBillPdf.card-listing-pdf',
+                                        [
+                                            'cardListingOtherData'     => $cardListingOtherData,
+                                            'cardListingAdvaceData'    => $cardListingAdvaceData,
+                                            'cardListingDeliveryData'  => $cardListingDeliveryData,
+                                            'cardListingAtCreditData'  => $cardListingAtCreditData,
+                                            'fromDate'                 => $request->fromDate,
+                                            'toDate'                   => $request->toDate,
+                                        ]);
+            return $pdf->download('card_listing_pdf.pdf');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' generateCardListingPdf() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }   
+    }
+    /**
+     * @method helps to generate credit bill listing pdf
+     */
+    public function generateUpiListingPdf(Request $request)
+    {
+        try{
+            $request['fromDate']        = session('fromDate') ?? '';
+            $request['toDate']          = session('toDate') ?? ''; 
+            $upiListingOtherData     = $this->billDashboard->upiListingOtherData();   
+            $upiListingAdvaceData    = $this->billDashboard->upiListingAdvanceDataForPdf($request);
+            $upiListingDeliveryData  = $this->billDashboard->upiListingOfPaymentAtDelivery($request);
+            $upiListingOfCreditBill  = $this->billDashboard->upiListingOfPaymentAtCreditBill($request);
+            // Set DomPDF options as an array
+            Pdf::setOptions([
+                'isRemoteEnabled' => true,
+                'defaultFont' => 'DejaVu Sans', 
+            ]);
+            $pdf = Pdf::loadView('Admin.Reports.billing.dashboardBillPdf.upi-listing-pdf',
+                                        [
+                                            'upiListingOtherData'    => $upiListingOtherData,
+                                            'upiListingAdvaceData'   => $upiListingAdvaceData,
+                                            'upiListingDeliveryData' => $upiListingDeliveryData,
+                                            'upiListingOfCreditBill' => $upiListingOfCreditBill,
+                                            'fromDate'               => $request->fromDate,
+                                            'toDate'                 => $request->toDate,
+                                        ]);
+            return $pdf->download('upi_listing_pdf.pdf');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' generateCreditBillListingPdf() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
 }

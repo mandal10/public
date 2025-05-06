@@ -11,7 +11,7 @@
                         <th scope="col">Order ID(Fabric Selling)</th>
                         <th scope="col">Bill No.</th>
                         <th scope="col">Payment Type</th>
-                        <th scope="col">Delivery Amount</th>
+                        <th scope="col">Credit Bill Amount</th>
                     </tr>
                 </thead>
                 <tbody class="table_tbody"></tbody>

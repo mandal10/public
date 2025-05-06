@@ -257,7 +257,10 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('admin-upi-listing-credit-partial',[BillingReportController::class,'partialCreditUpiListing'])->name('admin-upi-listing-credit-partial');
 
     //pdf
-    Route::get('generate-bill-dashboard-pdf',[BillingDashboardController::class,'generateDashboardPdf'])->name('generate-bill-dashboard-pdf');
+    Route::get('generate-bill-dashboard-pdf',[BillingReportController::class,'generateDashboardPdf'])->name('generate-bill-dashboard-pdf');
+    Route::get('generate-cash-listing-pdf',[BillingReportController::class,'generateCashListingPdf'])->name('generate-cash-listing-pdf');
+    Route::get('generate-card-listing-pdf',[BillingReportController::class,'generateCardListingPdf'])->name('generate-card-listing-pdf');
+    Route::get('generate-upi-listing-pdf',[BillingReportController::class,'generateUpiListingPdf'])->name('generate-upi-listing-pdf');
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(function () {

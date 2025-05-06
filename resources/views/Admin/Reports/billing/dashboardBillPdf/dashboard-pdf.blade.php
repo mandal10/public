@@ -1,253 +1,211 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <title>Billing Report Template</title>
-   
-  </head>
-  <body>
-    <table
-      cellpadding="0"
-      cellspacing="0"
-      width="700px"
-      align="center"
-      style="
-        font-family: 'DejaVu Sans', sans-serif;
-        font-style: 14px;
-        border: 1px solid #eeeeee;
-        padding: 15px;
-        border-bottom: 0;
-      "
-    >
-      <tr>
-        <td colspan="3" style="text-align: center">
-          <img
-            class="logo"
-            src="{{public_path('assets/images/logo.png')}}"
-            alt="Website Logo"
-            style="width: 120px; height: 90px"
-          />
-        </td>
-      </tr>
-      <tr>
-        <td colspan="2" style="padding-bottom: 20px;">
-          <p style="margin-bottom: 8px;"><strong style="border-bottom: 3px solid #d6b882; padding-bottom: 4px;">Billing Report</strong></p>
-          <!-- <div
-            style="
-              background-color: #d6b882;
-              height: 3px;
-              width: 80px;
-              margin-bottom: 20px;
-              border-radius: 4px;
-            "
-          ></div> -->
-        </td>
-        <td>
-          <p>Date : <span>24-04-2025</span></p>
-        </td>
-      </tr>
-      <tr style="padding-top: 15px;">
-        <td
-          colspan="1"
-          style="
-            background-color: #eaf0ff;
-            padding-left: 10px;
-            width: 33.3%;
-            border-radius: 5px;
-            border: 1px solid #cecece;
-          "
-        >
-          <table>
-            <tr>
-              <td>
-                <img
-                  src="{{public_path('assets/images/money.svg')}}"
-                  alt="Cash Icon"
-                />
-              </td>
-              <td style="padding-left: 10px; padding-top: 10px; ">
-                <p style="margin-bottom: 10px; margin-top: 0px">Cash</p>
-                <p style="margin-bottom: 5px; margin-top: 5px"> <span>₹</span> 1000</p>
-              </td>
-            </tr>
-          </table>
-        </td>
-        <td
-          colspan="1"
-          style="
-            background-color: #fff3dd;
-            padding-left: 10px;
-            width: 33.3%;
-            border-radius: 5px;
-            border: 1px solid #cecece;
-          "
-        >
-          <table>
-            <tr>
-              <td>
-                <img
-                  src="{{public_path('assets/images/card.svg')}}"
-                  alt="Cash Icon"
-                />
-              </td>
-              <td style="padding-left: 10px; padding-top: 10px">
-                <p style="margin-bottom: 10px; margin-top: 0px">Card</p>
-                <p style="margin-bottom: 5px; margin-top: 5px"><span>₹</span> 1000</p>
-              </td>
-            </tr>
-          </table>
-        </td>
-        <td
-          colspan="1"
-          style="
-            background-color: #ecffe5;
-            padding-left: 10px;
-            width: 33.3%;
-            border-radius: 5px;
-            border: 1px solid #cecece;
-           
-          "
-        >
-          <table>
-            <tr>
-              <td>
-                <img
-                  src="{{public_path('assets/images/upi.svg')}}"
-                  alt="Cash Icon"
-                />
-              </td>
-              <td style="padding-left: 10px; padding-top: 10px">
-                <p style="margin-bottom: 10px; margin-top: 0px">UPI</p>
-                <p style="margin-bottom: 5px; margin-top: 5px"> <span>₹</span> 1000</p>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-      <tr>
-        <td colspan="3" style="padding-bottom: 20px;">
-          <p style="margin-bottom: 8px"><strong style="border-bottom: 3px solid #d6b882; padding-bottom: 4px;">Payment Summary</strong></p>
-        </td>
-      </tr>
-      <tr>
-        <td
-          colspan="1"
-          style="
-            background-color: #ecffe5;
-            padding-left: 10px;
-            width: 33.3%;
-            border-radius: 5px;
-            border: 1px solid #cecece;
-          "
-        >
-          <table>
-            <tr>
-              <td>
-                <img
-                  src="{{public_path('assets/images/total-credit.svg')}}"
-                  alt="Cash Icon"
-                />
-              </td>
-              <td style="padding-left: 10px; padding-top: 10px">
-                <p style="margin-bottom: 10px; margin-top: 0px">Total Credit</p>
-                <p style="margin-bottom: 5px; margin-top: 5px"> <span>₹</span> 1000</p>
-              </td>
-            </tr>
-          </table>
-        </td>
-        <td
-          colspan="1"
-          style="
-            background-color: #eaf0ff;
-            padding-left: 10px;
-            width: 33.3%;
-            border-radius: 5px;
-            border: 1px solid #cecece;
-          "
-        >
-          <table>
-            <tr>
-              <td>
-                <img
-                  src="{{public_path('assets/images/total-expense.svg')}}"
-                  alt="Cash Icon"
-                />
-              </td>
-              <td style="padding-left: 10px; padding-top: 10px">
-                <p style="margin-bottom: 10px; margin-top: 0px">Total Expense</p>
-                <p style="margin-bottom: 5px; margin-top: 5px"> <span>₹</span> 1000</p>
-              </td>
-            </tr>
-          </table>
-        </td>
-        <td
-          colspan="1"
-          style="
-            background-color: #fff3dd;
-            padding-left: 10px;
-            width: 33.3%;
-            border-radius: 5px;
-            border: 1px solid #cecece;
-          "
-        >
-          <table>
-            <tr>
-              <td>
-                <img
-                  src="{{public_path('assets/images/total-closing.svg')}}"
-                  alt="Cash Icon"
-                />
-              </td>
-              <td style="padding-left: 10px; padding-top: 10px">
-                <p style="margin-bottom: 10px; margin-top: 0px">Total Closing Balance  </p>
-                <p style="margin-bottom: 5px; margin-top: 5px"> <span>₹</span> 1000</p>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-      <tr>
-        <td colspan="3">
-          <p style="margin-bottom: 8px"><strong style="border-bottom: 3px solid #d6b882; padding-bottom: 4px;">Petty Cash</strong></p>
-        </td>
-      </tr>
-      <tr>
-        <table
-          cellpadding="1"
-          cellspacing="0"
-          width="700px"
-          align="center"
-          style="
-            font-family: 'DejaVu Sans', sans-serif;
-            font-style: 14px;
+    <style>
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            font-size: 14px;
+            margin: 0;
+            padding: 0;
+        }
+        .main-table {
+            width: 700px;
+            margin: 0 auto;
             border: 1px solid #eeeeee;
+            border-collapse: collapse;
+        }
+        .main-table td, .main-table th {
             padding: 15px;
-            border-top: 0;
-            padding-top: 0;
-          "
-        >
-          <tr style="text-align: left;">
-            <th style="border: 1px solid #000; padding: 8px;border-bottom: 0;border-right: 0;">#S.NO.</th>
-            <th style="border: 1px solid #000; padding: 8px;border-bottom: 0;border-right: 0;">Amount</th>
-            <th style="border: 1px solid #000; padding: 8px;border-bottom: 0;border-right: 0;">Payment Type</th>
-            <th style="border: 1px solid #000; padding: 8px;border-bottom: 0;">Remark</th>
-          </tr>
-          <tr>
-            <td style="border: 1px solid #000; padding: 8px;border-bottom: 0;border-right: 0;">1</td>
-            <td style="border: 1px solid #000; padding: 8px;border-bottom: 0;border-right: 0;"> <span>₹</span> 500</td>
-            <td style="border: 1px solid #000; padding: 8px;border-bottom: 0;border-right: 0;">Cash</td>
-            <td style="border: 1px solid #000; padding: 8px;border-bottom: 0;">Gurmeet</td>
-          </tr>
-          <tr>
-            <td style="border: 1px solid #000; padding: 8px;border-right: 0;">2</td>
-            <td style="border: 1px solid #000; padding: 8px;border-right: 0;"> <span>₹</span> 1000</td>
-            <td style="border: 1px solid #000; padding: 8px;border-right: 0;">Cash</td>
-            <td style="border: 1px solid #000; padding: 8px;">Navneet</td>
-          </tr>
-        </table>
-      </tr>
+        }
+        .section-title {
+            margin-bottom: 8px;
+        }
+        .section-title strong {
+            border-bottom: 3px solid #d6b882;
+            padding-bottom: 4px;
+        }
+        .payment-box {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #cecece;
+            width: 33.3%;
+        }
+        .cash-bg {
+            background-color: #eaf0ff;
+        }
+        .card-bg {
+            background-color: #fff3dd;
+        }
+        .upi-bg {
+            background-color: #ecffe5;
+        }
+        .inner-table {
+            width: 100%;
+        }
+        .inner-table img {
+            width: 30px;
+            height: 30px;
+        }
+        .inner-table td {
+            vertical-align: middle;
+            padding: 0;
+        }
+        .petty-cash-table {
+            width: 700px;
+            margin: 0 auto;
+            border: 1px solid #eeeeee;
+            border-collapse: collapse;
+        }
+        .petty-cash-table th, .petty-cash-table td {
+            border: 1px solid #000;
+            padding: 8px;
+            text-align: left;
+        }
+        .logo {
+            width: 120px;
+            height: 90px;
+        }
+        .text-left {
+            text-align: left;
+        }
+        .text-center {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <table class="main-table">
+        <tr>
+            <td colspan="3" class="text-center">
+                <img class="logo" src="{{ public_path('assets/images/logo.png') }}" alt="Website Logo"/>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="1" style="padding-bottom: 20px;">
+                <p class="section-title"><strong>Billing Report</strong></p>
+            </td>
+            <td>
+                <p>From Date: <span>{{ isset($dashboardData) ? date('d-m-Y',strtotime($dashboardData['fromDate'])) : '' }}</span></p>
+            </td>
+            <td>
+                <p>To Date: <span>{{ isset($dashboardData) ? date('d-m-Y',strtotime($dashboardData['toDate'])) : '' }}</span></p>
+            </td>
+        </tr>
+        <tr>
+            <td class="payment-box cash-bg">
+                <table class="inner-table">
+                    <tr>
+                        <td>
+                            <img src="{{ public_path('assets/images/cash-money.png') }}" alt="Cash Icon"/>
+                        </td>
+                        <td style="padding-left: 10px;">
+                            <p style="margin: 0 0 10px 0;">Cash</p>
+                            <p style="margin: 5px 0;"><span>₹</span>{{ isset($dashboardData) ? $dashboardData['cashPayment'] : 0 }}</p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+            <td class="payment-box card-bg">
+                <table class="inner-table">
+                    <tr>
+                        <td>
+                            <img src="{{ public_path('assets/images/card.png') }}" alt="Card Icon"/>
+                        </td>
+                        <td style="padding-left: 10px;">
+                            <p style="margin: 0 0 10px 0;">Card</p>
+                            <p style="margin: 5px 0;"><span>₹</span>{{ isset($dashboardData) ? $dashboardData['cardPayment'] : 0 }}</p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+            <td class="payment-box upi-bg">
+                <table class="inner-table">
+                    <tr>
+                        <td>
+                            <img src="{{ public_path('assets/images/upi.svg') }}" alt="UPI Icon"/>
+                        </td>
+                        <td style="padding-left: 10px;">
+                            <p style="margin: 0 0 10px 0;">UPI</p>
+                            <p style="margin: 5px 0;"><span>₹</span>{{ isset($dashboardData) ? $dashboardData['upiPayment'] : 0 }}</p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="3" style="padding-bottom: 20px;">
+                <p class="section-title"><strong>Payment Summary</strong></p>
+            </td>
+        </tr>
+        <tr>
+            <td class="payment-box upi-bg">
+                <table class="inner-table">
+                    <tr>
+                        <td>
+                            <img src="{{ public_path('assets/images/total-credit.png') }}" alt="Total Credit Icon"/>
+                        </td>
+                        <td style="padding-left: 10px;">
+                            <p style="margin: 0 0 10px 0;">Total Credit</p>
+                            <p style="margin: 5px 0;"><span>₹</span>{{ isset($dashboardData) ? ($dashboardData['cashPayment'] + $dashboardData['upiPayment'] + $dashboardData['cardPayment']) : 0 }}</p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+            <td class="payment-box cash-bg">
+                <table class="inner-table">
+                    <tr>
+                        <td>
+                            <img src="{{ public_path('assets/images/total-expense.png') }}" alt="Total Expense Icon"/>
+                        </td>
+                        <td style="padding-left: 10px;">
+                            <p style="margin: 0 0 10px 0;">Total Expense</p>
+                            <p style="margin: 5px 0;"><span>₹</span>{{ isset($dashboardData) ? $dashboardData['totalExpenses'] : 0 }}</p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+            <td class="payment-box card-bg">
+                <table class="inner-table">
+                    <tr>
+                        <td>
+                            <img src="{{ public_path('assets/images/total-closing.png') }}" alt="Total Closing Icon"/>
+                        </td>
+                        <td style="padding-left: 10px;">
+                            <p style="margin: 0 0 10px 0;">Total Closing Balance</p>
+                            <p style="margin: 5px 0;"><span>₹</span>{{ isset($dashboardData) ? $dashboardData['totalClosingBalance'] : 0 }}</p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="3">
+                <p class="section-title"><strong>Petty Cash</strong></p>
+            </td>
+        </tr>
     </table>
-  </body>
+
+    <table class="petty-cash-table">
+        <tr>
+            <th>#S.NO.</th>
+            <th>Amount</th>
+            <th>Payment Type</th>
+            <th>Remark</th>
+        </tr>
+        @if(isset($dashboardData['pettyCashLists']) && count($dashboardData['pettyCashLists']) > 0)
+            @foreach($dashboardData['pettyCashLists'] as $pettyData)
+                <tr>
+                    <td>{{ $loop->iteration }}</td>
+                    <td><span>₹</span>{{ $pettyData->amount }}</td>
+                    <td>{{ $pettyData->payment_type }}</td>
+                    <td>{{ $pettyData->remark }}</td>
+                </tr>
+            @endforeach
+            @else
+            <tr><td style="text-align: center !important" colspan="4">No Data Available</td></tr>
+        @endif
+    </table>
+</body>
 </html>
- 

@@ -655,7 +655,7 @@ class BillDashboard
                                 ->editColumn('order_id',function($row){
                                     return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
                                 })
-                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
+                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type','payment_type'])
                                ->make(true);
                 return $upiListing;
             }
@@ -702,17 +702,17 @@ class BillDashboard
                                     return "Upi";
                                 })
                                 ->editColumn('amount_with_payment_type',function($row){
-                                     if($row->amount_with_payment_type)
+                                     if(isset($row->amount_with_payment_type))
                                      {
                                         $amountWithType = json_decode($row->amount_with_payment_type,true);
-                                        $upiAmount = isset($amountWithType) && sizeof($amountWithType) > 0 ?  $amountWithType['upi'] : 0;
+                                        $upiAmount = isset($amountWithType) && count($amountWithType) > 0 ?  $amountWithType['upi'] : 0;
                                       }
                                       return " ₹".$upiAmount;
                                 })
                                 ->editColumn('order_id',function($row){
                                     return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
                                 })
-                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
+                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type','payment_type'])
                                ->make(true);
                 return $upiListing;
             }
@@ -730,7 +730,7 @@ class BillDashboard
     public function upiPartialCreditData($request)
     {
         try{
-            $paymentType =  2; //for card
+            $paymentType =  3; //for upi
             $creditUpiData       = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',3)
                                                                                                                              ->whereJsonContains('payment_type',$paymentType);
             $fromDate           = session('fromDate');
@@ -760,15 +760,17 @@ class BillDashboard
                                 ->editColumn('amount_with_payment_type',function($row){
                                      if($row->amount_with_payment_type)
                                      {
+
                                         $amountWithType = json_decode($row->amount_with_payment_type,true);
                                         $upiAmount = isset($amountWithType) && sizeof($amountWithType) > 0 ?  $amountWithType['upi'] : 0;
                                       }
                                       return " ₹".$upiAmount;
                                 })
+                              
                                 ->editColumn('order_id',function($row){
                                     return isset($row->order_id) && isset($row->getOrder) ? $row->getOrder->order_no :  '---';
                                 })
-                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type'])
+                                ->rawColumns(['name','customer_id','fabric_selling_order_id','order_id','amount_with_payment_type','payment_type'])
                                ->make(true);
                 return $upiListing;
             }
@@ -836,6 +838,8 @@ class BillDashboard
         }
     }
 
+
+
     #For pdf generating 
    public function getBillDashboardDataForPdf($request)
    {
@@ -890,37 +894,17 @@ class BillDashboard
         $totalCredit = isset($cashPayment) && isset($cardPayment) && isset($upiPayment)? $cashPayment + $upiPayment + $cardPayment : 0;
         $totalClosingBalance = isset($totalCredit) && isset($totalExpenses) ? $totalCredit - $totalExpenses : 0;
         
-    //    if($request->ajax())
-    //    {
-    //         $pettyData = DataTables::of($pettyCashLists)
-    //         ->editColumn('amount',function($row){
-    //             return " ₹".number_format($row->amount,2);
-    //         })
-    //         ->editColumn('payment_type',function($row){
-    //             return str()->ucfirst($row->payment_type)=='Upi'? strtoupper($row->payment_type) : str()->ucfirst($row->payment_type);
-    //         })
-    //         ->addColumn('action',function($row){
-    //             return '<div class="table_view_icon">
-    //                             <a title="Edit" onclick="getPettyCash(\''.$row->slug.'\')">
-    //                                 <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
-    //                             </a>
-    //                         </div>
-    //                     ';
-    //         })
-    //         ->with(['cashPayment' => $cashPayment,'cardPayment' => $cardPayment,'upiPayment' => $upiPayment,'totalCredit' => $totalCredit,'totalExpenses' => isset($totalExpenses) ? $totalExpenses : 0,'totalClosingBalance' => isset($totalClosingBalance) ? $totalClosingBalance : 0])
-    //         ->rawColumns(['amount','payment_type','action'])
-    //         ->make(true);
-    //         return $pettyData;
-    //    }
-        $data = [
-            'cardPayment'         => $cardPayment,
-            'cashPayment'         => $cashPayment,
-            'upiPayment'          => $upiPayment,
-            'totalExpenses'       => $totalExpenses,
-            'totalClosingBalance' => $totalClosingBalance,
-            'pettyCashLists'      => $pettyCashLists
-        ];
-        return $data;
+            $data = [
+                'cardPayment'         => $cardPayment,
+                'cashPayment'         => $cashPayment,
+                'upiPayment'          => $upiPayment,
+                'totalExpenses'       => $totalExpenses,
+                'totalClosingBalance' => $totalClosingBalance,
+                'pettyCashLists'      => $pettyCashLists->get(),
+                'fromDate'            => $request->fromDate,
+                'toDate'              => $request->toDate
+            ];
+            return $data;
         }
         catch(\Throwable $e)
         {
@@ -932,5 +916,276 @@ class BillDashboard
             return redirect()->back()->with($notification);
         }
    }
+
+   /**
+    * @method helps to get cashListingAdvanceData data for pdf
+    */
+    public function cashListingAdvanceDataForPdf($request)
+    {
+        try{
+        $paymentType= 1;  //for cash
+        $advanceCashData       = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',1)
+                                                                                                                         ->whereJsonContains('payment_type',$paymentType);
+
+        $fromDate = session('fromDate');
+        $toDate   = session('toDate');
+       
+        if(isset($fromDate) && isset($toDate))
+        {
+            $advanceCashData = $advanceCashData->whereDate('created_at','>=',$fromDate)
+                                               ->whereDate('created_at','<=',$toDate);
+        }else{
+            $advanceCashData = $advanceCashData->whereDate('created_at',now());
+        }
+        return $advanceCashData->get();
+     }catch(\Throwable $e)
+     {
+        $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' cashListingAdvanceDataForPdf() function','MFD_Web');
+        $notification = [
+            'message'    => 'An error occurred. Please try again later.',
+            'alert-type' => 'error'
+        ];
+        return redirect()->back()->with($notification);
+     }
+    }
+
+    /**
+     * @method helps to get cash listing data at delivery 
+     */
+    public function cashListingDeliveryDataForPdf($request)
+    {
+        try{
+            $paymentType =  1; //for cash
+            $deliveryCashData   = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',2)
+                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
+            $fromDate           = session('fromDate');
+            $toDate             = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                $deliveryCashData = $deliveryCashData->whereDate('created_at','>=',$fromDate)
+                                        ->whereDate('created_at','<=',$toDate);
+            }else{
+                $deliveryCashData = $deliveryCashData->whereDate('created_at',now());
+            }
+            return $deliveryCashData->get();
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' cashListingDeliveryDataForPdf() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    /**
+     * @method helps to get cash listing data At credit payment
+     */
+    public function cashListingAtCreditDataForPdf($request)
+    {
+        try{
+            $paymentType        =  1; //for cash
+            $creditBillCashData   = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',3)
+                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
+            $fromDate           = session('fromDate');
+            $toDate             = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                $creditBillCashData = $creditBillCashData->whereDate('created_at','>=',$fromDate)
+                                        ->whereDate('created_at','<=',$toDate);
+            }else{
+                $creditBillCashData = $creditBillCashData->whereDate('created_at',now());
+            }
+            return $creditBillCashData->get();
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' cashListingAtCreditDataForPdf() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    #Card Listing function for pdf generation
+    /**
+     * @method helps to get using card at advance payment data 
+     */
+    public function cardListingAdvanceDataForPdf($request)
+    {
+        try{
+            $paymentType        = 2;  //for card
+            $advanceCardData    = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',1)
+                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
+  
+            $fromDate           = session('fromDate');
+            $toDate             = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                  $advanceCardData = $advanceCardData->whereDate('created_at','>=',$fromDate)
+                                              ->whereDate('created_at','<=',$toDate);
+            }else{
+                  $advanceCardData = $advanceCardData->whereDate('created_at',now());
+            }
+            return $advanceCardData->get();
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' cardListingAdvanceDataForPdf() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+     /**
+     * @method helps to get using card at delivery payment data 
+     */
+    public function cardListingDeliveryDataForPdf($request)
+    {
+        try{
+            $paymentType =  2; //for card
+            $deliveryCardData       = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',2)
+                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
+            $fromDate           = session('fromDate');
+            $toDate             = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                $deliveryCardData = $deliveryCardData->whereDate('created_at','>=',$fromDate)
+                                            ->whereDate('created_at','<=',$toDate);
+            }else{
+               return $deliveryCardData->get();
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' cardListingDeliveryDataForPdf() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+     /**
+     * @method helps to get using card at credit payment data 
+     */
+    public function cardListingAtCreditDataForPdf($request)
+    {
+        try{
+            $paymentType       =  2; //for card
+            $creditCardData    = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',3)
+                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
+            $fromDate           = session('fromDate');
+            $toDate             = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                $creditCardData = $creditCardData->whereDate('created_at','>=',$fromDate)
+                                            ->whereDate('created_at','<=',$toDate);
+            }else{
+                $creditCardData = $creditCardData->whereDate('created_at',now());
+            }
+            return $creditCardData->get();
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' cardListingAtCreditDataForPdf() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    #Upi Listing all function for generating pdf
+    
+    /**
+     * @method helps to get upi payment listing at advance customer payment 
+     */
+    public function upiListingAdvanceDataForPdf($request)
+    {
+        try{
+            $paymentType       = 3;  //for upi
+            $advanceUpiData    = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',1)
+                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
+            $fromDate           = session('fromDate');
+            $toDate             = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                $advanceUpiData = $advanceUpiData->whereDate('created_at','>=',$fromDate)
+                                            ->whereDate('created_at','<=',$toDate);
+            }else{
+                $advanceUpiData = $advanceUpiData->whereDate('created_at',now());
+            }
+            return $advanceUpiData->get();
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' upiListingAdvanceDataForPdf() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    /**
+     * @method helps to get upi payment listing at delivery 
+     */
+    public function upiListingOfPaymentAtDelivery($request)
+    {
+        try{
+            $paymentType        =  3; //for upi
+            $deliveryUpiData    = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',2)
+                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
+            $fromDate           = session('fromDate');
+            $toDate             = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                $deliveryUpiData = $deliveryUpiData->whereDate('created_at','>=',$fromDate)
+                                            ->whereDate('created_at','<=',$toDate);
+            }else{
+                $deliveryUpiData = $deliveryUpiData->whereDate('created_at',now());
+            }
+            return $deliveryUpiData->get();
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' upiListingOfPaymentAtDelivery() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    /**
+     * @method helps to get upi Listing of payments at Credit Bill pay
+     */
+    public function upiListingOfPaymentAtCreditBill($request)
+    {
+        try{
+            $paymentType =  3; //for upi
+            $creditUpiData       = $this->payment->with('customer','getOrder:order_no,id','fabricSellingOrder:order_no,id')->where('payment_category_status',3)
+                                                                                                                             ->whereJsonContains('payment_type',$paymentType);
+            $fromDate           = session('fromDate');
+            $toDate             = session('toDate');
+            if(isset($fromDate) && isset($toDate))
+            {
+                $creditUpiData = $creditUpiData->whereDate('created_at','>=',$fromDate)
+                                            ->whereDate('created_at','<=',$toDate);
+            }else{
+                $creditUpiData = $creditUpiData->whereDate('created_at',now());
+            } 
+            return $creditUpiData->get();
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' upiListingOfPaymentAtCreditBill() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification); 
+        }
+    } 
 
 }
