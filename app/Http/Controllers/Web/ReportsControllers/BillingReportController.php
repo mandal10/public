@@ -91,7 +91,7 @@ class BillingReportController extends Controller
             if($request->ajax())
             {
                $customers =  DataTables::of($allCustomer)
-                                ->editColumn('due_amount',function($row){
+                                ->addColumn('due_amount',function($row){
                                     return " ₹".((int)$row->total_payment - (int)$row->t_paid_amount) ?? 0;
                                 })
                                 ->addColumn('action',function($row){

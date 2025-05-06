@@ -37,7 +37,7 @@
 
                         <div class="table_main_section">
                             <div class="row">
-                                <div class="col-md-12">
+                                <div class="col-md-12 set_mg">
                                     <div class="table-responsive">
                                         <table class="table data-table">
                                             <thead class="table_thead">
@@ -81,9 +81,10 @@
                "ordering": false,
                "stateSave": true,
                "bLengthChange": true,
-               "searching": false, 
+               "searching": true, 
                "info": true,
                "language": {
+                   "searchPlaceholder": "Search Customer",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
@@ -101,16 +102,20 @@
                       }
                    },
                    {
-                       "data": "name"
+                       "data": "name",
+                       "name" : 'name'
                    },
                    {
-                       "data": "customer_id"
+                       "data": "customer_id",
+                       "name" : "customer_id"
                    },
                    {
-                       "data": "contact"
+                       "data": "contact",
+                       "name" : "contact"
                    },
                    {
-                       "data": "due_amount"
+                       "data": "due_amount",
+                       "name" : "getPayments.paid_amount"
                    },
                    {
                        "data" : "action"
@@ -120,17 +125,29 @@
                 dom: 'lBfrtip',
                 buttons: [{
                     extend: 'pdf',
-                    title: 'Billing Report',
-                    filename: 'Billing'
+                    title: 'Credit Outstanding',
+                    filename: 'credit_outstanding',
+                    exportOptions: {
+                      columns: [ 0, 1, 2, 3, 4],
+                    },
                 }, {
                     extend: 'excel',
-                    title: 'Billing Report',
-                    filename: 'Billing'
+                    title: 'Credit Outstanding',
+                    filename: 'credit_outstanding',
+                    exportOptions: {
+                      columns: [ 0, 1, 2, 3, 4],
+                    },
                 }, {
                     extend: 'csv',
-                    filename: 'Billing'
+                    title: 'Credit Outstanding',
+                    filename: 'credit_outstanding',
+                    exportOptions: {
+                      columns: [ 0, 1, 2, 3, 4],
+                    },
                 }],
            });
         });
    </script>
+
+
 @endsection
