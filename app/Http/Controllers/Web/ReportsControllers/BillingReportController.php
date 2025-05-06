@@ -77,8 +77,9 @@ class BillingReportController extends Controller
     public function CreditOutstanding(Request $request)
     {
         try{
-            $allCustomer = $this->customer->with('getPayments','orders')
+            $allCustomer = $this->customer->with('getPayments','orders','fabricOrders')
                                           ->withSum('orders as total_payment','total_payment')
+                                          ->withSum('fabricOrders as f_tot_amount','total_amount')
                                           ->withSum('getPayments as t_paid_amount','paid_amount')
                                           ->orderBy('created_at','DESC');
 
@@ -88,11 +89,12 @@ class BillingReportController extends Controller
                                            ->whereDate('created_at','<=',$request->toDate);
             }
 
+
             if($request->ajax())
             {
                $customers =  DataTables::of($allCustomer)
                                 ->addColumn('due_amount',function($row){
-                                    return " ₹".((int)$row->total_payment - (int)$row->t_paid_amount) ?? 0;
+                                    return " ₹".number_format((((int)$row->total_payment + (int)$row->f_tot_amount) - (int)$row->t_paid_amount),2) ?? 0;
                                 })
                                 ->addColumn('action',function($row){
                                     return    '<div class="table_view_icon">

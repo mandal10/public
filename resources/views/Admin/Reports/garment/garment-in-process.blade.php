@@ -117,8 +117,8 @@
                     orderable: true 
                 },
                 {
-                    data: "customer_id",
-                    name : "customer.customer_id",
+                    data: "customerId",
+                    name : "ordersdetail.getCustomer.customer_id",
                     orderable: true 
                 },
                 {
@@ -128,7 +128,7 @@
                 },
                 {
                     data: "customer_name",
-                    name : "customer.name",
+                    name : "ordersdetail.getCustomer.name",
                     orderable: false
                 },
                 {
