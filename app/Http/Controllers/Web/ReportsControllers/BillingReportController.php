@@ -114,7 +114,7 @@ class BillingReportController extends Controller
                                 ->make(true);
                return $customers;
             }
-            return view('Admin.Reports.billing.credit-outstanding');
+            return view('Admin.Reports.billing.creditOutstanding.credit-outstanding');
         }catch(\Throwable $e){
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CreditOutstanding() function','MFD_Web');
             $notification = [
@@ -176,23 +176,26 @@ class BillingReportController extends Controller
                 $orders = $orders->whereDate('created_at','>=',$request->fromDate)
                                        ->whereDate('created_at','<=',$request->toDate);
             }
-            if($request->ajax())
+            if($request->ajax()) 
             {
                $orderInfo =  DataTables::of($orders)
-                                        ->editColumn('due_amount',function($row){
+                                        ->addColumn('due_amount',function($row){
                                             return  " ₹".((int)$row->total_payment - (int)$row->t_paid_amount) ?? 0;
+                                        })
+                                        ->editColumn('created_at',function($row){
+                                            return date('Y-m-d',strtotime($row->created_at));
                                         })
                                         ->editColumn('total_payment',function($row){
                                             return  " ₹".$row->total_payment;
                                         })
-                                        ->editColumn('salesman',function($row){
+                                        ->addColumn('salesman',function($row){
                                             return isset($row->salesman) ? $row->salesman->name : '---';
                                         })
-                                        ->rawColumns(['salesman','due_amount','salesman'])
+                                        ->rawColumns(['salesman','due_amount','salesman','created_at'])
                                         ->make(true);
                return $orderInfo;
             }
-            return view('Admin.Reports.billing.credit-outstanding-details')->with(['backUrl' => $backUrl]);
+            return view('Admin.Reports.billing.creditOutstanding.credit-outstanding-details')->with(['backUrl' => $backUrl]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CreditOutstandingDetails() function','MFD_Web');
@@ -231,16 +234,16 @@ class BillingReportController extends Controller
             if($request->ajax())
             {
                $orderInfo =  DataTables::of($fabricSellingOrders)
-                                        ->editColumn('due_amount',function($row){
+                                        ->addColumn('due_amount',function($row){
                                             return  " ₹".((int)$row->total_amount - (int)$row->t_paid_amount) ?? 0;
                                         })
-                                        ->editColumn('total_payment',function($row){
+                                        ->editColumn('total_amount',function($row){
                                             return  " ₹".$row->total_amount;
                                         })
                                         ->editColumn('created_at',function($row){
                                             return date('Y-m-d',strtotime($row->created_at));
                                         })
-                                        ->editColumn('salesman',function($row){
+                                        ->addColumn('salesman',function($row){
                                             return isset($row->getSalesman) ? $row->getSalesman->name : '---';
                                         })
                                         ->rawColumns(['salesman','due_amount','salesman','created_at'])

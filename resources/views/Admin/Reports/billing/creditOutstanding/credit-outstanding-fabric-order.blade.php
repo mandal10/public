@@ -38,9 +38,10 @@
            "ordering": false,
            "stateSave": true,
            "bLengthChange": true,
-           "searching": false, 
+           "searching": true, 
            "info": true,
            "language": {
+            "searchPlaceholder": "Search",
                "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
            },
            ajax: {
@@ -64,7 +65,7 @@
                    "data" : "total_item"
                },
                {
-                   "data": "total_payment"
+                   "data": "total_amount"
                },
                {
                    "data": "due_amount"
@@ -73,7 +74,8 @@
                    "data" : "created_at"
                },
                {
-                   "data": "salesman"
+                   "data": "salesman",
+                   "name" : "getSalesman.name"
                }
            ],  
             dom: 'lBfrtip',
