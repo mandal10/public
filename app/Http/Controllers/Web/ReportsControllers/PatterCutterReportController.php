@@ -78,8 +78,17 @@ class PatterCutterReportController extends Controller
                 ];
                 return redirect()->back()->with($notification);
             }
-             $itemIds              = isset($patternCutter) ? $patternCutter->getOrderDetail->pluck('id')->toArray() : [];
-             $totalCompleteArticle = isset($itemIds) && !empty($itemIds) ?  $this->orderItemStatus->with('item.getGarments')->whereIn('item_id',$itemIds)->whereNot('pattern_cutter_status',4) : [];
+             $itemIds  = isset($patternCutter) ? $patternCutter->getOrderDetail->pluck('id')->toArray() : [];
+             $fromDate = session('fromDate');  
+             $toDate   = session('toDate');
+             $query    = isset($itemIds) && !empty($itemIds) ?  $this->orderItemStatus->with('item.getGarments')->whereIn('item_id',$itemIds)->whereNot('pattern_cutter_status',4) : [];
+             if(isset($fromDate) && isset($toDate))
+             {
+                $query = $query->whereNotNull('pattern_cutter_received_date')
+                                ->whereDate('pattern_cutter_received_date', '>=', $fromDate)
+                                ->whereDate('pattern_cutter_received_date', '<=', $toDate);
+             }
+             $totalCompleteArticle = $query;
              if($request->ajax())
              {
                $garmentDetail = DataTables::of($totalCompleteArticle)
@@ -126,8 +135,17 @@ class PatterCutterReportController extends Controller
                 ];
                 return redirect()->back()->with($notification);
             }
-             $itemIds              = isset($patternCutter) ? $patternCutter->getOrderDetail->pluck('id')->toArray() : [];
-             $totalCompleteArticle = isset($itemIds) && !empty($itemIds) ?  $this->orderItemStatus->with('item.getGarments')->whereIn('item_id',$itemIds)->where('pattern_cutter_status',4) : [];
+             $itemIds = isset($patternCutter) ? $patternCutter->getOrderDetail->pluck('id')->toArray() : [];
+             $query   = isset($itemIds) && !empty($itemIds) ?  $this->orderItemStatus->with('item.getGarments')->whereIn('item_id',$itemIds)->where('pattern_cutter_status',4) : [];
+             $fromDate = session('fromDate');  
+             $toDate   = session('toDate');
+             if(isset($fromDate) && isset($toDate))
+             {
+                $query = $query->whereNotNull('pattern_cutter_received_date')
+                                ->whereDate('pattern_cutter_received_date', '>=', $fromDate)
+                                ->whereDate('pattern_cutter_received_date', '<=', $toDate);
+             }
+             $totalCompleteArticle = $query;
              if($request->ajax())
              {
                $garmentDetail = DataTables::of($totalCompleteArticle)
@@ -166,7 +184,7 @@ class PatterCutterReportController extends Controller
     public function pendingViewTable(Request $request)
     {
         try{
-            $patternCutterRoleId   =  $this->role->whereRaw('LOWER(name) = ?', ['Pattern cutter'])->value('id');
+            $patternCutterRoleId   =  $this->getPatternCutterRoleId();
             if(!$patternCutterRoleId)
             {
                 $notification = [
@@ -175,14 +193,14 @@ class PatterCutterReportController extends Controller
                 ];
                 return redirect()->back()->with($notification);
             }
-            $allPatternCutterUsers =  $this->user->with('getOrderDetail:slug,mfid,artical_no,inventory_id,order_id,pattern_cutter_assign_to,id')->where('role_id',$patternCutterRoleId);
+            $allPatternCutterUsers = $this->getAllPatternCutters($patternCutterRoleId,$request);
             if($request->ajax())
             {
                 $completeArticles = DataTables::of($allPatternCutterUsers)
-                   ->addColumn('total_article',function($row){
+                   ->addColumn('total_article',function($row) use ($request){
                         $itemIds                  = isset($row->getOrderDetail) && !empty($row->getOrderDetail) ? $row->getOrderDetail->pluck('id')->toArray() : [];
-                        $totalPendingArticleCount = isset($itemIds) && !empty($itemIds) ?  $this->orderItemStatus->whereIn('item_id',$itemIds)->whereNot('pattern_cutter_status',4)->count() : 0;
-                            return $totalPendingArticleCount ?? 0;
+                        $totalCompleteArticleCount = $this->getCountOfItem($itemIds,$request,"pending");
+                        return $totalCompleteArticleCount ?? 0;
                    })
                    ->addColumn('action',function($row){
                         return    '<div class="table_view_icon">
@@ -218,7 +236,7 @@ class PatterCutterReportController extends Controller
     {
         try{
         
-            $patternCutterRoleId   =  $this->role->whereRaw('LOWER(name) = ?', ['Pattern cutter'])->value('id');
+            $patternCutterRoleId   =  $this->getPatternCutterRoleId();
             if(!$patternCutterRoleId)
             {
                 $notification = [
@@ -227,15 +245,19 @@ class PatterCutterReportController extends Controller
                 ];
                 return redirect()->back()->with($notification);
             }
-            $allPatternCutterUsers =  $this->user->with('getOrderDetail:slug,mfid,artical_no,inventory_id,order_id,pattern_cutter_assign_to,id')->where('role_id',$patternCutterRoleId);
+            $allPatternCutterUsers = $this->getAllPatternCutters($patternCutterRoleId,$request);
+          
             if($request->ajax())
             {
                 $completeArticles = DataTables::of($allPatternCutterUsers)
-                   ->addColumn('total_article',function($row){
-                        $itemIds                   = isset($row->getOrderDetail) && !empty($row->getOrderDetail) ? $row->getOrderDetail->pluck('id')->toArray() : [];
-                        $totalCompleteArticleCount = isset($itemIds) && !empty($itemIds) ?  $this->orderItemStatus->whereIn('item_id',$itemIds)->where('pattern_cutter_status',4)->count() : 0;
-                            return $totalCompleteArticleCount ?? 0;
-                   })
+                    ->addColumn('total_article', function($row) use ($request) {
+                        $itemIds = isset($row->getOrderDetail) && !empty($row->getOrderDetail)
+                            ? $row->getOrderDetail->pluck('id')->toArray()
+                            : [];
+                
+                        $totalCompleteArticleCount = $this->getCountOfItem($itemIds,$request,"complete");
+                        return $totalCompleteArticleCount ?? 0;
+                    })
                    ->addColumn('action',function($row){
                         return    '<div class="table_view_icon">
                                         <a class="view_icon_table" title="View"
@@ -288,5 +310,89 @@ class PatterCutterReportController extends Controller
          return redirect()->back()->with($notification);
         }
     }
+    
+    /**
+     * @method helps to get pattern cutter role id
+     */
+    public function getPatternCutterRoleId()
+    {
+        try{    
+          return  $this->role->whereRaw('LOWER(name) = ?', ['Pattern cutter'])->value('id');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller . ' in getPatternCutterRoleId()','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+           return redirect()->back()->with($notification);
+        }
+    }
 
+    /**
+     * @method helps to get all Pattern Cutter 
+     */
+    public function getAllPatternCutters($patternCutterRoleId,$request)
+    {
+        try{
+            $allPatternCutterUsers =  $this->user->with('getOrderDetail:slug,mfid,artical_no,inventory_id,order_id,pattern_cutter_assign_to,id','getOrderDetail.getOrderDetailStatus')->where('role_id',$patternCutterRoleId);
+            if(isset($request->fromDate) && isset($request->toDate))
+            {
+                session(['fromDate' => $request->fromDate ?? '']);
+                session(['toDate'   => $request->toDate ?? '']);
+                $allPatternCutterUsers = $allPatternCutterUsers->whereHas('getOrderDetail.getOrderDetailStatus')->with(['getOrderDetail.getOrderDetailStatus' => function($q2) use ($request)
+                {
+                    $q2->whereNotNull('pattern_cutter_received_date')
+                        ->whereDate('pattern_cutter_received_date','>=',$request->fromDate)
+                    ->whereDate('pattern_cutter_received_date','<=',$request->toDate);
+                }]);
+                return $allPatternCutterUsers;
+            }else{
+                session(['fromDate' => null]);
+                session(['toDate'   => null]);
+                return $allPatternCutterUsers;
+            }
+      
+     }catch(\Throwable $e)
+     {
+        $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller . ' in getAllPatternCutters()','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+           return redirect()->back()->with($notification);
+     }
+    }
+
+    /**
+     * @method helps to get Count of item over pattern cutter recieved date
+     */
+    public function getCountOfItem($itemIds,$request,$tab)
+    {
+        try{
+            $totalCompleteArticleCount = 0;
+            if (!empty($itemIds)) {
+                $query = $this->orderItemStatus->whereIn('item_id', $itemIds);
+                if($tab == "pending")
+                {
+                    $query = $query->whereNot('pattern_cutter_status', 4);
+                }
+                $query  = $query->where('pattern_cutter_status', 4);
+                if (isset($request->fromDate) && isset($request->toDate)) {
+                    $query = $query->whereNotNull('pattern_cutter_received_date')
+                        ->whereDate('pattern_cutter_received_date', '>=', $request->fromDate)
+                        ->whereDate('pattern_cutter_received_date', '<=', $request->toDate);
+                }
+                return $query->count() ?? $totalCompleteArticleCount;
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'.$e->getLine(). 'In.'.$this->controller . ' in getAllPatternCutters()','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+          return redirect()->back()->with($notification);
+        }
+    }
 }

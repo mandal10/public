@@ -12,7 +12,7 @@
                         </a>
                         <div class="heading_box">
                             <h1>{{isset($patternCutter) ? ucfirst($patternCutter->name) : '---'}} Pending Report List</h1>
-                            <div class="date_filter_box">
+                            {{-- <div class="date_filter_box">
                                 <h3>Filter</h3>
                                 <div class="filter_date">
                                     <div class="btnCal-wrp">
@@ -32,7 +32,7 @@
                                     <button type="button" id="sendDate" class="add_btn">Submit</button>
                                 <button title="Reset Filter" type="button" class="add_btn" onclick="resetFilter(event)" style="background-color: #e11b1b !important;">Reset</button>
                                 </div>
-                            </div>
+                            </div> --}}
                         </div>
                         <div class="table_main_section">
                             <div class="row">
