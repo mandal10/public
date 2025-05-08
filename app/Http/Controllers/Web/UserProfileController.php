@@ -116,7 +116,7 @@ class UserProfileController extends Controller
                         $avatarUrl = $this->imageBaseurl.$row->avtar;
                        return  '<img src="'.$avatarUrl.'" alt="Avatar" onclick="imageEnlarge(this.src)" class="img-fluid" style="width: 40px; height: 40px;border-radius: 50%;cursor:pointer"/>';
                     }else{
-                        return false;
+                       return '<img src="'. url('/assets/images/user-img.png') .'" onclick="imageEnlarge(this.src)" style="width: 40px; height: 40px;border-radius: 50%;cursor:pointer" alt="Profile Image">';
                     }
                 })
                     ->addColumn('status', function($row) {

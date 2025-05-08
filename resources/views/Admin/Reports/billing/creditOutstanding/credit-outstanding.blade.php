@@ -1,5 +1,5 @@
 @extends('layouts.main')
-@section('title', 'Credit Outstanding - Details')
+@section('title', 'Credit Outstanding')
 
 @section('main-content')
     <section class="main_container_section">
@@ -7,11 +7,11 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
-                        <a href="{{ isset($backUrl) ? $backUrl : "#"}}" class="back_arrow">
-                            <img src="{{url('/assets/images/back-arrow1.png')}}" alt="back image">
+                        <a href="{{ route('billing-report') }}" class="back_arrow">
+                            <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
-                            <h1>Credit Outstanding - Details</h1>
+                            <h1>Credit Outstanding</h1>
                             <div class="date_filter_box">
                                 <h3>Filter</h3>
                                 <div class="filter_date">
@@ -28,28 +28,31 @@
                                     </div>
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
-                                <button type="button" id="sendDate" class="add_btn">Submit</button>
+                                <div class="filter-buttons">
+                                    <button type="button" id="sendDate" class="add_btn">Submit</button>
+                                    <button title="Reset Filter" type="button" class="add_btn" onclick="resetFilter(event)" style="background-color: #e11b1b !important;">Reset</button>
+                                </div>
                             </div>
                         </div>
 
                         <div class="table_main_section">
                             <div class="row">
-                                <div class="col-md-12">
+                                <div class="col-md-12 set_mg">
                                     <div class="table-responsive">
                                         <table class="table data-table">
                                             <thead class="table_thead">
                                                 <tr>
                                                     <th scope="col">#S.NO.</th>
-                                                    <th scope="col">Order ID</th>
-                                                    <th scope="col">Total Pending Amount</th>
-                                                    <th scope="col">Salesman</th>
-                                                    <th scope="col">Total Order Amount</th>
-                                                    <th scope="col">Delivery Date</th>
-                                                    <th scope="col">Order Created Date</th>
-                                                    <th scope="col">No. of Item</th>
+                                                    <th scope="col">Customer Name</th>
+                                                    <th scope="col">Customer Id</th>
+                                                    <th scope="col">Phone Number</th>
+                                                    <th scope="col">Total Due Amount</th>
+                                                    <th scope="col">Action</th>
                                                 </tr>
                                             </thead>
-                                            <tbody class="table_tbody"></tbody>
+                                            <tbody class="table_tbody">
+
+                                            </tbody>
                                         </table>
                                     </div>
                                 </div>
@@ -66,9 +69,6 @@
         $(document).ready(function() {
             var fromDate;
             var toDate;
-            let currentUrl = window.location.href;
-            let slug       = currentUrl.split("/").pop();
-            let url        = `{{ url('admin/credit-outstanding-details') }}/${slug}`;   
             $('#sendDate').on('click', function(e) {
                 e.preventDefault();
                 fromDate = $("#fromDate").val();
@@ -81,13 +81,14 @@
                "ordering": false,
                "stateSave": true,
                "bLengthChange": true,
-               "searching": false, 
+               "searching": true, 
                "info": true,
                "language": {
+                   "searchPlaceholder": "Search Customer",
                    "processing": '<i class="fa fa-spinner" aria-hidden="true"></i>',
                },
                ajax: {
-                   url: url,
+                   url: "{{route('credit-outstanding')}}",
                    data: function(d) {
                         d.fromDate = fromDate;
                         d.toDate   = toDate;
@@ -101,42 +102,52 @@
                       }
                    },
                    {
-                       "data": "order_no"
+                       "data": "name",
+                       "name" : 'name'
                    },
                    {
-                       "data": "due_amount"
+                       "data": "customer_id",
+                       "name" : "customer_id"
                    },
                    {
-                       "data": "salesman"
+                       "data": "contact",
+                       "name" : "contact"
                    },
                    {
-                       "data": "total_payment"
+                       "data": "due_amount",
+                       "name" : "getPayments.paid_amount"
                    },
                    {
-                       "data" : "delivery_date"
-                   },
-                   {
-                       "data" : "created_at"
-                   },
-                   {
-                       "data" : "total_item"
+                       "data" : "action"
                    }
                   
                ],  
                 dom: 'lBfrtip',
                 buttons: [{
                     extend: 'pdf',
-                    title: 'Billing Report',
-                    filename: 'Billing'
+                    title: 'Credit Outstanding',
+                    filename: 'credit_outstanding',
+                    exportOptions: {
+                      columns: [ 0, 1, 2, 3, 4],
+                    },
                 }, {
                     extend: 'excel',
-                    title: 'Billing Report',
-                    filename: 'Billing'
+                    title: 'Credit Outstanding',
+                    filename: 'credit_outstanding',
+                    exportOptions: {
+                      columns: [ 0, 1, 2, 3, 4],
+                    },
                 }, {
                     extend: 'csv',
-                    filename: 'Billing'
+                    title: 'Credit Outstanding',
+                    filename: 'credit_outstanding',
+                    exportOptions: {
+                      columns: [ 0, 1, 2, 3, 4],
+                    },
                 }],
            });
         });
    </script>
+
+
 @endsection

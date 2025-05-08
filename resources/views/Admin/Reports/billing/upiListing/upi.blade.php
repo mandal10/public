@@ -16,6 +16,9 @@
                         </a>
                         <div class="heading_box">
                             <h1>UPI Listing</h1>
+                            <div>
+                                <a href="{{route('generate-upi-listing-pdf')}}" title="Download Pdf" type="button" class="add_btn"  style="background-color: #c60607 !important">PDF</a>
+                            </div>
                         </div>
                         <div class="row mb-3">
                             <div class="col-md-6 col-lg-4 col-sm-6 col-12 col-xl-3">

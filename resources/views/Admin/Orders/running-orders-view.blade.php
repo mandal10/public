@@ -61,6 +61,7 @@
         }
     </style>
     <section class="main_container_section">
+
         <div class="container-fluid">
             <div class="row">
                 <div class="col-md-12">
@@ -133,7 +134,30 @@
                                 </div>
                                 <div class="col-md-12"style="box-shadow: 0px 7px 8px 2px #00000008;padding: 15px;">
                                     <div  id="print_measurement_section" >
+                                 
                                         <div class="Upper_body_Measurement_box" >
+                                            <div id="header_customer"
+                                            style="display:none; background-color: #f9fafb; padding: 16px;">
+                                       <div style="margin-bottom: 8px;">
+                                           <span style="font-weight: 500; color: #374151;">Name:</span>
+                                           <span
+                                               style="color: #1f2937;">{{ isset($order->getCustomer) ? $order->getCustomer->name : '---' }}
+                                           </span>
+                                       </div>
+                                       <div style="margin-bottom: 8px;">
+                                           <span style="font-weight: 500; color: #374151;">Customer ID:</span>
+                                           <span
+                                               style="color: #1f2937;">{{ isset($order->getCustomer) ? $order->getCustomer->customer_id : '---' }}
+                                           </span>
+                                       </div>
+                                       <div>
+                                           <span style="font-weight: 500; color: #374151;">Contact:</span>
+                                           <span
+                                               style="color: #1f2937;">{{ isset($order->getCustomer) ? $order->getCustomer->contact : '---' }}
+                                           </span>
+                                       </div>
+                                   </div>
+                               <hr />
                                             <p>Upper body Measurement</p>
                                             <div class="item_name_box" style="box-shadow: none;">
                                                 <div class="upper_size_box">
@@ -575,7 +599,9 @@
             printElement(document.getElementById("printThis"));
         }
        
-        document.getElementById("print_measurement_btn").onclick = function() {
+        document.getElementById("print_measurement_btn").onclick = function(event) {
+            event.preventDefault();
+            $("#header_customer").css('display', 'block');
             printElement(document.getElementById("print_measurement_section"));
         }
       
@@ -590,6 +616,8 @@
             $printSection.innerHTML = "";
             $printSection.appendChild(domClone);
             window.print();
+            $("#header_customer").css('display', 'none');
+            return false;
         }
     </script>
 

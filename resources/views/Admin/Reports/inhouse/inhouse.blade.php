@@ -40,8 +40,8 @@
                                     <img class="btnCal" src="{{ url('/assets/images/date-icon.svg') }}" alt="date icon">
                                 </div>
                                 <div class="filter-buttons">
+                                    <button type="button" id="sendDate" class="add_btn">Submit</button>
                                 <button title="Reset Filter" type="button" class="add_btn" onclick="resetFilter(event)" style="background-color: #e11b1b !important;margin-right:2px;">Reset</button>
-                                <button type="button" id="sendDate" class="add_btn">Submit</button>
                                 </div>
                             </div>
                         </div>

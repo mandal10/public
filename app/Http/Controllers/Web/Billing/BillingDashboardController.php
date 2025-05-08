@@ -18,7 +18,9 @@ use App\Services\AuthInfo;
 use App\Services\BillDashboard;
 use App\Services\LogServices;
 use App\Trait\StatusTrait;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use Dompdf\Options;
 use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
 

@@ -51,7 +51,7 @@ class CouponController extends Controller
     public function CouponCode(Request $request)
     {   
         try{
-            $couponData = $this->coupon::query();
+            $couponData = $this->coupon::orderBy('created_at','DESC');
             if ($request->ajax()) {
                 $coupons = DataTables::of($couponData)
                 ->editColumn('coupon_code',function($row){

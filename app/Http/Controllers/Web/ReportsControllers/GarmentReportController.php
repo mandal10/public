@@ -106,7 +106,7 @@ class GarmentReportController extends Controller
     public function garmentInProcess(Request $request)
     {
         try{
-           $allItems =  $this->orderItemStatus->with('customer','item','ordersdetail','item.getGarments')->whereBetween('item_current_status',[1,7]);
+           $allItems =  $this->orderItemStatus->with('ordersdetail.getCustomer','item','ordersdetail','item.getGarments')->whereBetween('item_current_status',[1,7]);
            if(isset($request->fromDate) && isset($request->toDate))
            {
                 $allItems = $allItems->whereHas('item',function($query) use($request){
@@ -114,22 +114,23 @@ class GarmentReportController extends Controller
                                                         ->whereDate('delivery_date','<=',$request->toDate);
                                                 });
            }
+        //    dd($allItems->first());
            if($request->ajax())
            {
                $allItemsAre =  DataTables::of($allItems)
-                                ->editColumn('delivery_date',function($row){
+                                ->addColumn('delivery_date',function($row){
                                     return isset($row->item) ? date('d-m-Y',strtotime($row->item->delivery_date)) : '---';
                                 })
-                                ->editColumn('customer_id',function($row){
-                                    return isset($row->customer) ? $row->customer->customer_id : '---';
+                                ->addColumn('customerId',function($row){
+                                    return isset($row->ordersdetail->getCustomer) ? $row->ordersdetail->getCustomer->customer_id : '---';
                                 })
-                                ->editColumn('order_no',function($row){
+                                ->addColumn('order_no',function($row){
                                     return isset($row->ordersdetail) ? $row->ordersdetail->order_no : '---';
                                 })
-                                ->editColumn('customer_name',function($row){
-                                    return isset($row->customer) ? $row->customer->name : '---';
+                                ->addColumn('customer_name',function($row){
+                                    return isset($row->ordersdetail->getCustomer) ? $row->ordersdetail->getCustomer->name : '---';
                                 })
-                                ->editColumn('garment_name',function($row){
+                                ->addColumn('garment_name',function($row){
                                     return isset($row->item->getGarments) ? $row->item->getGarments->name : '---';
                                 })
                                 ->editColumn('current_status',function($row){
@@ -172,7 +173,7 @@ class GarmentReportController extends Controller
                                         case "order"             : $this->searchStatus($query,15) ;break;
                                     }
                                 })
-                                ->rawColumns(['delivery_date','customer_id','order_no','customer_name','garment_name','current_status'])
+                                ->rawColumns(['delivery_date','customerId','order_no','customer_name','garment_name','current_status'])
                                 ->make(true);
                return $allItemsAre;
            }
