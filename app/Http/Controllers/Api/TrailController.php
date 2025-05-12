@@ -265,6 +265,7 @@ class TrailController extends Controller
                                         'garment_audio'      => json_decode($orderlItemsDetail->item->garment_audio) ?? "",
                                         'current_status'     => $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status)?? "",
                                         'pattern_cutter_name'=> $orderlItemsDetail->item->getUserpatternCutterDetail->name ??'',
+                                        'tailor_name'        => $orderlItemsDetail->item->getTailor->name ??'',
                                     ];
                 #Create notification and History of those items which are requested from trial to Inhouse
                 $this->notificationHistoryServices->requestedByTrail($orderlItemsDetail->order_id,$orderlItemsDetail->item_id);
@@ -407,6 +408,7 @@ class TrailController extends Controller
                                                'item_no'            => $orderDetailStatusDetail->item->item_no ??'',
                                                'qc_audio'           => $orderDetailStatusDetail->item->qc_audio ??'',
                                                'qc_images'          => json_decode($orderDetailStatusDetail->item->qc_images) ??'',
+                                               'pattern_cutter_name'=> $orderDetailStatusDetail->item->getUserpatternCutterDetail->name ??'',
                                              ];
                     }
 
