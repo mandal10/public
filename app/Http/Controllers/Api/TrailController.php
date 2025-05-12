@@ -733,7 +733,7 @@ class TrailController extends Controller
                                 'delivery_date'        => $altrationItem->item->delivery_date ??'',
                                 'receiving_date'       => $altrationItem->item->booking_date ??'',
                                 'salesman_name'       => $altrationItem->salesman->name ??'',
-                                'garment_image'       => ($altrationItem->item->inventory_id)?json_decode($getItemSendForDelivery->item->getInventory->images):json_decode($getItemSendForDelivery->item->fabric_image) ?? "",
+                                'garment_image'       => ($altrationItem->item->inventory_id)?json_decode($altrationItem->item->getInventory->images):json_decode($altrationItem->item->fabric_image) ?? "",
                             ];      
                 });
                 return response()->json([
