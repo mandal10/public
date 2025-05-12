@@ -264,6 +264,8 @@ class TrailController extends Controller
                                         'garment_video'      => json_decode($orderlItemsDetail->item->garment_video) ?? "",
                                         'garment_audio'      => json_decode($orderlItemsDetail->item->garment_audio) ?? "",
                                         'current_status'     => $this->apiMaskedServices->getOrderStaus($orderlItemsDetail->item_current_status)?? "",
+                                        'pattern_cutter_name'=> $orderlItemsDetail->item->getUserpatternCutterDetail->name ??'',
+                                        'tailor_name'        => $orderlItemsDetail->item->getTailor->name ??'',
                                     ];
                 #Create notification and History of those items which are requested from trial to Inhouse
                 $this->notificationHistoryServices->requestedByTrail($orderlItemsDetail->order_id,$orderlItemsDetail->item_id);
@@ -406,6 +408,7 @@ class TrailController extends Controller
                                                'item_no'            => $orderDetailStatusDetail->item->item_no ??'',
                                                'qc_audio'           => $orderDetailStatusDetail->item->qc_audio ??'',
                                                'qc_images'          => json_decode($orderDetailStatusDetail->item->qc_images) ??'',
+                                               'pattern_cutter_name'=> $orderDetailStatusDetail->item->getUserpatternCutterDetail->name ??'',
                                              ];
                     }
 
@@ -729,6 +732,10 @@ class TrailController extends Controller
                                 'customer_name'        => $altrationItem->ordersdetail->customer->name.' | '.$altrationItem->ordersdetail->customer->customer_id ?? '',
                                 'received_status'      => ($altrationItem->trail_status == 5)? "1" :"0" ??'',
                                 'item_no'              => $altrationItem->item->item_no ??'',
+                                'delivery_date'        => $altrationItem->item->delivery_date ??'',
+                                'receiving_date'       => $altrationItem->item->booking_date ??'',
+                                'salesman_name'       => $altrationItem->salesman->name ??'',
+                                'garment_image'       => ($altrationItem->item->inventory_id)?json_decode($altrationItem->item->getInventory->images):json_decode($altrationItem->item->fabric_image) ?? "",
                             ];      
                 });
                 return response()->json([
