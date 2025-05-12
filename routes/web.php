@@ -233,7 +233,9 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     #Report -- Billing Report
     Route::get('/billing-report', [BillingReportController::class, 'BillingReport'])->name('billing-report');
     Route::get('/credit-outstanding', [BillingReportController::class, 'CreditOutstanding'])->name('credit-outstanding');
+    Route::get('render-credit-outstanding-partail-views',[BillingReportController::class,'rederPartialCreditOutstandingViews'])->name('render-credit-outstanding-partail-views');
     Route::get('/credit-outstanding-details/{id}', [BillingReportController::class, 'CreditOutstandingDetails'])->name('credit-outstanding-details');
+    Route::get('/credit-outstanding-fabric-order-details/{id}',[BillingReportController::class,'creditOutstandingFabricOrderInfo'])->name('credit-outstanding-fabric-order-details');
 
     #Cash Listing
     Route::get('/billing-report-cash-listing', [BillingReportController::class, 'BillingReportCashListing'])->name('billing-report-cash-listing');
@@ -257,7 +259,10 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('admin-upi-listing-credit-partial',[BillingReportController::class,'partialCreditUpiListing'])->name('admin-upi-listing-credit-partial');
 
     //pdf
-    Route::get('generate-bill-dashboard-pdf',[BillingDashboardController::class,'generateDashboardPdf'])->name('generate-bill-dashboard-pdf');
+    Route::get('generate-bill-dashboard-pdf',[BillingReportController::class,'generateDashboardPdf'])->name('generate-bill-dashboard-pdf');
+    Route::get('generate-cash-listing-pdf',[BillingReportController::class,'generateCashListingPdf'])->name('generate-cash-listing-pdf');
+    Route::get('generate-card-listing-pdf',[BillingReportController::class,'generateCardListingPdf'])->name('generate-card-listing-pdf');
+    Route::get('generate-upi-listing-pdf',[BillingReportController::class,'generateUpiListingPdf'])->name('generate-upi-listing-pdf');
 });
 
 Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(function () {

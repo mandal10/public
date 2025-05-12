@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Web\ReportsControllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Customer;
+use App\Models\FabricSelling;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Services\BillDashboard;
 use App\Services\LogServices;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -29,6 +31,9 @@ class BillingReportController extends Controller
 
       #Bind Class BillingDashBoardController
       protected $billingDashboard;
+
+      #Bind fabric Selling model
+      protected $fabricSellingOrder;
  
       #Bind the class Name as controller name
       protected $controller = "BillingReportController";
@@ -36,13 +41,14 @@ class BillingReportController extends Controller
       #Bind BillDashBoard Service
       protected $billDashboard;
       
-      public function __construct(LogServices $logServices,OrderDetail $orderDetail,Order $order,Customer $customer,BillDashboard $billDashboard)
+      public function __construct(LogServices $logServices,OrderDetail $orderDetail,Order $order,Customer $customer,BillDashboard $billDashboard,FabricSelling $fabricSellingOrder)
       {
-          $this->logServices      = $logServices;
-          $this->orderDetail      = $orderDetail;
-          $this->order            = $order;
-          $this->customer         = $customer;
-          $this->billDashboard    = $billDashboard;
+          $this->logServices        = $logServices;
+          $this->orderDetail        = $orderDetail;
+          $this->order              = $order;
+          $this->customer           = $customer;
+          $this->billDashboard      = $billDashboard;
+          $this->fabricSellingOrder = $fabricSellingOrder;
       }
 
     /**
@@ -76,8 +82,9 @@ class BillingReportController extends Controller
     public function CreditOutstanding(Request $request)
     {
         try{
-            $allCustomer = $this->customer->with('getPayments','orders')
+            $allCustomer = $this->customer->with('getPayments','orders','fabricOrders')
                                           ->withSum('orders as total_payment','total_payment')
+                                          ->withSum('fabricOrders as f_tot_amount','total_amount')
                                           ->withSum('getPayments as t_paid_amount','paid_amount')
                                           ->orderBy('created_at','DESC');
 
@@ -87,11 +94,12 @@ class BillingReportController extends Controller
                                            ->whereDate('created_at','<=',$request->toDate);
             }
 
+
             if($request->ajax())
             {
                $customers =  DataTables::of($allCustomer)
-                                ->editColumn('due_amount',function($row){
-                                    return " ₹".((int)$row->total_payment - (int)$row->t_paid_amount) ?? 0;
+                                ->addColumn('due_amount',function($row){
+                                    return " ₹".number_format((((int)$row->total_payment + (int)$row->f_tot_amount) - (int)$row->t_paid_amount),2) ?? 0;
                                 })
                                 ->addColumn('action',function($row){
                                     return    '<div class="table_view_icon">
@@ -106,9 +114,37 @@ class BillingReportController extends Controller
                                 ->make(true);
                return $customers;
             }
-            return view('Admin.Reports.billing.credit-outstanding');
+            return view('Admin.Reports.billing.creditOutstanding.credit-outstanding');
         }catch(\Throwable $e){
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CreditOutstanding() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    /**
+     * @method helps to render partial views of credit outstanding
+     * @param request
+     * @return views
+     */
+    public function rederPartialCreditOutstandingViews(Request $request)
+    {
+        try{
+            if($request->id == "pending_tab")
+            {
+                $table_view = view('Admin.Reports.billing.creditOutstanding.credit-outstanding-fabric-order')->render();
+                return response()->json(['status' => true, 'id' => 'pending_tab', 'table_view' => $table_view]);
+            }
+            else{
+                $table_view = view('Admin.Reports.billing.creditOutstanding.credit-outstanding-order')->render();
+                return response()->json(['status' => true, 'id' => 'complete_tab', 'table_view' => $table_view]);
+            }
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' rederPartialCreditOutstandingViews() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -140,26 +176,84 @@ class BillingReportController extends Controller
                 $orders = $orders->whereDate('created_at','>=',$request->fromDate)
                                        ->whereDate('created_at','<=',$request->toDate);
             }
-            if($request->ajax())
+            if($request->ajax()) 
             {
                $orderInfo =  DataTables::of($orders)
-                                        ->editColumn('due_amount',function($row){
+                                        ->addColumn('due_amount',function($row){
                                             return  " ₹".((int)$row->total_payment - (int)$row->t_paid_amount) ?? 0;
+                                        })
+                                        ->editColumn('created_at',function($row){
+                                            return date('Y-m-d',strtotime($row->created_at));
                                         })
                                         ->editColumn('total_payment',function($row){
                                             return  " ₹".$row->total_payment;
                                         })
-                                        ->editColumn('salesman',function($row){
+                                        ->addColumn('salesman',function($row){
                                             return isset($row->salesman) ? $row->salesman->name : '---';
                                         })
-                                        ->rawColumns(['salesman','due_amount','salesman'])
+                                        ->rawColumns(['salesman','due_amount','salesman','created_at'])
                                         ->make(true);
                return $orderInfo;
             }
-            return view('Admin.Reports.billing.credit-outstanding-details')->with(['backUrl' => $backUrl]);
+            return view('Admin.Reports.billing.creditOutstanding.credit-outstanding-details')->with(['backUrl' => $backUrl]);
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' CreditOutstandingDetails() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    /**
+     * @method helps to get credit outstanding fabric order details
+     * @param customerSlug
+     * @return dataTable
+     */
+    public function creditOutstandingFabricOrderInfo($customerSlug,Request $request)
+    {
+        try{
+            $backUrl = $request->header('referer');
+            $customer = $this->customer->firstWhere('slug',$customerSlug);
+            if(!$customer)
+            {
+                $notification = [
+                    'alert-type' => 'error',
+                    'message'    => "Customer not found !!"
+                ];
+                return redirect()->back()->with($notification);
+            }
+            $fabricSellingOrders = $this->fabricSellingOrder->with('getSalesman','getPayments')->withSum('getPayments as t_paid_amount','paid_amount')->where('customer_id',$customer->id)->orderBy('created_at','DESC');
+            if(isset($request->toDate) && isset($request->fromDate))
+            {
+                $fabricSellingOrders = $fabricSellingOrders->whereDate('created_at','>=',$request->fromDate)
+                                              ->whereDate('created_at','<=',$request->toDate);
+            }
+            if($request->ajax())
+            {
+               $orderInfo =  DataTables::of($fabricSellingOrders)
+                                        ->addColumn('due_amount',function($row){
+                                            return  " ₹".((int)$row->total_amount - (int)$row->t_paid_amount) ?? 0;
+                                        })
+                                        ->editColumn('total_amount',function($row){
+                                            return  " ₹".$row->total_amount;
+                                        })
+                                        ->editColumn('created_at',function($row){
+                                            return date('Y-m-d',strtotime($row->created_at));
+                                        })
+                                        ->addColumn('salesman',function($row){
+                                            return isset($row->getSalesman) ? $row->getSalesman->name : '---';
+                                        })
+                                        ->rawColumns(['salesman','due_amount','salesman','created_at'])
+                                        ->make(true);
+               return $orderInfo;
+            }
+            return view('Admin.Reports.billing.creditOutstanding.credit-outstanding-fabric-order')->with(['backUrl' => $backUrl]);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' creditOutstandingFabricOrderInfo() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
@@ -468,8 +562,154 @@ class BillingReportController extends Controller
         }
     }
 
+        /**
+     * @method helps to get pdf of dashboard of billing
+     * @param 
+     * @return 
+     */
+    public function generateDashboardPdf(Request $request)
+    {
+        try{
+            $request['fromDate'] = session('fromDate') ?? '';
+            $request['toDate']    = session('toDate') ?? ''; 
+            $data = $this->billDashboard->getBillDashboardDataForPdf($request);
+      
+            // Set DomPDF options as an array
+            Pdf::setOptions([
+                'isRemoteEnabled' => true,
+                'defaultFont' => 'DejaVu Sans', 
+            ]);
+            $pdf = Pdf::loadView('Admin.Reports.billing.dashboardBillPdf.dashboard-pdf', [
+                'dashboardData' => $data
+            ]);
+            return $pdf->download('bill-dashboard.pdf');
+       }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' generateDashboardPdf() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
 
+    /**
+     * @method helps to genrate cash listing pdf 
+     * @param request
+     * @return generatedPdf of cash listing
+     */
+    public function generateCashListingPdf(Request $request)
+    {
+        try{
+            $request['fromDate']     = session('fromDate') ?? '';
+            $request['toDate']       = session('toDate') ?? ''; 
 
+            $cashListingCardData     = $this->billDashboard->cashListingOtherData();
 
-  
+            $cashListingAdvaceData   = $this->billDashboard->cashListingAdvanceDataForPdf($request);
+            $cashListingDeliveryData = $this->billDashboard->cashListingDeliveryDataForPdf($request);
+            $cashListingAtCreditData = $this->billDashboard->cashListingAtCreditDataForPdf($request);
+      
+            // Set DomPDF options as an array
+            Pdf::setOptions([
+                'isRemoteEnabled' => true,
+                'defaultFont' => 'DejaVu Sans', 
+            ]);
+            $pdf = Pdf::loadView('Admin.Reports.billing.dashboardBillPdf.cash-listing-pdf',
+                                        [
+                                            'cashListingCardData'     => $cashListingCardData,
+                                            'cashListingAdvaceData'   => $cashListingAdvaceData,
+                                            'cashListingDeliveryData' => $cashListingDeliveryData,
+                                            'cashListingAtCreditData' => $cashListingAtCreditData,
+                                            'fromDate'                => $request->fromDate,
+                                            'toDate'                  => $request->toDate,
+                                        ]);
+            return $pdf->download('cash_listing_pdf.pdf');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' generateCashListingPdf() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    /**
+     *@method helps to generate card listing pdf 
+     */
+    public function generateCardListingPdf(Request $request)
+    {
+        try{
+            $request['fromDate']  = session('fromDate') ?? '';
+            $request['toDate']    = session('toDate') ?? ''; 
+            $cardListingOtherData = $this->billDashboard->cardListingOtherData();
+
+            $cardListingAdvaceData   = $this->billDashboard->cardListingAdvanceDataForPdf($request);
+            $cardListingDeliveryData = $this->billDashboard->cardListingDeliveryDataForPdf($request);
+            $cardListingAtCreditData = $this->billDashboard->cardListingAtCreditDataForPdf($request);
+              
+            // Set DomPDF options as an array
+            Pdf::setOptions([
+                'isRemoteEnabled' => true,
+                'defaultFont' => 'DejaVu Sans', 
+            ]);
+            $pdf = Pdf::loadView('Admin.Reports.billing.dashboardBillPdf.card-listing-pdf',
+                                        [
+                                            'cardListingOtherData'     => $cardListingOtherData,
+                                            'cardListingAdvaceData'    => $cardListingAdvaceData,
+                                            'cardListingDeliveryData'  => $cardListingDeliveryData,
+                                            'cardListingAtCreditData'  => $cardListingAtCreditData,
+                                            'fromDate'                 => $request->fromDate,
+                                            'toDate'                   => $request->toDate,
+                                        ]);
+            return $pdf->download('card_listing_pdf.pdf');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' generateCardListingPdf() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }   
+    }
+    /**
+     * @method helps to generate credit bill listing pdf
+     */
+    public function generateUpiListingPdf(Request $request)
+    {
+        try{
+            $request['fromDate']        = session('fromDate') ?? '';
+            $request['toDate']          = session('toDate') ?? ''; 
+            $upiListingOtherData     = $this->billDashboard->upiListingOtherData();   
+            $upiListingAdvaceData    = $this->billDashboard->upiListingAdvanceDataForPdf($request);
+            $upiListingDeliveryData  = $this->billDashboard->upiListingOfPaymentAtDelivery($request);
+            $upiListingOfCreditBill  = $this->billDashboard->upiListingOfPaymentAtCreditBill($request);
+            // Set DomPDF options as an array
+            Pdf::setOptions([
+                'isRemoteEnabled' => true,
+                'defaultFont' => 'DejaVu Sans', 
+            ]);
+            $pdf = Pdf::loadView('Admin.Reports.billing.dashboardBillPdf.upi-listing-pdf',
+                                        [
+                                            'upiListingOtherData'    => $upiListingOtherData,
+                                            'upiListingAdvaceData'   => $upiListingAdvaceData,
+                                            'upiListingDeliveryData' => $upiListingDeliveryData,
+                                            'upiListingOfCreditBill' => $upiListingOfCreditBill,
+                                            'fromDate'               => $request->fromDate,
+                                            'toDate'                 => $request->toDate,
+                                        ]);
+            return $pdf->download('upi_listing_pdf.pdf');
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' generateCreditBillListingPdf() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
 }
