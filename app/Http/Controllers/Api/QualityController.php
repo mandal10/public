@@ -147,7 +147,7 @@ class QualityController extends Controller
                             "Item  not received successfully please try again",
                         );
                     }
-                } elseif ($checkStatus->quality_status  == '2' || $checkStatus->quality_status == '3' || $checkStatus->quality_status == '5') {
+                } elseif ($checkStatus->quality_status  == '2' || $checkStatus->quality_status == '5') {
                     $customerPhoto = [];
                     $fabricImage = [];
                     $garmentPhoto = [];
@@ -316,7 +316,14 @@ class QualityController extends Controller
                         "Data retrieved successfully",
                         $data
                     );
-                } elseif ($checkStatus->quality_status  == '4') {
+                } elseif($checkStatus->quality_status == '3' ){
+                    $response =  apiResponse(
+                        $this->success_code,
+                        $this->success,
+                        "This item has already been assigned to to inhouse",
+                    );
+                }
+                elseif ($checkStatus->quality_status  == '4') {
                     $response =  apiResponse(
                         $this->success_code,
                         $this->success,

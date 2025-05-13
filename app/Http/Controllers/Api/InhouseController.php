@@ -43,7 +43,7 @@ class InhouseController extends Controller
             $search = request()->input('search');
             $page = request()->input('page', 1);
             $pageLength = request()->input('page_length', 10);
-            $query = OrderItemStatus::whereIn('inhouse_status', [1, 2, 3, 4, 5, 7, 8])
+            $query = OrderItemStatus::whereIn('inhouse_status', [1, 2])
                 ->with(['customer', 'ordersdetail', 'item.getOrder', 'item.getTrailer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->orderBy('updated_at', 'desc');
 
             if ($search) {
@@ -497,6 +497,7 @@ class InhouseController extends Controller
                     'item_name' => optional($itemdata->item->getGarments)->name,
                     'item_id' => $itemdata->item->id,
                     'mf_id' => $itemdata->item->mfid,
+                    'fabric_id' => $itemdata->item->artical_no,
                     'approve_status' => $itemdata->inhouse_status == 5 ? true : false,
                     'garment_photo' => $garmentPhoto,
                     'febric_photo' => $fabricImage,
@@ -766,6 +767,7 @@ class InhouseController extends Controller
                     'item_name' => optional($itemdata->item->getGarments)->name,
                     'item_id' => $itemdata->item->id,
                     'mf_id' => $itemdata->item->mfid,
+                    'fabric_id' => $itemdata->item->artical_no,
                     'approve_status' => $itemdata->inhouse_status == 8 ? true : false,
                     'garment_photo' => $garmentPhoto,
                     'febric_photo' => $fabricImage,
@@ -1049,6 +1051,7 @@ class InhouseController extends Controller
                     'item_name' => optional($itemdata->item->getGarments)->name,
                     'item_id' => $itemdata->item->id,
                     'mf_id' => $itemdata->item->mfid,
+                    'fabric_id' => $itemdata->item->artical_no,
                     'trailer_name' => optional($itemdata->item->getTrailer)->name,
                     'current_status' => $statusLabels[$itemdata->item_current_status] ?? 'Unknown Status',
                     'garment_photo' => $garmentPhoto,
