@@ -61,7 +61,7 @@
                                 <div class="col-md-12">
                                     <div class="table-responsive">
                                         <table class="table data-table">
-                                            <thead class="table_thead">
+                                            <thead class="table_thead table_th_space">
                                                 <tr>
                                                     <th scope="col">#S.NO.</th>
                                                     <th scope="col">Order ID</th>
@@ -69,6 +69,7 @@
                                                     <th scope="col">Delivery Date</th>
                                                     <th scope="col">Total Amount</th>
                                                     <th scope="col">Advance</th>
+                                                    <th scope="col">Total Paid Amount</th>
                                                     <th scope="col">Pending Amount</th>
                                                     <th scope="col">Status</th>
                                                     <th scope="col">Salesman Name</th>
@@ -177,6 +178,9 @@
                },
                {
                    "data": "advance_payment"
+               },
+                {
+                   "data": "paid_amount"
                },
                {
                     "data" : "pending_amount"

@@ -544,7 +544,7 @@ class AdvanceCustomerController extends Controller
                 'paid_amount'               => isset($advanceAmount) ? (int)($advanceAmount) : 0 ,
                 'payment_type'              => json_encode($paymentType),
                 'payment_status'            =>  2,
-                'bill_no'                   => 'BILL' .'_'. intval(microtime(true) * 1000) . rand(100, 999),
+                'bill_no'                   => 'BILL' .'_'. substr(intval(microtime(true) * 1000), -5) . rand(0, 9),
                 'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
                 'credit_coupon_id'          =>  $creditCoupon ? $firstCreditCoupon->id : null,
@@ -689,7 +689,7 @@ class AdvanceCustomerController extends Controller
                     'paid_amount'               => isset($totalPaidAmount) ? (int)($totalPaidAmount) : 0 ,
                     'payment_type'              => json_encode($paymentType),
                     'payment_status'            =>  2,
-                    'bill_no'                   => 'BILL'.rand(2,50),
+                    'bill_no'                   => 'BILL' .'_'. substr(intval(microtime(true) * 1000), -5) . rand(0, 9),
                     'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                     'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
                     'payment_category_status'   =>  3 //for credit bill payment
@@ -1143,7 +1143,7 @@ class AdvanceCustomerController extends Controller
                 'paid_amount'               => isset($totalPaidAmount) ? (int)($totalPaidAmount) : 0 ,
                 'payment_type'              => json_encode($paymentType),
                 'payment_status'            =>  2,
-                'bill_no'                   => 'BILL'.rand(2,50),
+                'bill_no'                   => 'BILL' .'_'. substr(intval(microtime(true) * 1000), -5) . rand(0, 9),
                 'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
                 'payment_category_status'   =>  3 //for credit payment

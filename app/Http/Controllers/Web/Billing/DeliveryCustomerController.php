@@ -191,15 +191,21 @@ class DeliveryCustomerController extends Controller
                 })
                 ->editColumn('delivery_date',function($row){
                     return date('d-m-Y',strtotime($row->delivery_date));
-            })
+               })
+                 ->editColumn('total_payment',function($row){
+                     return number_format($row->total_payment) ?? 0;
+               })
                 ->editColumn('added_by',function($row){
                         return isset($row->salesman) ? $row->salesman->name : 'NA';
                 })
                 ->editColumn('advance_payment',function($row){
-                    return $row->t_paid_amount ?? 0;
+                    return number_format($row->advance_payment) ?? 0;
+                })
+                  ->addColumn('paid_amount',function($row){
+                    return number_format($row->t_paid_amount) ?? 0;
                 })
                 ->editColumn('pending_amount',function($row){
-                        return (($row->total_payment - $row->t_paid_amount) ?? 0);
+                        return number_format((($row->total_payment - $row->t_paid_amount)) ?? 0);
                 })
                 ->editColumn('status', function($row){
                     if($row->status == 1)
@@ -209,7 +215,7 @@ class DeliveryCustomerController extends Controller
                         return '<p class="paid_status">Pending</p>';
                     }
                 })
-                ->rawColumns(['order_no','created_at','added_by','pending_amount','status','delivery_date'])
+                ->rawColumns(['order_no','created_at','added_by','pending_amount','status','delivery_date','paid_amount'])
                 ->make(true);
                     return $orderData;
                     }
@@ -233,6 +239,7 @@ class DeliveryCustomerController extends Controller
     public function DeliveryCustomerDetails(Request $request,$orderSlug)
     {
         try{
+            $backUrl = $request->header('referer');
             $orderSummary = $this->order
             // ->whereHas('orderDetail',function($query){
             //                                         $query->where('status', 11);
@@ -262,7 +269,7 @@ class DeliveryCustomerController extends Controller
                     ];
                 return redirect()->back()->with($notification);
             }
-            return view('Billing.deliveryCustomer.delivery-customer-details')->with(['orderSummary' => $orderSummary,'customer' => $orderSummary->customer,'totalItemCount' => $totalItemCount,'outstandingbalance' => $outstandingbalance ?? 0]);
+            return view('Billing.deliveryCustomer.delivery-customer-details')->with(['orderSummary' => $orderSummary,'customer' => $orderSummary->customer,'totalItemCount' => $totalItemCount,'outstandingbalance' => $outstandingbalance ?? 0,'backUrl' => $backUrl]);
         }
         catch(\Throwable $e)
         {
@@ -391,7 +398,7 @@ class DeliveryCustomerController extends Controller
                 'paid_amount'               => isset($advanceAmount) ? (int)($advanceAmount) : 0 ,
                 'payment_type'              => json_encode($paymentType),
                 'payment_status'            =>  2,
-                'bill_no'                   => 'BILL'.rand(2,50),
+                'bill_no'                   => 'BILL' .'_'. substr(intval(microtime(true) * 1000), -5) . rand(0, 9),
                 'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
                 'credit_coupon_id'          =>  $creditCoupon ? $usedCreditCoupon->id : null,
@@ -479,6 +486,67 @@ class DeliveryCustomerController extends Controller
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' OrderHistoryDetails() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    /**
+     * @method helps to complete the flow if pending payment is 0 
+     * @param request
+     * @return responseInJson
+     */
+    public function makeProcessComplete(Request $request)
+    {
+            DB::beginTransaction();
+        try{
+            $orderSlug          = $request->order_slug;
+            $itemIds            = isset($request->item_ids) ? json_decode($request->item_ids,true) : "";
+
+            $order1 = $this->order->with('customer','orderDetail')->firstWhere(['slug' => $orderSlug, 'customer_id' => $request->customer_id]);
+            if (!$order1) {
+                return response()->json(['status' => false, 'error' => "Order not found"], 404);
+            }
+           
+            if(isset($itemIds) && sizeof($itemIds) > 0 && is_array($itemIds))
+            {
+                foreach($itemIds as $id)
+                {
+                    #in order detail table
+                   $firstOrderDetail =  $this->orderDetail->firstWhere('id',$id);
+                   if($firstOrderDetail)
+                   {
+                        $firstOrderDetail->update(['status' => 0]);
+                   }
+                    #2.in order item status table
+                    $orderItemStatus   =  $this->orderItemStatus->firstWhere('item_id', $id);
+                    if($orderItemStatus)
+                    {
+                        $this->orderItemStatus->where(['order_id'=> $order1->id,'item_id' => $id])->update(['billing_status' => 2,'delivery_status' => 6,'item_current_status' => 13]);
+                    }
+                    #create notification and history when billing of items done
+                    $this->notificationHistoryServices->billingCompletedOfItemsSentByDeliveryMan($firstOrderDetail->order_id,$firstOrderDetail->id);
+                }
+            }
+                #ensuring all item has been delivered or not
+                $totalItemsOfOrder     = sizeof($order1->orderDetail);
+                $deliveredItemCounts   = $this->orderDetail->where(['status' => 0,'order_id' => $order1->id])->count();
+
+                // dd($totalItemsOfOrder,$deliveredItemCounts);
+                if($deliveredItemCounts == $totalItemsOfOrder)
+                {
+                    #updating the order status
+                    $order1->update(['status'=> 1]);
+                }
+                DB::commit();
+            return response()->json(['status' => true,'data_saved' => true, 'success' => "Payment Completed"],200);
+
+        }catch(\Throwable $e)
+        {
+             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' makeProcessComplete() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'

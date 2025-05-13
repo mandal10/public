@@ -224,7 +224,9 @@ class AllCustomersController extends Controller
     {
         try{
             $backUrlReferer   = $request->header('referer');
-            $order            = $this->order->with(['orderDetail','orderDetail.getInventory','salesman','customer','orderDetail.getGarments'])->firstWhere('slug', $orderSlug); 
+            $order            = $this->order->with(['orderDetail','orderDetail.getInventory','salesman','customer','orderDetail.getGarments'])
+                                            ->withSum('getPayments as t_paid_amount' ,'paid_amount')
+                                            ->firstWhere('slug', $orderSlug); 
             if(!$order)
             {
                 $notification = [
@@ -267,7 +269,7 @@ class AllCustomersController extends Controller
             $customerId         = $request->customer_id;
             $orderSlug          = $request->order_slug;
 
-            $order1 = $this->order->with('orderDetail')->firstWhere(['slug' => $orderSlug, 'customer_id' => $request->customer_id]);
+            $order1 = $this->order->with('orderDetail')->withSum('getPayments as t_paid_amount' ,'paid_amount')->firstWhere(['slug' => $orderSlug, 'customer_id' => $request->customer_id]);
             
             if (!$order1) {
                 return response()->json(['status' => false, 'error' => "Order not found"], 404);
@@ -279,6 +281,7 @@ class AllCustomersController extends Controller
 
             $orderTotalAmount          = $order1->total_payment;
             $earlierAdvanceAmount      = $order1->advance_payment;
+            $orderTotalPaymentPaidYet  = $order1->t_paid_amount;
 
             if(!isset($upiAmount) && !isset($cashAmount) && !isset($cardAmount))
             {
@@ -286,7 +289,7 @@ class AllCustomersController extends Controller
             }
 
             $totalPaidAmount = (isset($upiAmount) ? (int)$upiAmount : 0) + (isset($cardAmount) ? (int)$cardAmount : 0) + (isset($cashAmount) ? (int)$cashAmount : 0);
-            $totalPayingAmountWithEarlierAndComing = ($earlierAdvanceAmount ?? 0) + ($totalPaidAmount ?? 0) ;
+            $totalPayingAmountWithEarlierAndComing = ($orderTotalPaymentPaidYet ?? 0) + ($totalPaidAmount ?? 0) ;
 
             if($totalPayingAmountWithEarlierAndComing > $orderTotalAmount)
             {
@@ -327,7 +330,7 @@ class AllCustomersController extends Controller
                 'paid_amount'               => isset($totalPaidAmount) ? (int)($totalPaidAmount) : 0 ,
                 'payment_type'              => json_encode($paymentType),
                 'payment_status'            =>  2,
-                'bill_no'                   => 'BILL'.rand(2,50),
+                'bill_no'                   => 'BILL' .'_'. substr(intval(microtime(true) * 1000), -5) . rand(0, 9),
                 'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
                 'payment_category_status'   =>  1 //for advance payment

@@ -7,7 +7,7 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="content-area">
-                        <a title="Back" href="{{ route('delivery-customer') }}" class="back_arrow">
+                        <a title="Back" href="{{ isset($backUrl) ? $backUrl : route('delivery-customer') }}" class="back_arrow">
                             <img src="{{ url('/assets/images/back-arrow1.png') }}" alt="back image">
                         </a>
                         <div class="heading_box">
@@ -183,6 +183,15 @@
                                         style="background-color: #44A53B">Pay advance</a> --}}
                                 </div>
                             </div>
+                               <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4">
+                                <div class="billing_cash_box billing_card_box">
+                                    <img src="{{ url('/assets/images/card.svg') }}" alt="Cash Icon">
+                                    <div>
+                                        <p>Total Paid Amount</p>
+                                        <h4 id="due_amount2">₹{{isset($orderSummary) ? number_format(($orderSummary->t_paid_amount),2) : 0}}</h4>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4">
                                 <div class="billing_cash_box billing_card_box">
                                     <img src="{{ url('/assets/images/card.svg') }}" alt="Cash Icon">
@@ -260,12 +269,18 @@
                                      @if(isset($orderSummary) && isset($orderSummary->orderDetail) && (($orderSummary->total_payment - $orderSummary->t_paid_amount) <= $orderSummary->orderDetail->sum('total_amount')))
                                         <input type="hidden" name="pending_amount1" id="pending_amount1" value="{{isset($orderSummary) ? $orderSummary->total_payment - $orderSummary->t_paid_amount : 0}}">
                                     <h3>Total Amount : ₹{{isset($orderSummary) ? number_format(($orderSummary->total_payment - $orderSummary->t_paid_amount),2) : 0}}</h3> 
+
+                                    @if(isset($orderSummary) && ($orderSummary->total_payment - $orderSummary->t_paid_amount) < 1)
+                                    <a id="complete_payment" title="Make Process Complete" class="make_payment_btn" onclick="makeProcessComplete(event)">Complete Payment</a>
+                                    <span style="font-family: Arial, Helvetica, sans-serif;color:white; margin-right: -608px;font-weight: 700;display:none;" id="text_written">Payment Done</span><img id="verify_icon" src="{{asset('assets/images/verify.png')}}" alt="" class="badge_class" style="display: none;">
+                                    @else
+                                        <a title="Pay for Delivery" data-toggle="modal" data-target="#PayAdvance" class="make_payment_btn">Make Payment</a>
+                                    @endif
                                     @else
                                     <input type="hidden" name="pending_amount2" id="pending_amount2" value="{{isset($orderSummary->orderDetail) ? $orderSummary->orderDetail->sum('total_amount') : 0}}">
                                     <h3>Total Amount : ₹{{isset($orderSummary->orderDetail) ? number_format($orderSummary->orderDetail->sum('total_amount'),2) : 0}}</h3> 
+                                    <a title="Pay for Delivery" data-toggle="modal" data-target="#PayAdvance" class="make_payment_btn">Make Payment</a>
                                     @endif
-                                    <a title="Pay for Delivery" data-toggle="modal" data-target="#PayAdvance" class="make_payment_btn">Make
-                                        Payment</a>
                                 </div>
                             </div>
                         </div>
@@ -301,7 +316,7 @@
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Item ID</p>
-                                                            <p class="item_Shirt">{{isset($item->getGarments) ? mb_substr($item->getGarments->name, 0, 2) . '_' . $item->id: 'NA'}}</p>
+                                                            <p class="item_Shirt">{{isset($item) ? $item->item_no : '---'}}</p>
                                                         </div>
                                                         <div class="item_name_box1">
                                                             <p class="item_name">Fabric Amount X Quantity</p>
@@ -466,10 +481,16 @@
                                     <div class="col-md-3 col-sm-4 col-6">
                                         <div class="item_name_box1 mr_btn">
                                             <p class="item_name">Advance</p>
-                                            <p class="item_Shirt">₹{{isset($orderSummary) ? $orderSummary->t_paid_amount : 0}}</p>
+                                            <p class="item_Shirt"> ₹{{isset($orderSummary) ? number_format($orderSummary->advance_payment,2) : 0}}</p>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 col-6">
+                                        <div class="item_name_box1 mr_btn">
+                                            <p class="item_name">Total Amount Paid</p>
+                                            <p class="item_Shirt"> ₹{{isset($orderSummary) ? $orderSummary->t_paid_amount : 0}}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-sm-4 col-6 mt-1">
                                         <div class="item_name_box1 mr_btn">
                                             <p class="item_name">Pending amount</p>
                                             <p class="item_Shirt" id="due_amount1">₹{{isset($orderSummary) ? (($orderSummary->total_payment - $orderSummary->t_paid_amount) ?? 0) : 0}}</p>
@@ -901,6 +922,44 @@
     {
         $("#modalImage").attr("src",src);
         $("#openImageEnlarge").click();
+    }
+   </script>
+   <script>
+    function makeProcessComplete(e)
+    {
+       e.preventDefault();
+       var itemIds    = document.getElementById("item_ids");
+       let slug       = document.getElementById("order_slug");
+       let customerId = $("#customer_id").val();
+        $.ajax({
+                url: "{{ route('make-process-complete') }}",
+                method: "get",
+                dataType: "json",
+                data: {
+                    "_token"     : "{{ csrf_token() }}",
+                    "item_ids"   : itemIds.value,
+                    "order_slug" : slug.value,
+                    "customer_id": customerId,
+                },
+            success: function(response) {
+                if(response.status)
+                {
+                    $("#text_written").css("display", "block");
+                    $("#verify_icon").css("display", "block");
+                    $("#complete_payment").css("display", "none");
+                    toastr.success(response.success);
+                }
+            },
+            error: function(xhr, request, status, errorsponse) {
+                const response = JSON.parse(xhr.responseText);
+                if (response.error) {
+                    toastr.error("Something went wrong");
+                    
+                }else{
+                    toastr.error("Something went wrong");
+                }
+            }
+        });
     }
    </script>
 @endsection
