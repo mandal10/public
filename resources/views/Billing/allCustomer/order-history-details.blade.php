@@ -206,6 +206,15 @@
                                 </div>
                             </div>
                         </div>
+                            <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4">
+                            <div class="billing_cash_box billing_card_box">
+                                <img src="{{ url('/assets/images/card.svg') }}" alt="Cash Icon">
+                                <div>
+                                    <p>Total Paid Amount</p>
+                                    <h4 id="total_paid_amount_yet">₹{{isset($order) ? number_format(($order->t_paid_amount),2) : 0}}</h4>
+                                </div>
+                            </div>
+                        </div>
                         
                         <div class="col-md-6 col-lg-5 col-sm-6 col-12 col-xl-4">
                             <div class="billing_cash_box billing_card_box">
@@ -612,16 +621,22 @@
                                     <p class="item_Shirt text_color_green">₹{{isset($order) ?  number_format($order->total_payment , 2) : 'NA'}}</p>
                                 </div>
                             </div>
-                            <div class="col-md-3 col-sm-4 col-6">
+                               <div class="col-md-3 col-sm-4 col-6">
                                 <div class="item_name_box1 mr_btn">
-                                    <p class="item_name">Pending amount</p>
-                                    <p class="item_Shirt" id="pending_amount_in_modal">₹{{isset($order) ? number_format(($order->total_payment - $order->advance_payment),2) : 0}}</p>
+                                    <p class="item_name">Advance</p>
+                                    <p class="item_Shirt" id="advance_amount_in_modal">₹{{isset($order) && $order->advance_payment_status == 1 ? $order->advance_payment : '0'}}</p>
+                                </div>
+                            </div>
+                              <div class="col-md-3 col-sm-4 col-6">
+                                <div class="item_name_box1 mr_btn">
+                                    <p class="item_name">Total Paid Amount</p>
+                                    <p class="item_Shirt" id="pending_amount_in_modal">₹{{isset($order) ? number_format(($order->t_paid_amount),2) : 0}}</p>
                                 </div>
                             </div>
                             <div class="col-md-3 col-sm-4 col-6">
                                 <div class="item_name_box1 mr_btn">
-                                    <p class="item_name">Advance</p>
-                                    <p class="item_Shirt" id="advance_amount_in_modal">₹{{isset($order) && $order->advance_payment_status == 1 ? $order->advance_payment : '0'}}</p>
+                                    <p class="item_name">Pending amount</p>
+                                    <p class="item_Shirt" id="pending_amount_in_modal">₹{{isset($order) ? number_format(($order->total_payment - $order->t_paid_amount),2) : 0}}</p>
                                 </div>
                             </div>
                         </div>
@@ -900,6 +915,7 @@
                                             $("#upi_amount").val('');
                                             $("#card_amount").val('');
                                             $("#cash_amount").val('');
+                                            $("#total_paid_amount_yet").html("₹" + response.totalAmountPaid);
                                             $("#open_success_modal").click();
                                             if(dueAmount > 0)
                                             {

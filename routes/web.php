@@ -301,6 +301,7 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/delivery-customer-order-list/{id}', [DeliveryCustomerController::class, 'DeliveryCustomerOrderList'])->name('delivery-customer-order-list');
     Route::get('/delivery-customer-details/{id}', [DeliveryCustomerController::class, 'DeliveryCustomerDetails'])->name('delivery-customer-details');
     Route::get('submit-delivery-payment',[DeliveryCustomerController::class,'DeliveryAmountRecieved'])->name('submit-delivery-payment');
+    Route::get('make-process-complete',[DeliveryCustomerController::class,'makeProcessComplete'])->name('make-process-complete');
 
     #Billing daashboard
     Route::get('/dashboard', [BillingDashboardController::class, 'Dashboard'])->name('dashboard');
