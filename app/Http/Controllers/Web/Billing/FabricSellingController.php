@@ -317,7 +317,7 @@ class FabricSellingController extends Controller
                 'paid_amount'               => isset($actualPaymentWithoutCoupon) ? (int)($actualPaymentWithoutCoupon) : 0 ,
                 'payment_type'              => json_encode($paymentType),
                 'payment_status'            =>  2,
-                'bill_no'                   => 'BILL'.rand(2,50),
+                'bill_no'                   => 'MFD' .'_'. substr(intval(microtime(true) * 1000), -5) . rand(0, 9),
                 'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
                 'credit_coupon_id'          =>  $creditCoupon ? $firstCreditCoupon->id : null,
@@ -416,29 +416,67 @@ class FabricSellingController extends Controller
                 return redirect()->back()->with($notification);
             }
            
-            $fabricSellingBillHistory = $this->payment->with('fabricSellingOrder','fabricSellingOrder.getFabricSellingItems')->where('customer_id',$customer->id)->whereNotNull('fabric_selling_order_id');
-
+            $fabricSellingBillHistory = $this->payment->with('fabricSellingOrder','fabricSellingOrder.getFabricSellingItems')->where('customer_id',$customer->id)->whereNotNull('fabric_selling_order_id')->orderBy('created_at','DESC');
             if($request->ajax())
             {
                 $billData = DataTables::of($fabricSellingBillHistory)
                 ->editColumn('total_item',function($row){
                     return isset($row->fabricSellingOrder->getFabricSellingItems) ? count($row->fabricSellingOrder->getFabricSellingItems) : 0;
                 })
-                ->editColumn('payment_type',function($row){
-                        if(isset($row->payment_type) && !empty($row->payment_type))
-                        {
-                            $paymentType = json_decode($row->payment_type,true);
-                            $paymentMode = [];
-                            foreach($paymentType as $type)
+                // ->editColumn('payment_type',function($row){
+                //         if(isset($row->payment_type) && !empty($row->payment_type))
+                //         {
+                //             $paymentType = json_decode($row->payment_type,true);
+                //             $paymentMode = [];
+                //             foreach($paymentType as $type)
+                //             {
+                //                 $paymentMode[] = $type == '1' ? "Cash Payment" :
+                //                  ($type == '2' ? "Card Payment" : 
+                //                  ($type == '3' ? "Upi Payment" :
+                //                   "Credit Coupon payment"));
+                //             }
+                //             return $paymentMode;
+                //         }  
+                // })
+                   ->addColumn('amount_with_payment_type', function($row) {
+                        if (!empty($row->amount_with_payment_type)) {
+                            $payment = json_decode($row->amount_with_payment_type, true);
+
+                            $output = [];
+                            if(isset($payment) && sizeof($payment) > 0)
                             {
-                                $paymentMode[] = $type == '1' ? "Cash Payment" :
-                                 ($type == '2' ? "Card Payment" : 
-                                 ($type == '3' ? "Upi Payment" :
-                                  "Credit Coupon payment"));
+                             foreach ($payment as $key => $value) {
+                                $output[] = ucfirst($key) . ': ' . "₹" . number_format($value, 2);
+                              }
+                               return implode('<br>', $output);
                             }
-                            return $paymentMode;
-                        }  
-                })
+                            return 'Credit Coupon';
+                        }
+                        return '---'; 
+                       })
+                        ->addColumn('credit_coupon',function($row)
+                        {
+                            return  isset($row->fabricSellingOrder->credit_coupon) ? $row->fabricSellingOrder->credit_coupon :   '---';
+                        })
+                        ->addColumn('credit_coupon_amount',function($row)
+                        {
+                            return isset($row->fabricSellingOrder->credit_coupon_amount) ?  $row->fabricSellingOrder->credit_coupon_amount :  '---';
+                        })
+                      ->addColumn('payment_at',function($row){
+                        switch($row->payment_category_status)
+                        {
+                            case 1 : return "Advance";
+                            break;
+
+                            case 2 : return "Delivery";
+                            break;
+
+                            case 3 : return "Credit Bill";
+                            break;
+
+                            default: return "---";
+                        }
+                    })
                 ->editColumn('fabric_selling_order_id',function($row){
                     return isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->order_no : '--';
                })
@@ -463,7 +501,7 @@ class FabricSellingController extends Controller
                 //           alt="view-icon">
                 //   </a>
                 })
-                ->rawColumns(['total_item','total_amount','payment_type','created_at','action','fabric_selling_order_id'])
+                ->rawColumns(['total_item','payment_at','total_amount','amount_with_payment_type','created_at','action','fabric_selling_order_id','credit_coupon','credit_coupon_amount'])
                 ->make(true);
                 return $billData;
             }

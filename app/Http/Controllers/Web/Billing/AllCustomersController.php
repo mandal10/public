@@ -330,7 +330,7 @@ class AllCustomersController extends Controller
                 'paid_amount'               => isset($totalPaidAmount) ? (int)($totalPaidAmount) : 0 ,
                 'payment_type'              => json_encode($paymentType),
                 'payment_status'            =>  2,
-                'bill_no'                   => 'BILL' .'_'. substr(intval(microtime(true) * 1000), -5) . rand(0, 9),
+                'bill_no'                   => 'MFD' .'_'. substr(intval(microtime(true) * 1000), -5) . rand(0, 9),
                 'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
                 'payment_category_status'   =>  1 //for advance payment

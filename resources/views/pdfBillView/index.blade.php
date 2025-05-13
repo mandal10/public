@@ -10,16 +10,16 @@
                     <tr>
                         <!-- Left Side -->
                         <td>
-                            <p style="margin-bottom: 5px;"><strong>Name:</strong>{{isset($order->customer) ? $order->customer->name : 'NA'}}</p>
-                            <p style="margin-bottom: 5px;"><strong>P.No:</strong>9988776655</p>
-                            <p style="margin-bottom: 5px;"><strong>ID:</strong>001</p>
-                            <p style="margin-bottom: 5px;"><strong>GST No:</strong>09AAACH7409R1ZZ</p>
+                            <p style="margin-bottom: 5px;"><strong>Name:</strong>{{isset($paymentData->getOrder->customer) ? $paymentData->getOrder->customer->name : '---'}}</p>
+                            <p style="margin-bottom: 5px;"><strong>P.No:</strong>{{isset($paymentData->getOrder->customer) ? $paymentData->getOrder->customer->contact : '---'}}</p>
+                            <p style="margin-bottom: 5px;"><strong>Cust.ID:</strong>{{isset($paymentData->getOrder->customer) ? $paymentData->getOrder->customer->customer_id : '---'}}</p>
+                            {{-- <p style="margin-bottom: 5px;"><strong>GST No:</strong>09AAACH7409R1ZZ</p> --}}
                         </td>
                         <!-- Right Side -->
                         <td class="text-right">
-                            <p style="margin-bottom: 5px;"><strong>Invoice No:</strong>  001</p>
-                            <p style="margin-bottom: 5px;"><strong>Date:</strong> 22-03-2025</p>
-                            <p style="margin-bottom: 5px;"><strong>Time:</strong>10:00 PM</p>
+                            <p style="margin-bottom: 5px;"><strong>Invoice No:</strong>{{isset($paymentData) ? $paymentData->bill_no : '---'}}</p>
+                            <p style="margin-bottom: 5px;"><strong>Date:</strong>{{isset($paymentData) ? date('d-m-Y',strtotime($paymentData->created_at)) : '---'}}</p>
+                            <p style="margin-bottom: 5px;"><strong>Time:</strong>{{isset($paymentData) ? date('H:i',strtotime($paymentData->created_at)) : '---'}}</p>
                             <p style="margin-bottom: 5px;"><strong>S.Titching HSN	:</strong>001</p>
                         </td>
                     </tr>

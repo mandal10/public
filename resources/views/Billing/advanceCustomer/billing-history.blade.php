@@ -279,7 +279,7 @@
     </script>
 
     <script>
-        function openBillModal(orderSlug)
+        function openBillModal(billNo)
         {
             toastr.options = {
                                         "timeOut": "1000" 
@@ -290,7 +290,7 @@
                             dataType: "json",
                             data: {
                                 "_token"     :  "{{ csrf_token() }}",
-                                'order_slug' : orderSlug,
+                                'bill_no'    : billNo,
                             },
                             success: function(response) {
                                 if(response.status)

@@ -38,7 +38,7 @@
                             <button id="openOutStandingModal" data-toggle="modal" data-target="#Outstanding" class="d-none"></button>
                             <div class="date_filter_box mobile_responsive">
                                 <a title="View Outstanding Balance" class="Outstanding_btn" id="Outstanding_btn" onclick="getOuStanding(event,'{{$fabricCustomer->customer->slug}}','{{route('get-outstanding')}}')">
-                                    Outstanding Bal. : {{isset($totalOutStanding) ? number_format($totalOutStanding,2) : 0}}
+                                    Outstanding Bal. : {{isset($totalOutStanding) ? "₹".number_format($totalOutStanding,2) : 0}}
                                 </a>
                          
                                             <a title="View Bill History" href="{{ route('billing-history',['id' => $fabricCustomer->customer->slug]) }}" class="add_btn">
@@ -135,9 +135,9 @@
                                     <a class="view_btn" data-toggle="modal" data-target="#PayAdvance" id="pay_button">Pay
                                         Amount</a>
                                         @else
-                                        <h4>Amount Paid</h4>
+                                        <h4>Paid <img src="{{asset('assets/images/verify.png')}}"/></h4>
                                         @endif
-                                        <h4 style="display: none;" id="amount_paid_h4">Amount Paid</h4>
+                                        <h4 style="display: none;" id="amount_paid_h4">Paid <img src="{{asset('assets/images/verify.png')}}"/></h4>
                                     </div>
                                 </div>
                             </div>

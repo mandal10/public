@@ -10,9 +10,11 @@
                         <th scope="col">Bill No.</th>
                         <th scope="col">GST</th>
                         <th scope="col">Total Amount</th>
-                        {{-- <th scope="col">Grand Total</th> --}}
+                        <th scope="col">Credit Coupon</th>
                         <th scope="col">Credit Coup. Amount</th>
                         <th scope="col">Paid Amount</th>
+                        <th scope="col">Payment At</th>
+                        {{-- <th scope="col">Payment Modes</th> --}}
                         <th scope="col">Payment Modes</th>
                         <th scope="col">Order delivered</th>
                         <th scope="col">Created at</th>
@@ -68,13 +70,19 @@ $(document).ready(function() {
                "data": "total_amount"
            },
            {
+                "data" : "credit_coupon"
+           },
+           {
                 "data" : "credit_coupon_id"
            },
            {
                 "data" : "paid_amount"
            },
            {
-               "data": "payment_type"
+               "data": "payment_at"
+           },
+           {
+               "data" : "amount_with_payment_type"
            },
            {
                "data" : "order_delivered"

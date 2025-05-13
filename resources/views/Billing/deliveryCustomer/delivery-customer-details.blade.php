@@ -139,7 +139,7 @@
                                 <div class="col-lg-4 col-md-6 col-sm-6">
                                     <div class="billing_order_item_name">
                                         <h3>Delivered Item <span>:</span></h3>
-                                        <p>{{$orderSummary->orderDetail->where('status',0)->count()}}</p>
+                                        <p>{{isset($deliveredOrderCount) ? $deliveredOrderCount : 0}}</p>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-sm-6">

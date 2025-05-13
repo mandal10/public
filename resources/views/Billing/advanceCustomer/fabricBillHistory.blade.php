@@ -11,6 +11,9 @@
                         <th scope="col">GST</th>
                         <th scope="col">Total Amount</th>
                         <th scope="col">Paid Amount</th>
+                        <th scope="col">Payment At</th>
+                        <th scope="col">Credit Coupon</th>
+                        <th scope="col">Credit Coupon Amount</th>
                         <th scope="col">Payment Modes</th>
                         <th scope="col">Created at</th>
                         <th scope="col">Action</th>
@@ -68,7 +71,16 @@ $(document).ready(function() {
                 "data" : "paid_amount"
            },
            {
-               "data": "payment_type"
+                "data" : "payment_at"
+           },
+           {
+                "data" : "credit_coupon"
+           },
+           {
+                "data" : "credit_coupon_amount"
+           },
+           {
+               "data": "amount_with_payment_type"
            },
            {
                "data" : "created_at"

@@ -257,7 +257,8 @@ class DeliveryCustomerController extends Controller
                                                         'slug'                   => $orderSlug,
                                                         'advance_payment_status' => 1
                                                     ]);
-            $totalItemCount  = $this->orderDetail->where('order_id' , $orderSummary->id)->count();
+            $totalItemCount      = $this->orderDetail->where('order_id' , $orderSummary->id)->count();
+            $deliveredOrderCount = $this->orderDetail->where(['status'=> 0,'order_id' => $orderSummary->id])->count() ?? 0;
 
             $customer = $this->customer->firstWhere('slug',$orderSummary->customer->slug);
             $outstandingbalance =  isset($customer) ? $this->getOutStandingBalance($customer->slug) : 0;
@@ -269,7 +270,7 @@ class DeliveryCustomerController extends Controller
                     ];
                 return redirect()->back()->with($notification);
             }
-            return view('Billing.deliveryCustomer.delivery-customer-details')->with(['orderSummary' => $orderSummary,'customer' => $orderSummary->customer,'totalItemCount' => $totalItemCount,'outstandingbalance' => $outstandingbalance ?? 0,'backUrl' => $backUrl]);
+            return view('Billing.deliveryCustomer.delivery-customer-details')->with(['orderSummary' => $orderSummary,'customer' => $orderSummary->customer,'totalItemCount' => $totalItemCount,'outstandingbalance' => $outstandingbalance ?? 0,'backUrl' => $backUrl,'deliveredOrderCount' => $deliveredOrderCount]);
         }
         catch(\Throwable $e)
         {
@@ -398,7 +399,7 @@ class DeliveryCustomerController extends Controller
                 'paid_amount'               => isset($advanceAmount) ? (int)($advanceAmount) : 0 ,
                 'payment_type'              => json_encode($paymentType),
                 'payment_status'            =>  2,
-                'bill_no'                   => 'BILL' .'_'. substr(intval(microtime(true) * 1000), -5) . rand(0, 9),
+                'bill_no'                   => 'MFD' .'_'. substr(intval(microtime(true) * 1000), -5) . rand(0, 9),
                 'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
                 'credit_coupon_id'          =>  $creditCoupon ? $usedCreditCoupon->id : null,

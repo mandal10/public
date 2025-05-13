@@ -257,8 +257,8 @@ class AdvanceCustomerController extends Controller
     public function BillingHistory(Request $request,$customerSlug)
     {
         try{
-            $backUrlReferer                     = $request->header('referer');
-            $customer                           = $this->customer->withSum(['orders as all_orders_total_amount' => function($query){
+            $backUrlReferer     = $request->header('referer');
+            $customer           = $this->customer->withSum(['orders as all_orders_total_amount' => function($query){
                                                                                                     $query->where('advance_payment_status',1);
                                                                                                 }],'total_payment')
                                                                                     ->withSum('getPayments as t_paid_amount' ,'paid_amount')
@@ -275,26 +275,57 @@ class AdvanceCustomerController extends Controller
                     ];
                 return redirect()->back()->with($notification);
             }
-             $paymentList =  $this->payment->whereHas('getOrder')->with(['getOrder','getCreditCoupon'])->where('customer_id',$customer->id)->whereNotNull('order_id');
+             $paymentList =  $this->payment->whereHas('getOrder')->with(['getOrder','getCreditCoupon'])->where('customer_id',$customer->id)->whereNotNull('order_id')->orderBy('created_at','DESC');
    
              if ($request->ajax()) {
                 $bills = DataTables::of($paymentList)
-                   ->editColumn('payment_type',function($row){
-                        if(isset($row->payment_type) && !empty($row->payment_type))
-                        {
-                            $paymentType = json_decode($row->payment_type,true);
-                            $paymentMode = [];
-                            foreach($paymentType as $type)
+                //    ->editColumn('payment_type',function($row){
+                //         if(isset($row->payment_type) && !empty($row->payment_type))
+                //         {
+                //             $paymentType = json_decode($row->payment_type,true);
+                //             $paymentMode = [];
+                //             foreach($paymentType as $type)
+                //             {
+                //                 $paymentMode[] = $type == '1' ? "Cash Payment" :
+                //                  ($type == '2' ? "Card Payment" : 
+                //                  ($type == '3' ? "Upi Payment" :
+                //                   "Credit Coupon payment"));
+                //             }
+                //             return $paymentMode;
+                //         }
+                //         return "NA";
+                //    })
+                 ->addColumn('amount_with_payment_type', function($row) {
+                        if (!empty($row->amount_with_payment_type)) {
+                            $payment = json_decode($row->amount_with_payment_type, true);
+
+                            if(isset($payment) && sizeof($payment) > 0)
                             {
-                                $paymentMode[] = $type == '1' ? "Cash Payment" :
-                                 ($type == '2' ? "Card Payment" : 
-                                 ($type == '3' ? "Upi Payment" :
-                                  "Credit Coupon payment"));
+                                $output = [];
+                                foreach ($payment as $key => $value) {
+                                    $output[] = ucfirst($key) . ': ' . "₹" . number_format($value, 2);
+                                }
+                                return implode('<br>', $output);
                             }
-                            return $paymentMode;
+                            return "Credit Coupon";
                         }
-                        return "NA";
-                   })
+                        return '---'; 
+                    })
+                    ->addColumn('payment_at',function($row){
+                        switch($row->payment_category_status)
+                        {
+                            case 1 : return "Advance";
+                            break;
+
+                            case 2 : return "Delivery";
+                            break;
+
+                            case 3 : return "Credit Bill";
+                            break;
+
+                            default: return "---";
+                        }
+                    })
                    ->editColumn('order_id',function($row){
                         return isset($row->getOrder) ? $row->getOrder->order_no : 'NA';
                    })
@@ -310,7 +341,7 @@ class AdvanceCustomerController extends Controller
                    ->editColumn('total_item',function($row){
                     return isset($row->getOrder) ? $row->getOrder->total_item : 'NA';
                   })
-                  ->editcolumn('credit_coupon_id',function($row){
+                  ->editColumn('credit_coupon_id',function($row){
                     if ($row->credit_coupon_id) {
                   
                         if ($row->item_id === null) {
@@ -322,13 +353,16 @@ class AdvanceCustomerController extends Controller
                         return 0;
                     }                    
                   })
+                    ->addColumn('credit_coupon',function($row){
+                        return isset($row->getOrder->credit_coupon) ? $row->getOrder->credit_coupon : '---';                 
+                  })
                    ->editColumn('created_at',function($row){
                     return date('d-m-Y',strtotime($row->created_at));
                    })
                     ->addColumn ('action',function($row){
                         return  '<div class="table_view_icon">
                                 <a title="Print Bill Detail" class="view_icon_table" title="View"
-                                    onclick="openBillModal(\''.$row->getOrder->slug.'\')">
+                                    onclick="openBillModal(\''.$row->bill_no.'\')">
                                     <img src="'. url('/assets/images/printer.svg') .'"
                                         alt="view-icon">
                                 </a>
@@ -340,7 +374,7 @@ class AdvanceCustomerController extends Controller
                     //   </a>
                     })
                     ->with(['customer' => $customer,'slug' => $customer->slug])
-                    ->rawColumns(['action','payment_type','total_amount','grand_total','total_item','created_at','order_id',])
+                    ->rawColumns(['action','payment_at','total_amount','grand_total','total_item','created_at','order_id','amount_with_payment_type','credit_coupon'])
                     ->make(true);
                 return $bills;
             }
@@ -544,7 +578,7 @@ class AdvanceCustomerController extends Controller
                 'paid_amount'               => isset($advanceAmount) ? (int)($advanceAmount) : 0 ,
                 'payment_type'              => json_encode($paymentType),
                 'payment_status'            =>  2,
-                'bill_no'                   => 'BILL' .'_'. substr(intval(microtime(true) * 1000), -5) . rand(0, 9),
+                'bill_no'                   => 'MFD' .'_'. substr(intval(microtime(true) * 1000), -5) . rand(0, 9),
                 'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
                 'credit_coupon_id'          =>  $creditCoupon ? $firstCreditCoupon->id : null,
@@ -689,7 +723,7 @@ class AdvanceCustomerController extends Controller
                     'paid_amount'               => isset($totalPaidAmount) ? (int)($totalPaidAmount) : 0 ,
                     'payment_type'              => json_encode($paymentType),
                     'payment_status'            =>  2,
-                    'bill_no'                   => 'BILL' .'_'. substr(intval(microtime(true) * 1000), -5) . rand(0, 9),
+                    'bill_no'                   => 'MFD' .'_'. substr(intval(microtime(true) * 1000), -5) . rand(0, 9),
                     'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                     'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
                     'payment_category_status'   =>  3 //for credit bill payment
@@ -1143,7 +1177,7 @@ class AdvanceCustomerController extends Controller
                 'paid_amount'               => isset($totalPaidAmount) ? (int)($totalPaidAmount) : 0 ,
                 'payment_type'              => json_encode($paymentType),
                 'payment_status'            =>  2,
-                'bill_no'                   => 'BILL' .'_'. substr(intval(microtime(true) * 1000), -5) . rand(0, 9),
+                'bill_no'                   => 'MFD' .'_'. substr(intval(microtime(true) * 1000), -5) . rand(0, 9),
                 'gst_amount'                =>  isset($gstAmountIs) ? $gstAmountIs : 0,
                 'added_by'                  =>  $this->authInfo->getUserId() ?? Auth::user()->id,
                 'payment_category_status'   =>  3 //for credit payment
@@ -1203,18 +1237,17 @@ class AdvanceCustomerController extends Controller
     public function billPdfView(Request $request)
     {
         try{
-           $orderSlug = $request->order_slug;
-           $order =  $this->order->with('customer')->firstWhere('slug',$orderSlug);
-
-           if(!$order)
+           $billNumber  = $request->bill_no;
+           $paymentData = $this->payment->with('getOrder','getOrder.customer')->firstWhere('bill_no',$billNumber);
+           if(!$paymentData)
            {
                $notification = [
                 'alert-type' => 'error',
-                'message'    => "Order not found !!",
+                'message'    => "Payment Data not found !!",
                ];
                return redirect()->back()->with($notification);
            }
-            $table_view = view('pdfBillView.index')->with(['order' => $order])->render();
+            $table_view = view('pdfBillView.index')->with(['paymentData' => $paymentData])->render();
             return response()->json(['status' => true, 'table_view' => $table_view]);
         }
         catch(\Throwable $e)
