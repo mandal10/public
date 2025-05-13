@@ -32,7 +32,7 @@ class DeliveryController extends Controller
     protected $apiMaskedServices;
     protected $notificationHistoryServices;
 
-    public function __construct(LogServices $logServices, ApiMaskedServices $apiMaskedServices,Notification_history $notificationHistoryServices)
+    public function __construct(LogServices $logServices, ApiMaskedServices $apiMaskedServices, Notification_history $notificationHistoryServices)
     {
         $this->logServices                 = $logServices;
         $this->apiMaskedServices           = $apiMaskedServices;
@@ -275,10 +275,10 @@ class DeliveryController extends Controller
         try {
             $orderId = $request->order_id;
             $itemId = $request->item_id;
-            $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '2', 'inhouse_status' => '7','delivery_request_date' => now()]);
+            $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '2', 'inhouse_status' => '7', 'delivery_request_date' => now()]);
             if ($update) {
                 #create notification and history when delivery man request for items to inhouse
-                $this->notificationHistoryServices->requestedByDelivery($orderId,$itemId);
+                $this->notificationHistoryServices->requestedByDelivery($orderId, $itemId);
 
                 $response =  apiResponse($this->success_code, $this->success, "Order request send successfully");
             } else {
@@ -441,7 +441,7 @@ class DeliveryController extends Controller
                 1 => 'Request to Inhouse',
                 2 => 'Approved by Inhouse',
                 3 => 'Received',
-                4 =>'Sent from trail'
+                4 => 'Sent from trail'
             ];
 
             foreach ($orders as $order) {
@@ -472,7 +472,7 @@ class DeliveryController extends Controller
                 ];
             }
             $checkStatus = OrderItemStatus::where('order_id',  $orderId)->whereIn('delivery_status',  [1, 2, 3, 4])
-            ->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->get();
+                ->with(['customer', 'salesman.role', 'item.getInventory', 'item.getGarments'])->get();
             $itemDetails = [];
 
             foreach ($checkStatus as $itemdata) {
@@ -514,7 +514,7 @@ class DeliveryController extends Controller
                     'out_fabric'       => ($itemdata->item->inventory_id) ? "No" : "Yes" ?? '',
                     'embroidery'       => ($itemdata->item->embroidery_amount > 0) ? "Yes" : "No" ?? '',
                     'approve_status' => $aproveStatus[$itemdata->delivery_status] ?? 'Unknown Status',
-                   //'approve_status' => ($itemdata->delivery_status == 3) ? true : false,
+                    //'approve_status' => ($itemdata->delivery_status == 3) ? true : false,
                     'delivery_date' => $itemdata->item->delivery_date,
                     'garment_photo' => $garmentPhoto,
                     'current_status' => $statusLabels[$itemdata->item_current_status] ?? 'Unknown Status',
@@ -554,17 +554,17 @@ class DeliveryController extends Controller
             $checkStatus = OrderItemStatus::where('item_qr', $qr)->where('order_id', $request->order_id)->first();
             if ($checkStatus) {
                 if ($checkStatus->delivery_status == '1' || $checkStatus->delivery_status == '2' || $checkStatus->delivery_status == '3' || $checkStatus->delivery_status == '4') {
-                    if($checkStatus->delivery_status == '2'){
-                        $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11,'inhouse_status'=> 8, 'delivery_received_date' => now()]);
-                    }elseif($checkStatus->delivery_status == '4'){
-                        $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11,"trail_status"=> 7,'delivery_received_date' => now() ]);
-                    }else{
-                        $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11 , 'delivery_received_date' => now()]);
-                    }    
+                    if ($checkStatus->delivery_status == '2') {
+                        $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11, 'inhouse_status' => 8, 'delivery_received_date' => now()]);
+                    } elseif ($checkStatus->delivery_status == '4') {
+                        $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11, "trail_status" => 7, 'delivery_received_date' => now()]);
+                    } else {
+                        $updateRecive = OrderItemStatus::where('item_qr', $qr)->update(['delivery_status' => 3, "item_current_status" => 11, 'delivery_received_date' => now()]);
+                    }
                     if ($updateRecive) {
 
                         #create notification and history when delivery man recieves item 
-                        $this->notificationHistoryServices->receivedByDelivery($checkStatus->order_id,$checkStatus->item_id);
+                        $this->notificationHistoryServices->receivedByDelivery($checkStatus->order_id, $checkStatus->item_id);
 
                         $response = apiResponse(
                             $this->success_code,
@@ -606,10 +606,10 @@ class DeliveryController extends Controller
         try {
             $orderId = $request->order_id;
             $itemId = $request->item_id;
-            $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '5', "item_current_status" => 12, 'billing_status' => 1,'billing_assign_date'=> now()]);
+            $update =  OrderItemStatus::where('order_id', $orderId)->whereIn('item_id', $itemId)->update(['delivery_status' => '5', "item_current_status" => 12, 'billing_status' => 1, 'billing_assign_date' => now()]);
             if ($update) {
                 #Create notofication and history when item are sent for billing by delivery
-                $this->notificationHistoryServices->itemSentForBillingByDeliveryMan($orderId,$itemId);
+                $this->notificationHistoryServices->itemSentForBillingByDeliveryMan($orderId, $itemId);
 
                 $response =  apiResponse($this->success_code, $this->success, "Order send for billing successfully");
             } else {
@@ -1112,6 +1112,7 @@ class DeliveryController extends Controller
         try {
             $orderItemData = [];
             $data = [];
+            $fabricImage = [];
             $orderAllDetails = FabricSellingItem::where('fabric_selling_id', $request->order_id)->with('getInventory')->get();
 
             if (count($orderAllDetails) > 0) {
@@ -1130,10 +1131,16 @@ class DeliveryController extends Controller
                     if (json_last_error() !== JSON_ERROR_NONE) {
                         $imagesArray = [];
                     }
+                    $allImage = is_array($imagesArray) && !empty($imagesArray) ? $imagesArray : null;
+                    if (isset($allImage)) {
+                        foreach ($allImage as $img) {
+                            $fabricImage[] =  isset($img) ? getS3urls($img) : null;
+                        }
+                    }
 
-                    $firstImage = is_array($imagesArray) && !empty($imagesArray) ? reset($imagesArray) : null;
+                    // $firstImage = is_array($imagesArray) && !empty($imagesArray) ? reset($imagesArray) : null;
 
-                    $fabricImage = isset($firstImage) ? getS3urls($firstImage) : null;
+                    //  $fabricImage = isset($firstImage) ? getS3urls($firstImage) : null;
                     $orderItemData[] = [
                         'mf_id' => $ordr->mfid,
                         'fabric_img' => $fabricImage,
@@ -1233,14 +1240,14 @@ class DeliveryController extends Controller
             if ($update) {
                 $orderDetailInfo = OrderDetail::firstWhere('id', $itemId);
                 #create history when delivery completes of billed items
-                $this->notificationHistoryServices->onDeliveredNotifySalesman($orderDetailInfo->order_id,$orderDetailInfo->id);
+                $this->notificationHistoryServices->onDeliveredNotifySalesman($orderDetailInfo->order_id, $orderDetailInfo->id);
                 $totalCount = OrderItemStatus::where('order_id', $orderId)->count();
                 $sevenCount = OrderItemStatus::where('order_id', $orderId)
                     ->where('delivery_status', 7)
                     ->count();
-                
-                if( $totalCount > 0 && $totalCount === $sevenCount){
-                    Order::where('id',$orderId)->update(['status'=>1]);
+
+                if ($totalCount > 0 && $totalCount === $sevenCount) {
+                    Order::where('id', $orderId)->update(['status' => 1]);
                 }
                 $response = apiResponse($this->success_code, $this->success, "Item deliverd successfully");
             } else {
