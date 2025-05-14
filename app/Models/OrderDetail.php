@@ -144,6 +144,9 @@ class OrderDetail extends Model
     {
         return $this->hasOne(OrderItemStatus::class, 'item_id');
     }
+
+    
+
     public function getGarmentscount(): BelongsTo
     {
         return $this->belongsTo(Garments::class, 'garment_type', 'id');

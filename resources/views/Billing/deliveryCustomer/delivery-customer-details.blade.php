@@ -188,7 +188,7 @@
                                     <img src="{{ url('/assets/images/card.svg') }}" alt="Cash Icon">
                                     <div>
                                         <p>Total Paid Amount</p>
-                                        <h4 id="due_amount2">₹{{isset($orderSummary) ? number_format(($orderSummary->t_paid_amount),2) : 0}}</h4>
+                                        <h4 id="total_paid_amountt">₹{{isset($orderSummary) ? number_format(($orderSummary->t_paid_amount),2) : 0}}</h4>
                                     </div>
                                 </div>
                             </div>
@@ -268,18 +268,24 @@
                                 <div class="make_payment_box">
                                      @if(isset($orderSummary) && isset($orderSummary->orderDetail) && (($orderSummary->total_payment - $orderSummary->t_paid_amount) <= $orderSummary->orderDetail->sum('total_amount')))
                                         <input type="hidden" name="pending_amount1" id="pending_amount1" value="{{isset($orderSummary) ? $orderSummary->total_payment - $orderSummary->t_paid_amount : 0}}">
-                                    <h3>Total Amount : ₹{{isset($orderSummary) ? number_format(($orderSummary->total_payment - $orderSummary->t_paid_amount),2) : 0}}</h3> 
+                                    <h3>Total Amount : ₹{{isset($orderSummary) ? number_format(($orderSummary->total_payment - $orderSummary->t_paid_amount),2) : 0}}</h3>
+                                    <span style="font-family: Arial, Helvetica, sans-serif;color:white; margin-right: -565px;font-weight: 700;display:none;" id="text_written">Payment Done</span><img id="verify_icon" src="{{asset('assets/images/verify.png')}}" alt="" class="badge_class" style="display: none;">
+
 
                                     @if(isset($orderSummary) && ($orderSummary->total_payment - $orderSummary->t_paid_amount) < 1)
                                     <a id="complete_payment" title="Make Process Complete" class="make_payment_btn" onclick="makeProcessComplete(event)">Complete Payment</a>
                                     <span style="font-family: Arial, Helvetica, sans-serif;color:white; margin-right: -608px;font-weight: 700;display:none;" id="text_written">Payment Done</span><img id="verify_icon" src="{{asset('assets/images/verify.png')}}" alt="" class="badge_class" style="display: none;">
                                     @else
                                         <a title="Pay for Delivery" data-toggle="modal" data-target="#PayAdvance" class="make_payment_btn">Make Payment</a>
+                                    <span style="font-family: Arial, Helvetica, sans-serif;color:white; margin-right: -565px;font-weight: 700;display:none;" id="text_written">Payment Done</span><img id="verify_icon" src="{{asset('assets/images/verify.png')}}" alt="" class="badge_class" style="display: none;">
+
                                     @endif
                                     @else
                                     <input type="hidden" name="pending_amount2" id="pending_amount2" value="{{isset($orderSummary->orderDetail) ? $orderSummary->orderDetail->sum('total_amount') : 0}}">
                                     <h3>Total Amount : ₹{{isset($orderSummary->orderDetail) ? number_format($orderSummary->orderDetail->sum('total_amount'),2) : 0}}</h3> 
                                     <a title="Pay for Delivery" data-toggle="modal" data-target="#PayAdvance" class="make_payment_btn">Make Payment</a>
+                                    <span style="font-family: Arial, Helvetica, sans-serif;color:white; margin-right: -565px;font-weight: 700;display:none;" id="text_written">Payment Done</span><img id="verify_icon" src="{{asset('assets/images/verify.png')}}" alt="" class="badge_class" style="display: none;">
+
                                     @endif
                                 </div>
                             </div>
@@ -895,12 +901,15 @@
                                         {   
                                             let totalAmount  = $("#total_payment_of_order").val();
                                             let dueAmount = parseInt(totalAmount) - parseInt(response.totalAmountPaid);
+                                            $("#total_paid_amountt").text("₹ " + response.totalAmountPaid)
                                             $("#open_success_modal").click();
                                             $("#Outstanding_btn").html("Outstanding Bal.: ₹" + response.outstandingbalance);
                                             $("#due_amount1").html("₹ " + dueAmount);
                                             $("#due_amount2").text("₹ " + dueAmount);
                                             $("#paid_advance").text(response.actualPaidAmount);
                                             $("#pay_for_delivery_close").click();
+                                            $("#text_written").css('display','block');
+                                            $("#verify_icon").css('display','block');
                                             document.querySelector(".make_payment_btn").style.display = "none";
                                         }
                                 }

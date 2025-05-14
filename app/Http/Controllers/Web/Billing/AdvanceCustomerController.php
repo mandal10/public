@@ -11,6 +11,7 @@ use App\Models\Order;
 use App\Models\OrderItemStatus;
 use App\Models\Payment;
 use App\Services\AuthInfo;
+use App\Services\BillDashboard;
 use App\Services\LogServices;
 use App\Services\Notification_history;
 use App\Services\UploadImage;
@@ -68,8 +69,11 @@ class AdvanceCustomerController extends Controller
     #Bind File Upload Services
     protected $upload;
 
+    #Bind Bill Dashboard Service
+    protected $billDashboard;
+
     #Dependency Injection 
-    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment,Inventory $inventory,InventoryHistory $inventoryHistory,Notification $notification,FabricSelling $fabricSelling,Notification_history $notificationHistory,UploadImage $upload)
+    public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment,Inventory $inventory,InventoryHistory $inventoryHistory,Notification $notification,FabricSelling $fabricSelling,Notification_history $notificationHistory,UploadImage $upload,BillDashboard $billDashboard)
     {
         $this->customer            = $customer;
         $this->logServices         = $logServices;
@@ -84,6 +88,7 @@ class AdvanceCustomerController extends Controller
         $this->fabricSelling       = $fabricSelling;
         $this->notificationHistory = $notificationHistory;
         $this->upload              = $upload;
+        $this->billDashboard       = $billDashboard;
     }
     /**
      * @method helps to get All Customers(GET)
@@ -362,7 +367,7 @@ class AdvanceCustomerController extends Controller
                     ->addColumn ('action',function($row){
                         return  '<div class="table_view_icon">
                                 <a title="Print Bill Detail" class="view_icon_table" title="View"
-                                    onclick="openBillModal(\''.$row->bill_no.'\')">
+                                    onclick="openBillModal(\''.$row->bill_no.'\',\''.$row->payment_category_status.'\')">
                                     <img src="'. url('/assets/images/printer.svg') .'"
                                         alt="view-icon">
                                 </a>
@@ -1238,17 +1243,46 @@ class AdvanceCustomerController extends Controller
     {
         try{
            $billNumber  = $request->bill_no;
-           $paymentData = $this->payment->with('getOrder','getOrder.customer')->firstWhere('bill_no',$billNumber);
+           $paymentAt   = $request->paymentAt;
+           $paymentData = $this->payment->with('getOrder','getOrder.customer','getOrder.orderDetail')->firstWhere('bill_no',$billNumber);
+
            if(!$paymentData)
            {
                $notification = [
-                'alert-type' => 'error',
-                'message'    => "Payment Data not found !!",
-               ];
-               return redirect()->back()->with($notification);
+                   'alert-type' => 'error',
+                   'message'    => "Payment Data not found !!",
+                ];
+                return redirect()->back()->with($notification);
+            }
+            $customer          = $this->customer->firstWhere('id',$paymentData->customer_id);
+            $outstandingAmount = $this->billDashboard->getOutStandingBalance($customer->slug);
+            $paymentArray      = json_decode($paymentData->amount_with_payment_type,true);
+            $cashAmount        = array_key_exists('cash',$paymentArray) ? $paymentArray['cash'] : 0;
+            $upiAmount         = array_key_exists('upi',$paymentArray) ? $paymentArray['upi'] : 0;
+            $cardAmount        = array_key_exists('card',$paymentArray) ? $paymentArray['card'] : 0;
+            $data              = [
+                                        'paymentData'       => $paymentData,
+                                        'outstandingAmount' => $outstandingAmount,
+                                        'cashAmount'        => $cashAmount,
+                                        'upiAmount'         => $upiAmount,
+                                        'cardAmount'        => $cardAmount,
+                                     ];
+                                    //  dd($data);
+           switch ($paymentAt)
+           {
+                case "1" :
+                           $table_view = view('pdfBillView.advance')->with($data)->render();
+                           return response()->json(['status' => true, 'table_view' => $table_view]);
+                  break;
+                case "2" :
+                           $table_view = view('pdfBillView.delivery')->with($data)->render();
+                           return response()->json(['status' => true, 'table_view' => $table_view]);
+                    break;
+                case "3" : 
+                    return "mara jayega re";
+                    break;        
            }
-            $table_view = view('pdfBillView.index')->with(['paymentData' => $paymentData])->render();
-            return response()->json(['status' => true, 'table_view' => $table_view]);
+           
         }
         catch(\Throwable $e)
         {

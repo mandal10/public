@@ -822,6 +822,7 @@ class BillDashboard
                                                                       ->withSum('fabricOrders as t_fabric_amount','total_amount')
                                                                         ->withSum('getPayments as t_paid_amount' ,'paid_amount')
                                                                         ->firstWhere('slug',$customerSlug);
+                                                      
             if($customerWithAllOrderAndRelatedPayments)
             {
                 $outstandingPayment = (((int)$customerWithAllOrderAndRelatedPayments->total_order_pay_amount + $customerWithAllOrderAndRelatedPayments->t_fabric_amount)  - $customerWithAllOrderAndRelatedPayments->t_paid_amount) ?? 0;

@@ -12,6 +12,7 @@ use App\Models\OrderDetail;
 use App\Models\OrderItemStatus;
 use App\Models\Payment;
 use App\Services\AuthInfo;
+use App\Services\BillDashboard;
 use App\Services\LogServices;
 use App\Services\Notification_history;
 use App\Trait\StatusTrait;
@@ -54,12 +55,16 @@ class DeliveryCustomerController extends Controller
     #Bind order Detail Model
     protected $orderDetail;
 
+    #Bind Bill dashboard service
+    protected $billDashboard;
+
     #Bind Notification and history services
     protected $notificationHistoryServices;
 
     public function __construct(LogServices $logServices,Customer $customer,Order $order,
                                         CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,
                                         Payment $payment,OrderDetail $orderDetail,Notification_history $notificationHistoryServices,
+                                        BillDashboard $billDashboard
                                     )
     {
         $this->customer                    = $customer;
@@ -71,6 +76,7 @@ class DeliveryCustomerController extends Controller
         $this->payment                     = $payment;
         $this->orderDetail                 = $orderDetail;
         $this->notificationHistoryServices = $notificationHistoryServices;
+        $this->billDashboard               = $billDashboard;
     }
     /**
      * @method helps to get the list of those customer whose orders are marked for Delivery(GET)
@@ -443,7 +449,7 @@ class DeliveryCustomerController extends Controller
                 {
                     $latestPaidAmount  = $olderPayments->sum('paid_amount');
                 }
-                $outstandingbalance =  isset($customer) ? $this->getOutStandingBalance($order1->customer->slug) : 0;
+                $outstandingbalance =  isset($order1->customer) ? $this->billDashboard->getOutStandingBalance($order1->customer->slug) : 0;
                 DB::commit();
             return response()->json(['status' => true,'data_saved' => true, 'success' => "Payment recieved successfully",'totalAmountPaid' => isset($latestPaidAmount) ? (int)($latestPaidAmount) : 0,'actualPaidAmount' => isset($advanceAmount) ? $advanceAmount : 0 ,'outstandingbalance' => $outstandingbalance],200);
 
@@ -479,6 +485,7 @@ class DeliveryCustomerController extends Controller
                                                                         ->withSum('getPayments as t_paid_amount' ,'paid_amount')
                                                                         ->withSum('fabricOrders as t_fabric_amount','total_amount')
                                                                         ->firstWhere('slug',$customerSlug);
+                                                                 
             if($customerWithAllOrderAndRelatedPayments)
             {
                 $outstandingPayment = (((int)$customerWithAllOrderAndRelatedPayments->total_order_pay_amount + $customerWithAllOrderAndRelatedPayments->t_fabric_amount)  - $customerWithAllOrderAndRelatedPayments->t_paid_amount) ?? 0;
