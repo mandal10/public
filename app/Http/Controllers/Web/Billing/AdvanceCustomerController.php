@@ -72,6 +72,7 @@ class AdvanceCustomerController extends Controller
     #Bind Bill Dashboard Service
     protected $billDashboard;
 
+
     #Dependency Injection 
     public function __construct(LogServices $logServices,Customer $customer,Order $order,CreditCoupon $creditCoupon,OrderItemStatus $orderItemStatus,AuthInfo $authInfo,Payment $payment,Inventory $inventory,InventoryHistory $inventoryHistory,Notification $notification,FabricSelling $fabricSelling,Notification_history $notificationHistory,UploadImage $upload,BillDashboard $billDashboard)
     {
@@ -780,7 +781,7 @@ class AdvanceCustomerController extends Controller
             $orderLists = $this->order->with(['orderDetail', 'salesman', 'getPayments', 'customer'])
                                         ->withSum('getPayments as t_paid_amount', 'paid_amount')
                                         ->havingRaw('total_payment - t_paid_amount > 0')
-                                        ->where('customer_id',$customer->id);
+                                        ->where(['customer_id'=> $customer->id,'status' => 1]);
             if(!$orderLists)
             {
                 $notification = [
@@ -1242,10 +1243,10 @@ class AdvanceCustomerController extends Controller
     public function billPdfView(Request $request)
     {
         try{
-           $billNumber  = $request->bill_no;
-           $paymentAt   = $request->paymentAt;
-           $paymentData = $this->payment->with('getOrder','getOrder.customer','getOrder.orderDetail')->firstWhere('bill_no',$billNumber);
-
+           $billNumber     = $request->bill_no;
+           $paymentAt      = $request->paymentAt;
+           $paymentData    = $this->payment->with('getOrder','getOrder.customer','getOrder.orderDetail')->firstWhere('bill_no',$billNumber);
+            
            if(!$paymentData)
            {
                $notification = [
@@ -1254,20 +1255,34 @@ class AdvanceCustomerController extends Controller
                 ];
                 return redirect()->back()->with($notification);
             }
-            $customer          = $this->customer->firstWhere('id',$paymentData->customer_id);
-            $outstandingAmount = $this->billDashboard->getOutStandingBalance($customer->slug);
-            $paymentArray      = json_decode($paymentData->amount_with_payment_type,true);
-            $cashAmount        = array_key_exists('cash',$paymentArray) ? $paymentArray['cash'] : 0;
-            $upiAmount         = array_key_exists('upi',$paymentArray) ? $paymentArray['upi'] : 0;
-            $cardAmount        = array_key_exists('card',$paymentArray) ? $paymentArray['card'] : 0;
-            $data              = [
-                                        'paymentData'       => $paymentData,
-                                        'outstandingAmount' => $outstandingAmount,
-                                        'cashAmount'        => $cashAmount,
-                                        'upiAmount'         => $upiAmount,
-                                        'cardAmount'        => $cardAmount,
+            $allItems             = $paymentData->getOrder->orderDetail->pluck('id');
+            $deliveredItemsArr    = $paymentData->getorder->orderDetail->where('status',0)->pluck('id')->toArray();
+            $itemAtDeliveryArr    = $this->orderItemStatus->whereIn('item_id',$allItems)->where(['delivery_status'=> 5,'billing_status' => 1])->pluck('item_id')->toArray();
+
+            $customer             = $this->customer->firstWhere('id',$paymentData->customer_id);
+            $outstandingAmount    = $this->billDashboard->getOutStandingBalance($customer->slug);
+
+            $paymentArray         = json_decode($paymentData->amount_with_payment_type,true);
+            $cashAmount           = array_key_exists('cash',$paymentArray) ? $paymentArray['cash'] : 0;
+            $upiAmount            = array_key_exists('upi',$paymentArray) ? $paymentArray['upi'] : 0;
+            $cardAmount           = array_key_exists('card',$paymentArray) ? $paymentArray['card'] : 0;
+
+            $orderId                = $paymentData->getOrder->id;
+            $totalPaidAmountOfOrderAtDelivery  = $this->payment->where(['order_id' => $orderId,'payment_category_status' => 2])->sum('paid_amount');
+            $data                 = [
+                                        'paymentData'                      => $paymentData,
+                                        'outstandingAmount'                => $outstandingAmount,
+                                        'cashAmount'                       => $cashAmount,
+                                        'upiAmount'                        => $upiAmount,
+                                        'cardAmount'                       => $cardAmount,
+                                        'deliveredItemsArr'                => $deliveredItemsArr ,
+                                        'itemAtDeliveryArr'                => $itemAtDeliveryArr,
+                                        'totalPaidAmountOfOrderAtDelivery' => $totalPaidAmountOfOrderAtDelivery ?? 0
                                      ];
-                                    //  dd($data);
+            $orderId = isset($paymentData->getOrder) ? $paymentData->getOrder->id : null;
+            $totalPaidAmountOfOrder = $this->payment->where('order_id',$orderId)->sum('paid_amount');
+
+            $data['totalPaidAmountOfOrder'] = $totalPaidAmountOfOrder;
            switch ($paymentAt)
            {
                 case "1" :
@@ -1279,7 +1294,8 @@ class AdvanceCustomerController extends Controller
                            return response()->json(['status' => true, 'table_view' => $table_view]);
                     break;
                 case "3" : 
-                    return "mara jayega re";
+                           $table_view = view('pdfBillView.credit')->with($data)->render();
+                           return response()->json(['status' => true, 'table_view' => $table_view]);
                     break;        
            }
            

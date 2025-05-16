@@ -176,8 +176,10 @@
                                         <h4 id="advancePaid">₹{{isset($order) ? $order->advance_payment : '0'}}</h4>
                                     </div>
                                 </div>
+                                @if(isset($order) && $order->status != 1)
                                 <a title="Pay Advance Again" class="view_btn" data-toggle="modal" data-target="#PayAdvance"
                                     style="background-color: #44A53B;">Advance Again</a>
+                                @endif
                             </div>
                         </div>
                         @else

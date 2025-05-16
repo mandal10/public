@@ -89,17 +89,12 @@ class DeliveryCustomerController extends Controller
             $customers = $this->customer->whereHas('orders', function($query) {
                 $query->where('advance_payment_status', 1);
             })
-            // ->whereHas('orders.orderDetail', function($query){
-            //      $query->where('status', 11);
-            //     })
                 ->whereHas('orders.orderItemStatus', function($query){
                     $query->where(['delivery_status'=> 5,'billing_status' => 1]);
                    })
+                   
                 ->with([
                     'orders' => function($query){
-                        // $query->whereHas('orderDetail',function($query2){
-                        //     $query2->where('status', 11);
-                        // });
                         $query->whereHas('orderItemStatus',function($query2){
                             $query2->where(['delivery_status'=> 5,'billing_status' => 1]);
                         });

@@ -62,7 +62,8 @@ class CreditListController extends Controller
                                 $query->whereNotNull('credit_coupon_amount');
                             }], 'credit_coupon_amount')
                             ->withSum('orders as t_orders_payment','total_payment')
-                            ->withSum('getPayments as t_paid_amount','paid_amount');    
+                            ->withSum('getPayments as t_paid_amount','paid_amount')
+                            ->havingRaw('t_orders_payment - t_paid_amount > 0');    
             if(!$customers)
             {
                 $notification = [

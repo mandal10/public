@@ -53,13 +53,23 @@
                         <th>Stitching </th>
                     </tr>
                 </thead>
-                {{-- <div style="width: 35px;height:25px;border:2px solid grey;margin-left:11px;"></div> --}}
+        
                 <tbody>
                     @if (isset($paymentData->getOrder->orderDetail) && count($paymentData->getOrder->orderDetail) > 0)
                         @foreach ($paymentData->getOrder->orderDetail as $item)
                             <tr>
                                 <td colspan="2">{{ $paymentData->getOrder->order_no ?? '---' }}</td>
-                                <td style="display: flex;">{{ $item->item_no ?? '---' }}</td>
+                                <td style="display: flex;">{{ $item->item_no ?? '---' }}
+                                    @if(isset($itemAtDeliveryArr) && in_array($item->id,$itemAtDeliveryArr))
+                                       <div style="width: 35px;height:35px;border-radius:50%;border:2px solid grey;margin-left:11px;">
+                                           D
+                                        </div>
+                                    @elseif(isset($deliveredItemsArr) && in_array($item->id,$deliveredItemsArr))
+                                     <div style="width: 35px;height:35px;border-radius:50%;border:2px solid grey;margin-left:11px;">
+                                           AD
+                                        </div>
+                                    @endif
+                                </td>
                                 <td colspan="2">{{ $item->fabric_amount ?? 0 }} x
                                     {{ $item->qty ?? 0 }}</td>
                                 <td >₹{{ number_format($item->fabric_amount * $item->qty) }}</td>
@@ -134,7 +144,7 @@
                         <th colspan="">Credit Card </th>
                         <th colspan="">Credit Coupon </th>
                         <th colspan="">Advance </th>
-                        <th colspan="">Delivery </th>
+                        <th colspan="">Item(s) Amt. </th>
                         <th colspan="">Pending </th>
                         <th colspan="">Outstanding </th>
                     </tr>
@@ -152,22 +162,11 @@
                             ₹{{ isset($paymentData) ? number_format($paymentData->paid_amount) : 0 }}
                         </td>
                         <td colspan="">
-                            ₹{{ isset($paymentData->getOrder) && isset($paymentData) ? number_format(($paymentData->getOrder->total_payment - ($paymentData->getOrder->advance_payment + $paymentData->paid_amount))) : 0 }}
+                            ₹{{ isset($paymentData->getOrder) && isset($paymentData) ? number_format(($paymentData->getOrder->total_payment - ($totalPaidAmountOfOrder))) : 0 }}
                         </td>
                         <td colspan="">₹{{ isset($outstandingAmount) ? number_format($outstandingAmount) : 0 }}
                         </td>
-
                     </tr>
-                    {{-- <tr>
-                                  <th colspan="2">Advance Amount</th>
-                                    <th colspan="2">Pending Amount</th>
-                                       <th colspan="4">Outstanding + pending Amount</th>
-                            </tr> --}}
-                    {{-- <tr>
-                                 <td colspan="2">₹{{isset($cashAmount) ? number_format($cashAmount) : '---'}}</td>
-                                <td colspan="2"> ₹{{isset($paymentData->getOrder) ? number_format(($paymentData->getOrder->total_payment - $paymentData->getOrder->advance_payment)) : '---'}}</td>
-                                <td colspan="4">₹{{isset($outstandingAmount) ? number_format($outstandingAmount) : '---'}}</td>
-                            </tr> --}}
                 </tbody>
             </table>
         </div>
