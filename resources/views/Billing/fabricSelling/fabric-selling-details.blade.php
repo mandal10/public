@@ -63,7 +63,6 @@
                                 </div>
                             </div>
                         </div>
-                        
                                           {{-- Advance received successfully ***************--}}
                                           <button id="open_success_modal" data-toggle="modal" data-target="#successfullyModal" class="d-none"></button>
                                           <div class="modal" id="successfullyModal">
@@ -83,13 +82,13 @@
                                                                 <div class="col-md-4 col-sm-4 col-6">
                                                                     <div class="item_name_box1 mb-3">
                                                                         <p class="item_name">Customer Name</p>
-                                                                        <p class="item_Shirt">{{isset($fabricCustomer) ? $fabricCustomer->customer_name : 'NA'}}</p>
+                                                                        <p class="item_Shirt">{{isset($fabricCustomer->customer) ? $fabricCustomer->customer->name : 'NA'}}</p>
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-md-4 col-sm-4 col-6">
                                                                     <div class="item_name_box1 mr_btn">
                                                                         <p class="item_name">Phone No.</p>
-                                                                        <p class="item_Shirt">{{isset($fabricCustomer) ? $fabricCustomer->contact : 'NA'}}</p>
+                                                                        <p class="item_Shirt">{{isset($fabricCustomer->customer) ? $fabricCustomer->customer->contact : 'NA'}}</p>
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-md-4 col-sm-4 col-6">
