@@ -282,7 +282,7 @@ class AdvanceCustomerController extends Controller
                 return redirect()->back()->with($notification);
             }
              $paymentList =  $this->payment->whereHas('getOrder')->with(['getOrder','getCreditCoupon'])->where('customer_id',$customer->id)->whereNotNull('order_id')->orderBy('created_at','DESC');
-   
+            //  dd($paymentList->get());
              if ($request->ajax()) {
                 $bills = DataTables::of($paymentList)
                 //    ->editColumn('payment_type',function($row){
@@ -360,7 +360,7 @@ class AdvanceCustomerController extends Controller
                     }                    
                   })
                     ->addColumn('credit_coupon',function($row){
-                        return isset($row->getOrder->credit_coupon) ? $row->getOrder->credit_coupon : '---';                 
+                        return isset($row->getCreditCoupon) ? $row->getCreditCoupon->coupon_code : '---';                 
                   })
                    ->editColumn('created_at',function($row){
                     return date('d-m-Y',strtotime($row->created_at));
