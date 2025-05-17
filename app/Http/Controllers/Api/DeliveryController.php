@@ -169,7 +169,7 @@ class DeliveryController extends Controller
                 10 => 'Alteration',
                 11 => 'Delivery',
                 12 => 'Billing',
-                13 => 'Billing Compleated',
+                13 => 'Billing Completed',
                 0 => 'Delivered to Customer',
                 15 => 'Order Initiated'
             ];
@@ -433,7 +433,7 @@ class DeliveryController extends Controller
                 10 => 'Alteration',
                 11 => 'Delivery',
                 12 => 'Billing',
-                13 => 'Billing Compleated',
+                13 => 'Billing Completed',
                 0 => 'Delivered to Customer',
                 15 => 'Order Initiated'
             ];
@@ -759,13 +759,13 @@ class DeliveryController extends Controller
                 10 => 'Alteration',
                 11 => 'Delivery',
                 12 => 'Billing Pending',
-                13 => 'Billing Compleated',
+                13 => 'Billing Completed',
                 0 => 'Delivered to Customer',
                 15 => 'Order Initiated'
             ];
             $aproveStatus = [
                 6 => 'Send to billing',
-                7 => 'Billing compleated',
+                7 => 'Billing Completed',
 
             ];
 
@@ -911,7 +911,7 @@ class DeliveryController extends Controller
                 10 => 'Alteration',
                 11 => 'Delivery',
                 12 => 'Billing',
-                13 => 'Billing Compleated',
+                13 => 'Billing Completed',
                 0 => 'Delivered to Customer',
                 15 => 'Order Initiated'
             ];
