@@ -354,7 +354,7 @@ class trailerController extends Controller
                 10 => 'Alteration',
                 11 => 'Delivery',
                 12 => 'Billing',
-                13 => 'Billing Compleated',
+                13 => 'Billing Completed',
                 0 => 'Delivered to Customer',
                 15 => 'Order Initiated'
             ];
