@@ -1338,10 +1338,11 @@ class OrderController extends Controller
     public function getSalesmanFbSellingOrder(Request $request,$salesmanId)
     {
         try{
-            $orderQuery = $this->fabricSelling->select('fabric_sellings.id as orders_id','fabric_sellings.customer_id as customer_id','fabric_sellings.added_by as orders_added_by','fabric_sellings.created_at as created_at')
+            $orderQuery = $this->fabricSelling->select('fabric_sellings.id as orders_id','fabric_sellings.customer_id as customer_id','fabric_sellings.added_by as orders_added_by','fabric_sellings.created_at as created_at','fabric_sellings.status as status')
                                                 ->where([
-                                                            'fabric_sellings.added_by' => $salesmanId,
-                                                            'fabric_sellings.payment_status'   => 1,
+                                                            'fabric_sellings.status'         => 0,
+                                                            'fabric_sellings.added_by'       => $salesmanId,
+                                                            'fabric_sellings.payment_status' => 1,
                                                         ])->latest();
                                                         #])->whereIn('fabric_sellings.status',[0,1,2,3])->latest();
 

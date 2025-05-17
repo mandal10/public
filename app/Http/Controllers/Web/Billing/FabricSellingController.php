@@ -92,7 +92,7 @@ class FabricSellingController extends Controller
     public function FabricSelling(Request $request)
     {
         try{
-           $fabricCustomers = $this->fabricSelling->with('getFabricSellingItems','getSalesman','customer');
+           $fabricCustomers = $this->fabricSelling->with('getFabricSellingItems','getSalesman','customer')->orderBy('created_at','DESC');
            if(!$fabricCustomers)
            {
                 $notification = [
