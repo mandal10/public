@@ -349,18 +349,25 @@ class AdvanceCustomerController extends Controller
                   })
                   ->editColumn('credit_coupon_id',function($row){
                     if ($row->credit_coupon_id) {
-                  
-                        if ($row->item_id === null) {
-                            return $row->getOrder->credit_coupon_amount;
-                        } else {
-                            return $row->getCreditCoupon->credit_amount;
-                        }
+                        // if ($row->item_id === null) {
+                        //     return $row->getOrder->credit_coupon_amount;
+                        // } else {
+                        //     return $row->getCreditCoupon->credit_amount;
+                        // }
+                               $creditCoupon =  $this->creditCoupon->firstWhere('id',$row->credit_coupon_id);
+                               return isset($creditCoupon->credit_amount) ? number_format($creditCoupon->credit_amount,2)  : '---';
                     } else {
-                        return 0;
+                        return '---';
                     }                    
                   })
                     ->addColumn('credit_coupon',function($row){
-                        return isset($row->getCreditCoupon) ? $row->getCreditCoupon->coupon_code : '---';                 
+                        // return isset($row->getCreditCoupon) ? $row->getCreditCoupon->coupon_code : '---';  
+                      if(isset($row->credit_coupon_id))
+                            {
+                               $creditCoupon =  $this->creditCoupon->firstWhere('id',$row->credit_coupon_id);
+                               return isset($creditCoupon->coupon_code) ? $creditCoupon->coupon_code :  '---';
+                            }
+                            return '---';                
                   })
                    ->editColumn('created_at',function($row){
                     return date('d-m-Y',strtotime($row->created_at));
@@ -1298,7 +1305,6 @@ class AdvanceCustomerController extends Controller
                            return response()->json(['status' => true, 'table_view' => $table_view]);
                     break;        
            }
-           
         }
         catch(\Throwable $e)
         {

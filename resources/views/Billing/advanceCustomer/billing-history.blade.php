@@ -331,6 +331,52 @@
         }
     </script>
 
+    {{-- for fabric selling bill modal --}}
+       <script>
+        function openFabricSellingBillModal(billNo,paymentAt) {
+            switch (paymentAt)
+            {
+                case "1" : 
+                         $("#modal_title").html('Advance Bill'); 
+                         break;
+                case "2" :
+                         $("#modal_title").html('Delivery Bill');
+                         break;
+                case "3" : 
+                         $("#modal_title").html('Credit Bill');
+                         break;
+                default : 
+                         $("#modal_title").html('Bill Detail');
+                         break;
+            }
+            toastr.options = {
+                "timeOut": "1000"
+            };
+            $.ajax({
+                url: "{{ route('render-fabric-bill-pdf-view') }}",
+                method: "get",
+                dataType: "json",
+                data: {
+                    "_token"    : "{{ csrf_token() }}",
+                    'bill_no'   : billNo,
+                    'paymentAt' : paymentAt
+                },
+                success: function(response) {
+                    if (response.status) {
+                        $('#printThis').html(response.table_view);
+                        $("#callModal").click();
+                    } else {
+                        toastr.error(response.error || "Something went wrong");
+                    }
+                },
+                error: function(xhr, request, status, errorsponse) {
+                    toastr.error(xhr.responseText);
+                }
+            });
+
+        }
+    </script>
+
     <script>
         document.getElementById("btnPrint").onclick = function() {
             printElement(document.getElementById("printThis"));

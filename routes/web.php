@@ -336,6 +336,7 @@ Route::prefix('billing')->middleware(['auth:web', 'role:Billing'])->group(functi
     Route::get('/fabric-selling-details/{id}', [BillingFabricSellingController::class, 'FabricSellingDetails'])->name('fabric-selling-details');
     Route::get('fabric-selling-payment',[BillingFabricSellingController::class,'fabricSellingPaymentRecieved'])->name('fabric-selling-payment');
     Route::get('fabric-selling-bill-history/{id}',[BillingFabricSellingController::class,'getBillHistory'])->name('fabric-selling-bill-history');
+    Route::get('render-fabric-bill-pdf-view',[BillingFabricSellingController::class,'getFabricSellingBill'])->name('render-fabric-bill-pdf-view');
     
     Route::get('/customer-order-details', [BillingController::class, 'CustomerOrderDetails'])->name('customer-order-details');
 

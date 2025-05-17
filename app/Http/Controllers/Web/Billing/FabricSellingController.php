@@ -456,11 +456,21 @@ class FabricSellingController extends Controller
                        })
                         ->addColumn('credit_coupon',function($row)
                         {
-                            return  isset($row->fabricSellingOrder->credit_coupon) ? $row->fabricSellingOrder->credit_coupon :   '---';
+                            if(isset($row->credit_coupon_id))
+                            {
+                               $creditCoupon =  $this->creditCoupon->firstWhere('id',$row->credit_coupon_id);
+                               return isset($creditCoupon->coupon_code) ? $creditCoupon->coupon_code :  '---';
+                            }
+                            return '---';
                         })
                         ->addColumn('credit_coupon_amount',function($row)
                         {
-                            return isset($row->fabricSellingOrder->credit_coupon_amount) ?  $row->fabricSellingOrder->credit_coupon_amount :  '---';
+                            if(isset($row->credit_coupon_id))
+                            {
+                               $creditCoupon =  $this->creditCoupon->firstWhere('id',$row->credit_coupon_id);
+                               return isset($creditCoupon->credit_amount) ? number_format($creditCoupon->credit_amount,2)  : '---';
+                            }
+                            return '---';
                         })
                       ->addColumn('payment_at',function($row){
                         switch($row->payment_category_status)
@@ -487,14 +497,13 @@ class FabricSellingController extends Controller
                     return isset($row->fabricSellingOrder) ? $row->fabricSellingOrder->total_amount : 0;
                 })
                 ->addColumn ('action',function($row){
-                    return  '<div class="table_view_icon">
-                            <a title="Print Bill Detail" class="view_icon_table" title="View"
-                                href="#">
-                                <img src="'. url('/assets/images/printer.svg') .'"
-                                    alt="view-icon">
-                            </a>
-                           
-                      </div>';
+                     return  '<div class="table_view_icon">
+                                <a title="Print Bill Detail" class="view_icon_table" title="View"
+                                    onclick="openFabricSellingBillModal(\''.$row->bill_no.'\',\''.$row->payment_category_status.'\')">
+                                    <img src="'. url('/assets/images/printer.svg') .'"
+                                        alt="view-icon">
+                                </a>
+                          </div>';
                 //       <a class="view_icon_table"
                 //       href="#">
                 //       <img src="'. url('/assets/images/view-icon.svg') .'"
@@ -509,6 +518,71 @@ class FabricSellingController extends Controller
         }catch(\Throwable $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' getBillHistory() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+
+    /**
+     * @method helps to get the bill details of fabric selling order
+     * @param takes bill no and payment category status
+     * @return view
+     */
+    public function getFabricSellingBill(Request $request)
+    {
+        try{
+
+           $billNumber     = $request->bill_no;
+           $paymentAt      = $request->paymentAt;
+           $paymentData    = $this->payment->with('fabricSellingOrder','fabricSellingOrder.customer','fabricSellingOrder.fbOrderDetail','fabricSellingOrder.getSalesman')->firstWhere('bill_no',$billNumber);
+            
+           if(!$paymentData)
+           {
+               $notification = [
+                   'alert-type' => 'error',
+                   'message'    => "Payment Data not found !!",
+                ];
+                return redirect()->back()->with($notification);
+            }
+        
+            $customer             = $this->customer->firstWhere('id',$paymentData->customer_id);
+            $outstandingAmount    = $this->billDashboard->getOutStandingBalance($customer->slug);
+
+            $paymentArray         = json_decode($paymentData->amount_with_payment_type,true);
+            $cashAmount           = array_key_exists('cash',$paymentArray) ? $paymentArray['cash'] : 0;
+            $upiAmount            = array_key_exists('upi',$paymentArray) ? $paymentArray['upi'] : 0;
+            $cardAmount           = array_key_exists('card',$paymentArray) ? $paymentArray['card'] : 0;
+
+            $fOrderId             = $paymentData->fabricSellingOrder->id;
+            $totalPaidAmountOfOrderAtDelivery  = $this->payment->where(['fabric_selling_order_id' => $fOrderId,'payment_category_status' => 2])->sum('paid_amount');
+            $totalPaidAmountOfOrder            = $this->payment->where('fabric_selling_order_id',$fOrderId)->sum('paid_amount');
+            $data                 = [
+                                        'paymentData'                      => $paymentData,
+                                        'outstandingAmount'                => $outstandingAmount,
+                                        'cashAmount'                       => $cashAmount,
+                                        'upiAmount'                        => $upiAmount,
+                                        'cardAmount'                       => $cardAmount,
+                                        'totalPaidAmountOfOrderAtDelivery' => $totalPaidAmountOfOrderAtDelivery ?? 0,
+                                        'totalPaidAmountOfOrder'           => $totalPaidAmountOfOrder ?? 0
+                                     ];
+           switch ($paymentAt)
+           {
+                case "2" :
+                           $table_view = view('pdfBillView.fabricBill')->with($data)->render();
+                           return response()->json(['status' => true, 'table_view' => $table_view]);
+                    break;  
+                    case "3" :
+                           $table_view = view('pdfBillView.fabricCreditBill')->with($data)->render();
+                           return response()->json(['status' => true, 'table_view' => $table_view]);
+                    break;  
+           }
+
+        }catch(\Throwable $e)
+        {
+              $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' getFabricSellingBill() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'
