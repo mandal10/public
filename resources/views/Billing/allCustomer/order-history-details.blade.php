@@ -134,7 +134,7 @@
                             <div class="col-lg-4 col-md-6 col-sm-6">
                                 <div class="billing_order_item_name">
                                     <h3>Delivered Item <span>:</span></h3>
-                                    <p>{{$order->orderDetail->where('status',0)->count()}}</p>
+                                    <p>{{isset($order->orderDetail) ? $order->orderDetail->where('status',0)->count() : 0}}</p>
                                 </div>
                             </div>
                             <div class="col-lg-4 col-md-6 col-sm-6">
@@ -146,7 +146,7 @@
                             <div class="col-lg-4 col-md-6 col-sm-6">
                                 <div class="billing_order_item_name">
                                     <h3>Total for Delivery <span>:</span></h3>
-                                    <p>{{isset($order->orderDetail) ? $order->orderDetail->count() : 'NA'}}</p>
+                                    <p>{{isset($order->orderDetail) ? ($order->orderDetail->count() - $order->orderDetail->where('status',0)->count() ) : 'NA'}}</p>
                                 </div>
                             </div>
                         </div>
@@ -323,7 +323,7 @@
                                                     </div>
                                                     <div class="item_name_box1">
                                                         <p class="item_name">Item ID</p>
-                                                        <p class="item_Shirt">{{isset($item->getGarments) ? mb_substr($item->getGarments->name, 0, 2) . '_' . $item->id: 'NA'}}</p>
+                                                        <p class="item_Shirt">{{isset($item) ? $item->item_no: 'NA'}}</p>
                                                     </div>
                                                     <div class="item_name_box1">
                                                         <p class="item_name">Fabric Amount X Quantity</p>
@@ -464,7 +464,7 @@
                                                     </div>
                                                     <div class="item_name_box1">
                                                         <p class="item_name">Item ID</p>
-                                                        <p class="item_Shirt">{{isset($item->getGarments) ? mb_substr($item->getGarments->name, 0, 2) . '_' . $item->id: 'NA'}}</p>
+                                                        <p class="item_Shirt">{{isset($item) ? $item->item_no: 'NA'}}</p>
                                                     </div>
                                                     <div class="item_name_box1">
                                                         <p class="item_name">Fabric Amount X Quantity</p>
