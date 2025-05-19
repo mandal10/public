@@ -62,7 +62,6 @@ class Fabriccollectorcontroller extends Controller
                         ->orWhere('contact', 'LIKE', "%$search%");
                 });
             }
-
             // Get paginated results
             $fabricCollecterRequestData = $query->paginate($pageLength, ['*'], 'page', $page);
 
