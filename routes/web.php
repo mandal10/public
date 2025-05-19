@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\Api\PatternCutterController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\Web\Billing\AdvanceCustomerController;
 use App\Http\Controllers\Web\Billing\AllCustomersController;
@@ -64,6 +63,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::post('/inventory-update/{id}', [WebInventoryController::class, 'inventoryUpdate'])->name('inventory-update');
     Route::get('inventory-bill-data',[WebInventoryController::class,'inventoryBillData'])->name('inventory-bill-data');
     Route::get('change-inventory-status',[WebInventoryController::class,'changeStatus'])->name('change-inventory-status');
+    Route::get('delete-inventory',[WebInventoryController::class,'deleteInventory'])->name('delete-inventory');
     
     #Customer
     Route::get('/customer', [CustomerController::class, 'customer'])->name('customer');
@@ -150,7 +150,7 @@ Route::prefix('admin')->middleware(['auth:web', 'role:Admin'])->group(function (
     Route::get('/inventory-report-list/{id}', [InventoryReportController::class, 'ReportInventoryList'])->name('inventory-report-list');
     Route::post('/inventory-report-list/{id}', [InventoryReportController::class, 'ReportInventoryList'])->name('inventory-report-list');
     Route::get('/inventory-report-fabric-list/{id}', [InventoryReportController::class, 'ReportInventoryFabricList'])->name('inventory-report-fabric-list');
-
+  
     #Orders
     Route::get('/order', [OrderController::class, 'orders'])->name('order');
     Route::get('delete-order',[OrderController::class,'deleteOrder'])->name('delete-order');

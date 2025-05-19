@@ -112,10 +112,30 @@
                                     toastr.error(response.error || "Something went wrong");
                                 }
                             },
-                            error: function(xhr, request, status, errorsponse) {
+                            error: function(xhr, request, status, errorresponse) {
                                 toastr.error(xhr.responseText || "Something went wrong");
                             }
                         });
             }
+    </script>
+    <script>
+        function deleteInventory(slug){
+            $.ajax({
+                url : "{{route('delete-inventory')}}",
+                dataType : "json",
+                method : "get",
+                data : {
+                    "_token" :  "{{csrf_token()}}",
+                    "inventorySlug" : slug,
+                },
+                success : function(response){
+
+                },
+                error : function(xhr,request,status,errorresponse)
+                {
+                    toastr.error(xhr.responseText || "Something went wrong!!");
+                }
+            })
+        }
     </script>
     @endsection

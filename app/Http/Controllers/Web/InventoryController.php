@@ -82,8 +82,12 @@ class InventoryController extends Controller
                                 <a title="Edit" href="' . route('inventory-edit', ['id' => $row->slug]) . '">
                                     <img src="' . url('/assets/images/edit-icon.svg') . '" alt="edit-icon">
                                 </a>
+                          
                             </div>
                         ';
+                            //   <a onclick="deleteInventory(\''.$row->slug.'\')" class="deleteIcon" style="margin-left:5px;">
+                            //             <img src="http://127.0.0.1:8000/assets/images/delete.png" alt="edit-icon">
+                            //             </a>
                 })
                 ->rawColumns(['action','status'])
                     ->make(true);
@@ -328,6 +332,31 @@ class InventoryController extends Controller
         }catch(\Exception $e)
         {
             $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' changeStatus() function','MFD_Web');
+            $notification = [
+                'message'    => 'An error occurred. Please try again later.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->back()->with($notification);
+        }
+    }
+    /**
+     * @method helps to delete inventory(GET)
+     * @param inventorySlug
+     * @return response in json
+     */
+    public function deleteInventory(Request $request)
+    {
+        try{
+                $slug = $request->inventorySlug;
+                $inventoryRecord = $this->inventory->firstWhere('slug',$slug);
+                if(!$inventoryRecord)
+                {
+                    return response()->json(['error' => 'Inventory not found','status' => false],404);
+                }
+                dd($inventoryRecord);
+        }catch(\Throwable $e)
+        {
+            $this->logServices->createErrorLog('Error: ' . $e->getMessage().'At line:'. $e->getLine() . ' In. '. $this->controller .' deleteInventory() function','MFD_Web');
             $notification = [
                 'message'    => 'An error occurred. Please try again later.',
                 'alert-type' => 'error'

@@ -480,7 +480,8 @@ class Fabriccollectorcontroller extends Controller
                         'assigned_pattern_cutter' => optional($orderStatus->item->getUserpatternCutterDetail)->name ?? 'N/A',
                         'order_id'=>optional($orderStatus)->order_id,
                         'reassign_pattern_cutter' => ($orderStatus->pattern_cutter_status == 1 || $orderStatus->pattern_cutter_status == 2),
-                        'item_no'        => optional($orderStatus->item)->item_no ?? 'N/A',
+                        'item_no'         => optional($orderStatus->item)->item_no ?? 'N/A',
+                        'order_add_from'  => isset($orderStatus->ordersdetail) ? $orderStatus->ordersdetail->order_add_from   : null,
                     ];
                 });
                 $responseData = [
