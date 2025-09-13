@@ -30,6 +30,8 @@ use Yajra\DataTables\Facades\DataTables;
 
 use function PHPUnit\Framework\isEmpty;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Hash;
+
 
 class AdminController extends Controller
 {

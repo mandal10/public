@@ -2,10 +2,15 @@
 
 namespace App\Http\Requests\Api;
 
+use App\Models\Inventory;
+use App\Models\OrderDetail;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Validation\ValidationException;
 use App\Trait\StatusTrait;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class InventoryUpdateRequest extends FormRequest
 {
@@ -24,24 +29,26 @@ class InventoryUpdateRequest extends FormRequest
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
+    public function rules(Request $request): array
     {
-        return [
-                'vendor_id'        =>'required',
-                'bill_no'          =>'required',
-                'item_id'          =>'required',
-                #'mfid'             =>'required|min:3|max:20',
-                'article_no'       =>'required|min:0',
-                'qty'              =>'required|numeric|min:0',
-                'alert_level'      =>'required|numeric|min:1',
-                'buying_price'     =>'required|numeric|min:0',
-                'selling_price'    =>'required|numeric|min:0',
-                'margin_by_time'   =>'required|numeric|min:0',
-                'margin_by_amount' =>'required|numeric|min:0',
-                'block_no'         =>'required|numeric|min:1',
-                'total_amount'     =>'required|numeric|min:0',
-                'article_image'    =>'required',
-              ];
+        $this->checkArticleNoExists('31195');
+        $rules = [
+            'vendor_id'        =>'required',
+            'bill_no'          =>'required',
+            'item_id'          =>'required',
+            #'mfid'             =>'required|min:3|max:20',
+            'article_no'       =>'required|min:0',
+            'qty'              =>'required|numeric|min:0',
+            'alert_level'      =>'required|numeric|min:1',
+            'buying_price'     =>'required|numeric|min:0',
+            'selling_price'    =>'required|numeric|min:0',
+            'margin_by_time'   =>'required|numeric|min:0',
+            'margin_by_amount' =>'required|numeric|min:0',
+            'block_no'         =>'required|numeric|min:1',
+            'total_amount'     =>'required|numeric|min:0',
+            'article_image'    =>'required',
+        ];
+        return $rules;
     }
     
     public function messages()
@@ -92,5 +99,41 @@ class InventoryUpdateRequest extends FormRequest
 
         //Throw the validation exception with the custom response
         throw new ValidationException($validator, $response);
+    }
+    /**
+     * @method helps to check article no Exists in others table or not
+     * @param $request
+     * @return bool
+     */
+    protected function checkArticleNoExists($value)
+    {
+        $tables  = DB::connection()->getDoctrineSchemaManager()->listTableNames();
+        $results = [];
+        
+        foreach ($tables as $table) {
+            if (!Schema::hasColumn($table, 'article_no') || in_array($table,['inventories','inventory_stocks']))
+                {
+                    continue;
+                }
+                
+             $count = DB::table($table)
+                    ->where('article_no', $value)
+                    // ->orWhere('artical_no',$value)
+                    ->count();
+            
+            if ($count > 0) {
+                $results[$table] = $count;
+            }
+        }
+        if (empty($results)) {
+            return "The value '{$value}' was not found in any tables.";
+        }
+        
+        $output = "Found '{$value}' in:\n";
+        foreach ($results as $table => $count) {
+            $output .= "- {$table}: {$count} occurrence(s)\n";
+        }
+        dd($output);
+        return $output;
     }
 }
